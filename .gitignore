@@ -43,3 +43,6 @@ desktop.ini
 
 # Cloudflare Workers 로컬 실행 파일
 .wrangler/
+
+# 에이전트 작업 공간
+.claude/worktrees/
