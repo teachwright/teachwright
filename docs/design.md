@@ -57,3 +57,7 @@ Teachwright/
 - 슬라이드 스크립트는 npm 의존성 없는 순수 JS로, Node 18에서 돌아가야 한다. claude.ai의 Node가 v18일 가능성이 높다.
 - Node가 없는 환경을 위한 대안 경로를 둔다.
 - 환경 점검용 시험 스킬을 evals/에 둔다. 각 에이전트에서 Python·Node 버전을 직접 확인한다.
+
+## 7. 배포 구조
+
+`v*` 태그를 push 하면 `.github/workflows/release.yml`이 `test.yml`과 같은 시험을 다시 돌리고, 태그·플러그인 매니페스트·`packages/*/package.json` 버전이 같은지(`tools/release_check.py`) 본 뒤 `tools/build.py`로 만든 결과를 세 곳에 낸다. ① GitHub 릴리스: claude.ai용 스킬 zip, `teachwright-claude-plugin.zip`·`teachwright-codex-plugin.zip`·`teachwright-agent-skills.zip`. ② 배포 가지: `plugin` 가지 맨 위에 Claude 플러그인(`.claude-plugin/marketplace.json`의 `ref: plugin`), `codex-plugin` 가지의 `plugins/teachwright/`에 Codex 플러그인(`.agents/plugins/marketplace.json`의 `path`). 가지에는 main 기록 없이 릴리스마다 스냅숏 커밋 하나만 이전 배포 커밋 위에 쌓고(`tools/dist_branches.py`, 내용이 같으면 커밋하지 않음), 강제 push 는 하지 않는다. 설치한 사용자의 업데이트가 fast-forward 로 받아지고 예전 판이 남게 하기 위해서다. ③ npm: `@teachwright/curriculum`, `teachwright-mcp`, `@teachwright/slides`를 `--provenance`로 올린다(`mcp-remote`는 private). 성취수준 데이터가 든 패키지는 명시적으로 허용해야만 올린다. 작업마다 권한을 따로 주며 쓰기 권한은 릴리스·가지 작업(`contents: write`)과 npm 작업(`id-token: write`)에만 있다. (2026-12-10)

@@ -49,8 +49,21 @@ npm run build   # 모든 패키지 빌드
 
 ### 변경을 보내기 전에
 
-- 위 테스트와 `python tools/build.py --check`를 통과시켜 주세요. GitHub Actions(`.github/workflows/test.yml`)가 Windows·Ubuntu, Python 3.11·3.14에서 같은 검사를 합니다.
+- 위 테스트와 `python tools/build.py --check`를 통과시켜 주세요. GitHub Actions(`.github/workflows/test.yml`)가 Windows·Ubuntu, Python 3.11·3.14에서 같은 검사를 하고, Node 20·최신 LTS에서 `npm ci` → `npm run build` → `npm test`, Node 18에서 슬라이드 엔진 시험을 돌립니다.
 - 새 기능이나 버그 수정에는 테스트를 함께 넣어 주세요.
+
+### 배포하는 법 (관리자)
+
+1. **버전 올리기**: 아래 일곱 곳의 `version`을 같은 값(예: `0.2.0`)으로 바꿉니다. 저장소 안 패키지끼리의 의존 범위(`"@teachwright/curriculum": "^0.2.0"` 등)도 함께 바꾼 뒤 `npm install`로 `package-lock.json`을 고칩니다.
+   - `plugins/claude/.claude-plugin/plugin.json`, `plugins/codex/plugin.json`, `plugins/codex/.codex-plugin/plugin.json`
+   - `packages/curriculum`, `packages/mcp`, `packages/mcp-remote`, `packages/slides`의 `package.json`
+2. **확인**: `python tools/release_check.py versions --tag v0.2.0`이 버전을 한 줄로 찍으면 맞습니다. 시험(`python -m pytest -q`, `npm test`)도 통과시킵니다.
+3. **미리 돌려 보기(선택)**: GitHub의 Actions → release → Run workflow를 `dry_run` 켠 채(기본값) 실행하면 시험·빌드·검사·zip 만들기까지만 하고 아무것도 올리지 않습니다. 만든 파일은 실행 결과의 Artifacts에서 받아 볼 수 있습니다.
+4. **태그**: main에 커밋한 뒤 `git tag v0.2.0` → `git push origin v0.2.0`.
+5. **워크플로**(`.github/workflows/release.yml`)가 시험 → 버전 검사 → 빌드 → GitHub 릴리스(스킬 zip, 플러그인 zip, Agent Skills zip) → `plugin`·`codex-plugin` 가지 갱신 → npm 배포 순서로 진행합니다. 이미 있는 npm 버전은 건너뜁니다.
+
+- npm 배포에는 저장소 비밀값 `NPM_TOKEN`이 있어야 합니다. 없으면 그 단계만 경고하고 건너뜁니다.
+- `@teachwright/curriculum`에 성취수준 데이터(`achievement-levels`, 비상업 조건)가 들어 있으면 npm 배포는 **기본으로 멈춥니다**. 공개 배포를 정한 뒤에만 저장소 변수 `ALLOW_ACHIEVEMENT_LEVELS`를 `true`로 두거나 수동 실행의 `allow_achievement_levels`를 켭니다(`docs/research/achievement-levels-license.md`).
 
 ## 3. 꼭 지킬 규칙
 

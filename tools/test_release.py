@@ -100,15 +100,61 @@ class CodexPluginTest(unittest.TestCase):
         self.assertTrue(source["url"].startswith(REPO_URL))
 
 
+TEST_WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
+
+
+def _job_blocks(text: str) -> dict[str, str]:
+    """jobs: 아래 2칸 들여쓴 작업 이름별 본문 (YAML 파서 없이 표준 라이브러리로)."""
+    body = text.split("\njobs:\n", 1)[1]
+    parts = re.split(r"^  ([A-Za-z0-9_-]+):\n", body, flags=re.MULTILINE)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
 @unittest.skipUnless(RELEASE.exists(), "release.yml은 아직 만들지 않았다 (만들면 이 시험이 켜진다)")
 class ReleaseWorkflowTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.text = RELEASE.read_text(encoding="utf-8")
+        self.jobs = _job_blocks(self.text)
+
     def test_release_checks_version_and_publishes_both_outputs(self) -> None:
-        text = RELEASE.read_text(encoding="utf-8")
-        self.assertIn("plugin.json", text)
-        self.assertIn("python -m pytest", text)
+        text = self.text
+        self.assertIn("release_check.py versions --tag", text)   # 태그와 plugin.json·package.json 버전
+        # 시험: test.yml 을 그대로 다시 쓴다 (그 안에 python -m pytest 와 build.py --check)
+        self.assertIn("uses: ./.github/workflows/test.yml", self.jobs["test"])
+        test_yml = TEST_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("workflow_call:", test_yml)
+        self.assertIn("python -m pytest", test_yml)
         self.assertIn("dist/claude-ai/*.zip", text)
+        for asset in ("teachwright-claude-plugin.zip", "teachwright-codex-plugin.zip", "teachwright-agent-skills.zip"):
+            self.assertIn(asset, text)
         self.assertIn("push origin plugin", text)
         self.assertNotRegex(text, r"push\s+(-f|--force)")   # plugin 가지 기록을 지우지 않는다
+        self.assertNotIn("--force-with-lease", text)
+
+    def test_dispatch_defaults_to_dry_run_and_publishing_jobs_are_gated(self) -> None:
+        self.assertRegex(self.text, r"dry_run:\n(?:\s+\w+:.*\n)*?\s+default: true")
+        for job in ("github-release", "plugin-branches"):
+            self.assertIn("if: needs.build.outputs.publish == 'true'", self.jobs[job], job)
+        self.assertIn("if: needs.build.outputs.publish == 'true'", self.jobs["npm"].split("npm 배포\n", 1)[1])
+
+    def test_permissions_are_minimal_per_job(self) -> None:
+        self.assertRegex(self.text, r"\npermissions: \{\}\s")
+        for name, body in self.jobs.items():
+            self.assertIn("permissions:", body, name)
+            self.assertEqual("id-token: write" in body, name == "npm", name)
+            self.assertEqual("contents: write" in body, name in ("github-release", "plugin-branches"), name)
+
+    def test_npm_publishes_public_packages_with_guards(self) -> None:
+        npm = self.jobs["npm"]
+        self.assertIn("npm publish --provenance --access public", npm)
+        self.assertIn('npm view "$name@$version" version', npm)   # 이미 있으면 건너뛴다
+        self.assertIn('if [ -z "$NPM_TOKEN" ]', npm)
+        packages = self.text.split("NPM_PACKAGES:", 1)[1].splitlines()[0].split("#")[0]
+        self.assertEqual(packages.strip(), '"packages/curriculum packages/mcp packages/slides"')
+        # 성취수준 검사가 배포 단계보다 먼저, 기본은 멈춤
+        self.assertLess(npm.index("release_check.py licensed-data"), npm.index("npm publish"))
+        self.assertIn("vars.ALLOW_ACHIEVEMENT_LEVELS", npm)
+        self.assertRegex(self.text, r"allow_achievement_levels:\n(?:\s+\w+:.*\n)*?\s+default: false")
 
 
 if __name__ == "__main__":

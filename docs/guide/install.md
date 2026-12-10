@@ -53,7 +53,8 @@ Teachwright의 스킬 10개는 여러 AI 에이전트에서 똑같이 씁니다.
 
 **받지 않을 파일 (빨강)**
 
-- 이름이 `-plugin`이나 `agent-skills`로 끝나는 묶음(예: `teachwright-plugin.zip`): Claude Code·Codex·그 밖의 에이전트에서 쓰는 묶음입니다. claude.ai에 올리면 오류가 납니다. (릴리스 파일 이름은 **확인 필요**: 새 릴리스 자동화를 만들 때 정합니다)
+- `teachwright-`로 시작하는 묶음(`teachwright-claude-plugin.zip`, `teachwright-codex-plugin.zip`, `teachwright-agent-skills.zip`): Claude Code·Codex·그 밖의 에이전트에서 쓰는 묶음입니다. claude.ai에 올리면 오류가 납니다.
+- `SHA256SUMS.txt`: 파일이 온전한지 확인하는 값입니다. 받지 않아도 됩니다.
 - `Source code (zip)`, `Source code (tar.gz)`: GitHub가 자동으로 붙이는 개발용 원본입니다. 스킬로 올릴 수 없습니다.
 
 **내려받은 뒤 확인할 것**
@@ -152,7 +153,7 @@ Codex는 아래 폴더의 스킬을 스스로 찾습니다.
 - 내 컴퓨터의 모든 작업에서 쓰기: `~/.agents/skills/` (Windows는 `%USERPROFILE%\.agents\skills\`)
 - 한 저장소(작업 폴더)에서만 쓰기: 그 저장소의 `.agents/skills/`
 
-릴리스에서 Agent Skills 묶음을 내려받아 풀거나, 저장소에서 `python tools/build.py`로 만든 `dist/agent-skills/` 안의 스킬 폴더(예: `lesson-plan/`)를 위 폴더에 **폴더째** 복사합니다. 복사한 뒤 Codex를 다시 시작합니다. (릴리스 묶음 이름은 **확인 필요**)
+릴리스에서 `teachwright-agent-skills.zip`을 내려받아 풀거나(맨 위에 스킬 폴더 10개가 있습니다), 저장소에서 `python tools/build.py`로 만든 `dist/agent-skills/` 안의 스킬 폴더(예: `lesson-plan/`)를 위 폴더에 **폴더째** 복사합니다. 복사한 뒤 Codex를 다시 시작합니다.
 
 ### 3-3. Windows에서 파일이 만들어지지 않을 때
 
