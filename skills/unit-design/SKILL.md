@@ -132,6 +132,7 @@ description: 초·중·고 모든 교과의 단원 설계서를 한글(hwpx)로 
 
 - `references/unit-design-guide.md`의 설계 점검표(1·2·3단계 일치)
 - `references/checklists/curriculum-alignment.md`의 C1~C8
+- 교육과정 도구가 있으면 단원 설계 글과 성취기준 코드를 `check_alignment`(`kind: lesson`)에 넣어 나온 신호(참고용)
 - 생성기 "점검:" 경고: 다루는 차시가 없는 성취기준, 평가 증거가 없는 성취기준, 배우기 전의 평가, 1단계에 없는 코드, 차시 수 불일치, 수행과제 없음, GRASPS 빈칸. 경고가 남으면 고쳐서 다시 만든다. 고칠 수 없으면(교사 확인이 필요한 값) 확인 필요에 적는다.
 
 ## 7. 파일 만들기
