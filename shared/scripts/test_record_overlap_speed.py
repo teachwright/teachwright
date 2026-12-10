@@ -1,4 +1,4 @@
-"""record_overlap 시험: 빨라진 비교가 예전 비교와 같은 결과를 내는지, 30명×15문장이 1초 안에 끝나는지. 예문은 지어낸 문장이다."""
+"""record_overlap 시험: 빨라진 비교가 예전 비교와 같은 결과를 내는지, 예전 비교보다 훨씬 빠른지. 예문은 지어낸 문장이다."""
 
 import time
 import unittest
@@ -80,13 +80,23 @@ class SameResultTest(unittest.TestCase):
                                  old_overlap(texts, ignore, min_run=3, near_copy=False))
 
 
+def _seconds(run) -> float:
+    start = time.perf_counter()
+    run()
+    return time.perf_counter() - start
+
+
 class SpeedTest(unittest.TestCase):
-    def test_thirty_students_fifteen_sentences_under_a_second(self):
-        texts = class_texts(30, 15)
-        start = time.perf_counter()
-        result = ro.overlap(texts)
-        self.assertLess(time.perf_counter() - start, 1.0)   # 고치기 전 약 5초
-        self.assertEqual(result["summary"], {"same": 0, "similar": 30, "ending": 1})
+    def test_thirty_students_fifteen_sentences(self):
+        self.assertEqual(ro.overlap(class_texts(30, 15))["summary"], {"same": 0, "similar": 30, "ending": 1})
+
+    def test_much_faster_than_the_old_comparison(self):
+        # 정해 둔 초 대신 같은 기계에서 예전 비교와 견준다: CI(커버리지 측정·느린 러너)에서도 흔들리지 않게.
+        # 30명×15문장은 개발 PC에서 약 0.5초(예전 약 4~5초). 15명에서는 5배쯤 빠르다
+        texts = class_texts(15, 15)
+        new = min(_seconds(lambda: ro.overlap(texts)) for _ in range(3))
+        old = _seconds(lambda: old_overlap(texts))
+        self.assertLess(new * 3, old, f"새 비교 {new:.3f}초, 예전 비교 {old:.3f}초")
 
 
 if __name__ == "__main__":
