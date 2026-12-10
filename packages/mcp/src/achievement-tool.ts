@@ -1,6 +1,6 @@
 /**
- * get_achievement_levels: 성취수준(한국교육과정평가원, 비상업 조건) 조회 도구.
- * 엔진에 성취수준 묶음이 실렸을 때만 tools/list 에 나온다 (requires). 원격 Worker 는 이 묶음을 싣지 않는다.
+ * get_achievement_levels: 성취수준(한국교육과정평가원) 조회 도구.
+ * 엔진에 성취수준 묶음이 실렸을 때만 tools/list 에 나온다 (requires). 원격 Worker 도 이 묶음을 함께 싣는다.
  */
 import {
   squash,
@@ -18,9 +18,7 @@ export const MAX_LEVELS_RESPONSE_CHARS = 40_000;
 const SCOPE = '성취수준 데이터는 고등학교 2022 개정 공통·선택과목만 있습니다 (초등학교·중학교, 외국어·국제 계열 선택과목 등은 없음).';
 const DO_NOT_INVENT = '성취수준을 지어내지 마세요.';
 const CONDITIONS = [
-  '비상업적 목적으로만 쓸 수 있습니다 (공공누리 제2유형으로 추정, 한국교육과정평가원 확인 전).',
   '다시 쓸 때는 attribution 의 출처를 함께 밝힙니다.',
-  '사람이 원문과 전수 대조하지 않았습니다 (reviewed: false). 학교 제출 문서에 옮길 때는 원문(documents 의 url)과 대조하세요.',
 ];
 
 type Levelled = { source: StandardAchievementLevels['source']; reviewed: boolean };
@@ -255,8 +253,8 @@ export const ACHIEVEMENT_LEVELS_TOOL: ToolDefinition = {
     '성취기준별 성취수준(A~E, 일부 과목 A~C)의 수준별 진술문과 영역별 성취수준을 한국교육과정평가원 자료 원문 그대로 가져온다. 평가 기준·수준별 피드백을 만들 때 쓴다.',
     '고등학교 2022 개정 교육과정(공통·선택과목)만 있음. 초등학교·중학교, 외국어·국제 계열 선택과목 등은 없으며, 없으면 없다고 답하니 성취수준을 지어내지 않는다.',
     `성취기준 코드(code 하나 또는 codes 최대 ${MAX_LEVEL_CODES}개)로 찾거나, 과목(subject 또는 subject_id)과 영역(area)으로 찾는다. 영역별 성취수준은 include_area_levels 를 켜면 준다.`,
-    '답마다 achievementLevelsSource(출처, 이용 조건: 비상업·출처 표시·사람 검토 전 reviewed:false)가 붙는다. 성취수준을 보여 줄 때 이 출처와 조건을 함께 밝힌다.',
-    'Get achievement level descriptors for Korean 2022 high school standards (non-commercial use only).',
+    '답마다 achievementLevelsSource(출처, 출처 표시 문구)가 붙는다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.',
+    'Get achievement level descriptors for Korean 2022 high school standards (with source attribution).',
   ].join('\n'),
   inputSchema: schema({
     code: text('성취기준 코드 하나 (예: [10한사1-01-03], 대괄호 없어도 됨)'),

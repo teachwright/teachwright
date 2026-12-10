@@ -13,10 +13,6 @@ on:
         description: "만들기만 하고 올리지 않음 (릴리스·가지·npm 모두 건너뜀)"
         type: boolean
         default: true
-      allow_achievement_levels:
-        description: "비상업 조건 성취수준 데이터가 든 @teachwright/curriculum 의 npm 배포를 허용"
-        type: boolean
-        default: false
 
 permissions: {}   # 작업마다 필요한 만큼만 연다
 
@@ -205,25 +201,8 @@ jobs:
         run: |
           for dir in $NPM_PACKAGES; do
             echo "::group::$dir"
-            npm pack --dry-run --ignore-scripts --json --workspace "$dir" > "pack-$(basename "$dir").json"
             npm pack --dry-run --ignore-scripts --workspace "$dir"
             echo "::endgroup::"
-          done
-      # 성취수준(achievement-levels) 데이터는 비상업 조건(공공누리 제2유형 추정)이다. 공개 전에 사용자가 정한다.
-      # 기본은 멈춤. 수동 실행 입력 allow_achievement_levels 또는 저장소 변수 ALLOW_ACHIEVEMENT_LEVELS=true 로만 통과한다
-      - name: 비상업 조건 데이터 검사
-        env:
-          ALLOW_INPUT: ${{ inputs.allow_achievement_levels }}
-          ALLOW_VAR: ${{ vars.ALLOW_ACHIEVEMENT_LEVELS }}
-          PUBLISH: ${{ needs.build.outputs.publish }}
-        run: |
-          allow=""
-          if [ "$ALLOW_INPUT" = "true" ] || [ "$ALLOW_VAR" = "true" ]; then allow="--allow"; fi
-          for pack in pack-*.json; do
-            if ! python tools/release_check.py licensed-data "$pack" $allow; then
-              if [ "$PUBLISH" = "true" ]; then exit 1; fi
-              echo "::warning::dry-run 이라 계속합니다. 실제 배포에서는 여기서 멈춥니다 ($pack)."
-            fi
           done
       - name: npm 배포
         if: needs.build.outputs.publish == 'true'

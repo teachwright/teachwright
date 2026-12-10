@@ -164,7 +164,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(result.isError).toBeFalsy();
     const data = JSON.parse(result.content[0].text);
     expect(data.results[0].levels).toHaveLength(5);
-    expect(data.achievementLevelsSource.conditions[0]).toContain('비상업');
+    expect(data.achievementLevelsSource.conditions[0]).toContain('출처');
     expect(data.achievementLevelsSource.reviewed).toBe(false);
   });
 
@@ -177,7 +177,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
     expect(client.nonJsonLines).toEqual([]);
-    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 4451개, 과목 264개, 성취수준 실음(비상업 조건))');
+    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 4451개, 과목 264개, 성취수준 실음)');
   });
 });
 

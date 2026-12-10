@@ -205,7 +205,8 @@ describe('get_achievement_levels', () => {
     expect(source.publisher).toBe('한국교육과정평가원');
     expect(source.license).toContain('공공누리 제2유형');
     expect(source.attribution).toContain('ncic.re.kr');
-    expect(source.conditions.join(' ')).toMatch(/비상업.*출처.*reviewed: false/s);
+    expect(source.conditions.join(' ')).toContain('출처');
+    expect(source.conditions.join(' ')).not.toContain('비상업');
     expect(source.reviewed).toBe(false);
     expect(data.source.license).toBe('CC BY 4.0');
   };

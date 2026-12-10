@@ -19,7 +19,7 @@ export interface PackLocation {
   /** data 폴더. 안 주면 패키지에 실린 데이터 */
   dataDir?: string;
   /**
-   * 성취수준 선택 묶음(achievement-levels/levels.json, 비상업 조건)을 읽을지. 기본 true.
+   * 성취수준 선택 묶음(achievement-levels/levels.json)을 읽을지. 기본 true.
    * 파일이 없으면 묻지 않고 성취수준 없이 만든다.
    */
   achievementLevels?: boolean;

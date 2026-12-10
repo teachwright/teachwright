@@ -121,7 +121,7 @@ export function levelsOverview(curriculum: Curriculum, subject: Subject, standar
     howToGet: `수준별 진술문은 get_achievement_levels 로 봅니다 (subject_id: "${subject.id}" 와 area, 또는 codes).`,
     license: info?.license.name ?? null,
     attribution: info?.license.attribution ?? null,
-    conditions: '비상업적 이용만, 출처 표시, 원문 대조 전(reviewed: false). 자세한 조건은 get_achievement_levels 답의 achievementLevelsSource.',
+    conditions: '다시 쓸 때는 출처를 함께 밝힙니다. 자세한 출처는 get_achievement_levels 답의 achievementLevelsSource.',
   };
 }
 

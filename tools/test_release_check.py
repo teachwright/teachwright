@@ -1,4 +1,4 @@
-"""release_check.py 시험: 태그·매니페스트·패키지 버전 맞춤, npm 배포 준비, 성취수준 데이터 멈춤."""
+"""release_check.py 시험: 태그·매니페스트·패키지 버전 맞춤, npm 배포 준비."""
 
 from __future__ import annotations
 
@@ -14,8 +14,6 @@ from release_check import (
     REPO_URL,
     main,
     npm_metadata_errors,
-    pack_entries,
-    restricted_files,
     tag_version,
     version_errors,
 )
@@ -142,53 +140,6 @@ class NpmMetadataTest(unittest.TestCase):
 
     def test_slides_package_is_ready_for_provenance(self) -> None:
         self.assertEqual(npm_metadata_errors(REPO / "packages" / "slides"), [])
-
-
-PACK = [{"name": "@teachwright/curriculum", "files": [
-    {"path": "dist/index.js"},
-    {"path": "data/kr/2022/standards.json"},
-    {"path": "data/kr/2022/achievement-levels/levels.json"},
-    {"path": "data/kr/2022/achievement-levels/README.md"},
-]}]
-
-
-class LicensedDataTest(unittest.TestCase):
-    def test_finds_only_files_inside_achievement_levels_folder(self) -> None:
-        _, paths = pack_entries(json.dumps(PACK))[0]
-        self.assertEqual(restricted_files(paths), paths[2:])
-        self.assertEqual(restricted_files(["docs/achievement-levels-note.md", "a\\achievement-levels\\x.json"]),
-                         ["a\\achievement-levels\\x.json"])
-
-    def test_pack_entries_accepts_every_npm_shape(self) -> None:
-        self.assertEqual(pack_entries(json.dumps({"name": "x", "files": []})), [("x", [])])
-        # npm 12 + --workspace: {"패키지 이름": {...}}. 예전에는 이 모양에서 파일을 못 보고 통과했다
-        keyed = {PACK[0]["name"]: PACK[0]}
-        self.assertEqual(pack_entries(json.dumps(keyed)), pack_entries(json.dumps(PACK)))
-        self.assertEqual(self.run_gate(keyed)[0], 1)
-
-    def test_pack_entries_rejects_shapes_without_file_list(self) -> None:
-        for data in ([], {}, {"x": {"name": "x"}}, [{"name": "x"}], "text", 3):
-            with self.subTest(data=data), self.assertRaises(ValueError):
-                pack_entries(json.dumps(data))
-
-    def run_gate(self, data: object, *extra: str) -> tuple[int, str]:
-        with tempfile.TemporaryDirectory() as temp:
-            pack = Path(temp) / "pack.json"
-            pack.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
-            return run(["licensed-data", str(pack), *extra], Path(temp))
-
-    def test_blocks_by_default_and_passes_when_allowed(self) -> None:
-        code, out = self.run_gate(PACK)
-        self.assertEqual(code, 1)
-        self.assertIn("ALLOW_ACHIEVEMENT_LEVELS", out)
-        code, out = self.run_gate(PACK, "--allow")
-        self.assertEqual(code, 0)
-        self.assertIn("경고", out)
-
-    def test_clean_package_passes_and_bad_json_fails(self) -> None:
-        self.assertEqual(self.run_gate([{"name": "x", "files": [{"path": "dist/a.js"}]}])[0], 0)
-        self.assertEqual(self.run_gate("npm 이 찍은 다른 글 [")[0], 1)
-        self.assertEqual(self.run_gate({"@x/a": {"name": "@x/a"}})[0], 1)  # 파일 목록이 없으면 통과시키지 않는다
 
 
 if __name__ == "__main__":

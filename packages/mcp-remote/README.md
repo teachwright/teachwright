@@ -2,7 +2,7 @@
 
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
-- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 8개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검). 로컬의 성취수준 도구 `get_achievement_levels`는 이용 조건(비상업, 평가원 확인 전) 때문에 원격에 넣지 않았다. 그래서 `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 원격에서는 저절로 빠지고, 답에 "이 서버에는 성취수준 데이터가 없다"고 적힌다.
+- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 9개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준). 성취수준 데이터도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
 - `check_alignment`는 교사가 쓴 글(최대 2만 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
@@ -57,7 +57,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 검색은 `@teachwright/curriculum`의 **글자 2-gram 위치 색인**을 쓴다. Worker가 시작할 때 한 번 만들고 요청 때는 색인만 본다. 결과(순서·점수·matchedIn)는 예전 선형 탐색과 같다 (`packages/curriculum/tests/search-index.test.ts`).
 - 색인을 미리 만들어 번들에 넣지 않은 까닭: 만드는 데 40 ms 안팎이고, 시작 시간의 나머지 대부분은 7 MB 스크립트를 읽는 시간이다. 색인을 번들에 넣으면 번들이 수 MB 커져 읽는 시간이 그만큼 는다.
 - 검색 낱말(중복 뺀 것)은 **10개까지**다. 검색 시간이 낱말 수에 비례해서, 흔한 한 글자 낱말 100개짜리 질의는 8~12 ms가 걸렸다(무료 요금제 상한 위험). 넘으면 한국어 오류로 답한다.
-- 교수⋅학습 및 평가 JSON(4.4 MB, 고시 원문)을 2026-12-10에 더했다. 번들이 압축 전 8 MiB, gzip 1 MiB 늘고 시작 시간은 이 PC에서 10~50 ms 늘었다. gzip 3 MiB를 기준으로 삼아도 1.2 MiB가 남아 원격에 넣었다. 성취수준(7.7 MB, 비상업 조건)은 넣지 않는다.
+- 교수⋅학습 및 평가 JSON(4.4 MB, 고시 원문)을 2026-12-10에 더했다. 번들이 압축 전 8 MiB, gzip 1 MiB 늘고 시작 시간은 이 PC에서 10~50 ms 늘었다. gzip 3 MiB를 기준으로 삼아도 1.2 MiB가 남아 원격에 넣었다. 성취수준(7.4 MB)도 2026-12-10에 사용자 결정으로 넣었다. 번들 gzip 크기는 `npm run build -w packages/mcp-remote` 뒤 약 2.5 MiB로 무료 한도(3 MB) 안이다.
 - 압축 전 크기가 원본 JSON(약 8.8 MB)보다 큰 것은 번들러가 한글을 `\uXXXX`로 바꿔 쓰기 때문이다. 상한과 거리가 멀어 그대로 둔다.
 - `nodejs_compat`을 쓰지 않는다. 엔진을 파일 시스템 없는 진입점 `@teachwright/curriculum/core`(`curriculumFromData`)로 불러오며, 번들에 `node:` 모듈이 없다.
 
@@ -186,4 +186,4 @@ url = "https://mcp.teachwright.dev/mcp"
 - 코드: MIT
 - 성취기준 데이터: greatsong/k-curriculum-2022 (CC BY 4.0). 모든 도구 답의 `source`와 `/health`에 출처가 붙는다.
 - 교수⋅학습 및 평가 데이터(`data/kr/2022/teaching-assessment.json`): 교육부 고시 제2022-33호 별책 5~22의 원문을 옮긴 것이다. `get_course_plan_context` 답의 `teachingAssessmentSource`에 고시 번호와 별책이 붙는다.
-- 성취수준 데이터(`data/kr/2022/achievement-levels/`, 비상업 조건)는 이 Worker에 **묶지 않는다.** 이용 조건(공공누리 제2유형 추정)을 한국교육과정평가원에 확인하기 전이라, 누구나 쓰는 공개 원격 주소로는 내놓지 않는다. 그래서 원격 `tools/list`에는 로컬 서버의 `get_achievement_levels`가 없다(`tests/handler.test.ts`, `tests/remote.e2e.test.ts`가 번들과 도구 목록으로 확인). 지금 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json` 넷뿐이다.
+- 성취수준 데이터(`data/kr/2022/achievement-levels/`)도 이 Worker에 묶는다(사용자 결정). 그래서 원격 `tools/list`에도 `get_achievement_levels`가 있고(`tests/handler.test.ts`, `tests/remote.e2e.test.ts`가 도구 목록과 번들 크기로 확인), 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json`, `teaching-assessment.json`, `achievement-levels/levels.json`이다.

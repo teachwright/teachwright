@@ -155,11 +155,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertNotIn("NODE_AUTH_TOKEN", self.text)
         packages = self.text.split("NPM_PACKAGES:", 1)[1].splitlines()[0].split("#")[0]
         self.assertEqual(packages.strip(), '"packages/curriculum packages/mcp packages/slides"')
-        # 성취수준 검사가 배포 단계보다 먼저, 기본은 멈춤
-        self.assertLess(npm.index("release_check.py licensed-data"), npm.index("npm publish"))
-        self.assertIn("vars.ALLOW_ACHIEVEMENT_LEVELS", npm)
-        self.assertRegex(self.text, r"allow_achievement_levels:\n(?:\s+\w+:.*\n)*?\s+default: false")
-
+        # 성취수준 데이터도 npm 에 함께 배포한다(차단 단계 없음)
+        self.assertNotIn("ALLOW_ACHIEVEMENT_LEVELS", self.text)
+        self.assertNotIn("licensed-data", self.text)
 
 if __name__ == "__main__":
     unittest.main()
