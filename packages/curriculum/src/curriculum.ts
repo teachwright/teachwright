@@ -5,7 +5,7 @@ import { TextIndex, type CountBuffers } from './search-index.js';
 import { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
 import type {
   AchievementLevelsData, AreaAchievementLevels, Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
-  SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail,
+  SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail, TeachingAssessment,
 } from './types.js';
 
 export const DEFAULT_SEARCH_LIMIT = 10;
@@ -87,6 +87,8 @@ export class Curriculum {
   private readonly coreIdeaById = new Map<string, CoreIdea>();
   /** 선택 묶음인 성취수준 색인. 싣지 않았으면 null */
   private readonly levels: AchievementLevelIndex | null;
+  /** 선택 묶음인 교수⋅학습 및 평가를 과목 id 로 찾는 색인. 싣지 않았으면 null */
+  private readonly teachingBySubject: Map<string, TeachingAssessment[]> | null;
 
   constructor(pack: CurriculumPack) {
     this.country = pack.country;
@@ -121,6 +123,27 @@ export class Curriculum {
     this.textIndex = new TextIndex(FIELDS.flatMap((field) => this.standards.map(({ text }) => text[field])));
     for (const idea of pack.coreIdeas) this.coreIdeaById.set(idea.id, idea);
     this.levels = pack.achievementLevels ? new AchievementLevelIndex(pack.achievementLevels) : null;
+    this.teachingBySubject = pack.teachingAssessment ? new Map() : null;
+    for (const item of pack.teachingAssessment ?? []) {
+      for (const subjectId of item.subjectIds) {
+        const list = this.teachingBySubject!.get(subjectId);
+        if (list) list.push(item);
+        else this.teachingBySubject!.set(subjectId, [item]);
+      }
+    }
+  }
+
+  /** 교수⋅학습 및 평가 선택 묶음이 실려 있는지. 없으면 teachingAssessmentFor 는 늘 빈 배열을 준다. */
+  hasTeachingAssessment(): boolean {
+    return this.teachingBySubject !== null;
+  }
+
+  /**
+   * 과목에 이어진 교수⋅학습 및 평가 (고시 원문). 보통 하나이고, 없으면 빈 배열.
+   * 초·중학교 공통 교육과정처럼 원문 과목 하나가 여러 과목에 걸치면 다른 학교급의 영역도 함께 들어 있다.
+   */
+  teachingAssessmentFor(subjectId: string): TeachingAssessment[] {
+    return [...(this.teachingBySubject?.get(subjectId) ?? [])];
   }
 
   /** 성취수준 선택 묶음이 실려 있는지. 없으면 아래 성취수준 메서드는 모두 빈 값을 준다. */

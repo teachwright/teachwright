@@ -10,7 +10,7 @@ import { availableTools, callTool, createServer } from '../src/server.js';
 /** 원격 서버(packages/mcp-remote)가 이 진입점의 createServer 를 그대로 쓴다. 전송 방식에 묶이지 않아야 한다. */
 describe('createServer 공유 (전송 방식과 무관)', () => {
   it('server.ts·tools.ts·validate.ts 와 도구 파일들은 stdio·Node 전용 모듈과 파일을 읽는 curriculum 진입점을 불러오지 않는다', () => {
-    for (const file of ['server.ts', 'tools.ts', 'validate.ts', 'achievement-tool.ts', 'alignment-tool.ts', 'unit-context-tool.ts']) {
+    for (const file of ['server.ts', 'tools.ts', 'validate.ts', 'achievement-tool.ts', 'alignment-tool.ts', 'unit-context-tool.ts', 'course-plan-tool.ts']) {
       const source = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
       const specifiers = [...source.matchAll(/\bfrom\s+'([^']+)'/g)].map((match) => match[1]);
       expect(specifiers.filter((name) => /stdio|^node:/.test(name ?? '') || name === '@teachwright/curriculum')).toEqual([]);

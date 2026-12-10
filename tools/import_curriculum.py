@@ -2,10 +2,14 @@
 
 입력: data/kr/2022/standards.json, core-ideas.json (Teachwright 형식, 만든 곳: packages/curriculum/scripts/build-kr-data.mjs)
       data/kr/2022/markdown/core-ideas-headers.json (핵심 아이디어 파일마다 맨 위에 붙는 설명 줄)
-출력: shared/curriculum/2022/{elementary,middle,high}/<e|m|h><번호 3자리>.md, 2022/INDEX.md, core-ideas/<교과>.md
+      data/kr/2022/teaching-assessment.json (교수⋅학습 및 평가, 처음 만든 곳: tools/convert_teaching_assessment.py)
+      data/kr/2022/markdown/teaching-assessment-headers.json (교수⋅학습 및 평가 파일마다 맨 위에 붙는 설명 줄)
+출력: shared/curriculum/2022/{elementary,middle,high}/<e|m|h><번호 3자리>.md, 2022/INDEX.md, core-ideas/<교과>.md,
+      teaching-assessment/<교과>.md
       (파일 이름은 ASCII만 쓴다. claude.ai 스킬 업로드가 한글·괄호·+ 가 든 경로를 거부한다.
        교과군·과목 이름은 INDEX.md 표에 있다.)
-content-elements/, teaching-assessment/ 는 JSON에 없으므로 만들지도 지우지도 않는다.
+content-elements/ 는 JSON에 없으므로 만들지도 지우지도 않는다.
+teaching-assessment.json 이 없는 데이터 폴더에서는 teaching-assessment/ 도 만들지도 지우지도 않는다.
 
 사용법:
     python tools/import_curriculum.py            # md 를 다시 쓴다
@@ -26,6 +30,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ROOT = REPO_ROOT / "shared" / "curriculum"
 DEFAULT_DATA = REPO_ROOT / "data" / "kr" / "2022"
 HEADERS_FILE = Path("markdown") / "core-ideas-headers.json"
+TEACHING_FILE = "teaching-assessment.json"
+TEACHING_HEADERS_FILE = Path("markdown") / "teaching-assessment-headers.json"
+CONSIDERATIONS_HEADING = "### 영역별 성취기준 적용 시 고려 사항"
+TEACHING_HEADING = "### 교수⋅학습 및 평가"
+TEACHING_GROUPS = ("teachingLearning", "assessment")  # 가. 교수⋅학습, 나. 평가 (md 에 나오는 순서)
 SOURCE = ("데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0, https://github.com/greatsong/k-curriculum-2022) / "
           "원문: 교육부 고시 제2022-33호 및 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터)")
 LEVEL_NAMES = {"elementary": "초등학교", "middle": "중학교", "high": "고등학교"}
@@ -194,20 +203,107 @@ def render_core_ideas(items: list[dict], headers: dict[str, list[str]]) -> dict[
     return {f"core-ideas/{slug}.md": render_core_idea_file(slug, rows, headers[slug]) for slug, rows in by_file.items()}
 
 
+def _text_lines(value: object, where: str) -> list[str]:
+    """한 줄짜리 글자열 목록인지 본다. 빈 줄이나 줄바꿈이 든 값은 md 를 원문과 다르게 만든다."""
+    if not isinstance(value, list) or not all(isinstance(line, str) and line and "\n" not in line and "\r" not in line
+                                              for line in value):
+        raise ValueError(f"{where}: 비어 있지 않은 한 줄짜리 글자열 목록이어야 함")
+    return value
+
+
+def _teaching_slug(item: dict) -> str:
+    file = (item.get("source") or {}).get("file")
+    match = re.fullmatch(r"teaching-assessment/([a-z-]+)\.md", file) if isinstance(file, str) else None
+    if not match or not isinstance(item.get("subjectTitle"), str) or not item["subjectTitle"]:
+        raise ValueError(f"{item.get('id', 'id 없음')}: source.file, subjectTitle 을 읽을 수 없음")
+    return match.group(1)
+
+
+def _consideration_lines(area: object, where: str) -> list[str]:
+    """영역 하나: '#### (n) 영역 이름 [첫 코드]~[끝 코드]' 제목과 문단들."""
+    if not isinstance(area, dict) or not all(isinstance(area.get(key), str) and area[key]
+                                             for key in ("area", "firstCode", "lastCode")):
+        raise ValueError(f"{where}: 고려 사항에 area, firstCode, lastCode 가 있어야 함")
+    number = area.get("number")
+    if number is not None and (not isinstance(number, int) or isinstance(number, bool)):
+        raise ValueError(f"{where}: 고려 사항의 number 는 정수 또는 null 이어야 함")
+    prefix = "" if number is None else f"({number}) "
+    return [f"#### {prefix}{area['area']} {area['firstCode']}~{area['lastCode']}", "",
+            *_text_lines(area.get("paragraphs"), where), ""]
+
+
+def _group_lines(group: object, where: str) -> list[str]:
+    """'가. 교수⋅학습' 같은 묶음: 제목, 소제목 앞의 문단, 소제목((1) 방향, (2) 방법)과 그 문단들."""
+    if group is None:
+        return []
+    if not isinstance(group, dict) or not isinstance(group.get("sections"), list):
+        raise ValueError(f"{where}: 묶음에 heading, paragraphs, sections 가 있어야 함")
+    lines = _text_lines([group.get("heading"), *_text_lines(group.get("paragraphs"), where)], where)
+    for section in group["sections"]:
+        if not isinstance(section, dict):
+            raise ValueError(f"{where}: sections 는 객체 목록이어야 함")
+        lines += _text_lines([section.get("heading"), *_text_lines(section.get("paragraphs"), where)], where)
+    return lines
+
+
+def render_teaching_subject(item: dict) -> list[str]:
+    """과목 하나의 줄들. 원문 줄을 그대로 쓰고, 빈 줄은 제목 앞뒤에만 둔다."""
+    where = str(item.get("id", "id 없음"))
+    lines = [f"## {item['subjectTitle']}", ""]
+    considerations = item.get("considerations")
+    if not isinstance(considerations, list):
+        raise ValueError(f"{where}: considerations 는 목록이어야 함")
+    if considerations:
+        lines += [CONSIDERATIONS_HEADING, ""]
+        for area in considerations:
+            lines += _consideration_lines(area, where)
+    lines += [TEACHING_HEADING, ""]
+    for key in TEACHING_GROUPS:
+        lines += _group_lines(item.get(key), where)
+    return [*lines, *_text_lines(item.get("trailing"), where), ""]
+
+
+def render_teaching_assessment(items: list[dict], headers: dict[str, list[str]]) -> dict[str, str]:
+    """교수⋅학습 및 평가 → {'teaching-assessment/<교과>.md': 내용}. 파일 순서와 과목 순서는 JSON 순서를 따른다."""
+    by_file: dict[str, list[dict]] = defaultdict(list)
+    for item in items:
+        by_file[_teaching_slug(item)].append(item)
+    missing = sorted(set(by_file) ^ set(headers))
+    if missing:
+        raise ValueError(f"교수⋅학습 및 평가 머리말과 데이터의 교과 파일이 맞지 않음: {', '.join(missing)}")
+    outputs = {}
+    for slug, rows in by_file.items():
+        lines = [*headers[slug], ""]
+        for row in rows:
+            lines += render_teaching_subject(row)
+        outputs[f"teaching-assessment/{slug}.md"] = "\n".join(lines)
+    return outputs
+
+
+def _load_headers(path: Path, name: Path) -> dict[str, list[str]]:
+    headers = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(headers, dict) or not all(isinstance(v, list) for v in headers.values()):
+        raise ValueError(f"{name.as_posix()}: 교과 파일 이름 → 줄 목록 꼴이어야 함")
+    return headers
+
+
 def build_outputs(data_dir: Path = DEFAULT_DATA) -> dict[str, str]:
     """JSON 원천에서 만들 md 전체 (shared/curriculum 기준 상대 경로 → 내용)."""
-    headers = json.loads((data_dir / HEADERS_FILE).read_text(encoding="utf-8"))
-    if not isinstance(headers, dict) or not all(isinstance(v, list) for v in headers.values()):
-        raise ValueError(f"{HEADERS_FILE.as_posix()}: 교과 파일 이름 → 줄 목록 꼴이어야 함")
+    headers = _load_headers(data_dir / HEADERS_FILE, HEADERS_FILE)
     outputs = render_standards(load_items(data_dir / "standards.json", "standards"))
     outputs.update(render_core_ideas(load_items(data_dir / "core-ideas.json", "coreIdeas"), headers))
+    if (data_dir / TEACHING_FILE).is_file():  # 선택 묶음: 없으면 teaching-assessment/ 를 건드리지 않는다
+        teaching_headers = _load_headers(data_dir / TEACHING_HEADERS_FILE, TEACHING_HEADERS_FILE)
+        outputs.update(render_teaching_assessment(load_items(data_dir / TEACHING_FILE, "teachingAssessment"), teaching_headers))
     return outputs
 
 
 def _stale_files(outputs: dict[str, str], root: Path) -> list[Path]:
-    """지난번에 만든 성취기준 파일 중 이번에는 없는 것 (예: m012.md). 손으로 둔 다른 파일은 건드리지 않는다."""
+    """지난번에 만든 파일 중 이번에는 없는 것 (예: m012.md). 손으로 둔 다른 파일은 건드리지 않는다."""
     found = [path for level in LEVEL_NAMES for path in (root / "2022" / level).glob("*.md") if GENERATED.fullmatch(path.name)]
     found += list((root / "core-ideas").glob("*.md"))
+    if any(path.startswith("teaching-assessment/") for path in outputs):
+        found += list((root / "teaching-assessment").glob("*.md"))
     return [path for path in found if path.relative_to(root).as_posix() not in outputs]
 
 

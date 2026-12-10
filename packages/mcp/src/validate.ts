@@ -2,6 +2,7 @@
 /** 배열 입력의 항목 형식. 지금은 글자 배열만 쓴다. */
 export interface ItemSpec {
   type: 'string';
+  enum?: readonly string[];
   minLength?: number;
   maxLength?: number;
 }

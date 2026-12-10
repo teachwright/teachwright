@@ -67,6 +67,22 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     expect(remote.standards[0].verbs).toEqual(local.standards[0].verbs);
   });
 
+  it('get_course_plan_context 는 원격에서도 고시 원문(고려 사항, 교수⋅학습·평가)을 주고, 성취수준만 없다고 알린다', () => {
+    expect(curriculum.hasTeachingAssessment()).toBe(true);
+    const args = { subject: '한국사1' };
+    const remote = call('get_course_plan_context', args);
+    expect(remote.considerations.areas).toHaveLength(3);
+    expect(remote.teaching.sections.map((section: { kind: string }) => section.kind)).toEqual(['direction', 'method']);
+    expect(remote.assessment.available).toBe(true);
+    expect(remote.achievementLevels.available).toBe(false);
+    expect(JSON.stringify(remote)).not.toContain('한국교육과정평가원');
+    const local = JSON.parse((callTool(loadCurriculum(), 'get_course_plan_context', args).content[0] as { text: string }).text);
+    expect(local.achievementLevels.available).toBe(true);
+    for (const part of ['standards', 'coreIdeas', 'considerations', 'teaching', 'assessment', 'teachingAssessmentSource']) {
+      expect(remote[part], part).toEqual(local[part]);
+    }
+  });
+
   it('get_unit_context 는 원격에서 성취수준이 없다고 알린다', () => {
     const unit = call('get_unit_context', { subject: '한국사1', area: '근대 이전 한국사의 이해' });
     expect(unit.areas[0].standards).toHaveLength(4);
@@ -191,9 +207,9 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
-  it('도구 7개를 내놓는다 (get_achievement_levels 없음)', async () => {
+  it('도구 8개를 내놓는다 (get_achievement_levels 없음)', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'check_alignment']);
+    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment']);
     expect(tools.map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });

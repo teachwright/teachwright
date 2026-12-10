@@ -1,6 +1,6 @@
 # 한국 교육과정 데이터 (data/kr)
 
-Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직업계 고등학교 전문 교과 제외)의 성취기준, 성취기준 해설, 핵심 아이디어를 JSON으로 담는다.
+Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직업계 고등학교 전문 교과 제외)의 성취기준, 성취기준 해설, 핵심 아이디어, 교수⋅학습 및 평가(성취기준 적용 시 고려 사항 포함)를 JSON으로 담는다.
 
 | 파일 | 내용 | 개수 |
 |---|---|---|
@@ -8,6 +8,7 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 | `2022/subjects.json` | 과목과 과목별 영역 목록 | 과목 264, 영역 916 |
 | `2022/standards.json` | 성취기준 (문장, 해설, 학교급, 학년군, 과목, 구분, 영역, 출처) | 4,451행 (서로 다른 코드 4,440) |
 | `2022/core-ideas.json` | 핵심 아이디어 문장 | 1,133 |
+| `2022/teaching-assessment.json` | 과목별 영역 '성취기준 적용 시 고려 사항'과 '교수⋅학습 및 평가' 절 (고시 원문, 선택 묶음, 약 4.4 MB) | 원문 과목 249, 고려 사항 955곳 |
 | `schema.json` | 위 파일들의 JSON Schema (2020-12) | |
 
 ## 출처와 라이선스
@@ -16,6 +17,7 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 - **성취기준·해설 데이터**: [greatsong/k-curriculum-2022](https://github.com/greatsong/k-curriculum-2022) v3.0.1의 `data/standards.json`. **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>). 이 폴더의 데이터를 다시 쓸 때는 이 출처 표기를 유지한다.
   - 바꾼 점: 직업계 전문 교과(1,993행)를 뺐다. 필드 이름을 바꿨다. 한 낱말 안에 잘못 들어간 띄어쓰기 37곳을 고쳤다(목록: `packages/curriculum/scripts/spacing-fixes.json`). `keywords`와 `application_notes`는 옮기지 않았다. 핵심 아이디어 연결(`coreIdeaIds`)을 더했다.
 - **핵심 아이디어**: 교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮긴 문장이다(처음에는 claude-teacher 키트의 `shared/curriculum/core-ideas/`를 거쳐 왔다). 이제는 `2022/core-ideas.json`이 원천이다.
+- **교수⋅학습 및 평가**: 교육부 고시 제2022-33호 별책 5~22의 교육부 배포 한글 파일에서 과목마다 영역별 '성취기준 적용 시 고려 사항'과 '3. 교수⋅학습 및 평가' 절을 고치지 않고 옮긴 것이다(처음에는 `shared/curriculum/teaching-assessment/*.md`가 원본이었고, 2026-12-10에 `tools/convert_teaching_assessment.py`로 JSON으로 옮겼다). 이제는 `2022/teaching-assessment.json`이 원천이다. 고시 원문이라 greatsong 데이터(CC BY 4.0)와는 별개이며, 항목마다 `source.book`(별책)을 적었다.
 - 이 저장소의 코드는 MIT, 이 폴더의 데이터는 위 출처 조건을 따른다.
 
 ### 알아 둘 점
@@ -23,7 +25,8 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 - 성취기준 문장은 데이터 제작처의 자동 대조만 거쳤다. 사람이 전수 확인한 것이 아니므로 모든 항목이 `reviewed: false`다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.
 - 초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 새 문장이 정해졌지만 2028. 3. 1.부터 적용된다. 이 데이터는 지금 적용되는 문장이다.
 - 핵심 아이디어가 이후 고시로 바뀌었는지는 대조하지 못했다.
-- 2015 개정 교육과정, 성취수준, 내용 요소, 교수·학습 및 평가(성취기준 적용 시 고려 사항)는 아직 없다.
+- 교수⋅학습 및 평가는 이후 고시로 바뀐 문장이 있는지 대조하지 못했고 사람이 원문과 전수 대조하지 않았다(`reviewed: false`). 표는 `[표 n]` 줄과 칸을 ` | `로 나눈 줄로 옮겼고 그림은 옮기지 못했다.
+- 2015 개정 교육과정, 내용 요소는 아직 없다. 성취수준은 `2022/achievement-levels/`에 따로 있다(이용 조건이 다름).
 
 ## 형식 (schemaVersion 1)
 
@@ -61,12 +64,32 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 
 `id`(`ci:<교과 파일>:<순번>`), `type`, `statement`(고시 원문), `subjectTitle`(원문 문서의 과목 제목, 예: `수학 (공통 교육과정)`), `domain`(내용 영역, 과목 전체면 `null`), `subjectIds[]`, `curriculumVersion`, `source`(`book`, `page`, `file`), `origin`, `reviewed`.
 
+### 교수⋅학습 및 평가 (`teaching-assessment.json`)
+
+선택 묶음이다. 없어도 엔진과 다른 도구는 그대로 돈다(`framework.json`의 `files`에 넣지 않았고, 엔진은 파일이 있으면 읽는다). 머리에 `notice`(고시 번호)와 `derivedLinks`가 있고, 항목 하나가 **원문 과목 하나**다.
+
+| 필드 | 뜻 | 예 |
+|---|---|---|
+| `id` | `ta:<교과 파일>:<순번>` | `ta:social:003` |
+| `subjectTitle` | 원문 문서의 과목 제목 | `한국사1, 한국사2`, `과학 (초·중학교 공통 교육과정)` |
+| `subjectIds` | 이어진 `subjects.json`의 id (아래 '기계적으로 이은 연결') | `["high:사회:한국사1", "high:사회:한국사2"]` |
+| `subjectLink` | 과목을 이은 근거 | `name+codes`, `codes`, `name`, `none` |
+| `considerations[]` | 영역별 '성취기준 적용 시 고려 사항': `number`(원문의 (n), 없으면 `null`), `area`(원문의 영역 이름), `firstCode`, `lastCode`(영역 제목에 적힌 첫·끝 코드, 원문 그대로), `paragraphs[]` | |
+| `teachingLearning` | '가. 교수⋅학습': `heading`, `paragraphs[]`(첫 소제목 앞의 줄), `sections[]`(`kind`: `direction`·`method`·`other`, `heading`: 원문 소제목 줄, `paragraphs[]`) | `(1) 교수⋅학습의 방향` |
+| `assessment` | '나. 평가'. 꼴은 `teachingLearning`과 같다 | `(2) 평가 방법` |
+| `trailing[]` | 평가 뒤에 딸려 온 원문의 다른 절 줄들 (생활 외국어 7과목의 내용 체계·성취기준). 교수⋅학습 및 평가 내용이 아니며, md를 바이트까지 같게 만들려고 둔다 | |
+| `source`, `origin`, `reviewed` | `{ "book": "별책7", "document": null, "file": "teaching-assessment/social.md" }`, `official`, `false` | |
+
+- `paragraphs`의 항목 하나가 원문(md)의 한 줄이다. 빈 줄과 줄바꿈은 없다. 표는 `[표 n]` 줄과 칸을 ` | `로 나눈 줄 그대로 들어 있다. 문장, 가운뎃점 글자(⋅･·․⸱), 소제목 표기("교수⋅학습의 방법"/"교수⋅학습 방법")를 고치지 않았다.
+- 소제목 줄에 본문이 이어진 과목(교양 교과 일부)은 그 줄 전체가 `heading`이다. `kind`는 소제목 글에서 읽은 것이다.
+
 ### 원문과 풀이를 가르는 법
 
 - 문장 자체(`statement`, `explanation`)는 모두 `origin: "official"`이다.
 - **기계적으로 이은 연결**은 고시에 적힌 것이 아니므로 `framework.json`의 `derivedLinks`에 `origin: "interpretation"`, `reviewed: false`로 밝혀 둔다.
   - `coreIdea.subjectIds`: 핵심 아이디어 문서의 과목 제목과 과목 이름을 맞춘 것. 1,133개 중 1,123개가 이어졌고, 과목 255개에 핵심 아이디어가 있다. `생물의 유전`(데이터의 과목 이름은 `유전`)과 `생활 외국어 (중학교)`(여덟 과목이 함께 쓰는 체계)는 짐작으로 잇지 않고 비워 두었다.
   - `standard.coreIdeaIds`: 같은 과목에서 성취기준의 영역 이름과 핵심 아이디어의 영역 이름이 같을 때만 이은 것. 4,451개 중 2,138개. 나머지는 과목 단위로만 이어진다(과학처럼 성취기준 묶음이 내용 영역보다 작은 교과가 있다).
+  - `teachingAssessment.subjectIds`: (`teaching-assessment.json` 머리의 `derivedLinks`) 원문 과목 제목과 과목 이름을 맞추고, 영역 제목의 첫·끝 성취기준 코드가 그 과목 것인지로 좁힌 것. 원문 과목 249개 중 245개는 이름과 코드가 모두 맞았고(`name+codes`), 1개는 영역이 없어 이름만(`name`: 세계 문화와 영어), 3개는 코드로 이었다(`codes`: 원문 제목 `영어 I`과 데이터의 `영어Ⅰ`, `생물의 유전`과 `유전`, `실과 (초등학교)` 아래에 함께 실린 중학교 기술·가정 영역). 과목 264개가 모두 원문 과목 하나에 이어진다. 원문 과목 하나가 여러 과목에 걸치면(초·중학교 공통 교육과정, 한국사1·한국사2) 영역의 코드로 그 과목 영역을 가린다.
 - 앞으로 사람이나 AI가 쓴 풀이(성취수준 초안, 수업 연결 등)를 더할 때는 항목마다 `origin: "interpretation"`을 달고, 사람이 확인한 것만 `reviewed: true`로 바꾼다.
 
 ### 코드가 겹치는 과목
@@ -93,8 +116,9 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 
 ## 원천과 생성물
 
-- **이 폴더의 JSON이 교육과정 데이터의 유일한 원천이다.** 교육과정 MCP(`teachwright-mcp`)는 이 JSON을 읽고(`packages/curriculum`의 `copy-data`가 패키지 안으로 복사한다), 스킬이 읽는 `shared/curriculum/2022/**/*.md`, `2022/INDEX.md`, `core-ideas/*.md`는 `tools/import_curriculum.py`가 이 JSON에서 만든 생성물이다.
-- `2022/markdown/core-ideas-headers.json`은 핵심 아이디어 md 파일마다 맨 위에 붙는 설명 줄이다(데이터 항목이 아니라 패키지에는 싣지 않는다).
+- **이 폴더의 JSON이 교육과정 데이터의 유일한 원천이다.** 교육과정 MCP(`teachwright-mcp`)는 이 JSON을 읽고(`packages/curriculum`의 `copy-data`가 패키지 안으로 복사한다), 스킬이 읽는 `shared/curriculum/2022/**/*.md`, `2022/INDEX.md`, `core-ideas/*.md`, `teaching-assessment/*.md`는 `tools/import_curriculum.py`가 이 JSON에서 만든 생성물이다.
+- `2022/markdown/core-ideas-headers.json`, `2022/markdown/teaching-assessment-headers.json`은 핵심 아이디어, 교수⋅학습 및 평가 md 파일마다 맨 위에 붙는 설명 줄이다(데이터 항목이 아니라 패키지에는 싣지 않는다).
+- `tools/convert_teaching_assessment.py`는 교수⋅학습 및 평가 md를 JSON으로 옮긴 변환기다. md → JSON → md가 바이트까지(줄바꿈 LF 기준) 같을 때만 쓰고, `--check`로 저장된 JSON과 같은지 볼 수 있다. 원문에서 md를 새로 뽑았을 때만 다시 돌린다.
 - 고치는 법: JSON을 고친 뒤 `python tools/import_curriculum.py`로 md를 다시 만든다. `tools/test_import_curriculum.py`가 JSON에서 만든 md와 저장소의 md를 바이트까지 대조하므로, 한쪽만 고치면 시험이 실패한다.
 - 원 데이터(greatsong/k-curriculum-2022)의 새 판을 받아 성취기준을 다시 만들 때는 아래 "다시 만드는 법"을 쓴 뒤 md도 다시 만든다.
 

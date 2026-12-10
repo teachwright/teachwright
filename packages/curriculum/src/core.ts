@@ -8,6 +8,7 @@ import { packFromData, type DescribeLocation, type PackData } from './pack-data.
 
 export { Curriculum, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS } from './curriculum.js';
 export { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
+export { TEACHING_ASSESSMENT_FILE } from './teaching-assessment.js';
 export { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment } from './alignment.js';
 export type { AlignmentInput, AlignmentKind, AlignmentResult, AlignmentSignal, KeywordOverlap, StandardAlignment } from './alignment.js';
 export { extractKeywords } from './alignment-keywords.js';

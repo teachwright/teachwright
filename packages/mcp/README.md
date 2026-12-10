@@ -9,7 +9,7 @@
 
 ## 도구 (v0.1)
 
-조회 도구 다섯 개, 단원 맥락(`get_unit_context`)과 정렬 점검(`check_alignment`) 도구, 그리고 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`가 있다 (모두 여덟 개).
+조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`) 도구, 그리고 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`가 있다 (모두 아홉 개).
 
 | 도구 | 하는 일 | 입력 |
 |---|---|---|
@@ -19,6 +19,7 @@
 | `get_subject` | 과목 하나의 성취기준을 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `area`, `include_explanation` |
 | `get_core_ideas` | 과목의 핵심 아이디어를 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `domain` |
 | `get_unit_context` | 단원 설계 맥락을 한 번에: 과목, 영역, 성취기준(원문·해설), 이어진 핵심 아이디어, 성취수준 개요(있는지와 개수) | `subject` 또는 `subject_id` 또는 `codes`(최대 10개) 중 하나, `school_level`, `area`(없으면 영역 목록만), `include_explanation`(기본 켬) |
+| `get_course_plan_context` | 교과진도평가계획에 쓸 과목 전체 맥락을 한 번에: 영역별 성취기준, 핵심 아이디어, 영역별 '성취기준 적용 시 고려 사항', 교수⋅학습의 방향·방법, 평가의 방향·방법(고시 원문 그대로), 성취수준 개요 | `subject` 또는 `subject_id` 중 하나, `school_level`, `sections`(`standards`·`considerations`·`teaching`·`assessment`·`levels` 중 골라서, 없으면 전부), `include_explanation`(기본 끔) |
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
 | `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
 
@@ -66,6 +67,31 @@
 
 ```json
 { "name": "get_unit_context", "arguments": { "subject": "한국사1", "area": "근대 이전 한국사의 이해" } }
+```
+
+### 교과진도평가계획 맥락 (`get_course_plan_context`)
+
+학기·학년 단위 계획(교과진도평가계획)에 필요한 과목 전체 맥락을 준다. `get_unit_context`가 영역 하나를 깊게 준다면, 이 도구는 과목 전체와 고시문의 '교수⋅학습 및 평가'를 준다.
+
+| 답의 열쇠 | 내용 | `sections` 값 |
+|---|---|---|
+| `subject` | 과목 정보 (id, 학교급, 학년군, 구분, 성취기준 수) | 늘 |
+| `standards`, `coreIdeas` | 영역별 성취기준(코드·고시 원문, `include_explanation`을 켜면 해설), 과목의 핵심 아이디어 | `standards` |
+| `considerations` | 영역별 '성취기준 적용 시 고려 사항': `number`, `area`, `firstCode`, `lastCode`, `paragraphs`(원문 줄) | `considerations` |
+| `teaching` | '가. 교수⋅학습': `heading`, `sections[]`(`kind`: `direction` 방향 / `method` 방법, `heading`: 원문 소제목, `paragraphs`) | `teaching` |
+| `assessment` | '나. 평가'. 꼴은 `teaching`과 같다 | `assessment` |
+| `achievementLevels` | 성취수준 개요 (있는지와 개수, 보는 법). 진술문은 `get_achievement_levels`로 본다 | `levels` |
+| `teachingAssessmentSource` | 고려 사항·교수⋅학습·평가의 출처: 고시 번호, 별책, 원문 과목 제목, 과목을 이은 근거(`subjectLink`) | 위 셋 중 하나라도 받을 때 |
+| `source` | 고시 번호, 데이터 출처 | 늘 |
+
+- 고려 사항과 교수⋅학습·평가는 교육부 고시 제2022-33호 별책 5~22의 원문 줄을 **고치지 않고** 싣는다(`data/kr/2022/teaching-assessment.json`, `origin: official`, `reviewed: false`). 표는 `[표 n]` 줄과 칸을 ` | `로 나눈 줄이고 그림은 없다.
+- 원문 과목 하나가 여러 과목에 걸치면(초·중학교 공통 교육과정, 한국사1·한국사2) 영역 제목의 성취기준 코드로 **그 과목 영역만** 싣고 `notice`에 몇 곳 가운데 몇 곳인지 적는다. 교수⋅학습·평가의 방향과 방법은 원문 과목 전체에 공통이다. 과목과의 연결은 제목과 코드로 이은 것이다(해석).
+- 이름이 여러 과목과 맞으면 다른 도구처럼 후보를 준다. 고려 사항이 없는 과목(세계 문화와 영어)이나 교수⋅학습 및 평가 데이터가 없는 엔진에서는 그 부분에 `available: false`와 "지어내지 말라"는 안내를 준다. 이 도구는 데이터가 없어도 `tools/list`에 나온다(성취기준과 성취수준 개요는 준다).
+- 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 부분별 글자 수(`sectionChars`)를 주고 `sections`로 나눠 부르라고 안내한다. 264과목 가운데 전부를 한 번에 못 받는 과목은 7개(초등 국어·수학·과학, 중학교 국어·사회·과학, 공통국어1·2)이고, 어느 과목이든 부분 하나씩은 해설을 켜도 상한 안에 든다(시험이 확인한다).
+
+```json
+{ "name": "get_course_plan_context", "arguments": { "subject": "한국사1" } }
+{ "name": "get_course_plan_context", "arguments": { "subject": "과학", "school_level": "중학교", "sections": ["considerations", "teaching", "assessment"] } }
 ```
 
 ### 정렬 점검 (`check_alignment`)

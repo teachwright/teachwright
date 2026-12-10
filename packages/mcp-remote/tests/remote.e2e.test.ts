@@ -59,6 +59,8 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['get_subject', { subject: '통합사회', school_level: '고등학교' }],
   ['get_subject', { subject_id: 'middle:과학:과학', include_explanation: true }],
   ['get_core_ideas', { subject: '수학', school_level: '중학교' }],
+  ['get_course_plan_context', { subject: '과학', school_level: '중학교', sections: ['considerations', 'teaching', 'assessment'] }],
+  ['get_course_plan_context', { subject_id: 'middle:사회:사회', sections: ['standards'], include_explanation: true }],
   ['search_curriculum', { query: '분수', limit: 999 }],
   ['search_curriculum', { query: '가 나 다 라 마 바 사 아 자 차 카' }],
   ['search_curriculum', { query: '다', limit: 50, offset: 4400 }],
@@ -101,7 +103,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
 
   it('tools/list: 원격에는 get_achievement_levels 가 없고, 나머지 도구는 로컬과 같다', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(7);
+    expect(remoteTools.tools).toHaveLength(8);
     expect(remoteTools.tools.map((tool) => tool.name)).not.toContain('get_achievement_levels');
     expect(localTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
     expect(remoteTools.tools).toEqual(localTools.tools.filter((tool) => !LOCAL_ONLY_TOOLS.includes(tool.name)));

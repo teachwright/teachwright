@@ -103,7 +103,7 @@ function areaCoreIdeas(curriculum: Curriculum, standards: readonly Standard[]): 
 }
 
 /** 성취수준 개요: 진술문은 싣지 않고, 있는지와 개수, 보는 방법만 알린다. */
-function levelsOverview(curriculum: Curriculum, subject: Subject, standards: readonly Standard[]): Record<string, unknown> {
+export function levelsOverview(curriculum: Curriculum, subject: Subject, standards: readonly Standard[]): Record<string, unknown> {
   if (!curriculum.hasAchievementLevels()) {
     return { available: false, notice: `이 서버에는 성취수준 데이터가 실려 있지 않습니다 (로컬 서버 teachwright-mcp 에만 있음). ${DO_NOT_INVENT}` };
   }

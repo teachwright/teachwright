@@ -39,6 +39,7 @@ describe('한국 2022 데이터 (data/kr/2022)', () => {
     const files: Array<[string, string]> = [
       ['framework.json', 'framework'], ['subjects.json', 'subjectsFile'],
       ['standards.json', 'standardsFile'], ['core-ideas.json', 'coreIdeasFile'],
+      ['teaching-assessment.json', 'teachingAssessmentFile'],
     ];
     for (const [file, definition] of files) {
       const validate = ajv.getSchema(`schema#/$defs/${definition}`);
@@ -76,6 +77,41 @@ describe('한국 2022 데이터 (data/kr/2022)', () => {
     const text = pack.standards.map((item) => `${item.statement}\n${item.explanation ?? ''}`).join('\n');
     expect(text).not.toContain('특징으 로는');
     expect(text).not.toContain('파 형을');
+  });
+});
+
+describe('교수⋅학습 및 평가 선택 묶음 (data/kr/2022/teaching-assessment.json)', () => {
+  const pack = loadPack({ country: 'kr', version: '2022', dataDir: repoData });
+  const items = pack.teachingAssessment ?? [];
+
+  it('원문 과목 249개, 고려 사항 955곳이고 모두 고시 원문(official, 대조 전)이다', () => {
+    expect(items).toHaveLength(249);
+    expect(items.reduce((sum, item) => sum + item.considerations.length, 0)).toBe(955);
+    expect(new Set(items.map((item) => item.id)).size).toBe(249);
+    for (const item of items) {
+      expect(item.origin).toBe('official');
+      expect(item.reviewed).toBe(false);
+      expect(item.source.book).toMatch(/^별책\d+$/);
+      expect(item.source.file).toMatch(/^teaching-assessment\/[a-z-]+\.md$/);
+    }
+    expect(new Set(items.map((item) => item.source.book)).size).toBe(18);
+  });
+
+  it('과목 264개가 모두 원문 과목 하나에 이어지고, 이은 근거가 적혀 있다', () => {
+    const linked = new Map<string, number>();
+    for (const item of items) for (const id of item.subjectIds) linked.set(id, (linked.get(id) ?? 0) + 1);
+    expect(pack.subjects.filter((subject) => linked.get(subject.id) !== 1).map((subject) => subject.id)).toEqual([]);
+    const counts = (basis: string): number => items.filter((item) => item.subjectLink === basis).length;
+    expect([counts('name+codes'), counts('codes'), counts('name'), counts('none')]).toEqual([245, 3, 1, 0]);
+    expect(items.filter((item) => item.subjectLink === 'codes').map((item) => item.subjectTitle)).toEqual(['영어 I', '실과 (초등학교)', '생물의 유전']);
+  });
+
+  it('소제목은 방향·방법으로 읽히고, 패키지 사본이 원본과 같다', () => {
+    const kinds = (key: 'teachingLearning' | 'assessment'): string[] => items.map((item) => item[key].sections.map((section) => section.kind).join('+'));
+    expect(new Set(kinds('assessment'))).toEqual(new Set(['direction+method']));
+    expect(kinds('teachingLearning').filter((kind) => kind !== 'direction+method')).toEqual(['method']);  // 러시아 문화: 원문에 (1) 소제목이 없다
+    const packaged = fileURLToPath(new URL('../data/kr/2022/teaching-assessment.json', import.meta.url));
+    expect(readFileSync(packaged).equals(readFileSync(join(repoData, 'kr', '2022', 'teaching-assessment.json')))).toBe(true);
   });
 });
 

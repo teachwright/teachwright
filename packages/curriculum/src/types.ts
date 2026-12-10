@@ -234,6 +234,57 @@ export interface AchievementLevelsData {
   areaLevels: AreaAchievementLevels[];
 }
 
+/** 교수⋅학습 및 평가의 영역 하나: 그 영역 '성취기준 적용 시 고려 사항'. */
+export interface AreaConsiderations {
+  /** 원문의 영역 번호 "(n)". 번호 없이 적힌 영역이면 null */
+  number: number | null;
+  /** 원문의 영역 이름 (성취기준의 area 와 다를 수 있다) */
+  area: string;
+  /** 영역 제목에 적힌 첫 성취기준 코드 (대괄호 포함) */
+  firstCode: string;
+  lastCode: string;
+  /** 고시 원문 줄들. 표는 "[표 n]" 줄과 칸을 " | " 로 나눈 줄로 들어 있다 */
+  paragraphs: string[];
+}
+
+/** "(1) 교수⋅학습의 방향" 같은 소제목 하나. kind 는 소제목 글에서 읽은 것이다. */
+export interface TeachingSection {
+  kind: 'direction' | 'method' | 'other';
+  /** 소제목 줄 (원문 그대로. 몇몇 과목은 같은 줄에 본문이 이어진다) */
+  heading: string;
+  paragraphs: string[];
+}
+
+/** "가. 교수⋅학습", "나. 평가" 묶음. */
+export interface TeachingGroup {
+  heading: string;
+  /** 첫 소제목 앞에 온 줄 */
+  paragraphs: string[];
+  sections: TeachingSection[];
+}
+
+/** 원문 과목 하나의 '성취기준 적용 시 고려 사항'과 '교수⋅학습 및 평가' (고시 원문). */
+export interface TeachingAssessment {
+  /** "ta:<교과 파일>:<순번>" */
+  id: string;
+  type: 'teachingAssessment';
+  /** 원문 문서의 과목 제목 (예: "한국사1, 한국사2", "과학 (초·중학교 공통 교육과정)") */
+  subjectTitle: string;
+  /** 이어진 과목 id. 과목 제목과 영역 코드로 기계적으로 이은 것 (해석) */
+  subjectIds: string[];
+  /** 과목을 이은 근거: name+codes, codes, name, none */
+  subjectLink: string;
+  considerations: AreaConsiderations[];
+  teachingLearning: TeachingGroup;
+  assessment: TeachingGroup;
+  /** 평가 뒤에 딸려 온 원문의 다른 절 줄들 (md 를 바이트까지 같게 만들려고 둔다. 교수⋅학습 및 평가 내용이 아니다) */
+  trailing: string[];
+  curriculumVersion: string;
+  source: ItemSource;
+  origin: Origin;
+  reviewed: boolean;
+}
+
 export interface CoreIdeaGroup {
   subjectTitle: string;
   domain: string | null;

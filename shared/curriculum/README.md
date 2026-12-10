@@ -5,17 +5,18 @@
 
 ## 원천과 생성물 (먼저 읽기)
 
-- **원천은 `data/kr/2022/`의 JSON이다** (`standards.json`, `core-ideas.json`. 교육과정 MCP 도구가 쓰는 데이터와 같은 파일). 설명은 `data/kr/README.md`.
-- **`2022/**/*.md`, `2022/INDEX.md`, `core-ideas/*.md`는 생성물이다.** `python tools/import_curriculum.py`가 JSON에서 만든다. 손으로 고치지 않는다.
-- `content-elements/`, `teaching-assessment/`는 JSON에 없어서 이 폴더의 md가 원본이다. 생성기가 만들지도 지우지도 않는다.
+- **원천은 `data/kr/2022/`의 JSON이다** (`standards.json`, `core-ideas.json`, `teaching-assessment.json`. 교육과정 MCP 도구가 쓰는 데이터와 같은 파일). 설명은 `data/kr/README.md`.
+- **`2022/**/*.md`, `2022/INDEX.md`, `core-ideas/*.md`, `teaching-assessment/*.md`는 생성물이다.** `python tools/import_curriculum.py`가 JSON에서 만든다. 손으로 고치지 않는다.
+- `content-elements/`는 JSON에 없어서 이 폴더의 md가 원본이다. 생성기가 만들지도 지우지도 않는다.
 - 시험 `tools/test_import_curriculum.py`가 JSON에서 만든 결과와 이 폴더의 md를 바이트까지 대조한다. 한쪽만 고치면 CI가 실패한다.
 
 **고치는 법**
 
 1. 성취기준 문장·해설·영역: `data/kr/2022/standards.json`을 고친다. 원 데이터(greatsong/k-curriculum-2022)에서 다시 만드는 경우는 `data/kr/README.md`의 "다시 만드는 법"을 따른다(띄어쓰기 수정 목록은 `packages/curriculum`의 `spacing-fixes.json`).
 2. 핵심 아이디어 문장: `data/kr/2022/core-ideas.json`을 고친다. 각 `core-ideas/*.md` 맨 위 설명 줄(출처, 쓰는 법)은 `data/kr/2022/markdown/core-ideas-headers.json`에 있다.
-3. `python tools/import_curriculum.py`로 md를 다시 만들고, `python tools/import_curriculum.py --check`로 같은지 확인한다.
-4. JSON을 고쳤으면 `packages/curriculum`의 `build-kr-data.mjs`를 `--standards <원 standards.json> --check`로 실행해 확인한다(과목 연결 등 파생 값). 그다음 `python tools/build.py`로 스킬 묶음을 다시 만든다.
+3. 고려 사항, 교수⋅학습 및 평가: `data/kr/2022/teaching-assessment.json`을 고친다(원문 줄 하나가 `paragraphs`의 한 항목). 각 `teaching-assessment/*.md` 맨 위 설명 줄은 `data/kr/2022/markdown/teaching-assessment-headers.json`에 있다. 원문 한글 파일에서 md를 새로 뽑았을 때만 `python tools/convert_teaching_assessment.py`(md → JSON 변환기, 왕복이 바이트까지 같을 때만 쓴다)를 돌린다.
+4. `python tools/import_curriculum.py`로 md를 다시 만들고, `python tools/import_curriculum.py --check`로 같은지 확인한다.
+5. 성취기준·핵심 아이디어 JSON을 고쳤으면 `packages/curriculum`의 `build-kr-data.mjs`를 `--standards <원 standards.json> --check`로 실행해 확인한다(과목 연결 등 파생 값). 그다음 `python tools/build.py`로 스킬 묶음을 다시 만든다.
 
 ## 현재 상태
 
@@ -33,7 +34,7 @@
 
 - **핵심 아이디어**: `core-ideas/`에 국어, 수학, 영어, 사회(역사·한국사 포함), 과학의 전 과목 문장 576개가 있다. 교육부 고시 제2022-33호 별책 5·7·8·9·14의 내용 체계표에서 옮긴 506개에, 별책 20(과학 계열 선택 과목) 15개 과목의 70개를 더했다. 별책 20에는 전문 수학, 이산 수학, 고급 대수, 고급 미적분, 고급 기하와 정보과학도 들어 있어 `science.md` 맨 아래에 함께 있다. 506개는 교육부 누리집 고시 게시물의 한글 문서(별책 5·7·8·9·14)와 글자가 모두 같다(띄어쓰기 무시). 원문 파일은 경기도교육청이 연결한 자료 묶음의 고시문 사본이고, 이후 고시로 바뀐 문장이 있는지는 대조하지 못했다 [확인 필요]. 2026-11-20에 나머지 교과 12개 파일(도덕 `moral`, 실과·기술⋅가정·정보 `practical-arts`, 체육 `pe`, 음악 `music`, 미술 `art`, 바른·슬기로운·즐거운 생활 `integrated`, 제2외국어 `second-language`, 한문 `hanmun`, 중학교 선택 `middle-electives`, 고등학교 교양 `liberal-arts`, 체육 계열 `pe-track`, 예술 계열 `arts-track`)의 557문장을 더했다. 교육부 배포 고시문 한글 파일(별책 6·10~13·15~19·21·22)에서 표의 '핵심 아이디어' 칸을 옮겼고, 같은 도구를 기존 다섯 교과에 돌려 기존 문장과 모두 같음을 확인했다(과학 계열 별책 20은 기존 과학 파일에 있음). 이 12개 파일은 원문 쪽 번호를 적지 못했다.
 - **내용 요소**: `content-elements/`에 국어, 수학, 영어, 사회(역사·한국사 포함), 과학 다섯 파일이 있다(과학 파일에 별책 20의 15개 과목 포함). 별책 5·7·8·9·14·20의 내용 체계표 146개에서 지식⋅이해, 과정⋅기능, 가치⋅태도 칸의 항목 4,062개를 옮겼다(국어 506, 사회 942, 수학 509, 과학 914 + 과학 계열 선택 457, 영어 734). 과목 → 영역 → 구분 → 범주 → 학년(군) 순서이고 원문 쪽을 `###` 제목에 적었다. 원문에서 칸이 합쳐졌거나 비어 있는 곳은 그렇게 밝혔다. 원문은 교육부 누리집 고시 게시물(boardSeq=93458)의 한글 문서이며, 이후 고시로 바뀐 문장이 있는지는 대조하지 못했다 [확인 필요].
-- **교수⋅학습 및 평가**: `teaching-assessment/`에 18개 교과 파일(249과목)이 있다. 과목마다 영역별 '성취기준 적용 시 고려 사항'(955곳)과 '3. 교수⋅학습 및 평가' 절(교수⋅학습의 방향·방법, 평가의 방향·방법)을 고치지 않고 옮겼다. 원문은 교육부 고시 제2022-33호 별책 5~22의 교육부 배포 한글 파일이다. 고려 사항 개수는 교과마다 원문과 맞췄다. 4MB가 넘어 단원 설계(unit-design) 스킬만 싣는다(`tools/build.py` 제외 목록).
+- **교수⋅학습 및 평가**: `teaching-assessment/`에 18개 교과 파일(249과목)이 있다. 과목마다 영역별 '성취기준 적용 시 고려 사항'(955곳)과 '3. 교수⋅학습 및 평가' 절(교수⋅학습의 방향·방법, 평가의 방향·방법)을 고치지 않고 옮겼다. 원문은 교육부 고시 제2022-33호 별책 5~22의 교육부 배포 한글 파일이다. 고려 사항 개수는 교과마다 원문과 맞췄다. 2026-12-10부터 `data/kr/2022/teaching-assessment.json`이 원천이고 이 md는 생성물이다(처음 JSON은 이 md를 `tools/convert_teaching_assessment.py`로 옮겨 만들었고, md → JSON → md가 바이트까지 같다). 교육과정 도구 `get_course_plan_context`가 같은 JSON에서 과목별로 꺼내 준다. 원문 과목 249개는 과목 제목과 영역 코드로 데이터의 과목 264개에 모두 이었다(기계적인 연결). 영역 제목의 코드 3곳은 원문 표기가 데이터의 코드와 달라(예: `[12삶종교01-03]`) 그대로 두었고, 생활 외국어 7과목은 평가 뒤에 원문의 다른 절(내용 체계, 성취기준)이 딸려 와 있다(JSON의 `trailing`, 도구는 싣지 않는다) [확인 필요]. md는 4MB가 넘어 단원 설계(unit-design)·교과진도(course-plan) 스킬만 싣는다(`tools/build.py` 제외 목록).
 - **소제목과 내용 영역**: 아래 파일 형식의 `##` 소제목은 성취기준 묶음이다. 과학처럼 교육과정의 내용 영역보다 작은 교과가 있으므로 내용 영역은 `core-ideas/`의 이름을 쓴다.
 
 데이터에 없는 교과는 스킬이 사용자에게 성취기준을 붙여넣어 달라고 요청하거나 [확인 필요]로 표시한다.
@@ -44,7 +45,7 @@
 curriculum/
 ├── README.md
 ├── core-ideas/                        핵심 아이디어: 17개 교과 (korean, math, english, social, science, moral …)
-├── teaching-assessment/              과목별 성취기준 적용 시 고려 사항, 교수⋅학습 및 평가: 18개 교과
+├── teaching-assessment/              과목별 성취기준 적용 시 고려 사항, 교수⋅학습 및 평가: 18개 교과 (생성물)
 ├── content-elements/                  내용 요소: korean, math, english, social, science
 └── 2022/
     ├── INDEX.md                       학교급·교과군·과목 → 파일, 성취기준 수
@@ -80,6 +81,6 @@ curriculum/
 
 ## 데이터 다시 만들기
 
-1. `data/kr/2022/`의 JSON을 고친 뒤 `python tools/import_curriculum.py`를 실행한다. 과목 파일, `INDEX.md`, `core-ideas/*.md`가 다시 만들어진다(위 "원천과 생성물").
+1. `data/kr/2022/`의 JSON을 고친 뒤 `python tools/import_curriculum.py`를 실행한다. 과목 파일, `INDEX.md`, `core-ideas/*.md`, `teaching-assessment/*.md`가 다시 만들어진다(위 "원천과 생성물").
 2. 문장을 요약하거나 고치지 않는다. 원문에서 확인하지 않은 성취기준은 넣지 않는다.
 3. `python tools/build.py`를 다시 실행하면 성취기준을 쓰는 스킬(`lesson-plan`, `worksheet`, `rubric`, `assessment-items`)의 zip에 각각 들어간다.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://teachwright.dev/schema/curriculum/v1.json",
   "title": "Teachwright 교육과정 데이터 형식 (schemaVersion 1)",
-  "description": "data/<나라>/<판>/ 의 framework.json, subjects.json, standards.json, core-ideas.json 형식. 파일마다 맞는 $defs 를 골라 검사한다 (framework, subjectsFile, standardsFile, coreIdeasFile).",
+  "description": "data/<나라>/<판>/ 의 framework.json, subjects.json, standards.json, core-ideas.json, teaching-assessment.json 형식. 파일마다 맞는 $defs 를 골라 검사한다 (framework, subjectsFile, standardsFile, coreIdeasFile, teachingAssessmentFile).",
   "$defs": {
     "origin": {
       "description": "고시 원문 그대로면 official, 풀이하거나 추론한 것이면 interpretation",
@@ -92,6 +92,69 @@
         "reviewed": { "type": "boolean" }
       }
     },
+    "textLines": {
+      "description": "고시 원문 줄들. 한 줄이 한 항목이고 빈 줄이나 줄바꿈은 없다. 표는 '[표 n]' 줄과 칸을 ' | ' 로 나눈 줄로 들어 있다",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]+$" }
+    },
+    "teachingGroup": {
+      "description": "'가. 교수⋅학습' 또는 '나. 평가' 묶음",
+      "type": "object",
+      "required": ["heading", "paragraphs", "sections"],
+      "additionalProperties": false,
+      "properties": {
+        "heading": { "type": "string", "minLength": 1, "description": "묶음 제목 줄 (원문 그대로. 가운뎃점 글자가 과목마다 다르다)" },
+        "paragraphs": { "$ref": "#/$defs/textLines", "description": "첫 소제목 앞에 온 줄" },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "heading", "paragraphs"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["direction", "method", "other"], "description": "소제목 글에서 읽은 종류: 방향, 방법, 그 밖" },
+              "heading": { "type": "string", "minLength": 1, "description": "소제목 줄 (원문 그대로. 예: (1) 교수⋅학습의 방향. 몇몇 과목은 같은 줄에 본문이 이어진다)" },
+              "paragraphs": { "$ref": "#/$defs/textLines" }
+            }
+          }
+        }
+      }
+    },
+    "teachingAssessment": {
+      "description": "원문 과목 하나의 영역별 '성취기준 적용 시 고려 사항'과 '교수⋅학습 및 평가' 절 (고시 원문). shared/curriculum/teaching-assessment/*.md 는 이 항목에서 만든 생성물이다",
+      "type": "object",
+      "required": ["id", "type", "subjectTitle", "subjectIds", "subjectLink", "considerations", "teachingLearning", "assessment", "trailing", "curriculumVersion", "source", "origin", "reviewed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^ta:[a-z-]+:[0-9]{3}$" },
+        "type": { "const": "teachingAssessment" },
+        "subjectTitle": { "type": "string", "minLength": 1, "description": "원문 문서의 과목 제목 (예: 한국사1, 한국사2)" },
+        "subjectIds": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "과목 제목과 영역의 첫·끝 성취기준 코드로 이은 subjects.json 의 id (기계적인 연결, 파일 머리의 derivedLinks)" },
+        "subjectLink": { "enum": ["name+codes", "codes", "name", "none"], "description": "과목을 이은 근거" },
+        "considerations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["number", "area", "firstCode", "lastCode", "paragraphs"],
+            "additionalProperties": false,
+            "properties": {
+              "number": { "type": ["integer", "null"], "minimum": 1, "description": "원문의 영역 번호 (n). 번호 없이 적힌 영역이면 null" },
+              "area": { "type": "string", "minLength": 1, "description": "원문의 영역 이름" },
+              "firstCode": { "type": "string", "pattern": "^\\[[^\\[\\]]+\\]$", "description": "영역 제목에 적힌 첫 성취기준 코드 (원문 그대로)" },
+              "lastCode": { "type": "string", "pattern": "^\\[[^\\[\\]]+\\]$" },
+              "paragraphs": { "$ref": "#/$defs/textLines", "minItems": 1 }
+            }
+          }
+        },
+        "teachingLearning": { "$ref": "#/$defs/teachingGroup" },
+        "assessment": { "$ref": "#/$defs/teachingGroup" },
+        "trailing": { "$ref": "#/$defs/textLines", "description": "평가 뒤에 딸려 온 원문의 다른 절 줄들. md 를 바이트까지 같게 만들려고 둔다" },
+        "curriculumVersion": { "type": "string" },
+        "source": { "$ref": "#/$defs/itemSource" },
+        "origin": { "$ref": "#/$defs/origin" },
+        "reviewed": { "type": "boolean" }
+      }
+    },
     "collectionHead": {
       "type": "object",
       "required": ["schemaVersion", "frameworkId", "kind", "count", "items"],
@@ -112,6 +175,23 @@
     "coreIdeasFile": {
       "allOf": [{ "$ref": "#/$defs/collectionHead" }],
       "properties": { "kind": { "const": "coreIdeas" }, "items": { "type": "array", "items": { "$ref": "#/$defs/coreIdea" } } }
+    },
+    "teachingAssessmentFile": {
+      "allOf": [{ "$ref": "#/$defs/collectionHead" }],
+      "required": ["notice", "derivedLinks"],
+      "properties": {
+        "kind": { "const": "teachingAssessment" },
+        "notice": { "type": "string", "description": "원문 고시 번호" },
+        "derivedLinks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "origin", "reviewed", "method"],
+            "properties": { "origin": { "$ref": "#/$defs/origin" }, "reviewed": { "type": "boolean" } }
+          }
+        },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/teachingAssessment" } }
+      }
     },
     "framework": {
       "description": "교육과정 한 판 전체의 설명과 출처. CASE 의 CFDocument",

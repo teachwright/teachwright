@@ -6,7 +6,7 @@
 
 - `references/curriculum-transition.md`: 학년별 적용 교육과정 판별표와 코드 형식
 - `references/curriculum/`: 원문에서 옮긴 성취기준 데이터 (교과별 파일). 데이터가 있는 교과 목록은 `references/curriculum/README.md`의 "현재 상태" 표를 본다.
-- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 초안을 점검하는 `check_alignment`, 그리고 로컬 서버에만 있는 `get_achievement_levels`(고등학교 성취수준)
+- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 과목 전체의 성취기준과 교수⋅학습 및 평가를 한 번에 주는 `get_course_plan_context`, 초안을 점검하는 `check_alignment`, 그리고 로컬 서버에만 있는 `get_achievement_levels`(고등학교 성취수준)
 
 ## 조회 방법 고르기: 도구 먼저, 없으면 파일
 
@@ -23,6 +23,7 @@
 | 과목 이름·목록 확인 | `list_subjects` | `INDEX.md` |
 | 핵심 아이디어 | `get_core_ideas` (`subject` 또는 `subject_id`, 필요하면 `domain`) | `references/curriculum/core-ideas/` (이 스킬에 있을 때) |
 | 단원 설계 맥락 한 번에 | `get_unit_context` (`subject` 또는 `subject_id`, `area`. `area` 없이 부르면 영역 목록) | 과목 파일의 그 영역 표와 해설, 핵심 아이디어 파일을 차례로 읽는다 |
+| 교과진도평가계획 맥락 한 번에 (과목 전체 성취기준, 영역별 고려 사항, 교수⋅학습·평가의 방향과 방법) | `get_course_plan_context` (`subject` 또는 `subject_id`, `school_level`. 답이 크다고 하면 `sections`로 나눠 부른다) | 과목 파일 전체와 `references/curriculum/teaching-assessment/`의 그 과목 (이 스킬에 있을 때) |
 | 초안과 성취기준의 정렬 점검 | `check_alignment` (`text`, `codes`, `kind`) | 없음. 건너뛰고, 성취기준 문장과 초안을 눈으로 견준다 |
 | 성취수준 (고등학교 2022 개정만) | `get_achievement_levels` (`code`·`codes`, 또는 `subject`·`subject_id`와 `area`) | 저장소의 `data/kr/2022/achievement-levels/levels.json` (있을 때). 둘 다 없으면 지어내지 않고 `[확인 필요]` |
 
@@ -30,7 +31,8 @@
 - **성취수준을 쓸 때는 출처와 이용 조건을 함께 밝힌다**: 도구 결과의 `achievementLevelsSource`(파일이면 그 폴더 `README.md`)대로 "출처: 한국교육과정평가원 성취수준(NCIC), 비상업적 이용만, 원문 대조 전(reviewed: false)"을 적는다. 성취수준 데이터가 없다는 답(`noData`)이면 지어내지 않는다.
 - **정렬 점검은 초안을 다 쓴 뒤(또는 크게 고친 뒤) 한 번 쓴다.** 지도안·문항·루브릭·세특 초안의 글과 겨냥한 성취기준 코드를 `check_alignment`에 넣으면, 성취기준 낱말이 글에 드러나는지와 활동·문항 동사의 수준을 규칙으로 보고 신호를 준다. 신호는 참고용이다. 교사에게 "참고용이며 판단은 선생님이 하신다"는 말과 함께 신호와 빠진 낱말만 짧게 전하고, 신호가 있다고 문서를 마음대로 고치지 않는다. 학생 이름이 든 글은 가명으로 바꿔 넣는다.
 - 성취기준 해설이 필요하면 `search_curriculum`·`get_subject`에 `include_explanation`을 켠다. `get_standard`는 해설을 함께 준다.
-- 내용 요소와 교수⋅학습 및 평가는 도구에 없다. 이 스킬에 `references/curriculum/content-elements/`, `teaching-assessment/`가 있으면 그 파일을 읽는다.
+- 교수⋅학습 및 평가(영역별 "성취기준 적용 시 고려 사항", 교수⋅학습·평가의 방향과 방법)는 `get_course_plan_context`가 고시 원문 그대로 준다. 도구가 없거나 그 부분이 없다고(`available: false`) 답하면, 이 스킬에 `references/curriculum/teaching-assessment/`가 있을 때 그 파일을 읽고 없으면 지어내지 않는다.
+- 내용 요소는 도구에 없다. 이 스킬에 `references/curriculum/content-elements/`가 있으면 그 파일을 읽는다.
 
 **출처는 어느 길이든 같게 붙인다.** 성취기준이나 핵심 아이디어를 보여 준 답에는 끝에 출처 한 줄을 단다.
 

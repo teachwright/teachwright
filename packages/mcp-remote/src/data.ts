@@ -8,10 +8,13 @@ import coreIdeas from '../../../data/kr/2022/core-ideas.json' with { type: 'json
 import framework from '../../../data/kr/2022/framework.json' with { type: 'json' };
 import standards from '../../../data/kr/2022/standards.json' with { type: 'json' };
 import subjects from '../../../data/kr/2022/subjects.json' with { type: 'json' };
+import teachingAssessment from '../../../data/kr/2022/teaching-assessment.json' with { type: 'json' };
 
 export const BUNDLED_PACK: PackData = {
   country: 'kr',
   version: '2022',
   framework,
   files: { 'subjects.json': subjects, 'standards.json': standards, 'core-ideas.json': coreIdeas },
+  // 교수⋅학습 및 평가는 고시 원문이라 원격에도 싣는다 (성취수준은 이용 조건이 달라 싣지 않는다).
+  teachingAssessment,
 };

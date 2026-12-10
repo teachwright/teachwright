@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
 import { CurriculumDataError, CurriculumInputError } from './errors.js';
 import { SUPPORTED_SCHEMA_VERSION, packFromData, type CurriculumPack } from './pack-data.js';
+import { TEACHING_ASSESSMENT_FILE } from './teaching-assessment.js';
 import type { Framework } from './types.js';
 
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
@@ -22,6 +23,11 @@ export interface PackLocation {
    * 파일이 없으면 묻지 않고 성취수준 없이 만든다.
    */
   achievementLevels?: boolean;
+  /**
+   * 교수⋅학습 및 평가 선택 묶음(teaching-assessment.json, 고시 원문 약 4 MB)을 읽을지. 기본 true.
+   * 파일이 없으면 묻지 않고 교수⋅학습 및 평가 없이 만든다.
+   */
+  teachingAssessment?: boolean;
 }
 
 /** 패키지에 함께 실린 data 폴더. src/ 와 dist/ 어느 쪽에서 돌아도 한 단계 위다. */
@@ -86,8 +92,14 @@ export function loadPack(location: PackLocation): CurriculumPack {
   }
   const levelsPath = join(dir, ACHIEVEMENT_LEVELS_FILE);
   const achievementLevels = location.achievementLevels !== false && existsSync(levelsPath) ? readJson(levelsPath) : undefined;
+  const teachingPath = join(dir, TEACHING_ASSESSMENT_FILE);
+  const teachingAssessment = location.teachingAssessment !== false && existsSync(teachingPath) ? readJson(teachingPath) : undefined;
   return packFromData(
-    { country, version, framework, files, ...(achievementLevels === undefined ? {} : { achievementLevels }) },
+    {
+      country, version, framework, files,
+      ...(achievementLevels === undefined ? {} : { achievementLevels }),
+      ...(teachingAssessment === undefined ? {} : { teachingAssessment }),
+    },
     (name) => (name === '.' ? dir : join(dir, name)),
   );
 }

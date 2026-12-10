@@ -1,6 +1,7 @@
 import { ACHIEVEMENT_LEVELS_FILE, readAchievementLevels } from './achievement-levels.js';
 import { CurriculumDataError } from './errors.js';
-import type { AchievementLevelsData, CoreIdea, Framework, Standard, Subject } from './types.js';
+import { TEACHING_ASSESSMENT_FILE, readTeachingAssessment } from './teaching-assessment.js';
+import type { AchievementLevelsData, CoreIdea, Framework, Standard, Subject, TeachingAssessment } from './types.js';
 
 /** 이 엔진이 읽을 수 있는 데이터 형식 판. data/<나라>/schema.json 의 schemaVersion 과 같다. */
 export const SUPPORTED_SCHEMA_VERSION = 1;
@@ -15,6 +16,8 @@ export interface CurriculumPack {
   coreIdeas: CoreIdea[];
   /** 선택 묶음인 성취수준. 싣지 않았으면 null */
   achievementLevels: AchievementLevelsData | null;
+  /** 선택 묶음인 교수⋅학습 및 평가(과목별 고려 사항, 교수⋅학습·평가의 방향과 방법). 싣지 않았으면 null */
+  teachingAssessment: TeachingAssessment[] | null;
 }
 
 /**
@@ -28,6 +31,8 @@ export interface PackData {
   files: Readonly<Record<string, unknown>>;
   /** (선택) achievement-levels/levels.json 의 값. 이용 조건이 달라(비상업) 따로 받는다. 안 주면 성취수준 없이 만든다 */
   achievementLevels?: unknown;
+  /** (선택) teaching-assessment.json 의 값 (고시 원문). 안 주면 교수⋅학습 및 평가 없이 만든다 */
+  teachingAssessment?: unknown;
 }
 
 /** 오류 메시지에 쓸 위치 이름. 디스크에서 읽을 때는 파일 경로, 메모리에서는 파일 이름. */
@@ -70,5 +75,8 @@ export function packFromData(input: PackData, describe?: DescribeLocation): Curr
   const achievementLevels = input.achievementLevels === undefined || input.achievementLevels === null
     ? null
     : readAchievementLevels(input.achievementLevels, framework.id, new Set(standards.map((item) => item.id)), where(ACHIEVEMENT_LEVELS_FILE));
-  return { country: input.country, version: input.version, framework, subjects, standards, coreIdeas, achievementLevels };
+  const teachingAssessment = input.teachingAssessment === undefined || input.teachingAssessment === null
+    ? null
+    : readTeachingAssessment(input.teachingAssessment, framework.id, new Set(subjects.map((item) => item.id)), where(TEACHING_ASSESSMENT_FILE));
+  return { country: input.country, version: input.version, framework, subjects, standards, coreIdeas, achievementLevels, teachingAssessment };
 }

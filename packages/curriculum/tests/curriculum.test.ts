@@ -237,6 +237,46 @@ describe('핵심 아이디어', () => {
   });
 });
 
+describe('교수⋅학습 및 평가 (선택 묶음)', () => {
+  it('패키지 데이터에 실려 있고, 과목 id 로 원문 과목의 고려 사항과 교수⋅학습·평가를 준다', () => {
+    expect(curriculum.hasTeachingAssessment()).toBe(true);
+    const [item, ...rest] = curriculum.teachingAssessmentFor('high:사회:한국사1');
+    expect(rest).toEqual([]);
+    expect(item).toMatchObject({ id: 'ta:social:003', subjectTitle: '한국사1, 한국사2', origin: 'official', reviewed: false });
+    expect(item!.considerations[0]).toMatchObject({ number: 1, area: '근대 이전 한국사의 이해', firstCode: '[10한사1-01-01]' });
+    expect(item!.teachingLearning.sections.map((section) => section.kind)).toEqual(['direction', 'method']);
+    expect(curriculum.teachingAssessmentFor('high:사회:한국사2')[0]).toBe(item);
+    expect(curriculum.teachingAssessmentFor('없는 과목')).toEqual([]);
+  });
+
+  it('교수⋅학습 및 평가 없이도 엔진이 그대로 돈다 (읽지 않기, 데이터 객체에 안 넣기)', () => {
+    const without = loadCurriculum({ teachingAssessment: false });
+    expect(without.hasTeachingAssessment()).toBe(false);
+    expect(without.teachingAssessmentFor('high:사회:한국사1')).toEqual([]);
+    expect(without.search('광합성').total).toBe(curriculum.search('광합성').total);
+    expect(without.hasAchievementLevels()).toBe(true);
+    const pack = loadPack({ country: 'kr', teachingAssessment: false, achievementLevels: false });
+    expect(pack.teachingAssessment).toBeNull();
+    const data = { country: pack.country, version: pack.version, framework: pack.framework, files: {
+      'subjects.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'subjects', count: pack.subjects.length, items: pack.subjects },
+      'standards.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'standards', count: pack.standards.length, items: pack.standards },
+      'core-ideas.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'coreIdeas', count: pack.coreIdeas.length, items: pack.coreIdeas },
+    } };
+    expect(curriculumFromData(data).hasTeachingAssessment()).toBe(false);
+    const item = curriculum.teachingAssessmentFor('high:사회:한국사1')[0]!;
+    const head = { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'teachingAssessment' };
+    const fromData = curriculumFromData({ ...data, teachingAssessment: { ...head, count: 1, items: [item] } });
+    expect(fromData.teachingAssessmentFor('high:사회:한국사1')).toEqual([item]);
+    expect(fromData.teachingAssessmentFor('middle:과학:과학')).toEqual([]);
+
+    expect(() => curriculumFromData({ ...data, teachingAssessment: {} })).toThrow(/items 배열이 없습니다/);
+    expect(() => curriculumFromData({ ...data, teachingAssessment: { ...head, kind: 'x', count: 0, items: [] } })).toThrow(CurriculumDataError);
+    expect(() => curriculumFromData({ ...data, teachingAssessment: { ...head, count: 2, items: [item] } })).toThrow(/개수/);
+    expect(() => curriculumFromData({ ...data, teachingAssessment: { ...head, count: 1, items: [{ ...item, assessment: null }] } })).toThrow(/형식이 맞지 않습니다/);
+    expect(() => curriculumFromData({ ...data, teachingAssessment: { ...head, count: 1, items: [{ ...item, subjectIds: ['없는:과목:id'] }] } })).toThrow(/가리키는 과목/);
+  });
+});
+
 describe('성취수준 (선택 묶음)', () => {
   it('패키지 데이터에 성취수준이 실려 있고, 성취기준 하나의 수준별 진술문을 준다', () => {
     expect(curriculum.hasAchievementLevels()).toBe(true);

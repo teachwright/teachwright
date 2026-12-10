@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 저장소 루트의 data/<나라>/<판>/*.json 을 이 패키지의 data/ 로 복사한다.
 // npm 에 올릴 때 데이터가 패키지 안에 함께 실리게 하기 위해서다. 원본은 루트의 data/ 이다.
+// 판 폴더 바로 아래의 *.json 은 모두 복사한다 (선택 묶음인 교수⋅학습 및 평가 teaching-assessment.json 포함. 고시 원문이라 원격 Worker 도 묶는다).
 // 선택 묶음 폴더(성취수준: achievement-levels/)는 이용 조건(README.md)과 함께 폴더째 복사한다.
 // 로컬 stdio 서버가 기본으로 성취수준을 쓰게 하기 위해서다. 원격 Worker(packages/mcp-remote)는 이 폴더를 묶지 않는다.
 
