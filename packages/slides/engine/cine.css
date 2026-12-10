@@ -1,0 +1,834 @@
+/* 시네마틱 연출 모양 (Teachpod public/engine/cine/ 의 9개 파일을 이 차례로 이어 붙였다: cine.css, cine-mood.css, fx-text.css, fx-number.css, fx-space.css, fx-time.css, fx-photo.css, fx-mood.css, fx-class.css).
+   덱의 cine.on 이 true 일 때만 HTML 에 들어간다. 형식과 효과 표: docs/schema.md "시네마틱 연출". */
+
+/* ===== cine.css ===== */
+/* 시네마틱 공통 모양 (engine/cine/cine-render.js · cine-run.js 와 짝). 색은 템플릿 변수만 쓴다.
+   규칙: 태그 선택자 span 을 쓰지 않는다(글자 쪼개기 조각까지 잡힌다). 클래스와 > 만 쓴다. */
+
+/* 단계 표시용 빈 칸 */
+.slide .f.c-mark{display:none!important}
+
+/* 사라지기: 정한 단계를 넘으면 숨는다 (찍기에서도 숨은 채) */
+.slide .c-gone,.slide .f.on.c-gone,.slide .f.on[class*="fx-"].c-gone{opacity:0!important;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+
+/* 강조 흐림: 고른 요소 말고는 흐리게 */
+.slide .c-dim,.slide .f.on.c-dim,.slide .f.on[class*="fx-"].c-dim{opacity:.26!important;filter:saturate(.5);transition:opacity .6s ease,filter .6s ease}
+
+/* 사진 분위기 (단계마다 바뀜) */
+.slide.c-on :is(figure.ph img,.cover-img,.sec-img){transition:filter 1.2s ease}
+.slide[data-cm="mono"] :is(figure.ph img,.cover-img,.sec-img){filter:grayscale(1) contrast(1.05)}
+.slide[data-cm="dark"] :is(figure.ph img,.cover-img,.sec-img){filter:brightness(.5) saturate(.7)}
+.slide[data-cm="sepia"] :is(figure.ph img,.cover-img,.sec-img){filter:sepia(.85) contrast(1.05) brightness(.95)}
+.slide[data-cm="blur"] :is(figure.ph img,.cover-img,.sec-img){filter:blur(6px) brightness(.85)}
+
+/* 제목 한 글자씩 흐릿하게: 낱말(.cw)은 줄바꿈으로 갈라지지 않는다 */
+.c-letters .cw{display:inline-block;white-space:nowrap}
+.c-letters .cc{display:inline-block}
+.pl-slide.cur .slide .c-letters .cc{animation:cLetter .9s calc(.15s + var(--i) * 32ms) both}
+/* 제목 한 글자씩 '흐릿하게'는 교사가 고르는 이름이라 흐림을 남기되, 작은 글자 낱낱에만 얕게(6px) */
+@keyframes cLetter{from{opacity:0;filter:blur(6px);transform:translateY(.18em)}to{opacity:1;filter:none;transform:none}}
+
+/* 장면 안 결론 도장 */
+.slide .c-stamp{position:absolute;right:6%;top:15%;z-index:7;margin:0;font-family:var(--f-display);font-weight:900;font-size:84px;line-height:1.1;letter-spacing:-.02em;
+  color:var(--accent2);border:8px solid currentColor;border-radius:16px;padding:2px 26px 6px;transform:rotate(-8deg);opacity:.92;background:color-mix(in srgb,var(--sheet) 70%,transparent);pointer-events:none;white-space:nowrap}
+.slide .f.c-stamp{opacity:0;transform:rotate(-8deg) scale(2.4);transition:transform .42s cubic-bezier(.2,1.5,.4,1),opacity .18s ease}
+.slide .f.c-stamp.on{opacity:.92;transform:rotate(-8deg)}
+.pl-slide.cur .slide .c-stamp.c-now{animation:cStamp .5s .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cStamp{from{opacity:0;transform:rotate(-8deg) scale(2.4)}to{opacity:.92;transform:rotate(-8deg)}}
+
+/* 장면 효과 층: 자리(panel 내용 칸 위 · over 장면 전체 · dock 아래 띠 · photo 사진 위). panel·photo 는 cine-run.js 가 정확한 자리로 옮긴다 */
+.slide .c-layer{position:absolute;z-index:6;box-sizing:border-box;color:var(--ink);font-family:var(--f-body)}
+/* 시네마틱은 슬라이드 내용을 가리지 않는다 (2026-12-07 사용자: "내용을 가리거나 방해하면 안 된다").
+   - 내용 칸을 쓰는 효과(panel)·장면을 가리는 효과(c-slotfx)는 제 클릭을 따로 갖는다(cine-model slotOf: 뒤 내용이 한 클릭씩 밀림).
+   - 그 클릭에서: 내용 칸이 먼저 빠지고(.c-stage) → 효과가 빈 자리에 들어온다. 다음 클릭: 효과가 빠지고 → 내용이 돌아온다.
+   - 판(panel)은 바탕을 칠하지 않는다: 덮개가 아니라 빈 내용 칸 위에 그리는 그림. 자리는 cine-run.js 가 내용 칸에 맞춘다 */
+.slide .c-L-panel{left:6%;right:6%;top:22%;bottom:12%;display:flex;align-items:center;justify-content:center;background:none;overflow:hidden}
+.pl-slide .slide.c-slot .fit>.zone,.pl-slide .slide.c-slot .fit:not(:has(>.zone))>*,.pl-slide .slide.c-slot >.objs,.pl-slide .slide.c-slot >.c-stamp{transition:opacity .45s ease .35s}
+/* 도형은 .objs 묶음 안에 있다(render.js objsHTML) · 칸(zone)이 없는 장면 모양은 .fit 안 전체가 비켜 준다 */
+.pl-slide .slide.c-stage .fit>.zone,.pl-slide .slide.c-stage .fit:not(:has(>.zone))>*,.pl-slide .slide.c-stage >.objs,.pl-slide .slide.c-stage >.c-stamp{opacity:0;transition:opacity .3s ease}
+.pl-slide .slide .f.c-slotfx.on{transition-delay:.3s}
+/* 찍기(PDF·그림·PowerPoint 미리보기)와 발표 화면 밖(편집 캔버스·장면 목록 그림)에서는 제 클릭 효과를 그리지 않는다: 늘 마지막 장면 모습 */
+html.shot .slide .c-slotfx,:not(.pl-slide)>.slide .c-slotfx{display:none}
+/* PDF 인쇄는 모든 단계를 다 보인 마지막 모습: 다음 클릭에 빠지는 효과(사진 효과 빼고 전부)는 찍지 않는다 */
+@media print{.slide .c-layer:not(.c-L-photo){display:none!important}.slide.c-stage .fit>*,.slide.c-stage>.objs{opacity:1!important}}
+.slide .c-L-over{inset:0;pointer-events:none;overflow:hidden}
+/* 아래 띠(생각할 시간·흐르는 글): 내용 칸 아래 꼬리말 자리에 낮게 붙는다 */
+.slide .c-L-dock{left:6%;right:6%;bottom:1.6%;display:flex;align-items:center;justify-content:center;z-index:8}
+.slide .c-L-photo{pointer-events:none;overflow:hidden;border-radius:var(--radius)}
+.slide .c-L-photo:not(.c-placed),.slide .c-L-photo.c-nophoto{display:none}
+/* 층의 단계 등장: 넓은 층이라 흐림 대신 살짝 작은 데서 커지며 (넓은 면 흐림은 끊김의 원인) */
+.slide .f.c-layer{transform:scale(.97)}
+.slide .f.c-layer.on{transform:none}
+.slide .c-L-over.f,.slide .c-L-photo.f{filter:none}
+
+/* 조용히(무거운 내용): 효과 없이 천천히 나타나기만 */
+.slide.c-quiet{--fx-d:1.2s}
+.slide.c-quiet .f{transform:none!important;filter:none!important;clip-path:none!important}
+
+/* 편집 화면 이름표 */
+.slide .c-chip{position:absolute;right:16px;top:14px;z-index:9;font:700 18px/1 var(--f-body);color:var(--accent-ink);background:var(--accent);padding:8px 12px;border-radius:999px;opacity:.9;pointer-events:none}
+
+/* 끔·찍기·움직임 줄이기: 움직이지 않고 끝 모습 */
+.cine-off .slide .c-layer,.cine-off .slide .c-layer *,.cine-off .slide .c-letters .cc,html.shot .slide .c-layer,html.shot .slide .c-layer *,html.shot .slide .c-letters .cc{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide .c-layer,.slide .c-layer *,.slide .c-letters .cc,.slide .c-stamp{animation:none!important;transition:none!important}}
+@media print{.slide .c-layer *,.slide .c-letters .cc{animation:none!important}.slide .f.c-stamp{opacity:.92;transform:rotate(-8deg)}}
+
+/* 답이 열린 동안 아래 띠 효과는 빠진다(player.js c-qa) */
+.slide.c-qa .c-L-dock{opacity:0!important;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+
+/* ===== cine-mood.css ===== */
+/* 시네마틱 분위기: 발표 화면(.pl-viewport.cine-on)에만. 찍기·인쇄에는 붙지 않는다.
+   은은한 필름 노이즈 · 가장자리 어둡게 · 흐려지며 넘어가는 장면 전환("cine") */
+.pl-viewport.cine-on.cine-mood-soft::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.32) 100%)}
+.pl-viewport.cine-on.cine-mood-soft::after{content:"";position:fixed;inset:-50%;z-index:5;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:cGrain 1s steps(6) infinite}
+@keyframes cGrain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+/* 장면 효과 층(z-index 6·8)이 분위기 층 위로 새지 않게 무대를 한 덩어리 쌓임 층으로 묶는다 */
+.pl-viewport.cine-on .pl-stage{isolation:isolate}
+.pl-viewport.cine-on.cine-off::before,.pl-viewport.cine-on.cine-off::after{display:none}
+html.shot .pl-viewport.cine-on::before,html.shot .pl-viewport.cine-on::after,.print-mode .pl-viewport.cine-on::before,.print-mode .pl-viewport.cine-on::after{display:none}
+
+/* 스며들며 넘어가기: 나가는 장면은 옅어지며 살짝 커지고, 들어오는 장면은 떠오른다.
+   화면 전체에 흐림(filter)을 걸지 않는다 — 학교 PC·4K 화면에서 넘길 때 끊기는 가장 큰 원인 (PPHTML-BD smooth.md 3장) */
+.pl-stage[data-trans="cine"] .pl-slide{opacity:0;transform:translateY(24px) scale(.985);
+  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s .9s}
+.pl-stage[data-trans="cine"] .pl-slide.before{transform:scale(1.04)}
+.pl-stage[data-trans="cine"] .pl-slide.cur{opacity:1;transform:none;transition:opacity .8s ease .15s,transform 1s cubic-bezier(.2,.7,.2,1) .1s,visibility 0s}
+.pl-stage[data-trans="cine"] .pl-slide.instant{transition:none}
+@media (prefers-reduced-motion:reduce){.pl-viewport.cine-on::after{animation:none}.pl-stage[data-trans="cine"] .pl-slide{transition:opacity .3s ease,visibility 0s .3s;filter:none;transform:none}}
+/* 인쇄(PDF로 인쇄·Ctrl+P): 넘어가기 효과가 남긴 투명·흐림을 풀어 모든 쪽이 보이게 */
+.print-mode .pl-stage[data-trans="cine"] .pl-slide{opacity:1;filter:none;transform:none;transition:none}
+@media print{.pl-stage[data-trans="cine"] .pl-slide{opacity:1!important;filter:none!important;transform:none!important;transition:none!important}}
+
+/* ===== fx-text.css ===== */
+/* 시네마틱 글 묶음 8가지 모양·움직임 (fx-text.js 와 짝). 색은 템플릿 변수만 쓴다.
+   규칙: 선택자는 모두 .c-fx-이름 으로 시작, 태그 선택자 금지, 움직임은 .c-run 아래에만(없으면 끝 모습). */
+
+/* 공통 상자: 한글은 낱말 중간에서 줄이 갈라지지 않게 */
+.c-fx-letters .c-tx-box,.c-fx-scramble .c-tx-box,.c-fx-rewrite .c-tx-box,.c-fx-echo .c-tx-box,
+.c-fx-typewriter .c-tx-box,.c-fx-zoomword .c-tx-box,.c-fx-fillblank .c-tx-box{
+  box-sizing:border-box;max-width:1100px;padding:0 24px;text-align:center;word-break:keep-all;overflow-wrap:break-word;
+  font-family:var(--f-display);font-weight:800;line-height:1.3;letter-spacing:-.02em;color:var(--ink);font-size:var(--tx-fs,80px)}
+.c-fx-scramble .c-tx-col,.c-fx-rewrite .c-tx-col,.c-fx-typewriter .c-tx-col{display:flex;flex-direction:column;align-items:center;gap:.3em}
+
+/* ---------- letters ---------- */
+.c-fx-letters .c-tx-z1{--tx-fs:130px}.c-fx-letters .c-tx-z2{--tx-fs:104px}.c-fx-letters .c-tx-z3{--tx-fs:80px}.c-fx-letters .c-tx-z4{--tx-fs:62px}
+.c-fx-letters .c-tx-big{font-weight:900;line-height:1.25}
+.c-fx-letters .cw{display:inline-block;white-space:nowrap}
+.c-fx-letters .cc{display:inline-block}
+.c-fx-letters.c-run .cc{animation:cTxBlur .95s calc(.15s + var(--i) * 48ms) cubic-bezier(.2,.7,.2,1) both}
+@keyframes cTxBlur{from{opacity:0;transform:translateY(.16em) scale(1.22)}to{opacity:1;transform:none}}
+
+/* ---------- scramble ---------- */
+.c-fx-scramble .c-tx-z1{--tx-fs:150px}.c-fx-scramble .c-tx-z2{--tx-fs:128px}.c-fx-scramble .c-tx-z3{--tx-fs:108px}.c-fx-scramble .c-tx-z4{--tx-fs:90px}
+.c-fx-scramble .c-tx-from{order:-1;font-size:.36em;font-weight:600;color:var(--muted);text-decoration:line-through;text-decoration-thickness:.07em;text-decoration-color:var(--accent2)}
+.c-fx-scramble .c-tx-to{font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.c-fx-scramble.c-run .c-tx-from{animation:cTxFade .7s 1.7s ease both}
+.c-fx-scramble.c-run .c-tx-to{animation:cTxPulse .5s 1.5s ease both}
+@keyframes cTxFade{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@keyframes cTxPulse{from{opacity:.35;transform:scale(1.05)}to{opacity:1;transform:none}}
+
+/* ---------- rewrite ---------- */
+.c-fx-rewrite .c-tx-z1{--tx-fs:120px}.c-fx-rewrite .c-tx-z2{--tx-fs:100px}.c-fx-rewrite .c-tx-z3{--tx-fs:84px}.c-fx-rewrite .c-tx-z4{--tx-fs:70px}
+.c-fx-rewrite .c-tx-col{gap:.18em}
+.c-fx-rewrite .c-tx-wrong{position:relative;display:inline-block;font-size:.62em;font-weight:600;color:var(--muted);padding:0 .12em}
+.c-fx-rewrite .c-tx-wtext{font-weight:inherit}
+.c-fx-rewrite .c-tx-strike{position:absolute;left:-.1em;right:-.1em;top:54%;height:.09em;border-radius:.05em;background:var(--accent2);transform-origin:left center}
+.c-fx-rewrite .c-tx-right{display:inline-block;padding:.02em .22em .08em;border-radius:calc(var(--radius) * .5);background:color-mix(in srgb,var(--accent-soft) 70%,transparent)}
+.c-fx-rewrite .c-tx-rtext{font-weight:900;color:var(--accent)}
+.c-fx-rewrite.c-run .c-tx-strike{animation:cTxStrike .55s .5s cubic-bezier(.6,0,.2,1) both}
+.c-fx-rewrite.c-run .c-tx-wtext{animation:cTxDimOut .5s 1s ease both}
+.c-fx-rewrite.c-run .c-tx-right{animation:cTxMark .6s 1.9s ease both}
+.c-fx-rewrite.c-run .c-tx-rtext{animation:cTxWrite 1.3s 1.2s cubic-bezier(.45,0,.3,1) both}
+@keyframes cTxStrike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cTxDimOut{from{opacity:1}to{opacity:.8}}
+@keyframes cTxMark{from{background-color:transparent}to{background-color:color-mix(in srgb,var(--accent-soft) 70%,transparent)}}
+@keyframes cTxWrite{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
+
+/* ---------- echo ---------- */
+.c-fx-echo .c-tx-z1{--tx-fs:120px}.c-fx-echo .c-tx-z2{--tx-fs:96px}.c-fx-echo .c-tx-z3{--tx-fs:76px}
+.c-fx-echo .c-tx-box{max-width:960px;display:grid}
+.c-fx-echo .c-tx-main,.c-fx-echo .c-tx-ech{grid-area:1/1;align-self:center}
+.c-fx-echo .c-tx-main{position:relative;font-weight:900}
+.c-fx-echo .c-tx-ech{color:var(--accent);pointer-events:none}
+.c-fx-echo .c-tx-e1{opacity:.24;transform:scale(1.07);filter:blur(1.5px)}
+.c-fx-echo .c-tx-e2{opacity:.14;transform:scale(1.15);filter:blur(4px)}
+.c-fx-echo .c-tx-e3{opacity:.07;transform:scale(1.24);filter:blur(8px)}
+.c-fx-echo.c-run .c-tx-main{animation:cTxIn .8s ease both}
+.c-fx-echo.c-run .c-tx-e1{animation:cTxEcho1 1.4s .6s ease-out both}
+.c-fx-echo.c-run .c-tx-e2{animation:cTxEcho2 1.6s 1s ease-out both}
+.c-fx-echo.c-run .c-tx-e3{animation:cTxEcho3 1.8s 1.4s ease-out both}
+@keyframes cTxIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+/* 메아리 글자의 흐림은 멈춘 값(위)만 쓰고, 움직이는 동안에는 투명도·크기만 바꾼다 */
+@keyframes cTxEcho1{from{opacity:0;transform:scale(1)}to{opacity:.24;transform:scale(1.07)}}
+@keyframes cTxEcho2{from{opacity:0;transform:scale(1)}to{opacity:.14;transform:scale(1.15)}}
+@keyframes cTxEcho3{from{opacity:0;transform:scale(1)}to{opacity:.07;transform:scale(1.24)}}
+
+/* ---------- typewriter ---------- */
+.c-fx-typewriter .c-tx-z1{--tx-fs:84px}.c-fx-typewriter .c-tx-z2{--tx-fs:68px}.c-fx-typewriter .c-tx-z3{--tx-fs:56px}.c-fx-typewriter .c-tx-z4{--tx-fs:46px}
+.c-fx-typewriter .c-tx-box{font-weight:700;line-height:1.45}
+.c-fx-typewriter .c-tx-type{text-align:center}
+.c-fx-typewriter .cw{display:inline-block;white-space:nowrap}
+.c-fx-typewriter .cc{display:inline-block;white-space:pre}
+.c-fx-typewriter .c-tx-cur{display:inline-block;width:.07em;height:.95em;margin-left:.08em;vertical-align:-.12em;background:var(--accent);opacity:0}
+.c-fx-typewriter .c-tx-src{font-family:var(--f-body);font-weight:600;font-size:.52em;color:var(--muted);letter-spacing:0}
+.c-fx-typewriter.c-run .cc{animation:cTxType 0s calc(.4s + var(--i) * var(--tx-st,50ms)) both}
+.c-fx-typewriter.c-run .c-tx-cur{animation:cTxBlink .9s steps(1) infinite}
+.c-fx-typewriter.c-run .c-tx-src{animation:cTxFade .8s 3.8s ease both}
+@keyframes cTxType{from{opacity:0}to{opacity:1}}
+@keyframes cTxBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ---------- zoomword ---------- */
+.c-fx-zoomword .c-tx-z1{--tx-fs:110px}.c-fx-zoomword .c-tx-z2{--tx-fs:88px}.c-fx-zoomword .c-tx-z3{--tx-fs:72px}.c-fx-zoomword .c-tx-z4{--tx-fs:60px}
+.c-fx-zoomword .c-tx-za,.c-fx-zoomword .c-tx-zb{font-weight:700;opacity:.3}
+.c-fx-zoomword .c-tx-zw{display:inline-block;margin:0 .45em;font-weight:900;color:var(--accent);transform:scale(1.38);transform-origin:center 60%;
+  text-shadow:0 .04em .5em color-mix(in srgb,var(--accent) 35%,transparent)}
+.c-fx-zoomword.c-run .c-tx-za,.c-fx-zoomword.c-run .c-tx-zb{animation:cTxDimZ .9s 1.3s ease both}
+.c-fx-zoomword.c-run .c-tx-zw{animation:cTxZoom .9s 1.3s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cTxDimZ{from{opacity:1}to{opacity:.3}}
+@keyframes cTxZoom{from{transform:scale(1);color:var(--ink);text-shadow:none}to{transform:scale(1.38);color:var(--accent)}}
+
+/* ---------- fillblank ---------- */
+.c-fx-fillblank .c-tx-z1{--tx-fs:110px}.c-fx-fillblank .c-tx-z2{--tx-fs:88px}.c-fx-fillblank .c-tx-z3{--tx-fs:72px}.c-fx-fillblank .c-tx-z4{--tx-fs:60px}
+.c-fx-fillblank .c-tx-box{font-weight:700}
+.c-fx-fillblank .c-tx-blank{display:inline-block;box-sizing:border-box;min-width:calc(var(--n) * 1em + .5em);margin:0 .12em;padding:0 .2em;
+  text-align:center;vertical-align:baseline;border-bottom:.08em solid var(--accent);border-radius:.14em .14em 0 0;
+  background:color-mix(in srgb,var(--accent-soft) 80%,transparent);overflow:hidden;line-height:1.25}
+.c-fx-fillblank .c-tx-fall{display:inline-block;font-weight:900;color:var(--accent)}
+.c-fx-fillblank.c-run .c-tx-blank{animation:cTxBlankIn .5s .3s ease both}
+.c-fx-fillblank.c-run .c-tx-fall{animation:cTxFall .75s 1.2s cubic-bezier(.3,0,.5,1) both}
+@keyframes cTxBlankIn{from{background-color:transparent}to{background-color:color-mix(in srgb,var(--accent-soft) 80%,transparent)}}
+@keyframes cTxFall{0%{opacity:0;transform:translateY(-170%)}55%{opacity:1;transform:translateY(0)}72%{transform:translateY(-14%)}100%{opacity:1;transform:translateY(0)}}
+
+/* ---------- ticker (dock 자리) ---------- */
+.c-fx-ticker{width:100%}
+.c-fx-ticker .c-tx-band{box-sizing:border-box;width:100%;overflow:hidden;border-radius:calc(var(--radius) * .6);padding:.32em 0;
+  background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;line-height:1.3;
+  font-size:var(--tx-fs,40px)}
+.c-fx-ticker .c-tx-t1{--tx-fs:50px}.c-fx-ticker .c-tx-t2{--tx-fs:42px}.c-fx-ticker .c-tx-t3{--tx-fs:34px}.c-fx-ticker .c-tx-t4{--tx-fs:28px}.c-fx-ticker .c-tx-t5{--tx-fs:24px}
+.c-fx-ticker .c-tx-track{display:flex;justify-content:center;white-space:nowrap}
+.c-fx-ticker .c-tx-seq{display:flex;align-items:center;flex:none}
+.c-fx-ticker .c-tx-item{font-weight:inherit}
+.c-fx-ticker .c-tx-dot{font-style:normal;padding:0 .7em;opacity:.7}
+.c-fx-ticker .c-tx-dup,.c-fx-ticker .c-tx-tail{display:none}
+.c-fx-ticker.c-run .c-tx-band{font-size:44px;-webkit-mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent);mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent)}
+.c-fx-ticker.c-run .c-tx-track{justify-content:flex-start;width:max-content;animation:cTxTick var(--tx-dur,16s) linear infinite}
+.c-fx-ticker.c-run .c-tx-seq{min-width:1480px;justify-content:space-around}
+.c-fx-ticker.c-run .c-tx-dup,.c-fx-ticker.c-run .c-tx-tail{display:flex}
+.c-fx-ticker.c-run .c-tx-tail{display:inline}
+@keyframes cTxTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* 흐르는 글 띠도 꼬리말 자리에 낮게 */
+.c-fx-ticker .c-tx-t1{--tx-fs:34px}.c-fx-ticker .c-tx-t2{--tx-fs:30px}.c-fx-ticker .c-tx-t3{--tx-fs:28px}
+
+/* ===== fx-number.css ===== */
+/* 시네마틱 장면 효과 ② 수·양 묶음 (fx-number.js 의 짝)
+   규칙: 색은 템플릿 변수만, 움직임은 .c-run 아래에서만(없으면 끝 모습이 보인다), 선택자는 .c-fx-이름 으로 시작 */
+
+/* ---------- 공통 틀 ---------- */
+.c-fx-dots .c-nm,.c-fx-dotgap .c-nm,.c-fx-fill .c-nm,.c-fx-stack .c-nm,.c-fx-scale .c-nm,.c-fx-circles .c-nm,.c-fx-pieout .c-nm,.c-fx-countdown .c-nm{
+  box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;padding:26px 52px;color:var(--ink);
+  font-family:var(--f-body);word-break:keep-all;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.c-fx-dots .c-nm-u,.c-fx-dotgap .c-nm-u,.c-fx-stack .c-nm-u,.c-fx-countdown .c-nm-u{font-style:normal;font-weight:600;color:var(--muted)}
+.c-fx-dots .c-nm-cap,.c-fx-fill .c-nm-cap,.c-fx-countdown .c-nm-cap{font-size:38px;font-weight:700;color:var(--muted);line-height:1.25;text-align:center}
+.c-fx-dots .c-nm-chip,.c-fx-dotgap .c-nm-chip,.c-fx-pieout .c-nm-chip{flex:none;width:30px;height:30px;border-radius:50%;box-sizing:border-box}
+
+/* ---------- dots ---------- */
+.c-fx-dots .c-nm-big,.c-fx-countdown .c-nm-big{display:flex;align-items:baseline;justify-content:center;gap:16px;line-height:1}
+.c-fx-dots .c-nm-n,.c-fx-countdown .c-nm-n{font-family:var(--f-display);font-weight:800;font-size:132px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.c-fx-dots .c-nm-big .c-nm-u,.c-fx-countdown .c-nm-big .c-nm-u{font-size:54px}
+.c-fx-dots .c-nm-grid,.c-fx-dotgap .c-nm-grid{flex:1 1 auto;min-height:0;width:min(100%,calc(var(--cols) * 60px));height:auto;max-height:100%;display:block}
+.c-fx-dots .c-nm-dot,.c-fx-dotgap .c-nm-dot{transform-box:fill-box;transform-origin:center}
+.c-fx-dots .c-nm-d-a,.c-fx-dotgap .c-nm-d-a{fill:var(--accent);background:var(--accent)}
+.c-fx-dotgap .c-nm-d-gap{fill:var(--accent2);background:var(--accent2)}
+.c-fx-dots .c-nm-leg,.c-fx-dotgap .c-nm-leg{display:flex;align-items:center;gap:14px;font-size:34px;color:var(--muted);line-height:1.2}
+.c-fx-dots .c-nm-leg b,.c-fx-dotgap .c-nm-leg b{color:var(--ink);font-weight:800}
+.c-fx-dots.c-run .c-nm-n{animation:cNmRise .5s both}
+.c-fx-dots.c-run .c-nm-dot,.c-fx-dotgap.c-run .c-nm-dot{animation:cNmDot .42s var(--d,0s) cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cNmDot{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes cNmRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- dotgap ---------- */
+.c-fx-dotgap .c-nm-stats{display:flex;align-items:flex-end;justify-content:center;gap:56px;width:100%}
+.c-fx-dotgap .c-nm-stat{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.c-fx-dotgap .c-nm-sl{display:flex;align-items:center;gap:12px;font-size:34px;font-weight:700;color:var(--muted);line-height:1.2}
+.c-fx-dotgap .c-nm-sn{display:flex;align-items:baseline;gap:10px;line-height:1}
+.c-fx-dotgap .c-nm-n{font-family:var(--f-display);font-weight:800;font-size:76px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.c-fx-dotgap .c-nm-sn .c-nm-u{font-size:36px}
+.c-fx-dotgap .c-nm-s-a .c-nm-chip{border:5px solid var(--accent)}
+.c-fx-dotgap .c-nm-s-b .c-nm-chip{background:var(--accent)}
+.c-fx-dotgap .c-nm-s-b .c-nm-n{color:var(--accent)}
+.c-fx-dotgap .c-nm-s-gap .c-nm-chip{background:var(--accent2)}
+.c-fx-dotgap .c-nm-s-gap .c-nm-n{color:var(--accent2);font-size:104px}
+.c-fx-dotgap.c-run .c-nm-stat{animation:cNmRise .5s both}
+.c-fx-dotgap.c-run .c-nm-s-b{animation-delay:.2s}
+.c-fx-dotgap.c-run .c-nm-s-gap{animation-delay:.9s}
+
+/* ---------- fill ---------- */
+.c-fx-fill .c-nm-fill{flex-direction:row;gap:72px}
+.c-fx-fill .c-nm-tankwrap{flex:none;height:100%;width:auto;max-width:42%;display:block}
+.c-fx-fill .c-nm-tank{fill:none;stroke:var(--ink);stroke-width:6}
+.c-fx-fill .c-nm-tankbg{fill:color-mix(in srgb,var(--accent) 8%,var(--sheet))}
+.c-fx-fill .c-nm-tick{stroke:var(--line);stroke-width:2;stroke-dasharray:6 8}
+.c-fx-fill .c-nm-wv{fill:var(--accent);fill-opacity:.92}
+.c-fx-fill .c-nm-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.c-fx-fill .c-nm-pct{font-family:var(--f-display);font-weight:800;font-size:168px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.c-fx-fill .c-nm-cap{text-align:left;color:var(--ink);font-size:42px}
+.c-fx-fill.c-run .c-nm-water{animation:cNmWater 2.2s cubic-bezier(.22,.8,.25,1) both}
+@keyframes cNmWater{from{transform:translateY(380px)}to{transform:translateY(0)}}
+
+/* ---------- stack ---------- */
+.c-fx-stack .c-nm-stack{flex-direction:row;align-items:stretch;justify-content:center;gap:28px;padding:30px 56px 22px}
+.c-fx-stack .c-nm-col{flex:1 1 0;max-width:210px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.c-fx-stack .c-nm-area{position:relative;flex:1 1 auto;min-height:0;margin-top:96px;border-bottom:4px solid var(--ink)}
+.c-fx-stack .c-nm-bar{position:absolute;left:8%;right:8%;bottom:0;height:calc(var(--h) * 1%)}
+.c-fx-stack .c-nm-fillbar{position:absolute;inset:0;min-height:4px;border-radius:calc(var(--radius) * .35) calc(var(--radius) * .35) 0 0;transform-origin:50% 100%;
+  background:repeating-linear-gradient(to top,transparent 0 calc(var(--blk,44px) - 3px),color-mix(in srgb,var(--sheet) 70%,transparent) calc(var(--blk,44px) - 3px) var(--blk,44px)),color-mix(in srgb,var(--accent) 48%,var(--sheet))}
+.c-fx-stack .c-nm-last .c-nm-fillbar{background:repeating-linear-gradient(to top,transparent 0 calc(var(--blk,44px) - 3px),color-mix(in srgb,var(--sheet) 70%,transparent) calc(var(--blk,44px) - 3px) var(--blk,44px)),var(--accent)}
+.c-fx-stack .c-nm-val{position:absolute;left:-30%;right:-30%;bottom:100%;margin-bottom:8px;text-align:center;line-height:1.1;white-space:nowrap}
+.c-fx-stack .c-nm-val b{display:block;font-family:var(--f-display);font-weight:800;font-size:48px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.c-fx-stack .c-nm-last .c-nm-val b{color:var(--accent)}
+.c-fx-stack .c-nm-val .c-nm-u{display:block;font-size:30px}
+.c-fx-stack .c-nm-k{text-align:center;font-size:36px;font-weight:700;color:var(--muted);line-height:1.2}
+.c-fx-stack.c-run .c-nm-fillbar{animation:cNmGrow .8s calc(var(--i) * .38s) cubic-bezier(.2,.9,.25,1) both}
+.c-fx-stack.c-run .c-nm-val{animation:cNmFade .4s calc(var(--i) * .38s + .55s) both}
+.c-fx-stack.c-run .c-nm-k{animation:cNmFade .4s calc(var(--i) * .38s) both}
+@keyframes cNmGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes cNmFade{from{opacity:0}to{opacity:1}}
+
+/* ---------- scale ---------- */
+.c-fx-scale .c-nm-sc{padding:0;gap:0;display:block;overflow:visible}
+.c-fx-scale .c-nm-base{fill:var(--ink)}
+.c-fx-scale .c-nm-post{fill:var(--ink)}
+.c-fx-scale .c-nm-bm{fill:var(--ink)}
+.c-fx-scale .c-nm-pivot{fill:var(--sheet);stroke:var(--ink);stroke-width:7}
+.c-fx-scale .c-nm-beam{transform:rotate(var(--ang));transform-origin:650px 135px}
+.c-fx-scale .c-nm-pan{transform:translate(var(--dx),var(--dy))}
+.c-fx-scale .c-nm-str{fill:none;stroke:var(--muted);stroke-width:4;stroke-linecap:round}
+.c-fx-scale .c-nm-bowl{stroke:none}
+.c-fx-scale .c-nm-pan-a .c-nm-bowl{fill:var(--accent)}
+.c-fx-scale .c-nm-pan-b .c-nm-bowl{fill:var(--accent2)}
+.c-fx-scale .c-nm-sname{font-family:var(--f-body);font-weight:700;font-size:40px;fill:var(--muted)}
+.c-fx-scale .c-nm-sval{font-family:var(--f-display);font-weight:800;font-size:64px;fill:var(--ink)}
+.c-fx-scale .c-nm-sun{font-family:var(--f-body);font-weight:600;font-size:34px;fill:var(--muted)}
+.c-fx-scale.c-run .c-nm-beam{animation:cNmTilt 1.9s .3s cubic-bezier(.3,1.25,.5,1) both}
+.c-fx-scale.c-run .c-nm-pan{animation:cNmSwing 1.9s .3s cubic-bezier(.3,1.25,.5,1) both}
+@keyframes cNmTilt{from{transform:rotate(0deg)}to{transform:rotate(var(--ang))}}
+@keyframes cNmSwing{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+
+/* ---------- circles ---------- */
+.c-fx-circles .c-nm-cs{padding:0;gap:0;display:block}
+.c-fx-circles .c-nm-ground{stroke:var(--line);stroke-width:3}
+.c-fx-circles .c-nm-circ{transform-box:fill-box;transform-origin:50% 100%}
+.c-fx-circles .c-nm-cg0 .c-nm-circ{fill:var(--accent)}
+.c-fx-circles .c-nm-cg1 .c-nm-circ{fill:var(--accent2)}
+.c-fx-circles .c-nm-cg2 .c-nm-circ{fill:var(--accent2)}
+.c-fx-circles .c-nm-cname{font-family:var(--f-body);font-weight:700;font-size:42px;fill:var(--muted)}
+.c-fx-circles .c-nm-cval{font-family:var(--f-display);font-weight:800;font-size:68px;fill:var(--ink)}
+.c-fx-circles .c-nm-sun{font-family:var(--f-body);font-weight:600;font-size:34px;fill:var(--muted)}
+.c-fx-circles.c-run .c-nm-circ{animation:cNmBloom 1s calc(var(--i) * .45s) cubic-bezier(.25,1.2,.4,1) both}
+.c-fx-circles.c-run .c-nm-cname,.c-fx-circles.c-run .c-nm-cval{animation:cNmFade .5s calc(var(--i) * .45s + .5s) both}
+@keyframes cNmBloom{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ---------- pieout ---------- */
+.c-fx-pieout .c-nm-pie{flex-direction:row;gap:70px;padding:20px 60px}
+.c-fx-pieout .c-nm-piesvg{flex:none;height:100%;width:auto;max-width:48%;display:block;overflow:visible}
+.c-fx-pieout .c-nm-sp{stroke:var(--sheet);stroke-width:4;stroke-linejoin:round}
+.c-fx-pieout .c-nm-sl{transform-origin:260px 260px}
+.c-fx-pieout .c-nm-hot{fill:var(--accent);background:var(--accent)}
+.c-fx-pieout .c-nm-t0{fill:color-mix(in srgb,var(--ink) 36%,var(--sheet));background:color-mix(in srgb,var(--ink) 36%,var(--sheet))}
+.c-fx-pieout .c-nm-t1{fill:color-mix(in srgb,var(--ink) 26%,var(--sheet));background:color-mix(in srgb,var(--ink) 26%,var(--sheet))}
+.c-fx-pieout .c-nm-t2{fill:color-mix(in srgb,var(--ink) 18%,var(--sheet));background:color-mix(in srgb,var(--ink) 18%,var(--sheet))}
+.c-fx-pieout .c-nm-t3{fill:color-mix(in srgb,var(--ink) 12%,var(--sheet));background:color-mix(in srgb,var(--ink) 12%,var(--sheet))}
+.c-fx-pieout .c-nm-out{transform:translate(var(--dx),var(--dy))}
+.c-fx-pieout .c-nm-legend{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1 1 auto;max-width:560px}
+.c-fx-pieout .c-nm-row{display:flex;align-items:center;gap:20px;padding:10px 22px;border-radius:var(--radius);color:var(--muted)}
+.c-fx-pieout .c-nm-rk{flex:1 1 auto;min-width:0;font-size:38px;font-weight:700;line-height:1.2}
+.c-fx-pieout .c-nm-rp{font-family:var(--f-display);font-weight:800;font-size:48px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.c-fx-pieout .c-nm-pickrow{background:var(--accent-soft);color:var(--ink)}
+.c-fx-pieout .c-nm-pickrow .c-nm-rk{font-size:44px;font-weight:800}
+.c-fx-pieout .c-nm-pickrow .c-nm-rp{font-size:68px;color:var(--accent)}
+.c-fx-pieout.c-run .c-nm-sl{animation:cNmSlice .6s calc(var(--i) * .14s) cubic-bezier(.25,1.1,.4,1) both}
+.c-fx-pieout.c-run .c-nm-out{animation:cNmOut .8s 1s cubic-bezier(.3,1.4,.5,1) both}
+.c-fx-pieout.c-run .c-nm-row{animation:cNmFade .5s calc(var(--i, 0) * .1s + .3s) both}
+@keyframes cNmSlice{from{opacity:0;transform:scale(.55) rotate(-24deg)}to{opacity:1;transform:none}}
+@keyframes cNmOut{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+
+/* ---------- countdown ---------- */
+.c-fx-countdown .c-nm-cd{gap:22px}
+.c-fx-countdown .c-nm-track{width:100%;max-width:1100px;height:44px;border-radius:calc(var(--radius) * .5);overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,var(--sheet))}
+.c-fx-countdown .c-nm-cfill{width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--r))}
+.c-fx-countdown .c-nm-cdfoot{display:flex;justify-content:space-between;gap:24px;width:100%;max-width:1100px;font-size:34px;color:var(--muted);line-height:1.25}
+.c-fx-countdown .c-nm-cdfoot b{color:var(--ink);font-weight:800}
+.c-fx-countdown.c-run .c-nm-cfill{animation:cNmShrink 1.5s .05s cubic-bezier(.16,1,.3,1) both}
+@keyframes cNmShrink{from{transform:scaleX(1)}to{transform:scaleX(var(--r))}}
+
+/* ===== fx-space.css ===== */
+/* 시네마틱 장면 효과 · 공간·관계 묶음 (fx-space.js 와 짝). 색은 템플릿 변수만 쓴다.
+   규칙: 선택자는 모두 .c-fx-이름 으로 시작, 새 클래스는 c-sp-, 키프레임은 cSp.
+   움직임은 .c-run 아래에만 있다. .c-run 이 없으면 끝 모습이 그대로 보인다(찍기·인쇄·움직임 줄이기).
+   도화지는 1300×560 기준: 글자 크기·위치는 cqw(도화지 너비의 1%) 로 맞춘다. */
+
+/* ----- 도화지 ----- */
+.c-fx-draw .c-sp-stage,.c-fx-travel .c-sp-stage,.c-fx-ripple .c-sp-stage,.c-fx-network .c-sp-stage,.c-fx-gather .c-sp-stage,.c-fx-scatter .c-sp-stage,.c-fx-pull .c-sp-stage,.c-fx-burst .c-sp-stage,.c-fx-split .c-sp-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+.c-fx-draw .c-sp-box,.c-fx-travel .c-sp-box,.c-fx-ripple .c-sp-box,.c-fx-network .c-sp-box,.c-fx-gather .c-sp-box,.c-fx-scatter .c-sp-box,.c-fx-pull .c-sp-box,.c-fx-burst .c-sp-box,.c-fx-split .c-sp-box{position:relative;flex:none;width:min(100cqw,100cqh*2.3214);aspect-ratio:1300/560;container-type:inline-size}
+.c-fx-draw .c-sp-svg,.c-fx-travel .c-sp-svg,.c-fx-ripple .c-sp-svg,.c-fx-network .c-sp-svg,.c-fx-gather .c-sp-svg,.c-fx-scatter .c-sp-svg,.c-fx-pull .c-sp-svg,.c-fx-burst .c-sp-svg,.c-fx-split .c-sp-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+
+/* ----- 선·화살촉·마디 ----- */
+.c-fx-draw .c-sp-line,.c-fx-travel .c-sp-line,.c-fx-ripple .c-sp-line,.c-fx-network .c-sp-line,.c-fx-gather .c-sp-line,.c-fx-scatter .c-sp-line,.c-fx-pull .c-sp-line,.c-fx-burst .c-sp-line,.c-fx-split .c-sp-line{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:0}
+.c-fx-draw .c-sp-faint,.c-fx-travel .c-sp-faint,.c-fx-ripple .c-sp-faint,.c-fx-network .c-sp-faint,.c-fx-gather .c-sp-faint,.c-fx-scatter .c-sp-faint,.c-fx-pull .c-sp-faint,.c-fx-burst .c-sp-faint,.c-fx-split .c-sp-faint{stroke:color-mix(in srgb,var(--accent) 38%,transparent);stroke-width:3.5}
+.c-fx-draw .c-sp-track,.c-fx-travel .c-sp-track,.c-fx-ripple .c-sp-track,.c-fx-network .c-sp-track,.c-fx-gather .c-sp-track,.c-fx-scatter .c-sp-track,.c-fx-pull .c-sp-track,.c-fx-burst .c-sp-track,.c-fx-split .c-sp-track{stroke:var(--line)}
+.c-fx-draw .c-sp-trail,.c-fx-travel .c-sp-trail,.c-fx-ripple .c-sp-trail,.c-fx-network .c-sp-trail,.c-fx-gather .c-sp-trail,.c-fx-scatter .c-sp-trail,.c-fx-pull .c-sp-trail,.c-fx-burst .c-sp-trail,.c-fx-split .c-sp-trail{opacity:.6}
+.c-fx-draw .c-sp-head,.c-fx-travel .c-sp-head,.c-fx-ripple .c-sp-head,.c-fx-network .c-sp-head,.c-fx-gather .c-sp-head,.c-fx-scatter .c-sp-head,.c-fx-pull .c-sp-head,.c-fx-burst .c-sp-head,.c-fx-split .c-sp-head{fill:var(--accent);transform-box:fill-box;transform-origin:center}
+.c-fx-draw .c-sp-head.c-sp-track,.c-fx-travel .c-sp-head.c-sp-track,.c-fx-ripple .c-sp-head.c-sp-track,.c-fx-network .c-sp-head.c-sp-track,.c-fx-gather .c-sp-head.c-sp-track,.c-fx-scatter .c-sp-head.c-sp-track,.c-fx-pull .c-sp-head.c-sp-track,.c-fx-burst .c-sp-head.c-sp-track,.c-fx-split .c-sp-head.c-sp-track{fill:var(--line)}
+.c-fx-draw .c-sp-head.c-sp-trail,.c-fx-travel .c-sp-head.c-sp-trail,.c-fx-ripple .c-sp-head.c-sp-trail,.c-fx-network .c-sp-head.c-sp-trail,.c-fx-gather .c-sp-head.c-sp-trail,.c-fx-scatter .c-sp-head.c-sp-trail,.c-fx-pull .c-sp-head.c-sp-trail,.c-fx-burst .c-sp-head.c-sp-trail,.c-fx-split .c-sp-head.c-sp-trail{opacity:.6}
+.c-fx-draw .c-sp-halo,.c-fx-travel .c-sp-halo,.c-fx-ripple .c-sp-halo,.c-fx-network .c-sp-halo,.c-fx-gather .c-sp-halo,.c-fx-scatter .c-sp-halo,.c-fx-pull .c-sp-halo,.c-fx-burst .c-sp-halo,.c-fx-split .c-sp-halo{fill:color-mix(in srgb,var(--accent) 22%,transparent);transform-box:fill-box;transform-origin:center}
+.c-fx-draw .c-sp-halo.c-sp-hend,.c-fx-travel .c-sp-halo.c-sp-hend,.c-fx-ripple .c-sp-halo.c-sp-hend,.c-fx-network .c-sp-halo.c-sp-hend,.c-fx-gather .c-sp-halo.c-sp-hend,.c-fx-scatter .c-sp-halo.c-sp-hend,.c-fx-pull .c-sp-halo.c-sp-hend,.c-fx-burst .c-sp-halo.c-sp-hend,.c-fx-split .c-sp-halo.c-sp-hend{fill:color-mix(in srgb,var(--accent2) 30%,transparent)}
+.c-fx-draw .c-sp-dot,.c-fx-travel .c-sp-dot,.c-fx-ripple .c-sp-dot,.c-fx-network .c-sp-dot,.c-fx-gather .c-sp-dot,.c-fx-scatter .c-sp-dot,.c-fx-pull .c-sp-dot,.c-fx-burst .c-sp-dot,.c-fx-split .c-sp-dot{fill:var(--accent);stroke:var(--sheet);stroke-width:4;transform-box:fill-box;transform-origin:center}
+.c-fx-draw .c-sp-dot.c-sp-end,.c-fx-travel .c-sp-dot.c-sp-end,.c-fx-ripple .c-sp-dot.c-sp-end,.c-fx-network .c-sp-dot.c-sp-end,.c-fx-gather .c-sp-dot.c-sp-end,.c-fx-scatter .c-sp-dot.c-sp-end,.c-fx-pull .c-sp-dot.c-sp-end,.c-fx-burst .c-sp-dot.c-sp-end,.c-fx-split .c-sp-dot.c-sp-end{fill:var(--accent2)}
+.c-fx-draw .c-sp-origin,.c-fx-travel .c-sp-origin,.c-fx-ripple .c-sp-origin,.c-fx-network .c-sp-origin,.c-fx-gather .c-sp-origin,.c-fx-scatter .c-sp-origin,.c-fx-pull .c-sp-origin,.c-fx-burst .c-sp-origin,.c-fx-split .c-sp-origin{fill:var(--accent);opacity:.5}
+.c-fx-draw .c-sp-tdot,.c-fx-travel .c-sp-tdot,.c-fx-ripple .c-sp-tdot,.c-fx-network .c-sp-tdot,.c-fx-gather .c-sp-tdot,.c-fx-scatter .c-sp-tdot,.c-fx-pull .c-sp-tdot,.c-fx-burst .c-sp-tdot,.c-fx-split .c-sp-tdot{fill:var(--accent2);stroke:var(--accent2);stroke-width:4;opacity:0;transition:opacity .4s ease;filter:drop-shadow(0 0 8px var(--accent2))}
+.c-fx-draw .c-sp-pulse,.c-fx-travel .c-sp-pulse,.c-fx-ripple .c-sp-pulse,.c-fx-network .c-sp-pulse,.c-fx-gather .c-sp-pulse,.c-fx-scatter .c-sp-pulse,.c-fx-pull .c-sp-pulse,.c-fx-burst .c-sp-pulse,.c-fx-split .c-sp-pulse{fill:none;stroke:var(--accent2);stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.c-fx-draw .c-sp-wave,.c-fx-travel .c-sp-wave,.c-fx-ripple .c-sp-wave,.c-fx-network .c-sp-wave,.c-fx-gather .c-sp-wave,.c-fx-scatter .c-sp-wave,.c-fx-pull .c-sp-wave,.c-fx-burst .c-sp-wave,.c-fx-split .c-sp-wave{fill:none;stroke:var(--accent);stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.c-fx-draw .c-sp-ring,.c-fx-travel .c-sp-ring,.c-fx-ripple .c-sp-ring,.c-fx-network .c-sp-ring,.c-fx-gather .c-sp-ring,.c-fx-scatter .c-sp-ring,.c-fx-pull .c-sp-ring,.c-fx-burst .c-sp-ring,.c-fx-split .c-sp-ring{stroke:var(--accent);stroke-width:4;fill:color-mix(in srgb,var(--accent) 8%,transparent);transform-box:fill-box;transform-origin:50% 100%}
+.c-fx-draw .c-sp-ring.c-sp-r1,.c-fx-travel .c-sp-ring.c-sp-r1,.c-fx-ripple .c-sp-ring.c-sp-r1,.c-fx-network .c-sp-ring.c-sp-r1,.c-fx-gather .c-sp-ring.c-sp-r1,.c-fx-scatter .c-sp-ring.c-sp-r1,.c-fx-pull .c-sp-ring.c-sp-r1,.c-fx-burst .c-sp-ring.c-sp-r1,.c-fx-split .c-sp-ring.c-sp-r1{fill:color-mix(in srgb,var(--accent) 14%,transparent)}
+.c-fx-draw .c-sp-ring.c-sp-r0,.c-fx-travel .c-sp-ring.c-sp-r0,.c-fx-ripple .c-sp-ring.c-sp-r0,.c-fx-network .c-sp-ring.c-sp-r0,.c-fx-gather .c-sp-ring.c-sp-r0,.c-fx-scatter .c-sp-ring.c-sp-r0,.c-fx-pull .c-sp-ring.c-sp-r0,.c-fx-burst .c-sp-ring.c-sp-r0,.c-fx-split .c-sp-ring.c-sp-r0{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
+.c-fx-draw .c-sp-brk,.c-fx-travel .c-sp-brk,.c-fx-ripple .c-sp-brk,.c-fx-network .c-sp-brk,.c-fx-gather .c-sp-brk,.c-fx-scatter .c-sp-brk,.c-fx-pull .c-sp-brk,.c-fx-burst .c-sp-brk,.c-fx-split .c-sp-brk{fill:color-mix(in srgb,var(--accent) 8%,transparent);stroke:var(--accent);stroke-width:4;stroke-dasharray:14 10}
+
+/* ----- 이름표(HTML) ----- */
+.c-fx-draw .c-sp-pill,.c-fx-travel .c-sp-pill,.c-fx-ripple .c-sp-pill,.c-fx-network .c-sp-pill,.c-fx-gather .c-sp-pill,.c-fx-scatter .c-sp-pill,.c-fx-pull .c-sp-pill,.c-fx-burst .c-sp-pill,.c-fx-split .c-sp-pill{position:absolute;box-sizing:border-box;translate:-50% -50%;width:max-content;max-width:calc(var(--mw,18)*1cqw);margin:0;padding:.3em .7em;
+  font-family:var(--f-display);font-weight:800;font-size:calc(var(--fs,2.4)*1cqw);line-height:1.2;color:var(--ink);text-align:center;
+  word-break:keep-all;overflow-wrap:anywhere;background:var(--card);border:3px solid var(--accent);border-radius:calc(var(--radius,12px)*.7)}
+.c-fx-draw .c-sp-pill.c-sp-up,.c-fx-travel .c-sp-pill.c-sp-up,.c-fx-ripple .c-sp-pill.c-sp-up,.c-fx-network .c-sp-pill.c-sp-up,.c-fx-gather .c-sp-pill.c-sp-up,.c-fx-scatter .c-sp-pill.c-sp-up,.c-fx-pull .c-sp-pill.c-sp-up,.c-fx-burst .c-sp-pill.c-sp-up,.c-fx-split .c-sp-pill.c-sp-up{translate:-50% -100%}
+.c-fx-draw .c-sp-pill.c-sp-dn,.c-fx-travel .c-sp-pill.c-sp-dn,.c-fx-ripple .c-sp-pill.c-sp-dn,.c-fx-network .c-sp-pill.c-sp-dn,.c-fx-gather .c-sp-pill.c-sp-dn,.c-fx-scatter .c-sp-pill.c-sp-dn,.c-fx-pull .c-sp-pill.c-sp-dn,.c-fx-burst .c-sp-pill.c-sp-dn,.c-fx-split .c-sp-pill.c-sp-dn{translate:-50% 0}
+.c-fx-draw .c-sp-pill.c-sp-core,.c-fx-travel .c-sp-pill.c-sp-core,.c-fx-ripple .c-sp-pill.c-sp-core,.c-fx-network .c-sp-pill.c-sp-core,.c-fx-gather .c-sp-pill.c-sp-core,.c-fx-scatter .c-sp-pill.c-sp-core,.c-fx-pull .c-sp-pill.c-sp-core,.c-fx-burst .c-sp-pill.c-sp-core,.c-fx-split .c-sp-pill.c-sp-core{background:var(--accent);color:var(--accent-ink);font-weight:900;box-shadow:0 0 0 .22em color-mix(in srgb,var(--accent) 24%,transparent)}
+.c-fx-draw .c-sp-pill.c-sp-pc,.c-fx-travel .c-sp-pill.c-sp-pc,.c-fx-ripple .c-sp-pill.c-sp-pc,.c-fx-network .c-sp-pill.c-sp-pc,.c-fx-gather .c-sp-pill.c-sp-pc,.c-fx-scatter .c-sp-pill.c-sp-pc,.c-fx-pull .c-sp-pill.c-sp-pc,.c-fx-burst .c-sp-pill.c-sp-pc,.c-fx-split .c-sp-pill.c-sp-pc{white-space:nowrap;padding:.3em .6em;transform:rotate(var(--fr,0deg))}
+.c-fx-draw .c-sp-txt,.c-fx-travel .c-sp-txt,.c-fx-ripple .c-sp-txt,.c-fx-network .c-sp-txt,.c-fx-gather .c-sp-txt,.c-fx-scatter .c-sp-txt,.c-fx-pull .c-sp-txt,.c-fx-burst .c-sp-txt,.c-fx-split .c-sp-txt{position:absolute;box-sizing:border-box;translate:-50% -50%;width:max-content;max-width:calc(var(--mw,30)*1cqw);margin:0;
+  font-family:var(--f-display);font-weight:800;font-size:calc(var(--fs,2.8)*1cqw);line-height:1.2;color:var(--ink);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.c-fx-draw .c-sp-cap,.c-fx-travel .c-sp-cap,.c-fx-ripple .c-sp-cap,.c-fx-network .c-sp-cap,.c-fx-gather .c-sp-cap,.c-fx-scatter .c-sp-cap,.c-fx-pull .c-sp-cap,.c-fx-burst .c-sp-cap,.c-fx-split .c-sp-cap{position:absolute;box-sizing:border-box;translate:-50% -50%;width:max-content;max-width:94cqw;margin:0;padding:0 .3em;
+  font-family:var(--f-display);font-weight:900;font-size:calc(var(--fs,3.6)*1cqw);line-height:1.25;color:var(--ink);text-align:center;word-break:keep-all;
+  background:linear-gradient(transparent 64%,color-mix(in srgb,var(--mark) 55%,transparent) 64%)}
+
+/* ----- 움직임: .c-run 아래에만 ----- */
+.c-fx-draw.c-run .c-sp-line,.c-fx-travel.c-run .c-sp-line,.c-fx-ripple.c-run .c-sp-line,.c-fx-network.c-run .c-sp-line,.c-fx-gather.c-run .c-sp-line,.c-fx-scatter.c-run .c-sp-line,.c-fx-pull.c-run .c-sp-line,.c-fx-burst.c-run .c-sp-line,.c-fx-split.c-run .c-sp-line{animation:cSpDraw var(--t,.5s) var(--d,0s) cubic-bezier(.4,0,.2,1) both}
+.c-fx-draw.c-run .c-sp-line.c-sp-track,.c-fx-travel.c-run .c-sp-line.c-sp-track,.c-fx-ripple.c-run .c-sp-line.c-sp-track,.c-fx-network.c-run .c-sp-line.c-sp-track,.c-fx-gather.c-run .c-sp-line.c-sp-track,.c-fx-scatter.c-run .c-sp-line.c-sp-track,.c-fx-pull.c-run .c-sp-line.c-sp-track,.c-fx-burst.c-run .c-sp-line.c-sp-track,.c-fx-split.c-run .c-sp-line.c-sp-track{animation:none}
+.c-fx-draw.c-run .c-sp-line.c-sp-lit,.c-fx-travel.c-run .c-sp-line.c-sp-lit,.c-fx-ripple.c-run .c-sp-line.c-sp-lit,.c-fx-network.c-run .c-sp-line.c-sp-lit,.c-fx-gather.c-run .c-sp-line.c-sp-lit,.c-fx-scatter.c-run .c-sp-line.c-sp-lit,.c-fx-pull.c-run .c-sp-line.c-sp-lit,.c-fx-burst.c-run .c-sp-line.c-sp-lit,.c-fx-split.c-run .c-sp-line.c-sp-lit{animation-timing-function:linear}
+.c-fx-draw.c-run .c-sp-head,.c-fx-travel.c-run .c-sp-head,.c-fx-ripple.c-run .c-sp-head,.c-fx-network.c-run .c-sp-head,.c-fx-gather.c-run .c-sp-head,.c-fx-scatter.c-run .c-sp-head,.c-fx-pull.c-run .c-sp-head,.c-fx-burst.c-run .c-sp-head,.c-fx-split.c-run .c-sp-head{animation:cSpHead .3s var(--d,0s) ease-out both}
+.c-fx-draw.c-run .c-sp-head.c-sp-track,.c-fx-travel.c-run .c-sp-head.c-sp-track,.c-fx-ripple.c-run .c-sp-head.c-sp-track,.c-fx-network.c-run .c-sp-head.c-sp-track,.c-fx-gather.c-run .c-sp-head.c-sp-track,.c-fx-scatter.c-run .c-sp-head.c-sp-track,.c-fx-pull.c-run .c-sp-head.c-sp-track,.c-fx-burst.c-run .c-sp-head.c-sp-track,.c-fx-split.c-run .c-sp-head.c-sp-track{animation:none}
+.c-fx-draw.c-run .c-sp-halo,.c-fx-draw.c-run .c-sp-dot,.c-fx-travel.c-run .c-sp-halo,.c-fx-travel.c-run .c-sp-dot,.c-fx-ripple.c-run .c-sp-halo,.c-fx-ripple.c-run .c-sp-dot,.c-fx-network.c-run .c-sp-halo,.c-fx-network.c-run .c-sp-dot,.c-fx-gather.c-run .c-sp-halo,.c-fx-gather.c-run .c-sp-dot,.c-fx-scatter.c-run .c-sp-halo,.c-fx-scatter.c-run .c-sp-dot,.c-fx-pull.c-run .c-sp-halo,.c-fx-pull.c-run .c-sp-dot,.c-fx-burst.c-run .c-sp-halo,.c-fx-burst.c-run .c-sp-dot,.c-fx-split.c-run .c-sp-halo,.c-fx-split.c-run .c-sp-dot{animation:cSpPop .45s var(--d,0s) cubic-bezier(.2,1.5,.4,1) both}
+.c-fx-draw.c-run .c-sp-dot.c-sp-on,.c-fx-travel.c-run .c-sp-dot.c-sp-on,.c-fx-ripple.c-run .c-sp-dot.c-sp-on,.c-fx-network.c-run .c-sp-dot.c-sp-on,.c-fx-gather.c-run .c-sp-dot.c-sp-on,.c-fx-scatter.c-run .c-sp-dot.c-sp-on,.c-fx-pull.c-run .c-sp-dot.c-sp-on,.c-fx-burst.c-run .c-sp-dot.c-sp-on,.c-fx-split.c-run .c-sp-dot.c-sp-on{animation:cSpOn .35s var(--d,0s) ease-out both}
+.c-fx-draw.c-run .c-sp-pill,.c-fx-draw.c-run .c-sp-txt,.c-fx-draw.c-run .c-sp-cap,.c-fx-travel.c-run .c-sp-pill,.c-fx-travel.c-run .c-sp-txt,.c-fx-travel.c-run .c-sp-cap,.c-fx-ripple.c-run .c-sp-pill,.c-fx-ripple.c-run .c-sp-txt,.c-fx-ripple.c-run .c-sp-cap,.c-fx-network.c-run .c-sp-pill,.c-fx-network.c-run .c-sp-txt,.c-fx-network.c-run .c-sp-cap,.c-fx-gather.c-run .c-sp-pill,.c-fx-gather.c-run .c-sp-txt,.c-fx-gather.c-run .c-sp-cap,.c-fx-scatter.c-run .c-sp-pill,.c-fx-scatter.c-run .c-sp-txt,.c-fx-scatter.c-run .c-sp-cap,.c-fx-pull.c-run .c-sp-pill,.c-fx-pull.c-run .c-sp-txt,.c-fx-pull.c-run .c-sp-cap,.c-fx-burst.c-run .c-sp-pill,.c-fx-burst.c-run .c-sp-txt,.c-fx-burst.c-run .c-sp-cap,.c-fx-split.c-run .c-sp-pill,.c-fx-split.c-run .c-sp-txt,.c-fx-split.c-run .c-sp-cap{animation:cSpRise .5s var(--d,0s) ease-out both}
+.c-fx-draw.c-run .c-sp-pill.c-sp-labon,.c-fx-travel.c-run .c-sp-pill.c-sp-labon,.c-fx-ripple.c-run .c-sp-pill.c-sp-labon,.c-fx-network.c-run .c-sp-pill.c-sp-labon,.c-fx-gather.c-run .c-sp-pill.c-sp-labon,.c-fx-scatter.c-run .c-sp-pill.c-sp-labon,.c-fx-pull.c-run .c-sp-pill.c-sp-labon,.c-fx-burst.c-run .c-sp-pill.c-sp-labon,.c-fx-split.c-run .c-sp-pill.c-sp-labon{animation:cSpLab .35s var(--d,0s) ease-out both}
+.c-fx-draw.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-travel.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-ripple.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-network.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-gather.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-scatter.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-pull.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-burst.c-run .c-sp-pill.c-sp-core.c-sp-beat,.c-fx-split.c-run .c-sp-pill.c-sp-core.c-sp-beat{animation:cSpRise .5s var(--d,0s) ease-out both,cSpBeat .7s var(--d2,.5s) ease-in-out both}
+.c-fx-draw.c-run .c-sp-ring,.c-fx-travel.c-run .c-sp-ring,.c-fx-ripple.c-run .c-sp-ring,.c-fx-network.c-run .c-sp-ring,.c-fx-gather.c-run .c-sp-ring,.c-fx-scatter.c-run .c-sp-ring,.c-fx-pull.c-run .c-sp-ring,.c-fx-burst.c-run .c-sp-ring,.c-fx-split.c-run .c-sp-ring{animation:cSpGrow 1s var(--d,0s) cubic-bezier(.2,.8,.3,1) both}
+.c-fx-draw.c-run .c-sp-pill.c-sp-fly,.c-fx-travel.c-run .c-sp-pill.c-sp-fly,.c-fx-ripple.c-run .c-sp-pill.c-sp-fly,.c-fx-network.c-run .c-sp-pill.c-sp-fly,.c-fx-gather.c-run .c-sp-pill.c-sp-fly,.c-fx-scatter.c-run .c-sp-pill.c-sp-fly,.c-fx-pull.c-run .c-sp-pill.c-sp-fly,.c-fx-burst.c-run .c-sp-pill.c-sp-fly,.c-fx-split.c-run .c-sp-pill.c-sp-fly{animation:cSpFly var(--t,1s) var(--d,0s) cubic-bezier(.5,0,.2,1) both}
+.c-fx-draw.c-run .c-sp-pill.c-sp-pc,.c-fx-travel.c-run .c-sp-pill.c-sp-pc,.c-fx-ripple.c-run .c-sp-pill.c-sp-pc,.c-fx-network.c-run .c-sp-pill.c-sp-pc,.c-fx-gather.c-run .c-sp-pill.c-sp-pc,.c-fx-scatter.c-run .c-sp-pill.c-sp-pc,.c-fx-pull.c-run .c-sp-pill.c-sp-pc,.c-fx-burst.c-run .c-sp-pill.c-sp-pc,.c-fx-split.c-run .c-sp-pill.c-sp-pc{animation:cSpPiece var(--t,1.1s) var(--d,0s) cubic-bezier(.3,.7,.2,1) both}
+.c-fx-draw.c-run .c-sp-brk,.c-fx-travel.c-run .c-sp-brk,.c-fx-ripple.c-run .c-sp-brk,.c-fx-network.c-run .c-sp-brk,.c-fx-gather.c-run .c-sp-brk,.c-fx-scatter.c-run .c-sp-brk,.c-fx-pull.c-run .c-sp-brk,.c-fx-burst.c-run .c-sp-brk,.c-fx-split.c-run .c-sp-brk{animation:cSpRise .6s var(--d,0s) ease-out both}
+.c-fx-draw.c-run .c-sp-pulse,.c-fx-travel.c-run .c-sp-pulse,.c-fx-ripple.c-run .c-sp-pulse,.c-fx-network.c-run .c-sp-pulse,.c-fx-gather.c-run .c-sp-pulse,.c-fx-scatter.c-run .c-sp-pulse,.c-fx-pull.c-run .c-sp-pulse,.c-fx-burst.c-run .c-sp-pulse,.c-fx-split.c-run .c-sp-pulse{animation:cSpPulse 2.2s var(--d,0s) ease-out 3 forwards}
+.c-fx-draw.c-run .c-sp-wave,.c-fx-travel.c-run .c-sp-wave,.c-fx-ripple.c-run .c-sp-wave,.c-fx-network.c-run .c-sp-wave,.c-fx-gather.c-run .c-sp-wave,.c-fx-scatter.c-run .c-sp-wave,.c-fx-pull.c-run .c-sp-wave,.c-fx-burst.c-run .c-sp-wave,.c-fx-split.c-run .c-sp-wave{animation:cSpWave 1.1s var(--d,0s) ease-out 1 forwards}
+
+@keyframes cSpDraw{from{stroke-dashoffset:1.01}}
+@keyframes cSpHead{from{opacity:0;transform:scale(.4)}}
+@keyframes cSpPop{from{opacity:0;transform:scale(.3)}}
+@keyframes cSpOn{from{fill:var(--card);stroke:var(--line)}}
+@keyframes cSpRise{from{opacity:0;transform:translateY(.5em)}}
+@keyframes cSpLab{from{opacity:.55;border-color:var(--line)}}
+@keyframes cSpBeat{40%{scale:1.14}}
+@keyframes cSpGrow{from{opacity:0;transform:scale(.1)}}
+@keyframes cSpFly{0%{opacity:var(--o0,1);transform:translate(calc(var(--sx)*1cqw),calc(var(--sy)*1cqw)) scale(var(--ss,1))}
+  25%{opacity:1}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes cSpPiece{0%{opacity:0;transform:translate(calc(var(--sx)*1cqw),calc(var(--sy)*1cqw)) rotate(var(--ir,0deg))}
+  18%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(var(--fr,0deg))}}
+@keyframes cSpPulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes cSpWave{0%{opacity:.7;transform:scale(.15)}100%{opacity:0;transform:scale(1.5)}}
+
+/* ===== fx-time.css ===== */
+/* 시네마틱 장면 효과 — 시간 묶음 (fx-time.js 와 짝). 색은 템플릿 변수만 쓴다.
+   기본 모양 = 끝난 모습. 움직임은 층에 .c-run 이 붙을 때만(없으면 찍기·인쇄·움직임 줄이기 = 끝 모습).
+   규칙: 선택자는 .c-fx-이름 으로 시작하고, 태그 선택자를 쓰지 않는다. 움직임은 transform·opacity·clip-path·stroke-dashoffset 만. */
+
+/* ============ playhead : 연표 위 빛나는 점 ============ */
+.c-fx-playhead .c-tm-pl{position:relative;display:flex;width:min(100%,1180px);padding:6px 0}
+.c-fx-playhead .c-tm-pl-col{flex:1 1 0;min-width:0;display:grid;grid-template-rows:84px 40px auto;justify-items:center;text-align:center;padding:0 6px;box-sizing:border-box}
+.c-fx-playhead .c-tm-pl-when{align-self:end;font:800 44px/1.1 var(--f-display);color:var(--ink);word-break:keep-all;padding-bottom:10px}
+.c-fx-playhead .c-tm-pl-dot{position:relative;z-index:2;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--ink);border:5px solid var(--sheet);box-shadow:0 0 0 3px var(--ink);box-sizing:border-box}
+.c-fx-playhead .c-tm-pl-t{padding-top:12px;font:600 34px/1.3 var(--f-body);color:var(--muted);word-break:keep-all}
+.c-fx-playhead .c-tm-pl-hi .c-tm-pl-when{color:var(--accent2);font-size:54px}
+.c-fx-playhead .c-tm-pl-hi .c-tm-pl-dot{width:42px;height:42px;background:var(--accent2);box-shadow:0 0 0 4px var(--accent2),0 0 34px 6px color-mix(in srgb,var(--accent2) 45%,transparent)}
+.c-fx-playhead .c-tm-pl-hi .c-tm-pl-t{color:var(--ink);font-weight:800}
+.c-fx-playhead .c-tm-pl-line,.c-fx-playhead .c-tm-pl-seg{position:absolute;top:calc(6px + 84px + 20px - 4px);height:8px;border-radius:4px;z-index:1}
+.c-fx-playhead .c-tm-pl-line{background:color-mix(in srgb,var(--ink) 35%,var(--sheet))}
+.c-fx-playhead .c-tm-pl-seg{background:var(--accent2);transform-origin:0 50%;z-index:1}
+.c-fx-playhead .c-tm-pl-sweep{position:absolute;top:calc(6px + 84px + 20px);height:0;z-index:3;pointer-events:none}
+.c-fx-playhead .c-tm-pl-run{position:absolute;left:0;top:0;width:100%;height:0}
+.c-fx-playhead .c-tm-pl-head{position:absolute;right:0;top:0;width:34px;height:34px;margin:-17px -17px 0 0;border-radius:50%;opacity:0;
+  background:var(--accent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 30%,transparent),0 0 40px 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+.c-fx-playhead.c-run .c-tm-pl-run{animation:cTmPlRun 1.8s linear both}
+.c-fx-playhead.c-run .c-tm-pl-head{animation:cTmPlHead 1.8s linear both}
+.c-fx-playhead.c-run .c-tm-pl-seg{animation:cTmGrow .7s var(--d) cubic-bezier(.3,.7,.3,1) both}
+.c-fx-playhead.c-run .c-tm-pl-dot{animation:cTmPlLit .45s var(--d) ease-out both}
+.c-fx-playhead.c-run .c-tm-pl-when,.c-fx-playhead.c-run .c-tm-pl-t{animation:cTmPlText .5s var(--d) ease-out both}
+@keyframes cTmPlRun{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes cTmPlHead{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
+@keyframes cTmGrow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes cTmPlLit{from{transform:scale(.55);background:var(--sheet);box-shadow:0 0 0 3px var(--line)}}
+@keyframes cTmPlText{from{opacity:.2;transform:translateY(8px)}}
+
+/* ============ clock : 시계 바늘 돌기 ============ */
+.c-fx-clock .c-tm-ck{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.c-fx-clock .c-tm-ck-svg{width:330px;height:330px;flex:none;overflow:visible}
+.c-fx-clock .c-tm-ck-face{fill:var(--card);stroke:var(--ink);stroke-width:8}
+.c-fx-clock .c-tm-ck-tk{stroke:var(--muted);stroke-width:3;stroke-linecap:round}
+.c-fx-clock .c-tm-ck-tk.big{stroke:var(--ink);stroke-width:7}
+.c-fx-clock .c-tm-ck-num{fill:var(--ink);font:800 34px var(--f-display)}
+.c-fx-clock .c-tm-ck-hand{transform-origin:200px 200px}
+.c-fx-clock .c-tm-ck-hand line{stroke-linecap:round}
+.c-fx-clock .c-tm-ck-hh line{stroke:var(--ink);stroke-width:15}
+.c-fx-clock .c-tm-ck-mh line{stroke:var(--accent2);stroke-width:9}
+.c-fx-clock .c-tm-ck-pin{fill:var(--accent2);stroke:var(--card);stroke-width:4}
+.c-fx-clock .c-tm-ck-text{text-align:center;max-width:1100px}
+.c-fx-clock .c-tm-ck-range{display:block;font:900 64px/1.15 var(--f-display);color:var(--ink);word-break:keep-all;letter-spacing:-.01em}
+.c-fx-clock .c-tm-ck-arrow{font-style:normal;color:var(--accent2);margin:0 .1em}
+.c-fx-clock .c-tm-ck-label{margin-top:4px;font:600 36px/1.3 var(--f-body);color:var(--muted);word-break:keep-all}
+.c-fx-clock.c-run .c-tm-ck-hand{animation:cTmHand 3.4s cubic-bezier(.45,.05,.25,1) both}
+.c-fx-clock.c-run .c-tm-ck-text{animation:cTmFade .8s 2.6s ease-out both}
+@keyframes cTmHand{from{transform:rotate(var(--s))}to{transform:rotate(var(--e))}}
+@keyframes cTmFade{from{opacity:0;transform:translateY(10px)}}
+
+/* ============ calendar : 달력 넘어감 ============ */
+.c-fx-calendar .c-tm-cal{position:relative;width:560px;height:340px;flex:none;margin:56px 0 0 150px;perspective:1400px}
+.c-fx-calendar .c-tm-cal-sheet{position:absolute;left:0;top:0;width:560px;height:340px;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:0 22px 44px -22px rgba(0,0,0,.5);
+  transform:translate(calc(var(--k) * -38px),calc(var(--k) * -15px)) rotate(calc(var(--k) * -3deg));transform-origin:50% 0}
+.c-fx-calendar .c-tm-cal-band{position:relative;flex:none;height:76px;display:flex;align-items:center;justify-content:flex-end;padding:0 28px;background:var(--accent2);color:var(--accent-ink)}
+.c-fx-calendar .c-tm-cal-ring{position:absolute;top:14px;width:22px;height:22px;border-radius:50%;background:var(--sheet);border:3px solid var(--ink);box-sizing:border-box}
+.c-fx-calendar .c-tm-cal-ring:nth-child(1){left:64px}
+.c-fx-calendar .c-tm-cal-ring:nth-child(2){left:112px}
+.c-fx-calendar .c-tm-cal-no{font:800 34px/1 var(--f-body);letter-spacing:.04em}
+.c-fx-calendar .c-tm-cal-date{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 26px;text-align:center;font:900 68px/1.15 var(--f-display);color:var(--ink);word-break:keep-all}
+.c-fx-calendar.c-run .c-tm-cal-sheet{animation:cTmSheet .8s calc(var(--i) * .6s) cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes cTmSheet{from{opacity:0;transform:translate(0,-110px) rotateX(-55deg) rotate(5deg)}}
+
+/* ============ beforeafter : 밀어서 전/후 비교 ============ */
+.c-fx-beforeafter .c-tm-ba{position:relative;width:min(100%,1100px);height:450px;flex:none;overflow:hidden;border-radius:var(--radius);border:3px solid var(--ink);box-sizing:border-box;background:var(--card)}
+.c-fx-beforeafter .c-tm-ba-side{position:absolute;inset:0;overflow:hidden}
+.c-fx-beforeafter .c-tm-ba-before{background:var(--card)}
+.c-fx-beforeafter .c-tm-ba-after{background:var(--accent-soft);clip-path:inset(0 0 0 50%)}
+.c-fx-beforeafter .c-tm-ba-card{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center;padding:0 36px;box-sizing:border-box;text-align:center}
+.c-fx-beforeafter .c-tm-ba-l{left:0}
+.c-fx-beforeafter .c-tm-ba-r{right:0}
+.c-fx-beforeafter .c-tm-ba-txt{font:900 78px/1.2 var(--f-display);word-break:keep-all;color:var(--ink)}
+.c-fx-beforeafter .c-tm-ba-r .c-tm-ba-txt{color:var(--accent)}
+.c-fx-beforeafter .c-tm-ba-img{display:block;width:100%;height:100%;object-fit:cover}
+.c-fx-beforeafter .c-tm-ba-tag{position:absolute;top:22px;padding:8px 26px 10px;border-radius:999px;font:800 34px/1.1 var(--f-body);word-break:keep-all;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.c-fx-beforeafter .c-tm-ba-tl{left:24px;background:var(--ink);color:var(--sheet)}
+.c-fx-beforeafter .c-tm-ba-tr{right:24px;background:var(--accent);color:var(--accent-ink)}
+.c-fx-beforeafter .c-tm-ba-bar{position:absolute;inset:0;pointer-events:none;transform:translateX(50%)}
+.c-fx-beforeafter .c-tm-ba-line{position:absolute;left:-4px;top:0;bottom:0;width:8px;background:var(--sheet);box-shadow:0 0 0 2px var(--ink),0 0 24px rgba(0,0,0,.35)}
+.c-fx-beforeafter .c-tm-ba-knob{position:absolute;left:-36px;top:50%;width:72px;height:72px;margin-top:-36px;border-radius:50%;background:var(--sheet);border:5px solid var(--ink);box-sizing:border-box;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.c-fx-beforeafter .c-tm-ba-knob::after{content:"◀ ▶";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 14px/1 var(--f-body);letter-spacing:2px;color:var(--ink);white-space:nowrap}
+.c-fx-beforeafter.c-run .c-tm-ba-after{animation:cTmBaClip 2.4s cubic-bezier(.45,.05,.3,1) both}
+.c-fx-beforeafter.c-run .c-tm-ba-bar{animation:cTmBaBar 2.4s cubic-bezier(.45,.05,.3,1) both}
+@keyframes cTmBaClip{0%{clip-path:inset(0 0 0 92%)}45%{clip-path:inset(0 0 0 12%)}100%{clip-path:inset(0 0 0 50%)}}
+@keyframes cTmBaBar{0%{transform:translateX(92%)}45%{transform:translateX(12%)}100%{transform:translateX(50%)}}
+
+/* ============ daynight : 색이 바뀌는 바탕 (over 층: 장면 전체, 글을 가리지 않게 옅게) ============ */
+.c-fx-daynight .c-tm-dn-veil{position:absolute;inset:0;display:block;opacity:.22}
+.c-fx-daynight .c-tm-dn-veil.c-tm-dn-night{background:color-mix(in srgb,var(--ink) 72%,var(--accent2));mix-blend-mode:multiply}
+.c-fx-daynight .c-tm-dn-veil.c-tm-dn-day{background:var(--mark);mix-blend-mode:soft-light;opacity:.24}
+.c-fx-daynight .c-tm-dn-veil.c-tm-dn-mid{background:var(--accent2);mix-blend-mode:soft-light}
+.c-fx-daynight .c-tm-dn-veil.c-tm-dn-from.c-tm-dn-from{opacity:0}
+.c-fx-daynight .c-tm-dn-chip{position:absolute;right:32px;bottom:26px;display:flex;align-items:center;gap:14px;padding:10px 30px 12px;border-radius:999px;
+  font:800 38px/1.2 var(--f-body);color:var(--ink);white-space:nowrap;background:color-mix(in srgb,var(--sheet) 90%,transparent);border:3px solid var(--ink);box-shadow:0 12px 28px -14px rgba(0,0,0,.5)}
+.c-fx-daynight .c-tm-dn-dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);box-sizing:border-box;background:var(--accent2)}
+.c-fx-daynight .c-tm-dn-dot.c-tm-dn-night{background:color-mix(in srgb,var(--ink) 72%,var(--accent2))}
+.c-fx-daynight .c-tm-dn-dot.c-tm-dn-day{background:var(--mark)}
+.c-fx-daynight .c-tm-dn-arrow{font-style:normal;color:var(--accent2)}
+.c-fx-daynight.c-run .c-tm-dn-from{animation:cTmDnOut 2.6s ease-in-out both}
+.c-fx-daynight.c-run .c-tm-dn-to{animation:cTmDnIn 2.6s ease-in-out both}
+.c-fx-daynight.c-run .c-tm-dn-chip{animation:cTmFade .7s .3s ease-out both}
+@keyframes cTmDnOut{from{opacity:.22}to{opacity:0}}
+@keyframes cTmDnIn{from{opacity:0}}
+
+/* ============ cycle : 순환 화살표 ============ */
+.c-fx-cycle .c-tm-cy{position:relative;width:min(100%,900px);aspect-ratio:900/500;flex:none}
+.c-fx-cycle .c-tm-cy-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c-fx-cycle .c-tm-cy-arc{fill:none;stroke:var(--accent2);stroke-width:9;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:0}
+.c-fx-cycle .c-tm-cy-head{fill:var(--accent2);stroke:var(--accent2);stroke-width:3;stroke-linejoin:round}
+.c-fx-cycle .c-tm-cy-item{position:absolute;display:flex;align-items:center;gap:12px;transform:translate(-50%,-50%);padding:10px 26px 12px 12px;border-radius:999px;
+  background:var(--card);border:3px solid var(--ink);color:var(--ink);font:800 34px/1.15 var(--f-body);white-space:nowrap;word-break:keep-all;box-shadow:0 12px 26px -14px rgba(0,0,0,.5)}
+.c-fx-cycle .c-tm-cy-no{display:flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--accent2);color:var(--accent-ink);font:900 28px/1 var(--f-display)}
+.c-fx-cycle .c-tm-cy-first{background:var(--accent-soft)}
+.c-fx-cycle .c-tm-cy-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:46%;text-align:center;font:900 52px/1.2 var(--f-display);color:var(--accent2);word-break:keep-all}
+.c-fx-cycle.c-run .c-tm-cy-item{animation:cTmCyPop .5s var(--d) cubic-bezier(.2,1.3,.4,1) both}
+.c-fx-cycle.c-run .c-tm-cy-arc{animation:cTmDraw .55s var(--d) ease-in-out both}
+.c-fx-cycle.c-run .c-tm-cy-head{animation:cTmOpa .25s var(--d) ease-out both}
+.c-fx-cycle.c-run .c-tm-cy-center{animation:cTmCyCenter .8s ease-out both}
+@keyframes cTmCyPop{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+@keyframes cTmOpa{from{opacity:0}}
+@keyframes cTmDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes cTmCyCenter{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+
+/* ===== fx-photo.css ===== */
+/* 시네마틱 사진 효과 8가지 (fx-photo.js). 층(.c-L-photo)은 원래 사진 위에 같은 자리·크기로 놓인다.
+   규칙: .c-run 이 없으면 끝 모습. 움직임은 모두 .c-run 아래에서만 건다. */
+
+/* ---------- 공통: 사진 사본 · 이름표 ---------- */
+.c-fx-kenburns .c-ph-copy, .c-fx-slit .c-ph-copy, .c-fx-polaroid .c-ph-copy, .c-fx-mood .c-ph-copy,
+.c-fx-crossfade .c-ph-copy, .c-fx-parallax .c-ph-copy {
+  position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.c-fx-crossfade .c-pf-tag, .c-fx-loupe .c-pf-tag, .c-fx-spotlight .c-pf-tag {
+  position: absolute; box-sizing: border-box; max-width: 60%;
+  font-family: var(--f-display); font-size: 32px; font-weight: 700; line-height: 1.25;
+  color: var(--sheet); background: color-mix(in srgb, var(--ink) 66%, transparent);
+  padding: 6px 18px; border-radius: var(--radius);
+}
+
+/* ---------- kenburns: 천천히 다가오며 살짝 옆으로 (끝 = 1.08배) ---------- */
+.c-fx-kenburns .c-pk-copy { transform: scale(1.08) translate(-1.5%, -1%); transform-origin: 50% 50%; }
+.c-fx-kenburns.c-run .c-pk-copy { animation: cPfKen 8s ease-in-out both; }
+@keyframes cPfKen {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.08) translate(-1.5%, -1%); }
+}
+
+/* ---------- slit: 가운데 가는 띠에서 위아래로 열림 ---------- */
+.c-fx-slit .c-ps-copy { clip-path: inset(0); }
+.c-fx-slit .c-ps-line {
+  position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1px;
+  background: var(--sheet); opacity: 0; transform: scaleX(1);
+}
+.c-fx-slit.c-run .c-ps-copy { animation: cPfSlit 1.8s cubic-bezier(.77, 0, .18, 1) both; }
+.c-fx-slit.c-run .c-ps-line { animation: cPfSlitLine 1.8s ease-out both; }
+@keyframes cPfSlit {
+  from { clip-path: inset(49% 0 49% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes cPfSlitLine {
+  0% { opacity: 0; transform: scaleX(0); }
+  30% { opacity: .95; transform: scaleX(1); }
+  70% { opacity: .95; }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* ---------- polaroid: 위에서 떨어져 기울어 놓임 ---------- */
+.c-fx-polaroid { background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.c-fx-polaroid .c-pf-card {
+  position: absolute; left: 7.5%; top: 7.5%; width: 85%; height: 85%; box-sizing: border-box;
+  background: var(--sheet); border-radius: 4px; transform: rotate(-3deg);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+}
+.c-fx-polaroid .c-pf-frame { position: absolute; left: 4%; top: 4%; right: 4%; bottom: 17%; overflow: hidden; }
+.c-fx-polaroid .c-pf-cap {
+  position: absolute; left: 4%; right: 4%; bottom: 0; height: 17%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-size: 34px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--ink);
+  transform: rotate(-1deg);
+}
+.c-fx-polaroid.c-run .c-pf-card { animation: cPfDrop 1.6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.c-fx-polaroid.c-run { animation: cPfDimIn .8s ease-out both; }
+@keyframes cPfDrop {
+  0% { transform: translateY(-130%) rotate(-14deg); }
+  60% { transform: translateY(2%) rotate(-1deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+@keyframes cPfDimIn { from { background: transparent; } }
+
+/* ---------- mood: 컬러에서 필터로 천천히 (끝 = 필터 적용) ---------- */
+.c-fx-mood .c-pm-mono { filter: grayscale(1) contrast(1.06); }
+.c-fx-mood .c-pm-dark { filter: brightness(.45) saturate(.8); }
+.c-fx-mood .c-pm-sepia { filter: sepia(.85) contrast(1.05) brightness(.95); }
+.c-fx-mood.c-run .c-pm-mono { animation: cPfMoodMono 2.6s ease-in-out both; }
+.c-fx-mood.c-run .c-pm-dark { animation: cPfMoodDark 2.6s ease-in-out both; }
+.c-fx-mood.c-run .c-pm-sepia { animation: cPfMoodSepia 2.6s ease-in-out both; }
+@keyframes cPfMoodMono { from { filter: grayscale(0) contrast(1); } to { filter: grayscale(1) contrast(1.06); } }
+@keyframes cPfMoodDark { from { filter: brightness(1) saturate(1); } to { filter: brightness(.45) saturate(.8); } }
+@keyframes cPfMoodSepia { from { filter: sepia(0) contrast(1) brightness(1); } to { filter: sepia(.85) contrast(1.05) brightness(.95); } }
+
+/* ---------- loupe: 둥근 돋보기가 나타나 그 부분을 2배로 ---------- */
+.c-fx-loupe { container-type: size; }
+.c-fx-loupe .c-lp-wrap { position: absolute; inset: 0; }
+.c-fx-loupe .c-lp-lens {
+  position: absolute; width: 36cqmin; height: 36cqmin; border-radius: 50%; overflow: hidden;
+  left: calc(var(--lx) * 1% - 18cqmin); top: calc(var(--ly) * 1% - 18cqmin);
+  border: 5px solid var(--sheet); box-sizing: border-box;
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .6), 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.c-fx-loupe .c-lp-in {
+  position: absolute; width: 200cqw; height: 200cqh; background-size: cover; background-position: center; background-repeat: no-repeat;
+  left: calc(18cqmin - var(--lx) * 2cqw); top: calc(18cqmin - var(--ly) * 2cqh);
+}
+.c-fx-loupe .c-lp-label { top: calc(var(--ly) * 1%); transform: translateY(-50%); }
+.c-fx-loupe .c-lp-r { left: calc(var(--lx) * 1% + 18cqmin + 16px); }
+.c-fx-loupe .c-lp-l { right: calc((100 - var(--lx)) * 1% + 18cqmin + 16px); }
+.c-fx-loupe.c-run .c-lp-lens { animation: cPfLens 1.4s cubic-bezier(.2, 1.3, .4, 1) both; }
+.c-fx-loupe.c-run .c-lp-label { animation: cPfLabelIn .6s ease-out 1s both; }
+@keyframes cPfLens { from { opacity: 0; transform: scale(.2); } 40% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes cPfLabelIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- spotlight: 전체가 어두워지고 한 곳만 밝게 ---------- */
+.c-fx-spotlight { container-type: size; }
+.c-fx-spotlight .c-sp-wrap { position: absolute; inset: 0; }
+.c-fx-spotlight .c-sp-dim {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at calc(var(--lx) * 1%) calc(var(--ly) * 1%),
+    transparent 0, transparent 15cqmin, rgba(0, 0, 0, .74) 32cqmin);
+}
+.c-fx-spotlight .c-sp-ring {
+  position: absolute; width: 30cqmin; height: 30cqmin; border-radius: 50%; box-sizing: border-box;
+  left: calc(var(--lx) * 1% - 15cqmin); top: calc(var(--ly) * 1% - 15cqmin);
+  border: 3px solid color-mix(in srgb, var(--sheet) 70%, transparent);
+}
+.c-fx-spotlight .c-sp-label { top: calc(var(--ly) * 1%); transform: translateY(-50%); }
+.c-fx-spotlight .c-sp-r { left: calc(var(--lx) * 1% + 15cqmin + 16px); }
+.c-fx-spotlight .c-sp-l { right: calc((100 - var(--lx)) * 1% + 15cqmin + 16px); }
+.c-fx-spotlight.c-run .c-sp-dim { animation: cPfDimIn2 1.6s ease-in-out both; }
+.c-fx-spotlight.c-run .c-sp-ring { animation: cPfRing 1.6s ease-out both; }
+.c-fx-spotlight.c-run .c-sp-label { animation: cPfLabelIn .6s ease-out 1.1s both; }
+@keyframes cPfDimIn2 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cPfRing { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- crossfade: 두 사진이 겹쳐 서서히 바뀜 (끝 = 두 번째 모습 + lb) ---------- */
+.c-fx-crossfade .c-px-gray { filter: grayscale(1) contrast(1.05); }
+.c-fx-crossfade .c-px-a { opacity: 0; }
+.c-fx-crossfade .c-px-b { opacity: 1; }
+.c-fx-crossfade .c-px-la { left: 4%; bottom: 5%; opacity: 0; }
+.c-fx-crossfade .c-px-lb { left: 4%; bottom: 5%; opacity: 1; }
+.c-fx-crossfade.c-run .c-px-a { opacity: 1; animation: none; }
+.c-fx-crossfade.c-run .c-px-b { animation: cPfFadeIn 2.6s ease-in-out 1s both; }
+.c-fx-crossfade.c-run .c-px-la { animation: cPfFadeOut 1s ease-in 2s both; }
+.c-fx-crossfade.c-run .c-px-lb { animation: cPfFadeIn 1s ease-out 2.6s both; }
+@keyframes cPfFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cPfFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- parallax: 뒤는 흐리고 크게, 앞은 가운데 타원만 (끝 = 멈춘 깊이 모습) ---------- */
+/* 뒤 사진은 6초 동안 움직이므로 흐림을 걸지 않고 어둡게만 (움직이는 큰 그림의 흐림은 프레임마다 다시 계산됨) */
+.c-fx-parallax .c-pl-back { transform: scale(1.12); filter: brightness(.82); }
+.c-fx-parallax .c-pl-front {
+  transform: scale(1.03);
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, black 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, black 62%, transparent 100%);
+}
+.c-fx-parallax.c-run .c-pl-back { animation: cPfParBack 6s ease-out both; }
+.c-fx-parallax.c-run .c-pl-front { animation: cPfParFront 6s ease-out both; }
+@keyframes cPfParBack { from { transform: scale(1.12) translateX(2.5%); } to { transform: scale(1.12) translateX(0); } }
+@keyframes cPfParFront { from { transform: scale(1.03) translateX(-2%); } to { transform: scale(1.03) translateX(0); } }
+
+/* ===== fx-mood.css ===== */
+/* 시네마틱 장면 효과 — 감정·분위기: stampbig · bars · crack · shake · glow · depth
+   약속: build 는 끝 모습. 움직임은 .c-run 아래에만 둔다(없으면 끝 모습: 찍기·인쇄·움직임 줄이기). */
+
+/* 아래 띠·구석 이름표 공통 */
+.c-fx-bars .c-md-label,.c-fx-crack .c-md-label,.c-fx-shake .c-md-label,.c-fx-glow .c-md-label{position:absolute;z-index:3;margin:0;font-family:var(--f-display);font-weight:800;line-height:1.25;word-break:keep-all;white-space:normal;text-align:center}
+
+/* ---------- stampbig ---------- */
+.c-fx-stampbig.c-layer{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.14)}
+.c-fx-stampbig .c-md-stamp{position:relative;z-index:2;max-width:86%;box-sizing:border-box;padding:.1em .36em;border:16px solid var(--accent2);border-radius:calc(var(--radius) * .6);color:var(--accent2);background:color-mix(in srgb,var(--sheet) 68%,transparent);font-family:var(--f-display);font-weight:900;line-height:1.15;letter-spacing:-.02em;text-align:center;word-break:keep-all;transform:rotate(-6deg);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.c-fx-stampbig .c-md-dust{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;border:10px solid color-mix(in srgb,var(--ink) 40%,transparent);opacity:0;transform:scale(2.2)}
+.c-fx-stampbig.c-run .c-md-stamp{animation:cMdStamp .55s cubic-bezier(.2,1.4,.4,1) .2s both}
+.c-fx-stampbig.c-run .c-md-dust{animation:cMdDust .9s ease-out .7s both}
+@keyframes cMdStamp{from{opacity:0;transform:rotate(-6deg) scale(2.6)}60%{opacity:1}to{opacity:1;transform:rotate(-6deg) scale(1)}}
+@keyframes cMdDust{from{opacity:.55;transform:scale(.7)}to{opacity:0;transform:scale(2.2)}}
+
+/* ---------- bars ---------- */
+.c-fx-bars .c-md-bar{position:absolute;top:0;bottom:0;width:1.1%;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 80%,transparent),color-mix(in srgb,var(--ink) 45%,transparent));opacity:.3;box-shadow:0 0 12px rgba(0,0,0,.3)}
+.c-fx-bars .c-md-bar-mid{opacity:0}
+.c-fx-bars .c-md-rail{position:absolute;left:0;right:0;top:0;height:20px;background:color-mix(in srgb,var(--ink) 55%,transparent);opacity:.4}
+.c-fx-bars .c-md-strip{left:0;right:0;bottom:0;padding:12px 6%;font-size:46px;color:var(--bg);background:color-mix(in srgb,var(--ink) 82%,transparent)}
+.c-fx-bars.c-run .c-md-bar{animation:cMdBar 1.9s cubic-bezier(.3,1.3,.5,1) calc(var(--i) * .07s) both}
+.c-fx-bars.c-run .c-md-bar-mid{animation-name:cMdBarMid}
+.c-fx-bars.c-run .c-md-rail{animation:cMdRail 1s ease-out both}
+.c-fx-bars.c-run .c-md-strip{animation:cMdRise .8s ease-out 1.1s both}
+@keyframes cMdBar{0%{transform:translateY(-105%);opacity:1}40%{transform:translateY(0);opacity:1}65%{opacity:1}100%{transform:translateY(0);opacity:.3}}
+@keyframes cMdBarMid{0%{transform:translateY(-105%);opacity:1}40%{transform:translateY(0);opacity:1}65%{opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes cMdRail{from{opacity:0}to{opacity:.4}}
+@keyframes cMdRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- crack ---------- */
+.c-fx-crack .c-md-crk{position:absolute;inset:0;width:100%;height:100%}
+.c-fx-crack .c-md-crk path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.55;stroke-dasharray:1;stroke-dashoffset:0}
+.c-fx-crack .c-md-flash{position:absolute;inset:0;background:var(--sheet);opacity:0}
+.c-fx-crack .c-md-corner{left:5%;bottom:5%;max-width:60%;padding:8px 22px;font-size:40px;color:var(--ink);background:color-mix(in srgb,var(--sheet) 80%,transparent);border-left:6px solid var(--accent2);text-align:left}
+.c-fx-crack.c-run .c-md-crk path{animation:cMdCrack .9s ease-out calc(var(--i) * .12s) both}
+.c-fx-crack.c-run .c-md-flash{animation:cMdFlash .35s ease-out both}
+.c-fx-crack.c-run .c-md-corner{animation:cMdRise .7s ease-out .9s both}
+@keyframes cMdCrack{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes cMdFlash{0%{opacity:.5}100%{opacity:0}}
+
+/* ---------- shake ---------- */
+.c-fx-shake .c-md-edge{position:absolute;inset:0;box-shadow:inset 0 0 0 0 transparent;opacity:0}
+.c-fx-shake .c-md-corner{right:3%;bottom:4%;max-width:50%;padding:6px 20px;font-size:38px;color:var(--ink);background:color-mix(in srgb,var(--sheet) 78%,transparent);border-right:6px solid var(--accent2);text-align:right}
+.c-fx-shake.c-run .c-md-edge{box-shadow:inset 0 0 160px 40px var(--accent2);animation:cMdEdge .9s ease-out both}
+.c-fx-shake.c-run .c-md-corner{animation:cMdRise .6s ease-out .5s both}
+@keyframes cMdEdge{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
+/* 장면 전체 흔들림(예외 선택자): translate 만 써서 장면 크기 맞춤(transform)을 건드리지 않는다 */
+.slide.c-shaking{animation:cMdShake .5s linear both}
+@keyframes cMdShake{0%,100%{translate:0 0}10%{translate:-14px 6px}25%{translate:12px -8px}40%{translate:-10px -5px}55%{translate:9px 7px}70%{translate:-6px 3px}85%{translate:4px -2px}}
+
+/* ---------- glow ---------- */
+.c-fx-glow .c-md-glow{position:absolute;inset:0;opacity:.6;background:radial-gradient(ellipse 80% 62% at 50% -8%,color-mix(in srgb,var(--mark) 62%,transparent),transparent 70%),radial-gradient(ellipse 70% 30% at 50% 108%,color-mix(in srgb,var(--accent-soft) 70%,transparent),transparent 70%)}
+.c-fx-glow .c-md-glowtext{left:6%;right:6%;bottom:5%;font-size:48px;color:var(--ink);text-shadow:0 0 22px color-mix(in srgb,var(--mark) 80%,transparent),0 2px 8px rgba(0,0,0,.25)}
+.c-fx-glow.c-run .c-md-glow{animation:cMdGlow 2s ease-out both}
+.c-fx-glow.c-run .c-md-glowtext{animation:cMdFloat 1.4s ease-out .8s both}
+@keyframes cMdGlow{from{opacity:0;transform:scale(1.06)}to{opacity:.6;transform:scale(1)}}
+@keyframes cMdFloat{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- depth (내용 칸 위 상자) ---------- */
+.c-fx-depth.c-layer{flex-direction:column;gap:10px;box-sizing:border-box;padding:18px 40px;overflow:hidden;background:var(--sheet);border:3px solid var(--line);border-radius:var(--radius)}
+.c-fx-depth .c-md-dlabel{margin:0;font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1.2;color:var(--ink);text-align:center;word-break:keep-all}
+.c-fx-depth .c-md-dbody{display:flex;align-items:center;justify-content:center;gap:90px;max-width:100%}
+.c-fx-depth .c-md-ruler{--h:300px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;font-family:var(--f-body);font-size:28px;font-weight:700;color:var(--muted)}
+.c-fx-depth .c-md-track{position:relative;width:70px;height:var(--h);border-left:5px solid var(--ink)}
+.c-fx-depth .c-md-tick{position:absolute;left:0;width:34px;height:3px;background:var(--muted)}
+.c-fx-depth .c-md-mark{position:absolute;left:-17px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent2) 30%,transparent);transform:translateY(var(--h))}
+.c-fx-depth .c-md-zn{color:var(--ink);font-size:30px}
+.c-fx-depth .c-md-read{display:flex;align-items:baseline;gap:16px;min-width:0;font-family:var(--f-display);font-weight:900;line-height:1.1;color:var(--ink);word-break:keep-all}
+.c-fx-depth .c-md-num{color:var(--accent);font-variant-numeric:tabular-nums}
+.c-fx-depth .c-md-noun{font-size:.4em;color:var(--muted)}
+.c-fx-depth.c-run .c-md-mark{animation:cMdSink 1.8s cubic-bezier(.2,.8,.3,1) both}
+@keyframes cMdSink{from{transform:translateY(0)}to{transform:translateY(var(--h))}}
+
+/* ===== fx-class.css ===== */
+/* 시네마틱 장면 효과 — 수업 장치: askbox · curtain · thinkbar
+   약속: build 는 끝 모습. 움직임은 .c-run 아래에만 둔다. */
+
+/* ---------- askbox (장면 아래 띠) ---------- */
+.c-fx-askbox .c-cl-ask{display:flex;align-items:center;gap:36px;max-width:100%;box-sizing:border-box;padding:26px 48px;background:var(--card);color:var(--ink);border:4px solid var(--accent);border-radius:var(--radius)}
+.c-fx-askbox .c-cl-q{flex:none;display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:900;font-size:60px;line-height:1}
+.c-fx-askbox .c-cl-qbody{min-width:0}
+.c-fx-askbox .c-cl-qtext{font-family:var(--f-display);font-weight:800;font-size:48px;line-height:1.3;word-break:keep-all}
+.c-fx-askbox .c-cl-hint{margin-top:8px;font-family:var(--f-body);font-size:28px;line-height:1.3;color:var(--muted);word-break:keep-all}
+.c-fx-askbox.c-run .c-cl-ask{animation:cCllRise .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cCllRise{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- curtain (끝 모습: 걷힘, 양옆에 가는 가장자리만) ---------- */
+.c-fx-curtain .c-cl-side{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--accent) 55%,var(--ink)) 55%,var(--ink));box-shadow:0 0 40px rgba(0,0,0,.45)}
+.c-fx-curtain .c-cl-left{left:0;transform:translateX(-97%)}
+.c-fx-curtain .c-cl-right{right:0;transform:translateX(97%)}
+.c-fx-curtain .c-cl-curlabel{position:absolute;left:8%;right:8%;top:50%;margin:0;transform:translateY(-50%);font-family:var(--f-display);font-weight:900;font-size:120px;line-height:1.2;text-align:center;word-break:keep-all;color:var(--bg);opacity:0;z-index:2}
+.c-fx-curtain.c-run .c-cl-left{animation:cCllOpenL 1.6s cubic-bezier(.6,0,.3,1) both}
+.c-fx-curtain.c-run .c-cl-right{animation:cCllOpenR 1.6s cubic-bezier(.6,0,.3,1) both}
+.c-fx-curtain.c-run .c-cl-curlabel{animation:cCllLabel 1.6s ease both}
+@keyframes cCllOpenL{0%,55%{transform:translateX(0)}100%{transform:translateX(-97%)}}
+@keyframes cCllOpenR{0%,55%{transform:translateX(0)}100%{transform:translateX(97%)}}
+@keyframes cCllLabel{0%{opacity:0}15%,50%{opacity:1}70%,100%{opacity:0}}
+
+/* ---------- thinkbar (장면 아래 띠) ---------- */
+.c-fx-thinkbar{gap:36px;box-sizing:border-box;padding:22px 40px;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:var(--radius)}
+.c-fx-thinkbar .c-cl-tlabel{flex:none;max-width:34%;font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1.2;word-break:keep-all}
+.c-fx-thinkbar .c-cl-track{flex:1;min-width:0;height:34px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.c-fx-thinkbar .c-cl-fill{display:block;width:100%;height:100%;border-radius:999px;background:var(--accent);transform-origin:left center}
+.c-fx-thinkbar .c-cl-sec{flex:none;min-width:150px;text-align:right;font-family:var(--f-display);font-weight:900;font-size:56px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;word-break:keep-all}
+.c-fx-thinkbar .c-cl-sec.c-cl-done{color:var(--accent2)}
+.c-fx-thinkbar.c-run .c-cl-fill{animation:cCllDrain linear both}
+@keyframes cCllDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* 생각할 시간 막대는 꼬리말 자리에 낮게(2026-12-07): 내용(질문·답)을 덮지 않게 높이를 줄인다 */
+.c-fx-thinkbar{gap:24px;padding:10px 26px}
+.c-fx-thinkbar .c-cl-tlabel{font-size:28px}
+.c-fx-thinkbar .c-cl-track{height:18px}
+.c-fx-thinkbar .c-cl-sec{min-width:110px;font-size:36px}
+/* 질문 상자는 제 클릭에 빈 내용 칸 가운데에 크게 (내용이 비켜 준 자리) */
+.slide .c-fx-askbox.c-L-dock{top:22%;bottom:12%}
