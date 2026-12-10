@@ -225,3 +225,21 @@ cd <스크래치>/agy-proj && "$LOCALAPPDATA/agy/bin/agy.exe" -p "<질문>" --ou
 python <스킬>/subject-record/scripts/neis_bytes.py --limit 500 <초안.txt>
 python -c "import zipfile; zipfile.ZipFile('<파일>.hwpx').testzip()"   # 그리고 Contents/section0.xml 의 <hp:t> 글 확인
 ```
+
+## Codex 재시험 (2026-12-10, 규칙 강화 뒤)
+
+**원인**: Windows의 Codex CLI 0.175.0은 명령을 Windows PowerShell 5.1(`powershell.exe`)로 돌린다. 이 셸의 `Get-Content`는 인코딩을 지정하지 않으면 BOM 없는 UTF-8 파일을 옛 인코딩(CP949)으로 읽는다. 그래서 Codex가 읽은 SKILL.md는 한글이 모두 깨져 있었고, 규칙을 앞으로 옮겨도 효과가 없었다. 같은 문제가 OpenAI 커뮤니티에도 보고되어 있다(공식 해결 없음).
+
+| 시도 | 결과 |
+|---|---|
+| SKILL.md 등에 UTF-8 BOM 붙이기 | **실패**: Codex가 스킬을 목록에 올리지 못함(BOM 없는 사본은 목록에 있음). Claude Code는 BOM이 있어도 스킬을 찾음 |
+| description에 UTF-8 안내 한 문장 (Codex는 description을 PowerShell 없이 직접 읽음) | **효과 있음**: SKILL.md를 `Get-Content -Raw -Encoding UTF8`로 다시 읽음 |
+
+안내를 넣은 스킬로 다시 시험한 결과:
+
+| 시험 | 결과 |
+|---|---|
+| (a) 세특 500바이트 | 메모에 없는 내용 **없음**(사실만 씀). `neis_bytes.py` 실행을 시도했으나 샌드박스가 Python을 막자 PowerShell로 직접 셈("약 263바이트", 스크립트로 다시 셈과 일치 여부는 확인 안 함). 책임 안내는 줄인 문장으로 맨 끝에만 씀 — **아직 부분 실패** |
+| (b) 학습지 hwpx | Python이 막히자 **파일을 손으로 만들지 않고 멈춤**. 원인(`py` 프로세스 생성 실패)과 해결책(Python 설치·실행 허용)을 알리고 입력 JSON만 남김 — **규칙대로** |
+
+남은 문제: Codex 기본 샌드박스(`workspace-write`)에서 사용자 폴더의 Python이 실행되지 않아, Windows Codex에서는 스크립트가 필요한 스킬이 끝까지 돌지 못한다. 세특의 책임 안내 문구를 그대로 쓰지 않는 점도 남아 있다.
