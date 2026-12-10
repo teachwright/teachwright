@@ -120,8 +120,8 @@ const LIMITS = [
 ];
 
 /** 성취기준 코드 꼴 (대괄호 없이). 예: 9과01-01, 10한사1-01-03, 9사(일사)01-01, 12미적Ⅰ-01-01 */
-const CODE_PATTERN = /(?<![0-9A-Za-z가-힣])\d{1,2}[가-힣]{1,3}(?:\([가-힣]{1,3}\))?(?:[ⅠⅡⅢI]{1,3}|\d)?[-‐‑–—−]?\d{2}[-‐‑–—−]\d{2}(?!\d)/g;
-const OPEN_BRACKETS = '[［';
+export const CODE_PATTERN = /(?<![0-9A-Za-z가-힣])\d{1,2}[가-힣]{1,3}(?:\([가-힣]{1,3}\))?(?:[ⅠⅡⅢI]{1,3}|\d)?[-‐‑–—−]?\d{2}[-‐‑–—−]\d{2}(?!\d)/g;
+export const OPEN_BRACKETS = '[［';
 
 interface TextCode { code: string; key: string; known: boolean }
 interface TextCodes { codes: TextCode[]; stopped: boolean }
