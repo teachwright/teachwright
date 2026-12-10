@@ -21,6 +21,9 @@ from skill_rules import has_rule  # noqa: E402
 
 SKILL_DIR = ROOT / "skills" / "lesson-plan"
 SKILL = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+# SKILL.md 본문 상한(test_skill_body_limit.py) 때문에 세부 규칙을 옮겨 둔 참고 문서. 옮긴 규칙을 보는 시험은 SKILL_FULL 을 쓴다.
+DETAILS = (SKILL_DIR / "references" / "lesson-plan-details.md").read_text(encoding="utf-8")
+SKILL_FULL = SKILL + "\n\n" + DETAILS + "\n\n" + (SKILL_DIR / "references" / "lesson-plan-form-input.md").read_text(encoding="utf-8")
 WIDE_FORM_REF = "references/lesson-plan-wide-form.md"   # 드물게 쓰는 넓은 지도안 예시는 본문에서 이 파일로 옮겼다
 WIDE_FORM = (SKILL_DIR / WIDE_FORM_REF).read_text(encoding="utf-8")
 COMPETENCIES = ROOT / "shared" / "subject-competencies.md"
@@ -73,11 +76,11 @@ class DesignRulesTest(unittest.TestCase):
     def test_form_fields_of_2022(self):
         for field in ("교수·학습 모형", "내용 영역", "핵심 아이디어", "학습 주제", "학습 형태",
                       "보편적 학습 설계", "채점 기준표"):
-            self.assertIn(field, SKILL)
+            self.assertIn(field, SKILL_FULL)
 
     def test_content_area_and_assessment_area_are_told_apart(self):
-        self.assertIn("평가 영역", SKILL)
-        self.assertIn("references/performance-levels.md", SKILL)
+        self.assertIn("평가 영역", SKILL_FULL)
+        self.assertIn("references/performance-levels.md", SKILL_FULL)
 
     def test_adverb_only_levels_are_gone(self):
         self.assertNotIn("정확하고 명확하게", SKILL)
@@ -158,11 +161,11 @@ class ExampleLayoutTest(unittest.TestCase):
         self.assertEqual(example_spec().get("page"), "compact")
 
     def test_skill_explains_page_values(self):
-        self.assertIn('"page": "compact"', SKILL)
-        self.assertIn("normal", SKILL[SKILL.index("## 9. 파일 만들기"):])
+        self.assertIn('"page": "compact"', SKILL_FULL)
+        self.assertIn("normal", SKILL_FULL[SKILL_FULL.index("## 9. 파일 만들기"):])
 
     def test_header_table_lists_content_elements_row(self):
-        table = SKILL[SKILL.index("### 5-1."):SKILL.index("### 5-2.")]
+        table = DETAILS[DETAILS.index("## 5-1 머리 정보표 (SKILL.md"):DETAILS.index("## 작성 기준")]
         self.assertRegex(table, r"\| 내용 요소 \|")
         self.assertLess(table.index("| 핵심 아이디어 |"), table.index("| 내용 요소 |"))
         self.assertLess(table.index("| 내용 요소 |"), table.index("| 성취기준 |"))

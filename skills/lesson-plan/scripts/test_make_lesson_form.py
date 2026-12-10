@@ -279,8 +279,12 @@ def test_unknown_layout_is_refused_in_korean(tmp_path):
 SKILL = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8")
 
 
+# 입력 형식 요점은 SKILL.md 본문 상한 때문에 references/lesson-plan-form-input.md 로 옮겼다.
+FORM_INPUT = (Path(__file__).resolve().parents[1] / "references" / "lesson-plan-form-input.md").read_text(encoding="utf-8")
+
+
 def test_skill_example_of_evaluation_builds(tmp_path):
-    line = next(text for text in SKILL.splitlines() if text.startswith("- `evaluation`"))
+    line = next(text for text in FORM_INPUT.splitlines() if text.startswith("- `evaluation`"))
     example = json.loads(re.search(r"예: `(\{.*?\})`", line).group(1))
     xml, _ = build_xml(tmp_path, {**SPEC, "evaluation": [example]})
     assert "피드백(하)" in "".join(re.findall(r"<hp:t>([^<]*)</hp:t>", eval_table(xml)))
