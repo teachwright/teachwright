@@ -113,6 +113,21 @@
 
 제목 28자 이내(한 줄, 22자 안쪽이 좋다), src 40자 이내, key 28자 이내(한 문장). 한 장면에 보이는 글은 모두 합쳐 150자 안팎(많아도 220자, 발표 덱은 더 적게).
 
+## PPTX로 만들 때 (`teachwright-slides pptx deck.json -o out.pptx`)
+
+같은 덱 JSON을 쓴다. 칸이 PPTX에서 어떻게 옮겨지는지:
+
+| 칸 | PPTX에서 |
+|---|---|
+| `notes` | 발표자 노트. quiz는 끝에 `[정답] ②  보기 — explain`, `question.a`는 `[예상 답]` 줄이 붙는다 |
+| `quiz.answer`·`explain`, `question.a`, cards의 `back`, source `questions[].a`, solve `steps`·`answer`, sentence `lit`·`ko`·`grammar`, order의 맞는 차례 | 누르면 나온다(클릭 등장 애니메이션) |
+| `reveal` | 쓰지 않거나 true면 flow·timeline·content·summary 항목이 하나씩 나온다. false면 한꺼번에 |
+| `anim.kt`, `anim.pic`, `trans` | 제목 글자·사진 등장 효과와 장면 넘김으로 옮긴다(`picMove`는 무시) |
+| `image.src` | png·jpg·gif·svg 파일을 넣는다. webp와 `http(s)://` 주소는 넣지 못해 `[그림: alt]` 자리와 알림을 남긴다 |
+| `image.sim` | 움직이지 않는다. cycle·process는 단계 도식, 나머지는 자리 표시 |
+| `[글](https://주소)` | 누르면 열리는 링크 |
+| `theme` | 색만 쓴다(테마 색·도형 색). 글꼴은 모두 맑은 고딕 |
+
 ## 이 버전에서 그리지 않는 것
 
 - `map` 장면과 `image.map`, free의 `map` 요소 (지도) → validate 오류. image(지도 그림 파일)나 free로 바꾼다.

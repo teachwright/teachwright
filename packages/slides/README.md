@@ -1,6 +1,6 @@
 # @teachwright/slides
 
-덱 JSON을 **발표용 HTML 한 파일**로 그리는 슬라이드 엔진. 교사·교육 전문가가 Claude, Codex 같은 AI 에이전트 안에서
+덱 JSON을 **발표용 HTML 한 파일**(또는 **PowerPoint .pptx**)로 그리는 슬라이드 엔진. 교사·교육 전문가가 Claude, Codex 같은 AI 에이전트 안에서
 스킬로 쓰도록 만들었다. 화면(편집기)도 서버도 없이 명령줄 하나로 돈다.
 
 - Node.js 18 이상, npm 의존성 없음, 빌드 없음(순수 JS). 폴더째 스킬 안에 복사해도 돈다.
@@ -11,6 +11,7 @@
 
 ```bash
 teachwright-slides render <deck.json> -o <out.html> [--design <id>] [--student] [--fonts embed|none] [--force]
+teachwright-slides pptx <deck.json> -o <out.pptx> [--design <id> | --subject <교과>] [--student] [--force]
 teachwright-slides validate <deck.json> [--design <id>] [--json]
 teachwright-slides schema [--rules | --all]
 teachwright-slides designs [--all] [--group <분류>] [--json]
@@ -19,6 +20,7 @@ teachwright-slides designs [--all] [--group <분류>] [--json]
 | 명령 | 하는 일 |
 |---|---|
 | `render` | 검사 뒤 HTML 한 파일로 저장. 검사 오류가 있으면 멈춘다(`--force`로 무시). `--student`는 교사 메모·정답·예상 답을 뺀 학생용. `--fonts none`이면 글꼴을 넣지 않아 파일이 작아진다(PC 글꼴로 보임) |
+| `pptx` | 검사 뒤 PowerPoint 파일(.pptx)로 저장(아래 "PPTX"). `render --format pptx` 도 같다. `--subject 국어`는 그 교과 디자인 색을 쓴다 |
 | `validate` | 덱 형식 검사. 한국어 오류("3번째 장면(quiz): answer는 정답 보기 번호…")와 알림. 오류가 있으면 끝 코드 1 |
 | `schema` | 에이전트가 덱을 쓰는 데 필요한 형식(`docs/schema.md`). `--rules`는 작성 안내(`docs/authoring.md`), `--all`은 둘 다 |
 | `designs` | 디자인 목록. 기본은 묶음별 한 줄(색 갈래 c0~c9), `--all`은 id마다 한 줄, `--group 국어`처럼 거르기, `--json` |
@@ -84,16 +86,29 @@ Node 쪽은 검사, 디자인 고르기, 그림·글꼴 넣기, 학생용 사본
 |---|---|
 | 지도(map 장면, 지도 엔진·자료 약 330KB) | 지명 → 좌표 정리를 Teachpod 서버(`server/maps.js`)가 했고, 지도 자료의 출처·라이선스를 따로 확인해야 한다. 검사에서 오류로 알린다 |
 | 시네마틱 연출(cine, 효과 48종) | 덱 전체를 켜는 선택 기능이고 핵심 장면 그리기와 떨어져 있다. 엔진은 없으면 건너뛴다. 칸이 있으면 무시하고 알린다 |
-| PPTX/PPTM 내보내기 | 아래 "PPTX" |
+| Teachpod식 PPTX(화면을 그려 읽는 방식)·PPTM(매크로) | 아래 "PPTX" |
 | 편집기(free-edit.js), 교사 양식(tpl-…) 가져오기 | 화면 기능 |
 
 넣은 것: 움직이는 그림(sims.js, 13종)과 자유 편성(free) 장면. 둘 다 브라우저만으로 돌고 외부 자료가 없으며, 쓰는 덱에만 파일에 들어간다.
 
 ## PPTX
 
-넣지 않았다. Teachpod의 `export-pptx.js` 는 숨은 브라우저 창(Teachpod.exe `--render`, `pptx-session.js`)을 띄워 장면마다 실제로 그린 DOM을 읽고
-사진을 찍어 PPTX 조각을 만든다. 브라우저와 앱 서버(http://127.0.0.1) 없이는 돌 수 없어서, 화면 없는 명령줄 엔진의 범위를 넘는다.
-`--format pptx` 를 주면 "아직 없다"는 오류(끝 코드 2)를 낸다. 넣으려면 헤드리스 크롬(예: Playwright) 같은 선택 의존성이 필요하다.
+`teachwright-slides pptx deck.json -o 수업.pptx` 는 덱 JSON에서 바로 .pptx 를 쓴다. Node 내장 모듈(zlib·crypto)만 쓰고 python-pptx 같은 패키지가 필요 없다.
+
+- 장면 하나 = 슬라이드 하나. 장면 종류마다(`src/pptx-scenes.js`, free 는 `src/pptx-free.js`) 엔진의 고정 자리(`engine/design-rules.js` FRAME:
+  머리글·제목·본문·핵심 띠·바닥글)와 글자 단계(TYPE)를 따라 글 상자·도형·그림·표를 놓는다. 모두 PowerPoint에서 고칠 수 있는 개체다.
+- 발표자 노트에 장면 `notes` 를 넣고, 확인 문제는 노트 끝에 `[정답]` 줄을 붙인다.
+- 클릭 등장(애니메이션): 확인 문제 정답 표시·해설, 예상 답, 카드 뒷면, 풀이 단계, 문장 분석 층, 순서 맞히기 답은 누르면 나온다.
+  `reveal` 이 꺼지지 않은 흐름·연표·항목은 하나씩 나오고, 막대그래프는 자라며, `anim.kt`·`anim.pic`·`trans` 도 옮긴다.
+- 색: 고른 디자인(`--design`, 덱 `theme`, 없으면 `--subject` 교과의 첫 디자인, 그것도 없으면 classroom)의 색을 테마(clrScheme)와 도형에 쓴다.
+- 글꼴은 넣지 않는다: 모두 맑은 고딕(PC 기본 글꼴). 글자 크기는 브라우저처럼 재지 못해 어림으로 맞추므로 PowerPoint에서 넘침을 한 번 본다.
+- 그림: png·jpg·gif 는 그대로, svg 는 PowerPoint 2016 이후가 보는 svg 그림으로 넣는다. webp·인터넷 주소 그림은 넣지 못해 자리 표시와 알림을 남긴다.
+- 움직이는 그림(sim)은 PPTX에서 움직이지 않는다: 순환·과정은 단계 도식으로, 나머지는 "HTML에서 움직인다"는 자리 표시로 둔다. 지도는 자리 표시.
+- `--student` 는 HTML과 같은 학생용 사본(노트·정답·예상 답 없음)으로 만든다.
+
+zip·XML 쓰기와 클릭 등장(p:timing)은 Teachpod `server/pptx-build.js`·`pptx-anim.js` 를 옮겼다. Teachpod는 숨은 브라우저 창으로 장면을 그려
+DOM을 읽어 조각을 만들었지만(`pptx-extract.js`·`pptx-session.js`), 여기서는 덱 JSON에서 조각을 바로 만든다(화면 없는 명령줄에서 돌게).
+매크로가 든 PPTM(`export-pptm.js`)과 글꼴 넣기(`pptx-fonts.js`, fontTools 필요)는 옮기지 않았다.
 
 ## 개발
 
@@ -103,7 +118,9 @@ npm test        # node:test, 브라우저 없이 (Node 18 이상)
 
 시험 내용: 예시 덱 3개(`examples/`, 직접 쓴 가상 수업 내용) 검사·렌더, HTML 구조와 외부 주소 없음, 엔진의 장면별 HTML 생성(vm),
 디자인 990개 id 해석, 학생용 사본, 한국어 오류, 명령줄 끝 코드, 글꼴 용량·라이선스, WOFF 감싸기.
-실제 화면 확인(배치·글꼴 적용)은 브라우저로 HTML을 열어 본다.
+PPTX(`test/pptx.test.js`, PowerPoint 없이): 만든 파일을 시험 안의 작은 zip 읽기로 열어 CRC·[Content_Types].xml·관계·모든 XML 부품의 짜임,
+슬라이드 수, 노트, 정답 클릭 등장, 디자인 색, 학생용, 모든 장면 종류와 free 요소, 그림·링크를 본다.
+실제 화면 확인(배치·글꼴 적용)은 브라우저로 HTML을, PowerPoint로 PPTX를 열어 본다.
 
 ## 출처
 

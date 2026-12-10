@@ -3,4 +3,5 @@ export { buildHtml, prepareDeck } from "./html.js";
 export { validateDeck, TYPES } from "./validate.js";
 export { listDesigns, resolveDesign, isDesign } from "./designs.js";
 export { studentCopy } from "./student.js";
+export { buildPptx, subjectDesign } from "./pptx.js";
 export { run } from "./cli.js";

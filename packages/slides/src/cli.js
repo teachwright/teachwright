@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { buildHtml, deckDir } from "./html.js";
 import { validateDeck } from "./validate.js";
 import { listDesigns } from "./designs.js";
+import { buildPptx, subjectNames } from "./pptx.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DOCS = path.join(HERE, "..", "docs");
@@ -14,6 +15,7 @@ const HELP = `teachwright-slides — 덱 JSON을 발표용 HTML 한 파일로 �
 
 쓰는 법:
   teachwright-slides render <deck.json> -o <out.html> [--design <id>] [--student] [--fonts embed|none] [--force]
+  teachwright-slides pptx <deck.json> -o <out.pptx> [--design <id> | --subject <교과>] [--student] [--force]
   teachwright-slides validate <deck.json> [--design <id>] [--json]
   teachwright-slides schema [--rules] [--all]
   teachwright-slides designs [--all] [--group <분류>] [--json]
@@ -24,10 +26,12 @@ render   덱을 HTML로. 발표 넘기기(방향키·스페이스·클릭), 교�
          --student 학생용 사본(교사 메모·정답·예상 답을 뺀다)
          --fonts   embed(기본: 글꼴을 파일 안에) | none(PC 글꼴로, 파일이 작다)
          --force   검사 오류가 있어도 그린다
+pptx     덱을 PowerPoint 파일(.pptx)로. 발표자 노트, 정답·예상 답 클릭 등장, 디자인(교과) 색이 들어간다. 글꼴은 맑은 고딕.
+         --subject 국어·수학처럼 교과 이름을 주면 그 교과 디자인의 색을 쓴다(--design 이 앞선다)
+         render 에 --format pptx 를 붙여도 같다
 validate 덱 형식 검사. 오류가 있으면 끝 코드 1
 schema   덱 JSON 형식(docs/schema.md). --rules 는 작성 안내(docs/authoring.md), --all 은 둘 다
-designs  고를 수 있는 디자인. 기본은 디자인 묶음별 한 줄, --all 은 색마다 한 줄(약 1,000개)
-PPTX 내보내기는 아직 없다(README "PPTX" 절).`;
+designs  고를 수 있는 디자인. 기본은 디자인 묶음별 한 줄, --all 은 색마다 한 줄(약 1,000개)`;
 
 class UsageError extends Error {}
 
@@ -40,7 +44,7 @@ function parseArgs(argv) {
     if (a.startsWith("--")) {
       const [k, v] = a.slice(2).split("=");
       if (flags.has(k)) out[k] = true;
-      else if (["design", "fonts", "group", "out", "format"].includes(k)) {
+      else if (["design", "fonts", "group", "out", "format", "subject"].includes(k)) {
         const val = v != null ? v : argv[++i];
         if (val == null) throw new UsageError("--" + k + " 뒤에 값이 필요합니다.");
         out[k] = val;
@@ -78,7 +82,8 @@ function cmdRender(a, io) {
   const file = a._[1];
   const out = a.out;
   if (!out) throw new UsageError("-o <out.html> 로 저장할 파일을 정해 주세요.");
-  if (a.format && a.format !== "html") throw new UsageError("--format " + a.format + " 는 아직 없습니다. 지금은 html 만 됩니다(PPTX는 README 참고).");
+  if (a.format === "pptx") return cmdPptx(a, io);
+  if (a.format && a.format !== "html") throw new UsageError("--format 은 html 또는 pptx 입니다.");
   if (a.fonts && !["embed", "none"].includes(a.fonts)) throw new UsageError("--fonts 는 embed 또는 none 입니다.");
   const deck = readDeck(file);
   const r = validateDeck(deck, { design: a.design });
@@ -91,6 +96,25 @@ function cmdRender(a, io) {
   const kb = Math.round(Buffer.byteLength(res.html) / 1024);
   io.out("저장했습니다: " + out + " (장면 " + deck.slides.length + "개, 디자인 " + res.design + ", " + kb + "KB" +
     (res.fontKeys.length ? ", 글꼴 " + res.fontKeys.join("·") : "") + ")");
+  return 0;
+}
+
+function cmdPptx(a, io) {
+  const file = a._[1];
+  const out = a.out;
+  if (!out) throw new UsageError("-o <out.pptx> 로 저장할 파일을 정해 주세요.");
+  if (!/\.pptx$/i.test(out)) throw new UsageError("저장할 파일 이름은 .pptx 로 끝나야 합니다: " + out);
+  if (a.fonts) throw new UsageError("--fonts 는 HTML(render)에만 씁니다. PPTX는 글꼴을 넣지 않습니다(맑은 고딕).");
+  if (a.subject && !subjectNames().includes(a.subject)) throw new UsageError("모르는 교과입니다: " + a.subject + " (" + subjectNames().join(", ") + ")");
+  const deck = readDeck(file);
+  const r = validateDeck(deck, { design: a.design });
+  printReport(r, io);
+  if (!r.ok && !a.force) { io.err("검사 오류가 있어 만들지 않았습니다. 고친 뒤 다시 하거나 --force 를 붙이세요."); return 1; }
+  const res = buildPptx(deck, { design: a.design, subject: a.subject, student: !!a.student, baseDir: deckDir(file) });
+  res.warnings.forEach((m) => io.err("알림  " + m));
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  fs.writeFileSync(out, res.buffer);
+  io.out("저장했습니다: " + out + " (장면 " + res.slides + "개, 디자인 " + res.design + ", " + Math.round(res.buffer.length / 1024) + "KB" + (a.student ? ", 학생용" : "") + ")");
   return 0;
 }
 
@@ -132,6 +156,7 @@ export function run(argv, io = { out: (s) => process.stdout.write(s + "\n"), err
     const cmd = a._[0];
     if (!cmd || cmd === "help" || a.help) { io.out(HELP); return cmd ? 0 : 2; }
     if (cmd === "render") return cmdRender(a, io);
+    if (cmd === "pptx") return cmdPptx(a, io);
     if (cmd === "validate") return cmdValidate(a, io);
     if (cmd === "schema") return cmdSchema(a, io);
     if (cmd === "designs") return cmdDesigns(a, io);

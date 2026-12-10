@@ -237,7 +237,7 @@ test("명령줄: render·validate·schema·designs 와 끝 코드", () => {
     assert.ok(JSON.parse(d.stdout).length > 900);
     assert.equal(run("nope").status, 2);
     assert.equal(run("render", path.join(EX, "lesson-basic.json")).status, 2, "-o 없음");
-    assert.equal(run("render", path.join(EX, "lesson-basic.json"), "-o", out, "--format", "pptx").status, 2);
+    assert.equal(run("render", path.join(EX, "lesson-basic.json"), "-o", out, "--format", "gif").status, 2, "모르는 --format");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
