@@ -21,9 +21,9 @@ description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라
 - `references/curriculum-transition.md`: 적용 교육과정 판별
 - `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
 - `references/writing-style.md`: 4장 학생 대상 문체
-- `scripts/make_deck.py`: **교사 템플릿이 없을 때 쓰는 기본 생성기.** 교과별 색으로 주기에 맞는 장(핵심어, 수업 안내, 설명, 확인, 연습과 답, 예제, 활동, 요약)을 만들고, 글자를 가로·세로 가운데로 맞춘다 (입력 형식은 스크립트 상단 설명)
-- `scripts/make_pptx.py`: 테마 5종 PPT 생성기이자 **교사 템플릿(슬라이드 없는 .pptx) 채우기.** 설명 장의 핵심 띠(`key`)와 흐름·카드·그림 설명을 지원하고, 템플릿의 테마 색을 강조색으로 읽는다 (입력 형식은 스크립트 상단 설명). 공통 코드는 `make_pptx_base.py`, `make_pptx_color.py`, `make_pptx_diagrams.py`에 있다
-- `scripts/fill_template.py`: 양식 복제기. 교사 양식의 슬라이드를 복제해 글·사진을 바꾸고 인포그래픽 도형·그림을 더한다 (입력 형식은 스크립트 상단 설명)
+- `scripts/make_deck.py`: **교사 템플릿이 없고 Node.js가 없을 때 쓰는 생성기(python-pptx 패키지를 설치할 수 있는 환경에서만).** 교과별 색으로 주기에 맞는 장(핵심어, 수업 안내, 설명, 확인, 연습과 답, 예제, 활동, 요약)을 만들고, 글자를 가로·세로 가운데로 맞춘다 (입력 형식은 스크립트 상단 설명)
+- `scripts/make_pptx.py`: (python-pptx 패키지를 설치할 수 있는 환경에서만) 테마 5종 PPT 생성기이자 **교사 템플릿(슬라이드 없는 .pptx) 채우기.** 설명 장의 핵심 띠(`key`)와 흐름·카드·그림 설명을 지원하고, 템플릿의 테마 색을 강조색으로 읽는다 (입력 형식은 스크립트 상단 설명). 공통 코드는 `make_pptx_base.py`, `make_pptx_color.py`, `make_pptx_diagrams.py`에 있다
+- `scripts/fill_template.py`: (python-pptx 패키지를 설치할 수 있는 환경에서만) 양식 복제기. 교사 양식의 슬라이드를 복제해 글·사진을 바꾸고 인포그래픽 도형·그림을 더한다 (입력 형식은 스크립트 상단 설명)
 - `scripts/slide_check.py`: 저장 직전의 마지막 다듬기. `make_deck.py`와 `make_pptx.py`가 저절로 쓴다. 슬라이드 밖으로 나간 도형을 안으로 옮기고, 끝 줄에 몇 글자만 남거나 상자를 넘치는 글은 글자를 조금 줄여 없앤다
 - `scripts/make_deck_check.py`: `make_deck.py`와 `make_pptx.py`가 쓰는 입력 검사. JSON 문법과 장 형식이 틀리면 몇 번째 장인지 한국어로 알리고, `--student` 선택을 읽는다
 - `references/app-slides.md`: **교사 템플릿이 없고 클로드 앱의 슬라이드 기능이 있을 때(claude.ai) 쓰는 기본 방법.** 장 역할별 마크업, 클릭 공개, 실시간 시뮬레이션, 노트, 내려받기 안내
@@ -32,7 +32,9 @@ description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라
 - `references/design-system-setup.md`: 앱 슬라이드로 만들 때 첫 단계. 교사 계정에 디자인 시스템 "Teachwright 수업 디자인"이 없으면 만들고, 판이 낮으면 올리고, 덱에 불러온다
 - `references/teachwright-design-system.json`: 그 디자인 시스템의 모든 파일을 담은 묶음 (고치지 않고 그대로 쓴다)
 - `references/visual-design.md`: **형식 가이드**. 장 역할별 글 규칙, 핵심 포인트 띠, 인포그래픽 패턴, 사진·지도, 줄바꿈, 정렬, 확인 절차. pptx 생성기·양식 복제로 만들 때마다 따른다(앱 슬라이드는 `references/app-slides.md`와 `references/house-style.md`가 우선이다).
-- `scripts/slides/bin/teachwright-slides.js`: **HTML 발표 자료 엔진** (Node.js 18 이상, 설치할 것 없음). 덱 JSON을 검사하고 인터넷 없이 열리는 HTML 한 파일로 만든다. 형식은 `scripts/slides/docs/schema.md`, 작성 규칙은 `scripts/slides/docs/authoring.md`(둘 다 `schema --all`로 읽는다). 쓰는 법은 4절 "HTML 발표 자료"
+- `scripts/slides/bin/teachwright-slides.js`: **HTML 발표 자료 엔진** (Node.js 18 이상, 설치할 것 없음). 덱 JSON을 검사하고 인터넷 없이 열리는 HTML 한 파일로 만든다. 형식은 `scripts/slides/docs/schema.md`, 작성 규칙은 `scripts/slides/docs/authoring.md`(둘 다 `schema --all`로 읽는다). 쓰는 법은 4절 "HTML 발표 자료". 같은 덱 JSON을 `pptx` 명령으로 PowerPoint 파일(.pptx)로도 만든다(4절 "PPTX 내보내기", 설치할 것 없음)
+- `references/subject-flow.md`: 교과마다 장면 흐름과 지킬 점(국어·영어·수학·사회·역사·과학·정보·기술가정·음악·미술·체육·도덕)
+- `references/image-sources.md`: 공개 그림 다섯 출처, 검색 도구 `scripts/image_search.py`, 그림 번호 짝짓기, 출처 장면 규칙과 안내 문구
 - `scripts/render_slides.ps1`, `scripts/check_wrap.ps1`: Windows + PowerPoint에서 장을 그림으로 내보내고 실제 줄바꿈을 센다 (확인용)
 
 ## 1. 요청하기
@@ -177,7 +179,7 @@ description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라
 
 ### 교과별
 
-뼈대의 후보다. 지도안이 있으면 지도안을 따른다. 어떤 교과든 설명 → 확인 → 연습 → 답의 자리는 남긴다.
+뼈대의 후보다. 지도안이 있으면 지도안을 따른다. 어떤 교과든 설명 → 확인 → 연습 → 답의 자리는 남긴다. 교과마다 장면 흐름과 지킬 점(영어는 본문 문장마다 한 장씩 끊어 읽기·해석, 수학은 풀이 단계 공개, 과학은 결과표를 비운 실험 기록, 음악·미술·체육·도덕·정보·기술·가정 포함)은 **`references/subject-flow.md`를 읽고 따른다.** 아래 표와 부딪치면 그 문서가 앞선다.
 
 | 교과 | 뼈대 | 주의 |
 |---|---|---|
@@ -196,7 +198,7 @@ description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라
 - **교사가 준 PDF와 자료는 수업용이므로 그대로 가져다 쓴다.** 본문, 표, 핵심 문장을 옮겨 쓰고 슬라이드에 출처 쪽(예: "교과서 32쪽")을 `caption`이나 노트에 적는다.
 - 교사가 준 자료에 그림이 있으면 그림 파일로 추출해 `figure`의 `image`에 넣는다 (코드 실행 환경에서 PDF 이미지를 추출할 수 있을 때). 추출이 안 되면 `[그림: 교과서 32쪽 입자 모형]`처럼 자리를 표시한다.
 - **인터넷 자료는 교사가 원한다고 했을 때만 찾는다** (1절의 인터넷 자료 질문에 필요하다고 답했을 때 포함). 수업 자료, 통계, 사진, 지도를 찾을 수 있다. 질문 없이 진행할 때는 찾지 않고 받은 자료로만 만든다.
-- 이미지는 **퍼블릭 도메인이나 CC 라이선스**(예: 위키미디어 공용)만 쓰고, 이미지마다 출처와 라이선스를 발표자 노트에 적는다. 저작권이 불분명한 이미지는 쓰지 않는다. 파일은 png나 jpg로 저장해 넣는다.
+- 이미지는 **퍼블릭 도메인이나 CC 라이선스**(위키미디어 공용, 국가유산청 공공누리 제1유형, Openverse, NASA, 메트로폴리탄 미술관 다섯 출처)만 쓰고, 이미지마다 출처와 라이선스를 발표자 노트에 적는다. 찾을 때는 `scripts/image_search.py`(보내는 것은 검색어뿐)를 쓰고, 결과에서 번호만 골라 주소·표기 문구를 그대로 옮긴다. 출처 장면 규칙은 `references/image-sources.md`. 저작권이 불분명한 이미지는 쓰지 않는다. 파일은 png나 jpg로 저장해 넣는다.
 - 인터넷에서 찾은 글과 통계는 출처를 슬라이드나 노트에 적는다. 출처를 확인할 수 없는 값은 쓰지 않고 `[확인 필요]`로 둔다.
 - 인터넷 검색을 쓸 수 없으면 `[그림: …]` 자리만 남기고 그 사실을 답변에 알린다.
 - 영상은 슬라이드에 넣지 않고 제안만 한다. 제목, 출처, 쓸 구간을 노트와 답변에 적고, 주소는 검색으로 확인한 것만 쓴다. 지어내지 않는다.
@@ -215,10 +217,14 @@ description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라
 | 교사가 슬라이드 없이 마스터·레이아웃만 있는 템플릿을 줬다 | `make_pptx.py`에 `"template"`을 넣어 만든다. |
 | 교사가 테마 이름(기본, 초등, 이과, 문과, 고대비)을 먼저 말했다 | `make_pptx.py`로 그 테마를 쓴다. |
 | 템플릿이 없고, 환경에 클로드 앱의 슬라이드 기능이 있다 (claude.ai) | **앱 슬라이드로 만든다 (기본).** `references/app-slides.md`, `references/house-style.md`, `references/app-deck-example.md`를 따른다. 화면에서 바로 고치고 발표하며, .pptx나 PDF로 내려받을 수 있다. |
-| 그 밖 (Claude Code, Codex 등, 앱 슬라이드 기능이 없음) | `make_deck.py`로 만든다. 입력 장 종류는 스크립트 상단 설명을 따른다. |
+| 그 밖 (Claude Code, Codex 등, 앱 슬라이드 기능이 없음) | `node --version`이 v18 이상이면 아래 **"PPTX 내보내기"로 먼저 만든다** (설치할 것 없음). Node가 없고 python-pptx를 설치할 수 있으면 `make_deck.py`로 만든다(입력 장 종류는 스크립트 상단 설명). 둘 다 안 되면 아래 "둘 다 없을 때"를 따른다. |
 | 교사가 HTML 발표 자료(브라우저로 여는 파일)를 원했다 | 아래 "HTML 발표 자료"로 만든다. 실행 환경에 Node.js 18 이상이 없으면 이 표의 다른 줄(PPTX)로 만든다. |
 
-어느 방법이든 **2절 내용 구성 기준**(주기, 장 역할별 규칙, 발표자 노트)과 **5절 출력**을 그대로 따른다. 아래 "장 역할과 입력 종류"부터 양식 복제까지는 .pptx 생성기를 쓸 때의 설명이고, HTML 발표 자료는 이 절 끝의 "HTML 발표 자료"를 따른다.
+어느 방법이든 **2절 내용 구성 기준**(주기, 장 역할별 규칙, 발표자 노트)과 **5절 출력**을 그대로 따른다. 아래 "장 역할과 입력 종류"부터 양식 복제까지는 python 생성기(`make_deck.py`, `make_pptx.py`, `fill_template.py`)를 쓸 때의 설명이고, HTML 발표 자료와 PPTX 내보내기는 이 절 끝을 따른다.
+
+python 생성기는 python-pptx 패키지가 있어야 돈다. 패키지를 설치할 수 있는 환경에서만 쓴다(`pip install python-pptx`가 막히면 쓰지 않는다). 교사 양식 채우기(`fill_template.py`, `make_pptx.py`의 `"template"`)는 이 패키지가 꼭 필요하다.
+
+**둘 다 없을 때** (Node.js 18 이상도 없고 python-pptx도 설치할 수 없음): 파일을 만들었다고 하지 않는다. 2절 규칙대로 쓴 장별 내용(제목, 화면 글, 발표자 노트, 정답)을 답변에 표로 넘기고, "이 환경에서는 PPT 파일을 만들 수 없어 장별 내용으로 드립니다. PowerPoint에 옮겨 붙이거나, Node.js가 있는 곳에서 다시 요청해 주세요."라고 알린다.
 
 ### 장 역할과 입력 종류
 
@@ -279,7 +285,7 @@ python scripts/make_pptx.py 슬라이드.json 수업.pptx
 
 ### HTML 발표 자료 (teachwright-slides)
 
-브라우저(크롬·엣지 권장)로 여는 HTML 한 파일을 만든다. 엔진·글꼴·그림이 파일 안에 들어가 인터넷 없이 열린다. 디자인 990종 가운데 하나를 고르고, 단계 공개, 교사 메모(`N` 키), 발표자 화면, 펜·타이머가 들어 있다. PowerPoint·한쇼에서는 열리지 않고 .pptx로 바꿀 수도 없다.
+브라우저(크롬·엣지 권장)로 여는 HTML 한 파일을 만든다. 엔진·글꼴·그림이 파일 안에 들어가 인터넷 없이 열린다. 디자인 990종 가운데 하나를 고르고, 단계 공개, 교사 메모(`N` 키), 발표자 화면, 펜·타이머가 들어 있다. HTML 파일 자체는 PowerPoint·한쇼에서 열리지 않는다. 같은 덱 JSON으로 아래 "PPTX 내보내기"를 하면 .pptx도 만들어진다.
 
 **언제 쓰나.**
 
@@ -306,6 +312,23 @@ python scripts/make_pptx.py 슬라이드.json 수업.pptx
 
 넘겨줄 때 "크롬이나 엣지로 여세요. 방향키·스페이스로 넘기고 `N`으로 교사 메모를 봅니다."라고 안내한다.
 
+### PPTX 내보내기 (teachwright-slides pptx)
+
+Node.js 18 이상이 있으면 .pptx도 이 엔진으로 만든다. 다른 패키지를 설치하지 않는다. 앞 절의 1~3단계(규칙 읽기, deck.json 쓰기, 검사)를 똑같이 한 뒤 만든다.
+
+```
+node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --subject 과학
+```
+
+- 색: 교사가 디자인을 고르지 않았으면 `--subject 교과`(국어, 영어, 수학, 사회, 역사, 과학, 정보, 기술·가정, 음악, 미술, 체육, 도덕)로 교과 색을 쓴다. 같은 교과면 누가 만들어도 같은 색이다. 디자인을 골랐으면 `--design id`.
+- 들어가는 것: 장면마다 고칠 수 있는 글 상자·도형·표·그림, 발표자 노트(`notes`, 확인 문제는 `[정답]` 줄이 붙는다), 정답·예상 답·풀이 단계의 클릭 등장. 글꼴은 맑은 고딕이다.
+- 그림은 png·jpg로 준비한다. 움직이는 그림(`image.sim`)은 PPTX에서 움직이지 않으니, 움직임이 꼭 필요하면 HTML도 함께 만든다.
+- "알림"이 나오면 읽고 고칠 수 있으면 고친다(없는 그림 파일, 움직이지 않는 그림 등).
+- 학생용: `pptx deck.json -o 학생용.pptx --student`(노트·정답·예상 답이 빠진다).
+- 글 크기는 어림으로 맞춘다. Windows와 PowerPoint가 있으면 `scripts/render_slides.ps1`로 그림을 내보내 넘침이 없는지 본다.
+
+넘겨줄 때 "PowerPoint와 한쇼에서 열립니다. 정답은 클릭하면 나옵니다."라고 안내한다.
+
 ## 5. 출력
 
 `references/answer-order.md` 순서를 따른다.
@@ -313,7 +336,7 @@ python scripts/make_pptx.py 슬라이드.json 수업.pptx
 0. 기본값으로 정한 내용 (1절 기본값 표의 값을 썼을 때, 답변 맨 위). 장 수(정답 장까지 센 전체)와 인터넷 자료 여부를 늘 적는다. 장 수가 14장을 넘거나 10장보다 모자라면 그 줄에 까닭을 한 줄 덧붙인다
 1. 적용 교육과정과 쓴 성취기준 (한 줄)과 슬라이드 구성표 (번호, 역할, 제목, 핵심 내용 한 줄). 주기마다 구분해 보인다.
 2. 만든 파일 (앱 슬라이드로 만들었으면 `references/app-slides.md` 6절의 링크와 안내 네 줄)
-   - `make_deck.py`·`make_pptx.py`·`fill_template.py`로 만든 파일이면 아래 한 줄을 그대로 덧붙인다: 이 파일에는 정답 장과 발표자 노트의 정답이 들어 있습니다. 학생에게 나눠 줄 때는 정답을 뺀 학생용 사본을 쓰세요.
+   - `make_deck.py`·`make_pptx.py`·`fill_template.py`나 `teachwright-slides pptx`로 만든 파일이면 아래 한 줄을 그대로 덧붙인다: 이 파일에는 정답 장과 발표자 노트의 정답이 들어 있습니다. 학생에게 나눠 줄 때는 정답을 뺀 학생용 사본을 쓰세요.
    - HTML 발표 자료면 쓴 디자인 id와 아래 한 줄을 덧붙인다: 이 파일에는 교사 메모와 정답이 들어 있습니다. 학생에게 나눠 줄 때는 학생용 HTML을 쓰세요.
 3. 그림 자리 목록 (있을 때): 교사가 넣어야 할 그림과 출처 쪽
 4. 학습지로 보낸 내용 (있을 때): 학습지가 필요하면 `worksheet` 스킬로 이어 달라고 안내한다.
