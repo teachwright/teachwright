@@ -1,0 +1,143 @@
+/* 시네마틱 사진 효과 8가지 (fx-photo.js). 층(.c-L-photo)은 원래 사진 위에 같은 자리·크기로 놓인다.
+   규칙: .c-run 이 없으면 끝 모습. 움직임은 모두 .c-run 아래에서만 건다. */
+
+/* ---------- 공통: 사진 사본 · 이름표 ---------- */
+.c-fx-kenburns .c-ph-copy, .c-fx-slit .c-ph-copy, .c-fx-polaroid .c-ph-copy, .c-fx-mood .c-ph-copy,
+.c-fx-crossfade .c-ph-copy, .c-fx-parallax .c-ph-copy {
+  position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.c-fx-crossfade .c-pf-tag, .c-fx-loupe .c-pf-tag, .c-fx-spotlight .c-pf-tag {
+  position: absolute; box-sizing: border-box; max-width: 60%;
+  font-family: var(--f-display); font-size: 32px; font-weight: 700; line-height: 1.25;
+  color: var(--sheet); background: color-mix(in srgb, var(--ink) 66%, transparent);
+  padding: 6px 18px; border-radius: var(--radius);
+}
+
+/* ---------- kenburns: 천천히 다가오며 살짝 옆으로 (끝 = 1.08배) ---------- */
+.c-fx-kenburns .c-pk-copy { transform: scale(1.08) translate(-1.5%, -1%); transform-origin: 50% 50%; }
+.c-fx-kenburns.c-run .c-pk-copy { animation: cPfKen 8s ease-in-out both; }
+@keyframes cPfKen {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.08) translate(-1.5%, -1%); }
+}
+
+/* ---------- slit: 가운데 가는 띠에서 위아래로 열림 ---------- */
+.c-fx-slit .c-ps-copy { clip-path: inset(0); }
+.c-fx-slit .c-ps-line {
+  position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1px;
+  background: var(--sheet); opacity: 0; transform: scaleX(1);
+}
+.c-fx-slit.c-run .c-ps-copy { animation: cPfSlit 1.8s cubic-bezier(.77, 0, .18, 1) both; }
+.c-fx-slit.c-run .c-ps-line { animation: cPfSlitLine 1.8s ease-out both; }
+@keyframes cPfSlit {
+  from { clip-path: inset(49% 0 49% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes cPfSlitLine {
+  0% { opacity: 0; transform: scaleX(0); }
+  30% { opacity: .95; transform: scaleX(1); }
+  70% { opacity: .95; }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* ---------- polaroid: 위에서 떨어져 기울어 놓임 ---------- */
+.c-fx-polaroid { background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.c-fx-polaroid .c-pf-card {
+  position: absolute; left: 7.5%; top: 7.5%; width: 85%; height: 85%; box-sizing: border-box;
+  background: var(--sheet); border-radius: 4px; transform: rotate(-3deg);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+}
+.c-fx-polaroid .c-pf-frame { position: absolute; left: 4%; top: 4%; right: 4%; bottom: 17%; overflow: hidden; }
+.c-fx-polaroid .c-pf-cap {
+  position: absolute; left: 4%; right: 4%; bottom: 0; height: 17%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-size: 34px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--ink);
+  transform: rotate(-1deg);
+}
+.c-fx-polaroid.c-run .c-pf-card { animation: cPfDrop 1.6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.c-fx-polaroid.c-run { animation: cPfDimIn .8s ease-out both; }
+@keyframes cPfDrop {
+  0% { transform: translateY(-130%) rotate(-14deg); }
+  60% { transform: translateY(2%) rotate(-1deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+@keyframes cPfDimIn { from { background: transparent; } }
+
+/* ---------- mood: 컬러에서 필터로 천천히 (끝 = 필터 적용) ---------- */
+.c-fx-mood .c-pm-mono { filter: grayscale(1) contrast(1.06); }
+.c-fx-mood .c-pm-dark { filter: brightness(.45) saturate(.8); }
+.c-fx-mood .c-pm-sepia { filter: sepia(.85) contrast(1.05) brightness(.95); }
+.c-fx-mood.c-run .c-pm-mono { animation: cPfMoodMono 2.6s ease-in-out both; }
+.c-fx-mood.c-run .c-pm-dark { animation: cPfMoodDark 2.6s ease-in-out both; }
+.c-fx-mood.c-run .c-pm-sepia { animation: cPfMoodSepia 2.6s ease-in-out both; }
+@keyframes cPfMoodMono { from { filter: grayscale(0) contrast(1); } to { filter: grayscale(1) contrast(1.06); } }
+@keyframes cPfMoodDark { from { filter: brightness(1) saturate(1); } to { filter: brightness(.45) saturate(.8); } }
+@keyframes cPfMoodSepia { from { filter: sepia(0) contrast(1) brightness(1); } to { filter: sepia(.85) contrast(1.05) brightness(.95); } }
+
+/* ---------- loupe: 둥근 돋보기가 나타나 그 부분을 2배로 ---------- */
+.c-fx-loupe { container-type: size; }
+.c-fx-loupe .c-lp-wrap { position: absolute; inset: 0; }
+.c-fx-loupe .c-lp-lens {
+  position: absolute; width: 36cqmin; height: 36cqmin; border-radius: 50%; overflow: hidden;
+  left: calc(var(--lx) * 1% - 18cqmin); top: calc(var(--ly) * 1% - 18cqmin);
+  border: 5px solid var(--sheet); box-sizing: border-box;
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .6), 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.c-fx-loupe .c-lp-in {
+  position: absolute; width: 200cqw; height: 200cqh; background-size: cover; background-position: center; background-repeat: no-repeat;
+  left: calc(18cqmin - var(--lx) * 2cqw); top: calc(18cqmin - var(--ly) * 2cqh);
+}
+.c-fx-loupe .c-lp-label { top: calc(var(--ly) * 1%); transform: translateY(-50%); }
+.c-fx-loupe .c-lp-r { left: calc(var(--lx) * 1% + 18cqmin + 16px); }
+.c-fx-loupe .c-lp-l { right: calc((100 - var(--lx)) * 1% + 18cqmin + 16px); }
+.c-fx-loupe.c-run .c-lp-lens { animation: cPfLens 1.4s cubic-bezier(.2, 1.3, .4, 1) both; }
+.c-fx-loupe.c-run .c-lp-label { animation: cPfLabelIn .6s ease-out 1s both; }
+@keyframes cPfLens { from { opacity: 0; transform: scale(.2); } 40% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes cPfLabelIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- spotlight: 전체가 어두워지고 한 곳만 밝게 ---------- */
+.c-fx-spotlight { container-type: size; }
+.c-fx-spotlight .c-sp-wrap { position: absolute; inset: 0; }
+.c-fx-spotlight .c-sp-dim {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at calc(var(--lx) * 1%) calc(var(--ly) * 1%),
+    transparent 0, transparent 15cqmin, rgba(0, 0, 0, .74) 32cqmin);
+}
+.c-fx-spotlight .c-sp-ring {
+  position: absolute; width: 30cqmin; height: 30cqmin; border-radius: 50%; box-sizing: border-box;
+  left: calc(var(--lx) * 1% - 15cqmin); top: calc(var(--ly) * 1% - 15cqmin);
+  border: 3px solid color-mix(in srgb, var(--sheet) 70%, transparent);
+}
+.c-fx-spotlight .c-sp-label { top: calc(var(--ly) * 1%); transform: translateY(-50%); }
+.c-fx-spotlight .c-sp-r { left: calc(var(--lx) * 1% + 15cqmin + 16px); }
+.c-fx-spotlight .c-sp-l { right: calc((100 - var(--lx)) * 1% + 15cqmin + 16px); }
+.c-fx-spotlight.c-run .c-sp-dim { animation: cPfDimIn2 1.6s ease-in-out both; }
+.c-fx-spotlight.c-run .c-sp-ring { animation: cPfRing 1.6s ease-out both; }
+.c-fx-spotlight.c-run .c-sp-label { animation: cPfLabelIn .6s ease-out 1.1s both; }
+@keyframes cPfDimIn2 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cPfRing { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- crossfade: 두 사진이 겹쳐 서서히 바뀜 (끝 = 두 번째 모습 + lb) ---------- */
+.c-fx-crossfade .c-px-gray { filter: grayscale(1) contrast(1.05); }
+.c-fx-crossfade .c-px-a { opacity: 0; }
+.c-fx-crossfade .c-px-b { opacity: 1; }
+.c-fx-crossfade .c-px-la { left: 4%; bottom: 5%; opacity: 0; }
+.c-fx-crossfade .c-px-lb { left: 4%; bottom: 5%; opacity: 1; }
+.c-fx-crossfade.c-run .c-px-a { opacity: 1; animation: none; }
+.c-fx-crossfade.c-run .c-px-b { animation: cPfFadeIn 2.6s ease-in-out 1s both; }
+.c-fx-crossfade.c-run .c-px-la { animation: cPfFadeOut 1s ease-in 2s both; }
+.c-fx-crossfade.c-run .c-px-lb { animation: cPfFadeIn 1s ease-out 2.6s both; }
+@keyframes cPfFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cPfFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- parallax: 뒤는 흐리고 크게, 앞은 가운데 타원만 (끝 = 멈춘 깊이 모습) ---------- */
+/* 뒤 사진은 6초 동안 움직이므로 흐림을 걸지 않고 어둡게만 (움직이는 큰 그림의 흐림은 프레임마다 다시 계산됨) */
+.c-fx-parallax .c-pl-back { transform: scale(1.12); filter: brightness(.82); }
+.c-fx-parallax .c-pl-front {
+  transform: scale(1.03);
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, black 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, black 62%, transparent 100%);
+}
+.c-fx-parallax.c-run .c-pl-back { animation: cPfParBack 6s ease-out both; }
+.c-fx-parallax.c-run .c-pl-front { animation: cPfParFront 6s ease-out both; }
+@keyframes cPfParBack { from { transform: scale(1.12) translateX(2.5%); } to { transform: scale(1.12) translateX(0); } }
+@keyframes cPfParFront { from { transform: scale(1.03) translateX(-2%); } to { transform: scale(1.03) translateX(0); } }

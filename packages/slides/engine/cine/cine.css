@@ -1,0 +1,73 @@
+/* 시네마틱 공통 모양 (engine/cine/cine-render.js · cine-run.js 와 짝). 색은 템플릿 변수만 쓴다.
+   규칙: 태그 선택자 span 을 쓰지 않는다(글자 쪼개기 조각까지 잡힌다). 클래스와 > 만 쓴다. */
+
+/* 단계 표시용 빈 칸 */
+.slide .f.c-mark{display:none!important}
+
+/* 사라지기: 정한 단계를 넘으면 숨는다 (찍기에서도 숨은 채) */
+.slide .c-gone,.slide .f.on.c-gone,.slide .f.on[class*="fx-"].c-gone{opacity:0!important;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+
+/* 강조 흐림: 고른 요소 말고는 흐리게 */
+.slide .c-dim,.slide .f.on.c-dim,.slide .f.on[class*="fx-"].c-dim{opacity:.26!important;filter:saturate(.5);transition:opacity .6s ease,filter .6s ease}
+
+/* 사진 분위기 (단계마다 바뀜) */
+.slide.c-on :is(figure.ph img,.cover-img,.sec-img){transition:filter 1.2s ease}
+.slide[data-cm="mono"] :is(figure.ph img,.cover-img,.sec-img){filter:grayscale(1) contrast(1.05)}
+.slide[data-cm="dark"] :is(figure.ph img,.cover-img,.sec-img){filter:brightness(.5) saturate(.7)}
+.slide[data-cm="sepia"] :is(figure.ph img,.cover-img,.sec-img){filter:sepia(.85) contrast(1.05) brightness(.95)}
+.slide[data-cm="blur"] :is(figure.ph img,.cover-img,.sec-img){filter:blur(6px) brightness(.85)}
+
+/* 제목 한 글자씩 흐릿하게: 낱말(.cw)은 줄바꿈으로 갈라지지 않는다 */
+.c-letters .cw{display:inline-block;white-space:nowrap}
+.c-letters .cc{display:inline-block}
+.pl-slide.cur .slide .c-letters .cc{animation:cLetter .9s calc(.15s + var(--i) * 32ms) both}
+/* 제목 한 글자씩 '흐릿하게'는 교사가 고르는 이름이라 흐림을 남기되, 작은 글자 낱낱에만 얕게(6px) */
+@keyframes cLetter{from{opacity:0;filter:blur(6px);transform:translateY(.18em)}to{opacity:1;filter:none;transform:none}}
+
+/* 장면 안 결론 도장 */
+.slide .c-stamp{position:absolute;right:6%;top:15%;z-index:7;margin:0;font-family:var(--f-display);font-weight:900;font-size:84px;line-height:1.1;letter-spacing:-.02em;
+  color:var(--accent2);border:8px solid currentColor;border-radius:16px;padding:2px 26px 6px;transform:rotate(-8deg);opacity:.92;background:color-mix(in srgb,var(--sheet) 70%,transparent);pointer-events:none;white-space:nowrap}
+.slide .f.c-stamp{opacity:0;transform:rotate(-8deg) scale(2.4);transition:transform .42s cubic-bezier(.2,1.5,.4,1),opacity .18s ease}
+.slide .f.c-stamp.on{opacity:.92;transform:rotate(-8deg)}
+.pl-slide.cur .slide .c-stamp.c-now{animation:cStamp .5s .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cStamp{from{opacity:0;transform:rotate(-8deg) scale(2.4)}to{opacity:.92;transform:rotate(-8deg)}}
+
+/* 장면 효과 층: 자리(panel 내용 칸 위 · over 장면 전체 · dock 아래 띠 · photo 사진 위). panel·photo 는 cine-run.js 가 정확한 자리로 옮긴다 */
+.slide .c-layer{position:absolute;z-index:6;box-sizing:border-box;color:var(--ink);font-family:var(--f-body)}
+/* 시네마틱은 슬라이드 내용을 가리지 않는다 (2026-12-07 사용자: "내용을 가리거나 방해하면 안 된다").
+   - 내용 칸을 쓰는 효과(panel)·장면을 가리는 효과(c-slotfx)는 제 클릭을 따로 갖는다(cine-model slotOf: 뒤 내용이 한 클릭씩 밀림).
+   - 그 클릭에서: 내용 칸이 먼저 빠지고(.c-stage) → 효과가 빈 자리에 들어온다. 다음 클릭: 효과가 빠지고 → 내용이 돌아온다.
+   - 판(panel)은 바탕을 칠하지 않는다: 덮개가 아니라 빈 내용 칸 위에 그리는 그림. 자리는 cine-run.js 가 내용 칸에 맞춘다 */
+.slide .c-L-panel{left:6%;right:6%;top:22%;bottom:12%;display:flex;align-items:center;justify-content:center;background:none;overflow:hidden}
+.pl-slide .slide.c-slot .fit>.zone,.pl-slide .slide.c-slot .fit:not(:has(>.zone))>*,.pl-slide .slide.c-slot >.objs,.pl-slide .slide.c-slot >.c-stamp{transition:opacity .45s ease .35s}
+/* 도형은 .objs 묶음 안에 있다(render.js objsHTML) · 칸(zone)이 없는 장면 모양은 .fit 안 전체가 비켜 준다 */
+.pl-slide .slide.c-stage .fit>.zone,.pl-slide .slide.c-stage .fit:not(:has(>.zone))>*,.pl-slide .slide.c-stage >.objs,.pl-slide .slide.c-stage >.c-stamp{opacity:0;transition:opacity .3s ease}
+.pl-slide .slide .f.c-slotfx.on{transition-delay:.3s}
+/* 찍기(PDF·그림·PowerPoint 미리보기)와 발표 화면 밖(편집 캔버스·장면 목록 그림)에서는 제 클릭 효과를 그리지 않는다: 늘 마지막 장면 모습 */
+html.shot .slide .c-slotfx,:not(.pl-slide)>.slide .c-slotfx{display:none}
+/* PDF 인쇄는 모든 단계를 다 보인 마지막 모습: 다음 클릭에 빠지는 효과(사진 효과 빼고 전부)는 찍지 않는다 */
+@media print{.slide .c-layer:not(.c-L-photo){display:none!important}.slide.c-stage .fit>*,.slide.c-stage>.objs{opacity:1!important}}
+.slide .c-L-over{inset:0;pointer-events:none;overflow:hidden}
+/* 아래 띠(생각할 시간·흐르는 글): 내용 칸 아래 꼬리말 자리에 낮게 붙는다 */
+.slide .c-L-dock{left:6%;right:6%;bottom:1.6%;display:flex;align-items:center;justify-content:center;z-index:8}
+.slide .c-L-photo{pointer-events:none;overflow:hidden;border-radius:var(--radius)}
+.slide .c-L-photo:not(.c-placed),.slide .c-L-photo.c-nophoto{display:none}
+/* 층의 단계 등장: 넓은 층이라 흐림 대신 살짝 작은 데서 커지며 (넓은 면 흐림은 끊김의 원인) */
+.slide .f.c-layer{transform:scale(.97)}
+.slide .f.c-layer.on{transform:none}
+.slide .c-L-over.f,.slide .c-L-photo.f{filter:none}
+
+/* 조용히(무거운 내용): 효과 없이 천천히 나타나기만 */
+.slide.c-quiet{--fx-d:1.2s}
+.slide.c-quiet .f{transform:none!important;filter:none!important;clip-path:none!important}
+
+/* 편집 화면 이름표 */
+.slide .c-chip{position:absolute;right:16px;top:14px;z-index:9;font:700 18px/1 var(--f-body);color:var(--accent-ink);background:var(--accent);padding:8px 12px;border-radius:999px;opacity:.9;pointer-events:none}
+
+/* 끔·찍기·움직임 줄이기: 움직이지 않고 끝 모습 */
+.cine-off .slide .c-layer,.cine-off .slide .c-layer *,.cine-off .slide .c-letters .cc,html.shot .slide .c-layer,html.shot .slide .c-layer *,html.shot .slide .c-letters .cc{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide .c-layer,.slide .c-layer *,.slide .c-letters .cc,.slide .c-stamp{animation:none!important;transition:none!important}}
+@media print{.slide .c-layer *,.slide .c-letters .cc{animation:none!important}.slide .f.c-stamp{opacity:.92;transform:rotate(-8deg)}}
+
+/* 답이 열린 동안 아래 띠 효과는 빠진다(player.js c-qa) */
+.slide.c-qa .c-L-dock{opacity:0!important;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}

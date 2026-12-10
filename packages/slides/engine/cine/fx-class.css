@@ -1,0 +1,41 @@
+/* 시네마틱 장면 효과 — 수업 장치: askbox · curtain · thinkbar
+   약속: build 는 끝 모습. 움직임은 .c-run 아래에만 둔다. */
+
+/* ---------- askbox (장면 아래 띠) ---------- */
+.c-fx-askbox .c-cl-ask{display:flex;align-items:center;gap:36px;max-width:100%;box-sizing:border-box;padding:26px 48px;background:var(--card);color:var(--ink);border:4px solid var(--accent);border-radius:var(--radius)}
+.c-fx-askbox .c-cl-q{flex:none;display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:900;font-size:60px;line-height:1}
+.c-fx-askbox .c-cl-qbody{min-width:0}
+.c-fx-askbox .c-cl-qtext{font-family:var(--f-display);font-weight:800;font-size:48px;line-height:1.3;word-break:keep-all}
+.c-fx-askbox .c-cl-hint{margin-top:8px;font-family:var(--f-body);font-size:28px;line-height:1.3;color:var(--muted);word-break:keep-all}
+.c-fx-askbox.c-run .c-cl-ask{animation:cCllRise .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cCllRise{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- curtain (끝 모습: 걷힘, 양옆에 가는 가장자리만) ---------- */
+.c-fx-curtain .c-cl-side{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--accent) 55%,var(--ink)) 55%,var(--ink));box-shadow:0 0 40px rgba(0,0,0,.45)}
+.c-fx-curtain .c-cl-left{left:0;transform:translateX(-97%)}
+.c-fx-curtain .c-cl-right{right:0;transform:translateX(97%)}
+.c-fx-curtain .c-cl-curlabel{position:absolute;left:8%;right:8%;top:50%;margin:0;transform:translateY(-50%);font-family:var(--f-display);font-weight:900;font-size:120px;line-height:1.2;text-align:center;word-break:keep-all;color:var(--bg);opacity:0;z-index:2}
+.c-fx-curtain.c-run .c-cl-left{animation:cCllOpenL 1.6s cubic-bezier(.6,0,.3,1) both}
+.c-fx-curtain.c-run .c-cl-right{animation:cCllOpenR 1.6s cubic-bezier(.6,0,.3,1) both}
+.c-fx-curtain.c-run .c-cl-curlabel{animation:cCllLabel 1.6s ease both}
+@keyframes cCllOpenL{0%,55%{transform:translateX(0)}100%{transform:translateX(-97%)}}
+@keyframes cCllOpenR{0%,55%{transform:translateX(0)}100%{transform:translateX(97%)}}
+@keyframes cCllLabel{0%{opacity:0}15%,50%{opacity:1}70%,100%{opacity:0}}
+
+/* ---------- thinkbar (장면 아래 띠) ---------- */
+.c-fx-thinkbar{gap:36px;box-sizing:border-box;padding:22px 40px;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:var(--radius)}
+.c-fx-thinkbar .c-cl-tlabel{flex:none;max-width:34%;font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1.2;word-break:keep-all}
+.c-fx-thinkbar .c-cl-track{flex:1;min-width:0;height:34px;border-radius:999px;background:var(--accent-soft);overflow:hidden}
+.c-fx-thinkbar .c-cl-fill{display:block;width:100%;height:100%;border-radius:999px;background:var(--accent);transform-origin:left center}
+.c-fx-thinkbar .c-cl-sec{flex:none;min-width:150px;text-align:right;font-family:var(--f-display);font-weight:900;font-size:56px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;word-break:keep-all}
+.c-fx-thinkbar .c-cl-sec.c-cl-done{color:var(--accent2)}
+.c-fx-thinkbar.c-run .c-cl-fill{animation:cCllDrain linear both}
+@keyframes cCllDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* 생각할 시간 막대는 꼬리말 자리에 낮게(2026-12-07): 내용(질문·답)을 덮지 않게 높이를 줄인다 */
+.c-fx-thinkbar{gap:24px;padding:10px 26px}
+.c-fx-thinkbar .c-cl-tlabel{font-size:28px}
+.c-fx-thinkbar .c-cl-track{height:18px}
+.c-fx-thinkbar .c-cl-sec{min-width:110px;font-size:36px}
+/* 질문 상자는 제 클릭에 빈 내용 칸 가운데에 크게 (내용이 비켜 준 자리) */
+.slide .c-fx-askbox.c-L-dock{top:22%;bottom:12%}

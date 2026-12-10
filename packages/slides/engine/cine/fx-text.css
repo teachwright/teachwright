@@ -1,0 +1,119 @@
+/* 시네마틱 글 묶음 8가지 모양·움직임 (fx-text.js 와 짝). 색은 템플릿 변수만 쓴다.
+   규칙: 선택자는 모두 .c-fx-이름 으로 시작, 태그 선택자 금지, 움직임은 .c-run 아래에만(없으면 끝 모습). */
+
+/* 공통 상자: 한글은 낱말 중간에서 줄이 갈라지지 않게 */
+.c-fx-letters .c-tx-box,.c-fx-scramble .c-tx-box,.c-fx-rewrite .c-tx-box,.c-fx-echo .c-tx-box,
+.c-fx-typewriter .c-tx-box,.c-fx-zoomword .c-tx-box,.c-fx-fillblank .c-tx-box{
+  box-sizing:border-box;max-width:1100px;padding:0 24px;text-align:center;word-break:keep-all;overflow-wrap:break-word;
+  font-family:var(--f-display);font-weight:800;line-height:1.3;letter-spacing:-.02em;color:var(--ink);font-size:var(--tx-fs,80px)}
+.c-fx-scramble .c-tx-col,.c-fx-rewrite .c-tx-col,.c-fx-typewriter .c-tx-col{display:flex;flex-direction:column;align-items:center;gap:.3em}
+
+/* ---------- letters ---------- */
+.c-fx-letters .c-tx-z1{--tx-fs:130px}.c-fx-letters .c-tx-z2{--tx-fs:104px}.c-fx-letters .c-tx-z3{--tx-fs:80px}.c-fx-letters .c-tx-z4{--tx-fs:62px}
+.c-fx-letters .c-tx-big{font-weight:900;line-height:1.25}
+.c-fx-letters .cw{display:inline-block;white-space:nowrap}
+.c-fx-letters .cc{display:inline-block}
+.c-fx-letters.c-run .cc{animation:cTxBlur .95s calc(.15s + var(--i) * 48ms) cubic-bezier(.2,.7,.2,1) both}
+@keyframes cTxBlur{from{opacity:0;transform:translateY(.16em) scale(1.22)}to{opacity:1;transform:none}}
+
+/* ---------- scramble ---------- */
+.c-fx-scramble .c-tx-z1{--tx-fs:150px}.c-fx-scramble .c-tx-z2{--tx-fs:128px}.c-fx-scramble .c-tx-z3{--tx-fs:108px}.c-fx-scramble .c-tx-z4{--tx-fs:90px}
+.c-fx-scramble .c-tx-from{order:-1;font-size:.36em;font-weight:600;color:var(--muted);text-decoration:line-through;text-decoration-thickness:.07em;text-decoration-color:var(--accent2)}
+.c-fx-scramble .c-tx-to{font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.c-fx-scramble.c-run .c-tx-from{animation:cTxFade .7s 1.7s ease both}
+.c-fx-scramble.c-run .c-tx-to{animation:cTxPulse .5s 1.5s ease both}
+@keyframes cTxFade{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@keyframes cTxPulse{from{opacity:.35;transform:scale(1.05)}to{opacity:1;transform:none}}
+
+/* ---------- rewrite ---------- */
+.c-fx-rewrite .c-tx-z1{--tx-fs:120px}.c-fx-rewrite .c-tx-z2{--tx-fs:100px}.c-fx-rewrite .c-tx-z3{--tx-fs:84px}.c-fx-rewrite .c-tx-z4{--tx-fs:70px}
+.c-fx-rewrite .c-tx-col{gap:.18em}
+.c-fx-rewrite .c-tx-wrong{position:relative;display:inline-block;font-size:.62em;font-weight:600;color:var(--muted);padding:0 .12em}
+.c-fx-rewrite .c-tx-wtext{font-weight:inherit}
+.c-fx-rewrite .c-tx-strike{position:absolute;left:-.1em;right:-.1em;top:54%;height:.09em;border-radius:.05em;background:var(--accent2);transform-origin:left center}
+.c-fx-rewrite .c-tx-right{display:inline-block;padding:.02em .22em .08em;border-radius:calc(var(--radius) * .5);background:color-mix(in srgb,var(--accent-soft) 70%,transparent)}
+.c-fx-rewrite .c-tx-rtext{font-weight:900;color:var(--accent)}
+.c-fx-rewrite.c-run .c-tx-strike{animation:cTxStrike .55s .5s cubic-bezier(.6,0,.2,1) both}
+.c-fx-rewrite.c-run .c-tx-wtext{animation:cTxDimOut .5s 1s ease both}
+.c-fx-rewrite.c-run .c-tx-right{animation:cTxMark .6s 1.9s ease both}
+.c-fx-rewrite.c-run .c-tx-rtext{animation:cTxWrite 1.3s 1.2s cubic-bezier(.45,0,.3,1) both}
+@keyframes cTxStrike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cTxDimOut{from{opacity:1}to{opacity:.8}}
+@keyframes cTxMark{from{background-color:transparent}to{background-color:color-mix(in srgb,var(--accent-soft) 70%,transparent)}}
+@keyframes cTxWrite{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
+
+/* ---------- echo ---------- */
+.c-fx-echo .c-tx-z1{--tx-fs:120px}.c-fx-echo .c-tx-z2{--tx-fs:96px}.c-fx-echo .c-tx-z3{--tx-fs:76px}
+.c-fx-echo .c-tx-box{max-width:960px;display:grid}
+.c-fx-echo .c-tx-main,.c-fx-echo .c-tx-ech{grid-area:1/1;align-self:center}
+.c-fx-echo .c-tx-main{position:relative;font-weight:900}
+.c-fx-echo .c-tx-ech{color:var(--accent);pointer-events:none}
+.c-fx-echo .c-tx-e1{opacity:.24;transform:scale(1.07);filter:blur(1.5px)}
+.c-fx-echo .c-tx-e2{opacity:.14;transform:scale(1.15);filter:blur(4px)}
+.c-fx-echo .c-tx-e3{opacity:.07;transform:scale(1.24);filter:blur(8px)}
+.c-fx-echo.c-run .c-tx-main{animation:cTxIn .8s ease both}
+.c-fx-echo.c-run .c-tx-e1{animation:cTxEcho1 1.4s .6s ease-out both}
+.c-fx-echo.c-run .c-tx-e2{animation:cTxEcho2 1.6s 1s ease-out both}
+.c-fx-echo.c-run .c-tx-e3{animation:cTxEcho3 1.8s 1.4s ease-out both}
+@keyframes cTxIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+/* 메아리 글자의 흐림은 멈춘 값(위)만 쓰고, 움직이는 동안에는 투명도·크기만 바꾼다 */
+@keyframes cTxEcho1{from{opacity:0;transform:scale(1)}to{opacity:.24;transform:scale(1.07)}}
+@keyframes cTxEcho2{from{opacity:0;transform:scale(1)}to{opacity:.14;transform:scale(1.15)}}
+@keyframes cTxEcho3{from{opacity:0;transform:scale(1)}to{opacity:.07;transform:scale(1.24)}}
+
+/* ---------- typewriter ---------- */
+.c-fx-typewriter .c-tx-z1{--tx-fs:84px}.c-fx-typewriter .c-tx-z2{--tx-fs:68px}.c-fx-typewriter .c-tx-z3{--tx-fs:56px}.c-fx-typewriter .c-tx-z4{--tx-fs:46px}
+.c-fx-typewriter .c-tx-box{font-weight:700;line-height:1.45}
+.c-fx-typewriter .c-tx-type{text-align:center}
+.c-fx-typewriter .cw{display:inline-block;white-space:nowrap}
+.c-fx-typewriter .cc{display:inline-block;white-space:pre}
+.c-fx-typewriter .c-tx-cur{display:inline-block;width:.07em;height:.95em;margin-left:.08em;vertical-align:-.12em;background:var(--accent);opacity:0}
+.c-fx-typewriter .c-tx-src{font-family:var(--f-body);font-weight:600;font-size:.52em;color:var(--muted);letter-spacing:0}
+.c-fx-typewriter.c-run .cc{animation:cTxType 0s calc(.4s + var(--i) * var(--tx-st,50ms)) both}
+.c-fx-typewriter.c-run .c-tx-cur{animation:cTxBlink .9s steps(1) infinite}
+.c-fx-typewriter.c-run .c-tx-src{animation:cTxFade .8s 3.8s ease both}
+@keyframes cTxType{from{opacity:0}to{opacity:1}}
+@keyframes cTxBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ---------- zoomword ---------- */
+.c-fx-zoomword .c-tx-z1{--tx-fs:110px}.c-fx-zoomword .c-tx-z2{--tx-fs:88px}.c-fx-zoomword .c-tx-z3{--tx-fs:72px}.c-fx-zoomword .c-tx-z4{--tx-fs:60px}
+.c-fx-zoomword .c-tx-za,.c-fx-zoomword .c-tx-zb{font-weight:700;opacity:.3}
+.c-fx-zoomword .c-tx-zw{display:inline-block;margin:0 .45em;font-weight:900;color:var(--accent);transform:scale(1.38);transform-origin:center 60%;
+  text-shadow:0 .04em .5em color-mix(in srgb,var(--accent) 35%,transparent)}
+.c-fx-zoomword.c-run .c-tx-za,.c-fx-zoomword.c-run .c-tx-zb{animation:cTxDimZ .9s 1.3s ease both}
+.c-fx-zoomword.c-run .c-tx-zw{animation:cTxZoom .9s 1.3s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cTxDimZ{from{opacity:1}to{opacity:.3}}
+@keyframes cTxZoom{from{transform:scale(1);color:var(--ink);text-shadow:none}to{transform:scale(1.38);color:var(--accent)}}
+
+/* ---------- fillblank ---------- */
+.c-fx-fillblank .c-tx-z1{--tx-fs:110px}.c-fx-fillblank .c-tx-z2{--tx-fs:88px}.c-fx-fillblank .c-tx-z3{--tx-fs:72px}.c-fx-fillblank .c-tx-z4{--tx-fs:60px}
+.c-fx-fillblank .c-tx-box{font-weight:700}
+.c-fx-fillblank .c-tx-blank{display:inline-block;box-sizing:border-box;min-width:calc(var(--n) * 1em + .5em);margin:0 .12em;padding:0 .2em;
+  text-align:center;vertical-align:baseline;border-bottom:.08em solid var(--accent);border-radius:.14em .14em 0 0;
+  background:color-mix(in srgb,var(--accent-soft) 80%,transparent);overflow:hidden;line-height:1.25}
+.c-fx-fillblank .c-tx-fall{display:inline-block;font-weight:900;color:var(--accent)}
+.c-fx-fillblank.c-run .c-tx-blank{animation:cTxBlankIn .5s .3s ease both}
+.c-fx-fillblank.c-run .c-tx-fall{animation:cTxFall .75s 1.2s cubic-bezier(.3,0,.5,1) both}
+@keyframes cTxBlankIn{from{background-color:transparent}to{background-color:color-mix(in srgb,var(--accent-soft) 80%,transparent)}}
+@keyframes cTxFall{0%{opacity:0;transform:translateY(-170%)}55%{opacity:1;transform:translateY(0)}72%{transform:translateY(-14%)}100%{opacity:1;transform:translateY(0)}}
+
+/* ---------- ticker (dock 자리) ---------- */
+.c-fx-ticker{width:100%}
+.c-fx-ticker .c-tx-band{box-sizing:border-box;width:100%;overflow:hidden;border-radius:calc(var(--radius) * .6);padding:.32em 0;
+  background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;line-height:1.3;
+  font-size:var(--tx-fs,40px)}
+.c-fx-ticker .c-tx-t1{--tx-fs:50px}.c-fx-ticker .c-tx-t2{--tx-fs:42px}.c-fx-ticker .c-tx-t3{--tx-fs:34px}.c-fx-ticker .c-tx-t4{--tx-fs:28px}.c-fx-ticker .c-tx-t5{--tx-fs:24px}
+.c-fx-ticker .c-tx-track{display:flex;justify-content:center;white-space:nowrap}
+.c-fx-ticker .c-tx-seq{display:flex;align-items:center;flex:none}
+.c-fx-ticker .c-tx-item{font-weight:inherit}
+.c-fx-ticker .c-tx-dot{font-style:normal;padding:0 .7em;opacity:.7}
+.c-fx-ticker .c-tx-dup,.c-fx-ticker .c-tx-tail{display:none}
+.c-fx-ticker.c-run .c-tx-band{font-size:44px;-webkit-mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent);mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent)}
+.c-fx-ticker.c-run .c-tx-track{justify-content:flex-start;width:max-content;animation:cTxTick var(--tx-dur,16s) linear infinite}
+.c-fx-ticker.c-run .c-tx-seq{min-width:1480px;justify-content:space-around}
+.c-fx-ticker.c-run .c-tx-dup,.c-fx-ticker.c-run .c-tx-tail{display:flex}
+.c-fx-ticker.c-run .c-tx-tail{display:inline}
+@keyframes cTxTick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* 흐르는 글 띠도 꼬리말 자리에 낮게 */
+.c-fx-ticker .c-tx-t1{--tx-fs:34px}.c-fx-ticker .c-tx-t2{--tx-fs:30px}.c-fx-ticker .c-tx-t3{--tx-fs:28px}
