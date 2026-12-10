@@ -1,0 +1,16 @@
+{
+  "name": "teachwright-monorepo",
+  "private": true,
+  "description": "Open-source curriculum MCP and teacher skills for any AI agent",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

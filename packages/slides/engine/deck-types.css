@@ -1,0 +1,776 @@
+/* 장면 종류별 배치 (deck.css 다음에 읽는다). 규칙: docs/Teachpod_슬라이드_디자인규칙.md 7장, 숫자: design-rules.js.
+   - 내용은 내용 칸(.zone) 안에서만 놓인다. 제목·띠·바닥글 자리는 deck.css의 틀이 정한다.
+   - 글자 크기는 구실 변수로만 쓴다: --t-body(본문 36) · --t-small(좁은 칸 본문 30, 하한) · --t-head(카드 머리·소제목 44) · --fs-cap(꼬리표 24).
+     넘치면 layout.js가 .step-1(본문 30) · .tight(간격 좁힘)을, 내용이 적으면 .grow(본문 44) · .grow-2(칸 글 44 · 칸 머리 54)를 장면에 붙인다.
+   - 고정 높이를 쓰지 않는다. 상자는 내용 칸 높이를 나눠 갖고 내용은 상자 위쪽부터 놓는다.
+   - 맨 아래 '템플릿 계약' 묶음은 템플릿이 바꿀 수 없는 것(글자 크기 단계·칸 나누기·고정 높이 금지)을 지킨다. */
+
+/* ---------- 내용 칸 공통 ---------- */
+.zone > *{flex:none;min-width:0}
+/* 내용 칸 높이를 나눠 갖는 상자들 */
+.zone > :is(.cards,.compare,.options,.act,.split,.reading,.embed-wrap,.chart-wrap,.solve,.lab,.ask,.flow,.vocab,ul.think,.tbl-wrap){flex:1 1 auto;min-height:0}
+/* 재는 동안(.nat)과 내용이 적어 가운데에 둘 때(.v-center)는 상자를 제 높이로 */
+.slide:is(.nat,.v-center) .zone > *{flex:0 0 auto}
+/* 가운데에 둔 상자 묶음은 너무 납작하지 않게: 글을 키운 만큼 칸도 키운다 */
+.slide.v-center .zone > :is(.cards,.flow,.options,.compare,.vocab,.ask){min-height:min(240px,100%)}
+.slide.v-center.grow .zone > :is(.cards,.flow,.options,.compare,.vocab,.ask){min-height:min(272px,100%)}
+.slide.v-center.grow-2 .zone > :is(.cards,.flow,.options,.compare,.vocab,.ask){min-height:min(304px,100%)}
+.lead{font-size:var(--t-body);line-height:1.5;font-weight:500;max-width:1300px}
+.zone > .lead,.zone > ul.pts,.zone > ol.sum{max-width:calc(var(--t-body) * 29)}
+
+/* 글머리 목록 */
+ul.pts,ol.sum,ul.think,ol.act-steps,ol.mk-notes{list-style:none;margin:0;padding:0}
+ul.pts{display:grid;gap:var(--g-item);align-content:start}
+ul.pts li{position:relative;padding-left:40px;font-size:var(--t-body);line-height:1.5}
+ul.pts li::before{content:"";position:absolute;left:4px;top:.58em;width:14px;height:14px;border-radius:3px;background:var(--accent)}
+/* 큰 한 문장: 항목이 하나뿐이면 글머리 없이 크게 */
+.slide.v-big .zone > ul.pts li{font-size:var(--fs-q);font-weight:700;line-height:1.35;padding-left:0}
+.slide.v-big .zone > ul.pts li::before{display:none}
+/* 짧은 항목 2~4개: 번호 붙은 가로 칸으로 장면 폭을 채운다(layout.js PICKERS.content). 넘치면 글머리 목록(v-list)으로 */
+.slide.v-ptcols .zone > ul.pts{counter-reset:pt;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gutter);max-width:none;align-items:stretch}
+.slide.v-ptcols .zone > ul.pts li{counter-increment:pt;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3) 0 0;border-top:6px solid var(--accent);font-size:var(--fs-lead);font-weight:700;line-height:1.35}
+.slide.v-ptcols .zone > ul.pts li::before{content:counter(pt,decimal-leading-zero);position:static;width:auto;height:auto;background:none;border-radius:0;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--fs-display);line-height:1;letter-spacing:-.02em;color:var(--accent-text);font-variant-numeric:tabular-nums}
+
+/* ---------- 그림 칸: 글 + 그림 (R7 800 · R6 680 · R5 560 · R4 440, 사이 40) ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--pic-w,680px));gap:var(--gutter);align-items:start}
+.split.pic-R8{--pic-w:920px}.split.pic-R7{--pic-w:800px}.split.pic-R6{--pic-w:680px}.split.pic-R5{--pic-w:560px}.split.pic-R4{--pic-w:440px}
+.split > .col{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;gap:var(--g-block)}
+.split > .col > :is(.cards,.compare,.flow,.vocab,.tline){flex:0 1 auto;min-height:0}
+/* 그림 옆 상자는 그림 높이까지 늘여 아래 끝선을 맞춘다(layout.js가 --pic-box를 적는다) */
+.split:not(.pic-top) > .col > :is(.cards,.compare,.flow,.vocab):only-child{min-height:min(var(--pic-box,0px),100%)}
+/* 사진 장면(image): 그림이 왼쪽 */
+.img-split{grid-template-columns:minmax(0,var(--pic-w,800px)) minmax(0,1fr)}
+.no-img .img-split{grid-template-columns:1fr}
+/* 파노라마: 그림을 위쪽 전폭에, 글은 아래 */
+.split.pic-top{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.split.pic-top > .col:has(> figure.ph){order:-1}
+figure.ph{margin:0;display:flex;flex-direction:column;width:100%}
+/* 세로로 긴 그림은 그림만 좁히고(--pic-mw) 설명 줄은 칸 폭을 다 쓴다 */
+figure.ph > :is(img,.hot-in,.sim-box){max-width:var(--pic-mw,none);margin-left:auto;margin-right:auto}
+figure.ph > img{display:block;width:100%;height:var(--pic-h,420px);object-fit:var(--pic-fit,cover);border-radius:var(--radius);box-shadow:0 26px 50px -24px rgba(10,20,40,.45);background:var(--card)}
+.pl-slide figure.ph img{cursor:zoom-in}
+/* 사진 설명은 줄이지도 자르지도 않는다(24px, 글자 수 한도 40자로 막는다) */
+figure.ph > figcaption{font-size:var(--fs-cap);color:var(--muted);margin-top:12px;line-height:1.4}
+.ph-empty .ph-box{height:420px;border:3px dashed var(--line);border-radius:var(--radius);display:grid;place-content:center;text-align:center;gap:8px;color:var(--muted);background:var(--card);cursor:pointer;padding:20px}
+.ph-empty .ph-box b{font-size:28px;color:var(--ink)}
+.ph-empty .ph-box span{font-size:20px;max-width:420px;margin:0 auto}
+/* 번호 붙은 사진: 그림 전체가 보여야 번호 자리가 맞는다 */
+.hot-in{position:relative;height:var(--pic-h,420px)}
+figure.ph > .hot-in > img{display:block;width:100%;height:100%;object-fit:fill;border-radius:var(--radius);box-shadow:0 26px 50px -24px rgba(10,20,40,.45);background:var(--card)}
+.spot{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #fff;background:var(--accent2);color:#fff;font:800 24px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 6px 16px rgba(0,0,0,.35);animation:ping 2s infinite}
+.spot.seen{animation:none;background:var(--accent)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(199,58,34,.6)}80%,100%{box-shadow:0 0 0 22px rgba(199,58,34,0)}}
+.tip{position:absolute;z-index:5;width:380px;background:#fff;color:#172033;padding:14px 18px;font-size:24px;line-height:1.45;border-left:6px solid var(--accent2);border-radius:8px;box-shadow:0 20px 40px -10px rgba(0,0,0,.5);transform:translate(-50%,calc(-100% - 34px));pointer-events:none}
+.tip b{display:block;font-size:24px;margin-bottom:2px}
+/* 움직이는 그림: 판(800×500)이 그림 칸을 채운다 */
+figure.ph-sim .sim-box{width:100%;height:var(--pic-h,420px);border-radius:var(--radius);box-shadow:0 26px 50px -24px rgba(10,20,40,.45)}
+figure.ph-sim .sim-box:has(>.sim[data-clear]){box-shadow:none;background:transparent}
+/* AI 그림·도형 그림(SVG): 가장자리를 자르지 않는다 */
+figure.ph.ai-pic{--pic-fit:contain}
+figure.ph.ai-pic > img{background:transparent;box-shadow:none}
+/* 사진 곁상자 */
+.side-boxes{gap:var(--g-item)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 28px}
+.box h3{font-size:var(--fs-cap);font-weight:800;margin-bottom:8px;color:var(--accent-text)}
+.box p{font-size:var(--t-small);line-height:1.45}
+/* 장면 모양(look): 사진 왼쪽·오른쪽 */
+.slide.look-pic-left .split:not(.img-split):not(.pic-top){grid-template-columns:minmax(0,var(--pic-w,680px)) minmax(0,1fr)}
+.slide.look-pic-left .split:not(.img-split):not(.pic-top) > .col:has(> figure.ph){order:-1}
+.slide.look-pic-right .img-split{grid-template-columns:minmax(0,1fr) minmax(0,var(--pic-w,800px))}
+.slide.look-pic-right .img-split > .col:first-child{order:2}
+
+/* ---------- 학습 목표 ---------- */
+.std{display:flex;gap:16px;align-items:baseline;background:var(--accent-soft);border-radius:var(--radius);padding:12px 24px;font-size:var(--fs-cap);line-height:1.4}
+.std b{flex:none;color:var(--accent-text)}
+ul.pts.goals{counter-reset:goal;gap:var(--g-block);max-width:none}
+/* 목표 목록은 성취기준 줄과 수업 흐름 줄 사이 남는 높이의 가운데에 둔다(위에 몰리고 아래가 비지 않게) */
+.zone > ul.pts.goals{flex:1 1 auto;align-content:center}
+.slide.v-gbig ul.pts.goals{gap:var(--s4)}
+ul.pts.goals li{counter-increment:goal;padding-left:88px;font-size:var(--t-head);font-weight:700;line-height:1.35;min-height:64px;display:flex;align-items:center}
+ul.pts.goals li::before{content:counter(goal);left:0;top:0;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:var(--heavy-w);font-size:40px;line-height:64px;text-align:center}
+.mini-flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s2);list-style:none;padding:0;margin:auto 0 0}
+.mini-flow li{background:var(--card);border-top:5px solid var(--accent);padding:12px 16px;font-size:var(--fs-cap);line-height:1.35;border-radius:0 0 10px 10px}
+.mini-flow b{display:block;font-family:var(--f-display);font-size:var(--fs-small);color:var(--accent-text)}
+
+/* ---------- 숫자 ---------- */
+.nums{display:grid;gap:var(--gutter)}
+.nums.n1{grid-template-columns:minmax(0,920px)}.nums.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.nums.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.nums.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nums.n1{--num-base:128px}.nums.n2{--num-base:112px}.nums.n3{--num-base:96px}.nums.n4{--num-base:72px}
+.num{border-top:6px solid var(--ink);padding-top:16px;min-width:0}
+.num:first-child,.num.hl{border-color:var(--accent2)}
+.num b{display:block;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--num-size,var(--num-base,96px));line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.num:first-child b,.num.hl b{color:var(--accent2)}
+.num span{display:block;font-size:var(--t-small);line-height:1.4;color:var(--muted);margin-top:8px}
+
+/* ---------- 연표 ---------- */
+.tline{display:grid;gap:var(--s1);position:relative;align-content:start}
+.tline .row{display:grid;grid-template-columns:minmax(160px,max-content) minmax(0,1fr);gap:var(--gutter);align-items:baseline;padding:var(--g-item) 0 0;border-top:1px solid var(--line)}
+.tline .row p{font-size:var(--t-body);line-height:1.45}
+.tline .row.hl > b{color:var(--accent2)}
+.tline .row.hl p{font-weight:700}
+/* 가로 연표: 4줄 이하이고 글이 짧을 때 */
+.slide.v-tl-h .zone > .tline{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gutter)}
+.slide.v-tl-h .zone > .tline .row{grid-template-columns:minmax(0,1fr);gap:var(--s1);align-content:start;border-top:6px solid var(--accent);padding:var(--s2) 0 0}
+.slide.v-tl-h .zone > .tline .row.hl{border-top-color:var(--accent2)}
+
+/* ---------- 카드 ---------- */
+.cards{display:grid;gap:var(--g-card);grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(3,minmax(0,1fr))}
+.slide.v-cols1 .cards{grid-template-columns:minmax(0,920px)}
+.slide.v-cols2 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide.v-cols3 .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.slide.v-cols4 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slide.v-rows .cards{grid-template-columns:minmax(0,1fr);gap:var(--g-item)}
+.card{position:relative;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);padding:var(--pad-card);display:flex;flex-direction:column;min-width:0}
+.card .fr{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card .fr b{font-family:var(--f-display);font-size:var(--t-head);line-height:1.25;color:var(--accent-text)}
+.card .fr span{font-size:var(--t-small);line-height:1.45}
+/* 세로 목록: [카드 머리 | 설명]을 한 줄에. 머리 칸 폭은 카드마다 같게 해 글 시작선을 맞춘다.
+   머리 칸은 장면에서 가장 긴 머리 글 폭(--row-head, layout.js rowHeads)이고 32%를 넘지 않는다 — 짧은 머리에 32%를 다 주면 설명 칸이 좁아져 한 줄 글이 꺾였다 */
+.slide.v-rows .card{padding:calc(var(--pad-card) * .7) var(--pad-card)}
+.slide.v-rows .card .fr{display:grid;grid-template-columns:minmax(0,min(32%,var(--row-head,32%))) minmax(0,1fr);column-gap:var(--s4);align-items:baseline}
+.slide.v-rows .card .fr span:empty{display:none}
+.card.flip{cursor:pointer}
+.card.flip::after{content:"눌러서 뒤집기";position:absolute;right:18px;bottom:10px;font-size:18px;color:var(--muted)}
+/* 뒷면은 발표 화면에서 눌렀을 때만 보인다. 카드보다 길면 카드 아래로 늘어나 겹쳐 뜬다(내보내기에는 앞면만 찍힌다) */
+.card .bk{position:absolute;inset:0 0 auto 0;min-height:100%;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);padding:28px;font-size:var(--t-small);line-height:1.5;display:flex;align-items:center;opacity:0;transform:rotateY(90deg);transition:transform .35s,opacity .35s}
+.card.open .bk{opacity:1;transform:none}
+.card.open{z-index:4}
+.card-back-edit{margin-top:auto;font-size:20px;color:var(--muted);border-top:2px dashed var(--line);padding-top:10px}
+.card-back-edit::before{content:"뒷면 · ";font-weight:800}
+html.shot .card.flip::after,.print-mode .card.flip::after{display:none}
+
+/* ---------- 비교 (6열 + 6열) ---------- */
+.compare{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:stretch}
+.side{background:var(--card);border-radius:var(--radius);padding:var(--pad-card);border-top:8px solid var(--accent);min-width:0}
+.side.right{border-top-color:var(--accent2)}
+.side h3{font-family:var(--f-display);font-size:var(--t-head);line-height:1.25;margin-bottom:var(--g-block)}
+.side ul.pts li{font-size:var(--t-small);line-height:1.45}
+.side.right ul.pts li::before{background:var(--accent2)}
+.vs{display:grid;place-items:center;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--fs-small);color:var(--muted)}
+.pic-split .compare{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+
+/* ---------- 흐름 ---------- */
+.flow{display:grid;list-style:none;padding:0;margin:0;gap:var(--g-item)}
+.flow li{position:relative;background:var(--card);border-radius:var(--radius);min-width:0}
+.flow li i{font-style:normal;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--t-head);color:var(--accent-text);line-height:1}
+.flow li b{font-size:var(--t-body);line-height:1.3}
+.flow li span{font-size:var(--t-small);line-height:1.4;color:var(--muted)}
+.flow li span:empty{display:none}
+/* ① 가로 3~4칸 + 사이 화살표 */
+.slide.v-flow-h .flow{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gutter)}
+.slide.v-flow-h .flow li{padding:var(--pad-card) 28px;display:flex;flex-direction:column;gap:12px;border-top:8px solid var(--accent)}
+.slide.v-flow-h .flow li:not(:last-child)::after{content:"";position:absolute;right:calc(var(--gutter) * -1 + 8px);top:50%;width:24px;height:24px;margin-top:-12px;background:var(--muted);clip-path:polygon(0 38%,55% 38%,55% 8%,100% 50%,55% 92%,55% 62%,0 62%)}
+/* ② 세로 번호 줄: [번호 | 단계 이름 · 설명] */
+.slide:is(.v-flow-v,.v-flow-v2) .flow{grid-template-columns:minmax(0,1fr);align-content:start}
+.slide.v-flow-v2 .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g-item) var(--g-card)}
+.slide.v-flow-v2 .flow:is(.n3,.n5,.n7) li:last-child{grid-column:1 / -1}
+.slide:is(.v-flow-v,.v-flow-v2) .flow li{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:var(--s2);row-gap:4px;align-items:baseline;align-content:start;padding:calc(var(--pad-card) * .6) var(--s3)}
+/* 간격을 좁힌 장면(.tight)의 세로 단계 상자는 위아래 안 여백도 한 단계(8) 좁힌다: 글꼴 폭이 넓은 템플릿에서 이끄는 글이 한 줄 더 꺾여도 단계 3개가 들어간다 */
+.slide.tight:is(.v-flow-v,.v-flow-v2) .flow li{padding-top:var(--s1);padding-bottom:var(--s1)}
+/* 마지막 간격 단계(.tight-2, layout.js TIGHT2): 위 단계를 다 쓰고도 넘치는 흐름·실험·풀이 장면에서만, 넘침(내용 칸 축소)으로 가기 전에 안 여백을 한 번 더 좁힌다.
+   글자 크기와 행간은 그대로다. 2026-12-02 실측: 세로 단계 상자 3개 + 두 줄 이끄는 글에서 약 36px 를 번다(상자 안 여백 8 → 5 · 줄 사이 4 → 2 · 상자 사이 8 → 6 · 이끄는 글과의 사이 16 → 8) */
+.slide.tight-2:is(.v-flow-v,.v-flow-v2) .flow{row-gap:6px}
+.slide.tight-2:is(.v-flow-v,.v-flow-v2) .flow li{padding-top:5px;padding-bottom:5px;row-gap:2px}
+.slide.tight-2 .split > .col:has(> .flow){gap:var(--s1)}
+.slide:is(.v-flow-v,.v-flow-v2) .flow li i{grid-row:1 / span 2;text-align:center;align-self:start}
+.slide:is(.v-flow-v,.v-flow-v2) .flow li span{grid-column:2}
+
+/* ---------- 확인 문제 ---------- */
+.qtitle{font-size:var(--t-head);font-weight:800;line-height:1.35;max-width:1320px}
+.quiz{display:grid;gap:var(--g-item);position:relative;align-content:start;grid-template-columns:minmax(0,1fr)}
+.slide.v-q22 .quiz{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter)}
+.slide.v-q22 .quiz.n5 .opt:last-of-type{grid-column:1 / -1}
+.slide.v-qline .quiz{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;column-gap:var(--s3)}
+.quiz > :not(.opt){grid-column:1 / -1}
+.opt{font:inherit;font-size:var(--t-small);line-height:1.4;text-align:left;padding:16px 24px;min-height:calc(var(--t-small) * 2.4);border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius);cursor:pointer;display:flex;gap:16px;align-items:center;transition:border-color .2s,background .2s;min-width:0}
+.slide.v-q22 .opt{min-height:calc(var(--t-small) * 2.9)}
+.slide.tight .opt{min-height:56px;padding:6px 24px}
+.slide.tight .bogi{padding:20px 24px 10px}
+.slide.tight .bogi ol{gap:2px}
+.slide.tight .bogi li{line-height:1.35}
+.opt i{font-style:normal;font-weight:800;color:var(--accent-text);flex:none}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.quiz.revealed .opt.ans,.opt.ans{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800}
+.quiz.revealed .opt.ans i,.opt.ans i{color:var(--accent-ink)}
+/* 정답은 색만이 아니라 ✓ 기호와 굵기로도 알린다 */
+.opt.ans::after{content:"✓ 정답";margin-left:auto;font-size:24px;font-weight:800;flex:none;white-space:nowrap}
+/* 보기를 한 줄에 모두 놓은 좁은 칸에서는 ✓ 만 붙인다(글이 '정답' 표시에 밀려 두 줄로 갈라지지 않게) */
+.slide.v-qline .opt.ans::after{content:"✓"}
+.quiz.revealed .opt.sel:not(.ans){border-color:var(--accent2);text-decoration:line-through;opacity:.75}
+/* 해설: 발표 화면은 장면 아래 띠(.exp-dock, player.js), 그림·PPT로 찍을 때는 띠 자리(.exp-band) */
+.exp{background:#fffdf3;color:#1b1f27;border-left:10px solid var(--accent2);padding:14px 24px;font-size:var(--fs-small);line-height:1.4;border-radius:0 var(--radius) var(--radius) 0;text-wrap:pretty}
+.exp b{color:var(--accent2)}
+.exp.exp-dock{position:absolute;z-index:6;top:auto;bottom:-34px;left:0;right:0;box-shadow:0 -14px 40px -10px rgba(0,0,0,.35);animation:up .45s ease both}
+.body:has(> .exp-dock) .band{visibility:hidden}
+.exp.exp-band{display:block}
+/* 띠 자리에서 길어 넘치면 보기 오른쪽 칸으로(layout.js expSide) */
+.slide.exp-side .zone{padding-right:calc(440px + var(--gutter))}
+.slide.exp-side .fit > .exp-band{position:absolute;right:0;top:var(--zone-top,168px);width:440px;margin:0;min-height:0}
+.exp.exp-band.exp-long{font-size:var(--fs-cap);line-height:1.4;padding-top:10px;padding-bottom:10px}
+.exp.edit{border:2px dashed var(--line);border-left:8px solid var(--accent2);background:transparent;color:var(--ink);font-size:var(--fs-cap)}
+/* <보기> 상자 */
+.bogi{position:relative;border:2px solid var(--ink);border-radius:var(--radius);padding:24px 28px 16px;margin-top:var(--s1);max-width:1320px}
+.bogi-h{position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:var(--sheet);padding:0 14px;font-weight:800;font-size:var(--fs-small)}
+.bogi ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bogi li{font-size:var(--t-small);line-height:1.45}
+.bogi li i{font-style:normal;font-weight:800;margin-right:10px}
+
+/* ---------- 순서 맞히기 ---------- */
+.order{display:grid;grid-template-columns:minmax(0,920px);gap:var(--g-item) var(--gutter)}
+.slide.v-ord2 .order{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ord{font:inherit;font-size:var(--t-small);line-height:1.35;text-align:left;padding:14px 22px 14px 84px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius);cursor:pointer;position:relative;min-height:calc(var(--t-small) * 2.7);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ord::before{content:attr(data-n);position:absolute;left:18px;top:50%;transform:translateY(-50%);width:48px;height:48px;border:2px dashed var(--muted);border-radius:50%;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:26px;display:grid;place-items:center}
+.ord small{font-size:var(--fs-cap);color:var(--accent-text);font-weight:700;visibility:hidden}
+.ord.ok{border-color:var(--accent);background:var(--accent-soft)}
+.ord.ok::before{background:var(--accent);color:var(--accent-ink);border:0}
+.ord.ok small,.order.edit .ord small{visibility:visible}
+.order.edit{counter-reset:o}
+.order.edit .ord::before{counter-increment:o;content:counter(o)}
+.ord.no{animation:shake .35s;border-color:var(--accent2)}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.ord-tools,.hint-edit{display:flex;gap:16px;align-items:center;font-size:var(--fs-cap);color:var(--muted)}
+.mini{font:inherit;font-size:var(--fs-cap);padding:6px 16px;border:2px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:8px;cursor:pointer}
+
+/* ---------- 생각 나누기: 질문 번호 목록 ---------- */
+ul.think{display:grid;gap:var(--g-item);align-content:start}
+ul.think li{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:baseline;background:var(--card);border-radius:var(--radius);border-left:8px solid var(--accent);padding:calc(var(--pad-card) * .75) var(--pad-card);font-size:var(--t-head);font-weight:700;line-height:1.35}
+ul.think li i,ol.sum li i,ol.act-steps li i{font-style:normal;display:block;font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--t-head);color:var(--accent-text);line-height:1}
+.slide.v-big ul.think li{font-size:var(--fs-q);grid-template-columns:minmax(0,1fr)}
+.slide.v-big ul.think li i{display:none}
+
+/* ---------- 활동: 단계 카드 7열 + 안내 판 5열 (디자인 규칙 6-3) ----------
+   - 두 칸은 내용 칸 높이를 함께 채운다: 위·아래 끝선이 같고, 단계 카드는 그 높이를 똑같이 나눠 갖는다(빈 곳 없음).
+   - 안내 판의 값은 꺾이지 않는 꼬리표(.am-chip)로 나눠 놓고, 시간은 큰 숫자(.am-num, 54) + 나눔 꼬리표로 보인다.
+   - 배치는 layout.js 가 고른다(.v-act-col 기본 · .v-act-row). 단계 글이 길거나 많아 7열에 못 놓으면 .v-act-row: 안내 판은 위쪽 가로 줄, 단계는 전폭.
+   - ol.act-steps · .act-meta 는 .act 밖에서도 그대로 쓸 수 있는 조각이다(DeckRender.parts). 가로 줄 모양은 .act-meta.am-strip 으로도 켠다.
+   - 템플릿은 카드·판의 겉(바탕·테두리·그림자)과 번호 모양만 바꾼다. 칸 나누기·안 여백·글자 크기는 아래 '.framed' 규칙이 지킨다. */
+.act{display:grid;grid-template-columns:minmax(0,800px) minmax(0,560px);gap:var(--gutter);align-items:stretch}
+.act.act-solo{grid-template-columns:minmax(0,1fr)}
+/* 단계 카드: 번호(큰 숫자) + 글 한두 줄. 줄 높이는 가장 긴 단계에 맞춰 모두 같다 */
+ol.act-steps{display:grid;grid-auto-rows:minmax(min-content,1fr);gap:var(--g-item);min-width:0;--act-i:var(--t-head)}
+ol.act-steps:is(.n1,.n2,.n3){--act-i:var(--fs-q)}
+ol.act-steps.as-big{--act-i:var(--title-size)}
+.slide.step-1 ol.act-steps{--act-i:var(--t-head)}
+ol.act-steps li{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;min-width:0;min-height:calc(var(--t-body) * 2);background:var(--card);border:1px solid var(--line);border-left:8px solid var(--accent);border-radius:var(--radius);padding:var(--s1) var(--pad-card) var(--s1) var(--s1);font-size:var(--t-body);font-weight:600;line-height:1.4}
+ol.act-steps li > span{min-width:0}
+ol.act-steps li > span > b:first-child{color:var(--accent-text);font-weight:800}
+:is(.slide,#f).framed ol.act-steps li{grid-template-columns:96px minmax(0,1fr);align-items:center;padding:var(--s1) var(--pad-card) var(--s1) var(--s1)}
+:is(.slide,#f).framed ol.act-steps.as-big li{font-size:var(--fs-lead)}
+:is(.slide,#f).framed.step-1 ol.act-steps.as-big li{font-size:var(--t-body)}
+:is(.slide,#f).framed.tight ol.act-steps li{min-height:calc(var(--t-body) * 1.7);padding-top:4px;padding-bottom:4px}
+/* 번호: 크기는 단계 수로 정한다(3개까지 54, 그보다 많으면 44, 적고 짧으면 64). 템플릿이 동그라미·괄호로 꾸며도 칸 가운데에 놓인다 */
+:is(.slide,#f).framed .zone ol.act-steps.act-steps li i{display:inline-flex;align-items:center;justify-content:center;justify-self:center;width:auto;min-width:1.2em;height:1.2em;margin:0;padding:0;line-height:1;font-size:var(--act-i,var(--t-head))}
+/* 안내 판: 줄마다 꼬리표(이름) 아래 값. 줄은 판 높이를 나눠 갖고 타이머 단추는 판 맨 아래 */
+.act-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px var(--s3);align-content:stretch;min-width:0;background:var(--card);border-radius:var(--radius);padding:var(--s2) 28px}
+.act-meta > div{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:4px 0;font-size:var(--t-small);font-weight:700;line-height:1.35;border-bottom:1px solid var(--line)}
+.act-meta > div:last-of-type{border-bottom:0}
+/* 짧은 시간과 짧은 모둠은 한 줄에 나란히(.am-half): 네 가지가 다 있어도 판이 낮다. 맨 아랫줄(.am-end)에는 밑줄을 긋지 않는다 */
+.act-meta > div.am-half{grid-column:auto;justify-content:flex-start}
+:is(.slide,#f).framed .act-meta > div.am-end{border-bottom:0}
+.act-meta b{font-size:var(--fs-cap);line-height:1.3;color:var(--accent-text);letter-spacing:.02em}
+.act-meta .am-v{display:block;min-width:0;text-wrap:balance}
+.act-meta .am-chips{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);min-width:0}
+/* 꼬리표는 단계 카드 안에서도 같은 겉이다(자유 편성 단계의 '누가 · 몇 분' 꼬리표) */
+.act-meta .am-chip,ol.act-steps .am-chip{white-space:nowrap;padding:2px 14px;border-radius:calc(var(--radius) * .6);background:var(--accent-soft);color:var(--ink);line-height:1.4}
+.act-meta .am-many{font-size:var(--fs-cap)}
+.act-meta .am-many .am-chip{padding:2px 12px}
+.act-meta .am-pair{display:inline-flex;align-items:center;gap:var(--s1);white-space:nowrap}
+.act-meta .am-sep{color:var(--accent-text);font-weight:800;line-height:1}
+.act-meta .am-t{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);min-width:0}
+.act-meta .am-num{font-family:var(--f-display);font-size:var(--fs-q);font-weight:var(--heavy-w);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent-text)}
+/* 꼬리표 글자는 본문 글자색(템플릿이 시간 줄 전체를 강조색으로 칠해도 옅은 바탕 위에서 읽힌다) */
+:is(.slide,#f).framed .act-meta :is(.am-chip,.am-note),:is(.slide,#f).framed ol.act-steps .am-chip{color:var(--ink)}
+/* 시간만 있는 판: 큰 숫자를 판 가운데에 */
+.act-meta.am-solo > div{align-items:center;text-align:center}
+.act-meta.am-solo .am-t{justify-content:center}
+.act-meta.am-solo .am-num{font-size:var(--fs-display)}
+.act-timer{grid-column:1 / -1;flex:none;font:inherit;font-size:var(--fs-cap);font-weight:800;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);padding:10px 16px;cursor:pointer;margin-top:var(--s1);align-self:end}
+.act-timer.run{background:var(--ink);color:var(--sheet)}
+.act-timer.done{background:var(--accent2);color:#fff;animation:shake .5s 3}
+.slide.tight .act-meta{padding:var(--s1) var(--s3)}
+.slide.tight .act-meta > div{padding:0 0 4px;gap:0}
+/* 가로 줄 안내 판(.v-act-row · .am-strip): 시간 | 모둠 | 준비물 | 결과물 | 타이머 를 한 줄에, 단계 카드는 그 아래 전폭 */
+.slide.v-act-row .act{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:var(--g-item)}
+.slide.v-act-row .act > .act-meta{order:-1}
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip){display:flex;flex-flow:row wrap;align-items:stretch;gap:var(--s2) var(--s3);padding:var(--s2) 28px}
+/* 칸마다 왼쪽 가는 선 + 글. 한 줄에 다 못 놓으면 칸째로 다음 줄로 넘어간다(칸 안의 꼬리표가 잘게 꺾이지 않는다) */
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) > div{flex:1 1 auto;min-width:0;justify-content:flex-start;padding:0 0 0 var(--s2);border-bottom:0;border-left:2px solid var(--line)}
+/* 가로 줄에서는 칸 밑줄을 긋지 않는다: 템플릿이 세로 판의 줄 사이에 그은 밑줄(.act-meta div)이 칸마다 따로 남아 끊긴 선으로 보였다 */
+:is(.slide,#f).framed :is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) > div{border-bottom:0}
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) .am-chip{white-space:normal}
+.slide.tight :is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip){padding:var(--s1) var(--s3);gap:var(--s1) var(--s2)}
+/* 타이머 단추는 시간 칸 바로 옆(순서만 바꾼다): 줄이 넘어가도 단추 혼자 한 줄을 차지하지 않는다 */
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) > div{order:2}
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) > .am-time{order:0;flex-grow:0}
+:is(.slide.v-act-row .act > .act-meta,.act-meta.am-strip) > .act-timer{order:1;flex:0 0 auto;align-self:center;margin:0;white-space:nowrap}
+:is(.slide,#f).framed.v-act-row:not(.tight) ol.act-steps li{min-height:calc(var(--t-body) * 1.8)}
+
+/* ---------- 정리 ---------- */
+ol.sum{display:grid;gap:var(--s1);align-content:start}
+ol.sum li{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:baseline;font-size:var(--t-body);line-height:1.45;padding:0 0 var(--g-item);border-bottom:1px solid var(--line)}
+
+/* ---------- 영상·웹: 영상 8열 + 곁 4열 ---------- */
+/* --embed-w: 영상 칸이 내용 칸보다 높아 넘칠 때(제목 두 줄) layout.js embedFit 가 칸 높이에 맞는 폭을 적는다. 평소에는 920 */
+.embed-wrap{display:grid;grid-template-columns:minmax(0,var(--embed-w,920px)) minmax(0,1fr);gap:var(--gutter);align-items:start}
+.embed-box{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:0 26px 50px -24px rgba(10,20,40,.45)}
+.embed-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.embed-box.edit{display:grid;place-content:center;gap:8px;text-align:center;background:var(--card);border:3px dashed var(--line);box-shadow:none;color:var(--muted);padding:30px}
+.embed-box.edit b{font-size:28px;color:var(--ink)}
+.embed-box.edit span{font-size:20px;word-break:break-all}
+.embed-side{display:flex;flex-direction:column;gap:var(--g-item);min-width:0}
+.embed-side .lead{font-size:var(--t-body)}
+.embed-link{font-size:var(--fs-cap);font-weight:700;color:var(--accent-text)}
+
+/* ---------- 표 ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-small);line-height:1.35}
+.tbl th,.tbl td{padding:14px 20px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl thead th{background:var(--accent);color:var(--accent-ink);font-size:var(--fs-cap);font-weight:800;letter-spacing:.02em;border:0}
+.tbl thead th:first-child{border-radius:var(--radius) 0 0 0}.tbl thead th:last-child{border-radius:0 var(--radius) 0 0}
+.tbl tbody th{font-weight:800;color:var(--accent-text);width:24%}
+.tbl tbody tr:nth-child(even){background:var(--card)}
+.tbl tbody tr.hl{background:var(--accent-soft);box-shadow:inset 8px 0 0 var(--accent)}
+.tbl tbody tr.hl th,.tbl tbody tr.hl td{font-weight:800}
+.tbl.c2 tbody th{width:30%}
+/* 3열 표는 세 칸을 같은 폭으로: 첫 칸이 좁아(24%) 칸 글 한도(15자)가 두 줄로 넘어가던 것 */
+.tbl.c3 tbody th{width:33.4%}
+
+/* ---------- 선택지 비교 ---------- */
+.options{display:grid;gap:var(--g-card);padding-top:var(--s2)}
+.options.n1{grid-template-columns:minmax(0,920px)}.options.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.options.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt-col{position:relative;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:var(--pad-card) 28px 24px;display:flex;flex-direction:column;gap:var(--g-item);min-width:0}
+.opt-col h3{font-family:var(--f-display);font-size:var(--t-head);line-height:1.25}
+.opt-col ul.pts li{font-size:var(--t-small);line-height:1.45}
+.opt-col .cost{margin-top:auto;padding-top:var(--s2);border-top:1px solid var(--line);font-size:var(--fs-cap);font-weight:800;color:var(--muted)}
+/* 추천 안은 색만이 아니라 테두리 굵기와 '추천' 꼬리표로도 알린다 */
+.opt-col.rec{border:4px solid var(--accent);background:var(--sheet);box-shadow:0 24px 40px -24px rgba(10,20,40,.45)}
+.rec-chip{position:absolute;top:-18px;left:26px;background:var(--accent);color:var(--accent-ink);font-size:var(--fs-cap);font-weight:800;padding:2px 14px;border-radius:999px}
+
+/* ---------- 차트: 차트 8열 + 해석 4열 ---------- */
+.chart-wrap{display:grid;grid-template-columns:minmax(0,920px) minmax(0,1fr);gap:var(--gutter);align-items:center}
+.chart{min-width:0}
+.bars{display:grid;gap:var(--g-item)}
+.bar-row{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr) minmax(110px,auto);gap:var(--s2);align-items:center;font-size:var(--t-small)}
+.bars:has(.bar-row:nth-child(7)) .bar-row{font-size:var(--fs-cap)}
+.bar-row .bl{font-weight:700;white-space:nowrap}
+.bar-row .bt{position:relative;height:44px;background:var(--card);border-radius:8px}
+.bars:has(.bar-row:nth-child(7)) .bt{height:32px}
+.bar-row .bt i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--accent);border-radius:8px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+.bar-row.hl .bt i{background:var(--accent2)}
+.bar-row .tgt{position:absolute;top:-8px;bottom:-8px;width:0;border-left:4px dashed var(--ink)}
+.bar-row .bv{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:800}
+@keyframes grow{from{transform:scaleX(0)}}
+.line-chart{width:100%;height:auto;max-height:100%;overflow:visible}
+.line-chart .axis{stroke:var(--line);stroke-width:3}
+.line-chart .ln{fill:none;stroke:var(--accent);stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.line-chart .dot{fill:var(--sheet);stroke:var(--accent);stroke-width:6}
+.line-chart .val{font:800 30px var(--f-body);fill:var(--ink);text-anchor:middle}
+.line-chart .lab{font:600 26px var(--f-body);fill:var(--muted);text-anchor:middle}
+.stack-bar{display:flex;height:110px;border-radius:var(--radius);overflow:hidden}
+.stack-bar .sb-seg{display:grid;place-items:center;color:#fff;font-size:30px;min-width:0}
+.stack-bar .sb-seg b{white-space:nowrap;background:rgba(0,0,0,.38);padding:2px 12px;border-radius:999px}
+.s0{background:var(--accent)}.s1{background:var(--accent2)}.s2{background:#6c7a90}.s3{background:#b8860b}.s4{background:#2f8f6b}.s5{background:#8b5fb3}
+.legend{list-style:none;padding:0;margin:var(--s3) 0 0;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:var(--fs-cap)}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+.chart-note{border-left:8px solid var(--accent);padding:10px 0 10px 24px;font-size:var(--t-body);font-weight:700;line-height:1.4}
+
+/* ---------- 자료 읽기: 원문 8열 + 풀이·질문 4열 ---------- */
+.reading{display:grid;grid-template-columns:minmax(0,920px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:var(--g-item) var(--gutter);align-items:start;padding-top:var(--s4)}
+.reading > .doc-card{grid-column:1;grid-row:1 / span 2}
+.reading > .doc-side{grid-column:2;grid-row:1}
+.reading > .doc-qs{grid-column:2;grid-row:2;display:grid;gap:var(--g-item);min-width:0}
+/* 넘칠 때: 질문을 원문 아래 전폭에(둘이면 두 칸) */
+.slide.v-src2 .reading{grid-template-rows:auto auto}
+.slide.v-src2 .reading > .doc-card{grid-row:1}
+.slide.v-src2 .reading > .doc-qs{grid-column:1 / -1;grid-row:2}
+.slide.v-src2 .reading > .doc-qs.n2{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter)}
+.doc-card{position:relative;background:#fbfaf6;color:#1c1f26;border-radius:0 6px 6px 6px;padding:var(--pad-card) 40px 20px;box-shadow:0 26px 50px -26px rgba(10,20,40,.5);border-top:8px solid var(--accent);min-width:0;max-height:100%}
+.doc-kind{position:absolute;top:-8px;left:0;transform:translateY(-100%);background:var(--accent);color:var(--accent-ink);font-size:var(--fs-cap);font-weight:800;padding:0 16px;border-radius:8px 8px 0 0}
+.doc-text{font-family:var(--f-doc);font-weight:800;font-size:var(--t-small);line-height:1.6}
+.doc-text mark{background:none;color:inherit;border-bottom:4px solid var(--accent2);padding:0 2px}
+.doc-text mark.f{opacity:1;transform:none;border-bottom-color:transparent;transition:border-color .5s,background .5s}
+.doc-text mark.f.on{border-bottom-color:var(--accent2);background:rgba(199,58,34,.08)}
+.doc-text mark sup{font-family:var(--f-body);font-size:16px;color:var(--accent2);margin-left:2px}
+.doc-from{margin-top:var(--s2);font-size:var(--fs-cap);color:#5b6370;text-align:right}
+.doc-side{display:flex;flex-direction:column;gap:var(--g-item);min-width:0;max-height:100%}
+ol.mk-notes{display:grid;gap:12px}
+ol.mk-notes li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:baseline;font-size:var(--t-small);line-height:1.4}
+ol.mk-notes li b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent2);color:#fff;font-size:20px}
+
+/* ---------- 핵심어 ---------- */
+.vocab{display:grid;gap:var(--g-card);grid-auto-rows:minmax(0,1fr)}
+.slide.v-cols1 .vocab{grid-template-columns:minmax(0,920px)}
+.slide.v-cols2 .vocab{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide.v-cols3 .vocab{grid-template-columns:repeat(3,minmax(0,1fr))}
+.voc{background:var(--card);border-radius:var(--radius);padding:var(--pad-card);border-left:8px solid var(--accent);display:grid;gap:12px;min-width:0;align-content:start}
+.voc b{font-family:var(--f-display);font-size:var(--t-head);line-height:1.2;color:var(--accent-text)}
+.voc-mean{font-size:var(--t-small);line-height:1.45;display:grid;gap:6px}
+.voc-mean small{font-size:var(--fs-cap);color:var(--muted)}
+/* 줄 목록: [낱말 3열 | 뜻 9열] */
+.slide.v-rows .vocab{grid-template-columns:minmax(0,1fr);gap:var(--g-item);grid-auto-rows:auto;align-content:start}
+.slide.v-rows .voc{grid-template-columns:minmax(0,320px) minmax(0,1fr);column-gap:var(--gutter);align-items:baseline;padding:calc(var(--pad-card) * .6) var(--pad-card)}
+.slide.v-rows .pic-split .voc{grid-template-columns:minmax(0,34%) minmax(0,1fr);column-gap:var(--s3)}
+.pl-slide .voc{cursor:pointer}
+.pl-slide .voc .voc-mean{transition:filter .35s,opacity .35s}
+.pl-slide .voc:not(.open) .voc-mean{filter:blur(10px);opacity:.5}
+.pl-slide .voc:not(.open)::after{content:"눌러서 뜻 보기";font-size:18px;color:var(--muted)}
+/* 그림·PPT로 찍을 때와 인쇄에는 뜻을 가리지 않는다 */
+html.shot .pl-slide .voc .voc-mean,.print-mode .pl-slide .voc .voc-mean{filter:none;opacity:1}
+html.shot .pl-slide .voc::after,.print-mode .pl-slide .voc::after{display:none}
+
+/* ---------- 풀이 단계: 문제 5열 + 풀이 7열 ---------- */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .12em}
+.frac>span:first-child{border-bottom:.08em solid currentColor;padding:0 .15em}
+.frac>span{font-size:.82em}
+.solve{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:var(--gutter);align-items:start}
+.sv-prob{background:var(--card);border-radius:var(--radius);padding:var(--pad-card);font-size:var(--t-body);line-height:1.5}
+.sv-h{display:inline-block;font-size:var(--fs-cap);font-weight:800;color:var(--accent-text);margin-bottom:8px}
+.sv-expr{font-family:"Cambria Math","Times New Roman",var(--f-body);font-size:var(--fs-q);font-weight:700;margin-top:var(--s2);line-height:1.3}
+.sv-steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+.sv-steps li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:var(--s2);align-items:center;border-bottom:2px solid var(--line);padding:0 0 var(--g-item)}
+.sv-steps li>i{font-style:normal;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:26px}
+.sv-steps .m{font-family:"Cambria Math","Times New Roman",var(--f-body);font-size:var(--t-head);line-height:1.3}
+.sv-steps small{color:var(--accent2);font-weight:800;font-size:var(--fs-cap);text-align:right}
+.sv-ans{display:inline-flex;align-items:center;gap:16px;margin-top:var(--g-block);background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:10px 26px;font-size:var(--t-head);line-height:1.3;font-weight:800}
+.sv-ans b{font-size:var(--fs-cap);opacity:.9}
+.slide.step-1 .sv-expr{font-size:var(--fs-lead)}
+.slide.tight .sv-expr{margin-top:var(--s1)}
+.slide.tight .sv-ans{padding:6px 22px}
+/* 넘칠 때: '답' 상자를 왼쪽 문제 상자 아래로 옮겨 높이를 줄인다 */
+.slide.v-ans-left .solve{grid-template-rows:auto 1fr}
+.slide.v-ans-left .solve > .sv-side{display:contents}
+.slide.v-ans-left .solve > .sv-prob{grid-column:1;grid-row:1}
+.slide.v-ans-left .solve .sv-steps{grid-column:2;grid-row:1 / span 2}
+.slide.v-ans-left .solve .sv-ans{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin-top:0}
+/* 마지막 간격 단계(.tight-2): 문제 상자와 그 아래 답 상자 사이(단 사이 간격 40 을 그대로 쓰던 자리)를 16 으로 좁힌다 — 24px 를 번다 */
+.slide.tight-2.v-ans-left .solve{row-gap:var(--s2)}
+
+/* ---------- 실험 기록: 예상 6 · 준비물 6 / 과정 5 · 결과표 7 / 결론 전폭 (안전은 띠 자리) ---------- */
+.lab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g-item) var(--gutter);align-content:start}
+.lab-b{border:2px solid var(--line);border-radius:var(--radius);padding:12px 24px 14px;min-width:0;grid-column:span 6}
+.lab-proc{grid-column:span 5}.lab-res{grid-column:span 7}.lab-concl{grid-column:1 / -1}
+.lab-b h3{margin:0 0 6px;font-size:var(--fs-cap);color:var(--accent-text)}
+.lab-b h3 small{font-size:var(--fs-cap);color:var(--accent2);font-weight:700}
+.lab-b p{font-size:var(--t-small);line-height:1.45}
+.lab-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lab-steps li{display:flex;gap:12px;font-size:var(--t-small);line-height:1.4}
+.lab-steps li i{font-style:normal;font-weight:800;color:var(--accent-text);min-width:22px}
+.lab .blank{display:inline-block;min-width:200px;border-bottom:3px solid currentColor;margin:0 6px;vertical-align:baseline}
+.lab-t{width:100%;border-collapse:collapse;font-size:var(--t-small);line-height:1.2}
+.lab-t th,.lab-t td{border:2px solid var(--line);padding:4px 12px;text-align:center;height:44px}
+.lab-t th{background:var(--card);font-weight:800}
+.slide.tight .lab-t th,.slide.tight .lab-t td{height:38px;padding:2px 12px}
+.slide.tight .lab-b{padding:8px 20px 10px}
+.slide.tight .lab-b h3{margin-bottom:2px}
+.slide.tight .lab .blank{min-width:120px}
+/* 마지막 간격 단계(.tight-2): 칸 위아래 안 여백과 과정 줄 사이를 2px 씩 더 좁힌다(왼쪽 단에서 약 16px) */
+.slide.tight-2 .lab-b{padding-top:6px;padding-bottom:8px}
+.slide.tight-2 .lab-steps{gap:2px}
+/* 넘칠 때: 두 단으로 나눠 왼쪽에 예상·준비물·과정, 오른쪽에 결과표·결론 (단끼리 높이가 서로 묶이지 않게 다단으로) */
+.slide.v-lab2 .lab{display:block;column-count:2;column-gap:var(--gutter);column-fill:auto}
+.slide.v-lab2 .lab > .lab-b{break-inside:avoid;margin-bottom:var(--g-item)}
+.slide.v-lab2 .lab > .lab-res{break-before:column}
+/* 두 단 배치에서는 꼬리표를 글 왼쪽에 붙여 높이를 아낀다 */
+.slide.v-lab2 .lab > :is(.lab-pred,.lab-mat,.lab-concl){display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:var(--s2);align-items:baseline}
+.slide.v-lab2 .lab > :is(.lab-pred,.lab-mat,.lab-concl) h3{margin:0}
+
+/* ---------- 결정 요청: 무엇을 · 누가 · 언제까지 (승인은 띠 자리) ---------- */
+.ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g-card)}
+.ask-c{border-top:10px solid var(--accent);background:var(--card);border-radius:0 0 var(--radius) var(--radius);padding:var(--pad-card);min-width:0}
+.ask-c b{display:block;font-size:var(--fs-cap);color:var(--accent-text);margin-bottom:12px}
+.ask-c p{font-size:var(--t-head);font-weight:800;line-height:1.3;font-family:var(--f-display)}
+
+/* ---------- 핵심 질문: 제목(질문)뿐인 장면은 질문을 장면 가운데에 크게 (layout.js PICKERS.question) ---------- */
+.slide.v-solo .fit{justify-content:center}
+.slide.v-solo .zone{display:none}
+.slide.v-solo .fit > .title{margin-bottom:0}
+
+/* ---------- 발표용 프로필 (덱 종류 talk): 그림·도식이 주인공, 글은 적게 ---------- */
+/* 핵심 글은 색 띠 대신 가벼운 결론 줄(deck.css .key-line), 그림 칸은 한 단계 크게(layout.js) */
+.slide.k-talk .zone > ul.pts{gap:var(--g-block)}
+.slide.k-talk .zone > ul.pts li{font-weight:600}
+
+/* ============================================================
+   템플릿 계약: 템플릿이 바꿀 수 없는 것 (디자인 규칙 8장)
+   - 글자 크기 단계, 칸 나누기, 고정 높이·바깥 여백. 색·글꼴·모서리·테두리·그림자는 템플릿 몫이다.
+   - 선택자 앞의 :is(.slide,#f)는 템플릿 선택자보다 앞서게 하려는 것이다(!important를 쓰지 않는다).
+   ============================================================ */
+:is(.slide,#f).framed .zone > :is(.cards,.flow,.nums,.compare,.options,.vocab,.tline,.act,.solve,.lab,.ask,.quiz,.order,.tbl-wrap,.chart-wrap,.embed-wrap,.split,ul.pts,ol.sum,ul.think,.lead,.std,.qtitle,.mini-flow:not(:last-child)){margin:0}
+:is(.slide,#f).framed .zone > :is(.reading,.sentence){margin:0}
+:is(.slide,#f).framed .zone :is(.card,.flow li,.ask-c,.side,.opt-col,.voc,.box,.num,ul.think li){min-height:0;height:auto}
+/* 정답 보기: 템플릿이 보기 상자의 바탕을 바꿔도 정답은 강조색 바탕 + 그 위 글자색 + ✓ 로 읽히게 (흰 바탕에 흰 글자가 되던 것) */
+:is(.slide,#f) .quiz .opt.ans{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:is(.slide,#f) .quiz .opt.ans i{color:var(--accent-ink)}
+:is(.slide,#f).framed .zone :is(.card,.flow li,.side,.opt-col,.voc,.ask-c,ul.think li){margin:0}
+:is(.slide,#f).framed .flow li{clip-path:none}
+/* 제목 밑 꾸밈(템플릿의 .title::after)은 제목과 내용 사이 48 안(제목 꾸밈 자리)에 떠 있고 자리를 차지하지 않는다:
+   꾸밈 높이만큼 내용 칸이 내려가 템플릿마다 내용 시작 자리(240)가 달라지던 것을 막는다 */
+:is(.slide,#f).framed .fit > .title{position:relative}
+:is(.slide,#f).framed .fit > .title::after{position:absolute;left:0;right:0;top:100%}
+/* 제목: 내장 템플릿·디자인 묶음은 크기 64, 한 줄 높이 80, 위 8 · 아래 48. 템플릿이 준 크기·행간·기울임은 쓰지 않는다
+   (사용자가 등록한 양식(id 가 tpl- 로 시작, class u-tpl-…)은 양식의 제목 자리·크기를 그대로 쓴다) */
+.deck:not([class*=" u-tpl-"]) :is(.slide,#f).framed .fit > .title{font-size:64px;line-height:80px;margin-top:var(--s1);margin-bottom:var(--s5);padding-top:0;padding-bottom:0;min-height:0;rotate:none;transform:none}
+/* 바닥글: 왼쪽 덱 제목 · 오른쪽 쪽 번호, 윗선 844 */
+.deck:not([class*=" u-tpl-"]) :is(.slide,#f).framed > .foot{left:var(--pad-l);right:var(--pad-r);top:auto;bottom:30px;height:26px;font-size:var(--fs-note);rotate:none;transform:none}
+.deck:not([class*=" u-tpl-"]) :is(.slide,#f).framed > .foot .foot-n{font-size:var(--fs-note)}
+/* 머리글 줄: 높이와 근거 줄(한 줄 20px, 말줄임) */
+:is(.slide,#f).framed .fit > .eyebrow{height:32px;min-height:0;margin-top:0;margin-bottom:0}
+:is(.slide,#f).framed .fit > .eyebrow .src{white-space:nowrap;font-size:var(--fs-note);max-width:600px}
+/* 띠 자리: 높이 96(708~804) · 글자 크기 · 위 간격. 템플릿이 준 안 여백·기울임으로 띠 높이가 달라지지 않게 */
+:is(.slide,#f).framed .fit > .band{margin-top:var(--s3);margin-bottom:0}
+:is(.slide,#f).framed .fit > :is(.key,.act-safe,.ask-ok){box-sizing:border-box;height:var(--band-h);min-height:0;padding-top:6px;padding-bottom:6px;rotate:none;transform:none}
+:is(.slide,#f).framed.exp-side .fit > .exp-band{margin-top:0}
+:is(.slide,#f).framed .fit > .key{font-size:var(--fs-lead)}
+:is(.slide,#f).framed .fit > .key.key-long{font-size:var(--fs-small)}
+:is(.slide,#f).framed .fit > .key .key-chip{font-size:var(--fs-note)}
+/* 발표 덱의 결론 줄: 템플릿이 핵심 띠에 준 바탕·테두리·기울임을 쓰지 않는다 */
+:is(.slide,#f).framed .fit > .key.key-line{background:none;border:0;border-top:2px solid var(--line);border-radius:0;padding:0;box-shadow:none;outline:0;rotate:none;transform:none}
+:is(.slide,#f).framed .fit > .key.key-line::before{content:"";position:static;flex:none;width:48px;height:8px;margin:0;border:0;border-radius:4px;background:var(--accent);box-shadow:none;transform:none;rotate:none;clip-path:none}
+:is(.slide,#f).framed .fit > .key.key-line::after{content:none}
+:is(.slide,#f).framed .fit > .key.key-line .key-chip{background:none;color:var(--accent-text);padding:0;font-size:var(--fs-cap);box-shadow:none}
+:is(.slide,#f).framed .zone > .qwrap .q{font-size:var(--fs-lead)}
+:is(.slide,#f).framed .qa{font-size:var(--fs-small)}
+/* 본문 */
+:is(.slide,#f).framed .zone ul.pts li,:is(.slide,#f).framed ol.sum li,:is(.slide,#f).framed .tline .row p,:is(.slide,#f).framed ol.act-steps li,:is(.slide,#f).framed .zone > .lead,:is(.slide,#f).framed .flow li b{font-size:var(--t-body)}
+/* 좁은 칸 본문 */
+:is(.slide,#f).framed .zone :is(.card .fr span,.side ul.pts li,.opt-col ul.pts li,.flow li span,.num span,.box p,.opt,.ord,.voc-mean,.lab-b p,.lab-steps li,.bogi li,ol.mk-notes li,.doc-text){font-size:var(--t-small)}
+:is(.slide,#f).framed .zone :is(.tbl,.lab-t){font-size:var(--t-small)}
+/* 머리 */
+:is(.slide,#f).framed .zone :is(.card .fr b,.side h3,.opt-col h3,.voc b,.qtitle,.ask-c p,ul.think li,.flow li i,ul.think li i,ol.sum li i,ol.act-steps li i,ul.pts.goals li){font-size:var(--t-head)}
+:is(.slide,#f).framed.t-question .zone > div > .lead{font-size:var(--t-head)}
+:is(.slide,#f).framed.v-big .zone > ul.pts li,:is(.slide,#f).framed.v-big ul.think li{font-size:var(--fs-q)}
+:is(.slide,#f).framed.v-gbig .zone ul.pts.goals li{font-size:var(--fs-q)}
+:is(.slide,#f).framed.v-solo .fit > .title,.deck:not([class*=" u-tpl-"]) :is(.slide,#f).framed.v-solo .fit > .title{font-size:var(--fs-display);line-height:1.15;margin-bottom:0}
+/* 번호 붙은 가로 칸: 템플릿의 글머리 기호 모양 대신 번호를 쓴다 */
+:is(.slide,#f).framed.v-ptcols .zone > ul.pts li{font-size:var(--fs-lead);padding:var(--s3) 0 0}
+:is(.slide,#f).framed.v-ptcols .zone > ul.pts li::before{content:counter(pt,decimal-leading-zero);position:static;width:auto;height:auto;margin:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;rotate:none;clip-path:none;font-size:var(--fs-display);line-height:1;color:var(--accent-text)}
+/* 학습 목표 번호: 템플릿이 글머리 기호를 바꿔도 번호 동그라미는 그대로(번호가 읽혀야 한다) */
+:is(.slide,#f).framed .zone ul.pts.goals li::before{content:counter(goal);left:0;top:0;width:64px;height:64px;margin:0;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:40px;line-height:64px;text-align:center;box-shadow:none;transform:none;rotate:none;clip-path:none}
+/* 숫자 · 날짜 · 그 밖: 템플릿이 따로 정한 크기를 쓰지 않는다 */
+:is(.slide,#f).framed .zone .num b{font-size:var(--num-size,var(--num-base,96px))}
+:is(.slide,#f).framed .zone :is(.tline .row > b,.vs,.mini-flow b){font-size:var(--fs-small)}
+:is(.slide,#f).framed .zone :is(.doc-qs,.embed-side,.col) .q{font-size:var(--t-body)}
+:is(.slide,#f).framed .zone .sv-ans{font-size:var(--t-head)}
+:is(.slide,#f).framed .zone .rec-chip{font-size:var(--fs-cap)}
+/* 간격을 좁힌 장면(.tight)의 줄 목록 카드는 위아래 안 여백도 템플릿 값 대신 좁은 값으로 */
+:is(.slide,#f).framed.tight.v-rows .zone .card{padding-top:10px;padding-bottom:10px}
+/* 내용 상자는 기울이지 않는다(겹침·띠 침범의 원인) */
+:is(.slide,#f).framed .zone :is(.card,.side,.voc,.box,.opt-col,.ask-c,.num,ul.think li,.flow li,.opt,.ord){rotate:none}
+/* 꼬리표 */
+:is(.slide,#f).framed .zone :is(.box h3,.std,.sv-h,.act-meta b,.lab-b h3,.ord small,.voc-mean small,.cost,.ask-c b,.tbl thead th,.mini-flow li){font-size:var(--fs-cap)}
+/* 칸 나누기 */
+:is(.slide,#f).v-cols1 .zone .cards{grid-template-columns:minmax(0,920px)}
+:is(.slide,#f).v-cols2 .zone .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(.slide,#f).v-cols3 .zone .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+:is(.slide,#f).v-cols4 .zone .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(.slide,#f).v-rows .zone .cards{grid-template-columns:minmax(0,1fr)}
+:is(.slide,#f).framed .zone .cards .card{grid-column:auto}
+:is(.slide,#f).framed .zone :is(.cards,.vocab){grid-auto-rows:minmax(0,1fr)}
+:is(.slide,#f).v-rows .zone .vocab{grid-auto-rows:auto}
+/* 표지형 장면: 글이 길면 제목을 한 단계씩 줄인다(layout.js coverFit) */
+:is(.slide,#f):is(.t-cover,.t-section,.t-finale).long-1 .title{font-size:var(--title-size)}
+:is(.slide,#f):is(.t-cover,.t-section,.t-finale).long-2 .title{font-size:var(--fs-q)}
+:is(.slide,#f).t-cover.long-1 .big{font-size:128px}
+:is(.slide,#f).t-cover.long-2 .big{font-size:var(--fs-display)}
+
+/* ================= 지도 (maps.js · maps-draw.js) ================= */
+/* 지도 장면(t-map): 왼쪽 지도 칸 + 오른쪽 설명 목록. 지도 칸은 내용 칸 높이를 다 쓰고, 지도는 그 칸 크기에 맞춰 새로 그린다(layout.js fitMaps) */
+.zone > .map-wrap{flex:1 1 auto;min-height:min-content}
+.map-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gutter);align-items:stretch}
+.map-wrap.map-solo{grid-template-columns:minmax(0,1fr)}
+.slide.look-pic-right .map-wrap:not(.map-solo){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.slide.look-pic-right .map-wrap:not(.map-solo) > .map-col{order:2}
+.map-col{margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}
+.map-box{position:relative;flex:1 1 0;min-height:240px;min-width:0;width:100%}
+.sim-box > .map-box{height:100%;min-height:0}
+.map-box > svg.tp-map{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;box-shadow:0 26px 50px -24px rgba(10,20,40,.45)}
+figure.ph-map .sim-box{box-shadow:none}
+.map-cap{flex:none;margin:0;font-size:var(--fs-cap);color:var(--muted);line-height:1.4}
+.map-list{list-style:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:var(--s2);font-size:var(--fs-body);line-height:1.4}
+.map-li{display:flex;gap:16px;align-items:baseline}
+.map-li > span{min-width:0}
+.map-dot{flex:none;width:18px;height:18px;border-radius:50%;transform:translateY(-3px)}
+/* 번호 원의 클래스는 map-num 이다(num 이 아니다): num 은 숫자 장면 카드(.num)의 이름이라 그 테두리·안쪽 여백이 원에 얹혀 숫자가 원 밖으로 밀리고,
+   엔진이 넘침으로 보아 지도 장면 전체를 줄였다(실제 AI 재평가 N2: 답 상자가 화면 밖 · 번호가 점과 겹침) */
+.map-dot.map-num{width:40px;height:40px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:24px;line-height:1;transform:translateY(4px)}
+.tp-map{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--radius,14px);font-family:inherit;stroke:none;overflow:hidden;
+  --map-sea:color-mix(in srgb,#4f97d8 16%,var(--card,#fff));
+  --map-land:color-mix(in srgb,var(--ink,#1c2330) 15%,var(--card,#fff));
+  --map-ctx:color-mix(in srgb,var(--ink,#1c2330) 7%,var(--card,#fff));
+  --map-line:color-mix(in srgb,var(--ink,#1c2330) 46%,var(--card,#fff));
+  --map-soft:color-mix(in srgb,var(--ink,#1c2330) 52%,var(--card,#fff));
+  --map-gray:color-mix(in srgb,var(--ink,#1c2330) 58%,var(--card,#fff));--map-water:color-mix(in srgb,#4f97d8 58%,var(--ink,#1c2330));
+  --map-tag:#fff;--map-tag-ink:#18202c}
+.tp-map .mp-sea{fill:var(--map-sea)}
+.tp-map .mp-land{fill:var(--map-land)}
+.tp-map .mp-ctx{fill:var(--map-ctx)}
+.tp-map .mp-coast,.tp-map .mp-border,.tp-map .mp-prov,.tp-map .mp-mdl,.tp-map .mp-river,.tp-map .mp-par,.tp-map .mp-lead{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.tp-map .mp-coast{stroke:var(--map-line);stroke-width:1.4}
+.tp-map .mp-border{stroke:var(--map-line);stroke-width:1.2;opacity:.8}
+.tp-map .mp-prov{stroke:var(--map-line);stroke-width:1;opacity:.42}
+.tp-map .mp-mdl{stroke:var(--map-line);stroke-width:2.4;stroke-dasharray:9 7}
+.tp-map .mp-river{stroke:#4f97d8;stroke-width:1.8;opacity:.75}
+.tp-map .mp-par{stroke:var(--ink,#1c2330);stroke-width:2.2;stroke-dasharray:3 8;opacity:.7}
+.tp-map .mp-lead{stroke:var(--map-tag-ink);stroke-width:1.6;opacity:.6}
+.tp-map .mp-islet{fill:var(--map-land);stroke:var(--map-line);stroke-width:1.4}
+.tp-map .mp-rg{fill-opacity:.58}
+.tp-map text{font-weight:700;text-anchor:middle;dominant-baseline:central;stroke:none}
+.tp-map .mp-tag{fill:var(--map-tag);stroke:rgba(24,32,44,.22);stroke-width:1}
+.tp-map .mp-tag-t,.tp-map .mp-legend-t{fill:var(--map-tag-ink)}
+.tp-map .mp-legend-t{text-anchor:start;font-weight:600}
+.tp-map .mp-legend-bg{fill:var(--map-tag);fill-opacity:.94;stroke:rgba(24,32,44,.18);stroke-width:1}
+.tp-map .mp-rg-t,.tp-map .mp-par-t{fill:var(--ink,#1c2330);stroke:var(--card,#fff);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+.tp-map .mp-ctx-t{fill:var(--map-soft);font-weight:600}
+.tp-map .mp-sea-t{fill:var(--map-water);opacity:.8;font-weight:600;letter-spacing:.18em;font-style:italic}
+.tp-map .mp-river-t{fill:var(--map-water);font-weight:600;stroke:var(--map-land);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+.tp-map .mp-anchor{fill:var(--map-tag-ink)}
+.tp-map .mp-mk{stroke:#fff;stroke-width:3}
+.tp-map .mp-num{fill:#fff}
+.tp-map .mp-pulse{opacity:0;pointer-events:none}
+.tp-map .mp-rt{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.tp-map .mp-rt-halo{fill:none;stroke:var(--map-tag);stroke-width:11;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.tp-map .mp-rt-head{stroke:var(--map-tag);stroke-width:2;stroke-linejoin:round;paint-order:stroke}
+.tp-map .mp-mkg,.tp-map .mp-pulse{transform-box:fill-box;transform-origin:center}
+
+/* 단계 공개(발표 화면에서 다음을 누를 때마다): 점은 톡 튀어나오며 둘레로 물결이 퍼지고, 경로는 선이 그려진 뒤 화살촉과 이름이 나온다 */
+.tp-map .mp-el.f{opacity:0;transform:none;filter:none;clip-path:none;transition:opacity .4s ease}
+.tp-map .mp-el.f.on{opacity:1}
+.tp-map .mp-el.f .mp-mkg{transform:scale(.2);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.tp-map .mp-el.f.on .mp-mkg{transform:none}
+.tp-map .mp-el.f.on .mp-pulse{animation:mpPulse 1.5s ease-out 3}
+.tp-map .mp-route.f:not(.mp-dash) .mp-rt{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s cubic-bezier(.4,.1,.2,1) .1s}
+.tp-map .mp-route.f.on:not(.mp-dash) .mp-rt{stroke-dashoffset:0}
+.tp-map .mp-route.f :is(.mp-rt-head,.mp-tag,.mp-tag-t){opacity:0;transition:opacity .3s ease 1.35s}
+.tp-map .mp-route.f.on :is(.mp-rt-head,.mp-tag,.mp-tag-t){opacity:1}
+.tp-map .mp-route.f.mp-dash :is(.mp-rt-head,.mp-tag,.mp-tag-t){transition-delay:.3s}
+@keyframes mpPulse{0%{opacity:.5;transform:scale(.7)}100%{opacity:0;transform:scale(2.7)}}
+
+/* 저절로 차례로 나타나기(다른 장면의 그림 칸에 넣은 지도): 장면이 뜨면 순서대로. 발표 화면 밖에서는 처음부터 다 보인다 */
+:is(.pl-slide.cur,.mp-play) .tp-map .mp-auto{animation:mpIn .45s ease var(--mp-d,0s) both}
+:is(.pl-slide.cur,.mp-play) .tp-map .mp-auto .mp-mkg{animation:mpPop .5s cubic-bezier(.3,1.6,.5,1) var(--mp-d,0s) both}
+:is(.pl-slide.cur,.mp-play) .tp-map .mp-auto .mp-pulse{animation:mpPulse 1.5s ease-out var(--mp-d,0s) 2}
+:is(.pl-slide.cur,.mp-play) .tp-map .mp-route.mp-auto:not(.mp-dash) .mp-rt{stroke-dasharray:1;animation:mpDraw 1.3s cubic-bezier(.4,.1,.2,1) var(--mp-d,0s) both}
+@keyframes mpIn{from{opacity:0}to{opacity:1}}
+@keyframes mpPop{from{transform:scale(.2)}to{transform:none}}
+@keyframes mpDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* 멈춘 그림(인쇄·PDF·사진 찍기·움직임 줄이기): 모두 나타난 모습 */
+@media print{.tp-map .mp-el,.tp-map .mp-el *{opacity:1!important;animation:none!important;transition:none!important}.tp-map .mp-pulse{opacity:0!important}.tp-map .mp-mkg{transform:none!important}.tp-map .mp-rt{stroke-dashoffset:0!important}}
+html.shot .tp-map .mp-el,html.shot .tp-map .mp-el *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.tp-map .mp-el,.tp-map .mp-el *{animation:none!important;transition:none!important}}
+
+/* ---------- 편성 (2026-12-01 사용자: "페이지를 표현한 방식이 너무 허접해", "정답 팝업도 적절한 위치에") ----------
+   그림 옆 글 묶음 · 그림이 주 표현인 장면 · 확인 문제의 정답 표시와 해설 한 줄. 판단은 public/engine/compose.js, 배치 고르기는 layout.js */
+/* 그림 옆 카드(세로 한 줄): 머리와 글을 위아래로 쌓는다 — 좁은 칸에서 머리 칸(32%)이 '생각 / 모으기'처럼 어중간하게 꺾이지 않게 */
+:is(.slide,#f).v-stack .zone .cards{grid-template-columns:minmax(0,1fr);gap:var(--g-item);grid-auto-rows:minmax(min-content,1fr)}
+:is(.slide,#f).v-stack .card{padding:calc(var(--pad-card) * .5) var(--pad-card);justify-content:center}
+:is(.slide,#f).v-stack .card .fr{gap:6px}
+/* 쌓을 높이가 없으면 옆으로 나란히(.v-rows): 그림 옆 좁은 칸에서는 머리 칸을 조금 넓힌다 */
+:is(.slide,#f).v-rows .pic-split .card .fr{grid-template-columns:minmax(0,min(42%,var(--row-head,42%))) minmax(0,1fr);column-gap:var(--s3)}
+/* 그림 옆 글 칸은 그림 높이까지 쓰고, 이끄는 글 아래 묶음(카드·단계)이 남은 높이를 고르게 나눠 채운다: 글 묶음과 그림의 아래 끝선이 맞는다.
+   재는 동안(.nat)은 제 높이로 되돌려 글이 얼마나 차는지 잰다(layout.js splitGrow) */
+:is(.slide,#f):not(.nat) .split:not(.pic-top):not(.pic-main) > .col:not(:has(> figure.ph)){min-height:min(var(--pic-box,0px),100%)}
+:is(.slide,#f):not(.nat) .split:not(.pic-top) > .col > :is(.cards,.flow,.vocab):last-child{flex:1 1 auto}
+:is(.slide,#f):not(.nat).v-flow-v .pic-split .flow{grid-auto-rows:minmax(min-content,1fr);align-content:stretch}
+:is(.slide,#f).v-flow-v .pic-split .flow li{align-content:center}
+/* 그림 하나로 전하는 장면(.v-picmain: 글 목록이 없다): 이끄는 글은 그림 옆에 큰 한 문장으로 세로 가운데, 그림은 가장 큰 칸.
+   이끄는 글도 없으면(.pic-main) 그림만 가운데에 칸 높이를 다 써서 놓는다 */
+:is(.slide,#f).v-picmain .split > .col:not(:has(> figure.ph)){justify-content:center;align-self:stretch}
+:is(.slide,#f).v-picmain .split > .col > .lead{font-size:var(--fs-q);line-height:1.3;font-weight:700;text-wrap:balance}
+:is(.slide,#f).v-picmain .split ul.pts:empty{display:none}
+.split.pic-main{grid-template-columns:minmax(0,1fr)}
+.split.pic-main > .col:not(:has(> figure.ph)){display:none}
+/* 확인 문제: 정답은 정답 보기 그 자리에(강조색 + ✓ + 튀어나옴), 다른 보기는 흐리게. 보기·문제를 덮는 띠를 띄우지 않는다 */
+.quiz.revealed .opt:not(.ans){opacity:.45;transition:opacity .3s}
+.quiz.revealed .opt.ans{box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+.pl-slide.cur .quiz.revealed .opt.ans{animation:ansPop .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ansPop{0%{transform:scale(.97)}55%{transform:scale(1.035)}100%{transform:none}}
+/* 해설은 보기 묶음 바로 아래 한 줄(높이 64, 디자인 규칙 LESSON_SLOTS.explain). 길면 말줄임 — 긴 풀이는 메모에 있다 */
+.exp.exp-line{display:flex;align-items:baseline;gap:16px;min-height:64px;box-sizing:border-box;margin:0;padding:11px 24px;font-size:var(--fs-small);line-height:1.4;animation:up .4s ease both}
+.exp.exp-line > b{flex:none}
+.exp.exp-line > span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-more{flex:none;font:inherit;font-size:var(--fs-cap);font-weight:700;color:var(--accent2);background:transparent;border:2px solid currentColor;border-radius:999px;padding:2px 14px;cursor:pointer}
+html.shot .exp-more,.print-mode .exp-more{display:none}
+html.shot :is(.exp.exp-line,.opt),.slide.fit-measuring :is(.exp.exp-line,.opt){animation:none}
+@media (prefers-reduced-motion:reduce){.pl-slide.cur .quiz.revealed .opt.ans{animation:none}}
+/* 정답 도장(2026-12-01 사용자가 승인한 자유 편성 시안 after-c): 정답 보기 칸이 강조색으로 바뀌고, 그 칸 오른쪽 위 모서리에
+   둥근 '정답' 도장(테두리 원 · 약간 기울임)이 쾅 찍힌다. 고정 틀의 확인 문제와 자유 편성의 확인 문제 요소가 같은 부품(.quiz · .opt)을 쓴다 */
+.quiz .opt{position:relative}
+:is(.slide,#f) .quiz .opt.ans::after{content:"정답";position:absolute;right:-12px;top:-22px;width:84px;height:84px;margin:0;box-sizing:border-box;display:grid;place-items:center;
+  border-radius:50%;background:var(--card);color:var(--accent2);border:4px solid var(--accent2);box-shadow:0 0 0 4px var(--card),0 10px 22px -10px rgba(0,0,0,.5);
+  font-size:var(--fs-cap);font-weight:800;letter-spacing:0;rotate:-12deg;z-index:2}
+.pl-slide.cur .quiz.revealed .opt.ans::after{animation:ansStamp .45s .18s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ansStamp{0%{opacity:0;transform:scale(1.9)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:none}}
+/* 해설 한 줄: 상자 없이 ▲ 표시 + 굵은 한 줄(정답 보기 묶음 바로 아래) */
+:is(.slide,#f) .exp.exp-line{background:transparent;border-left:0;border-radius:0;padding:11px 0;color:var(--ink);font-weight:700}
+:is(.slide,#f) .exp.exp-line > b{color:var(--accent2);margin:0}
+html.shot .quiz .opt.ans::after,.slide.fit-measuring .quiz .opt.ans::after{animation:none}
+@media (prefers-reduced-motion:reduce){.pl-slide.cur .quiz.revealed .opt.ans::after{animation:none}}
+/* ---------- 그림 크기 자동 조정 (layout.js picBalance) ----------
+   칸보다 좁게 놓인 그림(세로로 긴 사진 등, --pic-mw)의 설명 줄은 그림과 같은 자리에서 시작한다: 짧은 설명은 그림 폭 안에, 긴 설명은 칸 폭까지 쓴다
+   (그림 폭에 가두면 설명이 여러 줄로 늘어 그림 칸이 넘친다) */
+figure.ph > figcaption{width:fit-content;box-sizing:border-box;min-width:min(100%,var(--pic-mw,100%));max-width:100%;margin-left:auto;margin-right:auto}
+/* 옆 칸에 놓인 좁은 그림은 칸 가운데가 아니라 장면 바깥쪽 끝선에 붙인다(오른쪽 그림은 본문 칸 오른쪽 끝, 왼쪽 그림은 제목과 같은 왼쪽 끝) */
+.split:not(.pic-top):not(.pic-main) > .col > figure.ph > :is(img,.hot-in,.sim-box,figcaption){margin-left:auto;margin-right:0}
+.img-split:not(.pic-top):not(.pic-main) > .col > figure.ph > :is(img,.hot-in,.sim-box,figcaption),
+.slide.look-pic-left .split:not(.img-split):not(.pic-top):not(.pic-main) > .col > figure.ph > :is(img,.hot-in,.sim-box,figcaption){margin-left:0;margin-right:auto}
+.slide.look-pic-right .img-split:not(.pic-top):not(.pic-main) > .col > figure.ph > :is(img,.hot-in,.sim-box,figcaption){margin-left:auto;margin-right:0}
+/* 그림 옆 글이 적을 때: 글 묶음을 그림 높이의 가운데로(layout.js가 --side-pad를 한 번 재어 적는다) */
+.split > .col.side-mid{padding-top:var(--side-pad,0px)}
+/* 정답 도장이 보기 글을 가리지 않게 (2026-12-01 실제 AI 평가 M1: 반폭 칸의 2×2 보기에서 도장이 '항의 부호를 바|정답'처럼 글을 덮었다).
+   도장은 보기 칸 오른쪽 위 모서리에 걸치고(칸 안쪽으로 가로 62 · 세로 50), 보기 글의 첫 줄 오른쪽 끝에 그만큼의 빈 모서리를 늘 비워 둔다.
+   모든 보기에 미리 비워 두므로 정답을 열 때 글이 다시 꺾이지 않고, 칸이 좁든 보기가 길든 도장과 글이 겹치지 않는다(검사기 rule-answer-mark) */
+:is(.slide,#f) .quiz .opt.ans::after{right:-14px;top:-26px;width:76px;height:76px}
+:is(.slide,#f) .quiz .opt > span::before{content:"";float:right;width:46px;height:36px}
+/* ---------- 학생이 채울 칸 (실제 AI 평가 L5) ----------
+   표의 빈 칸은 점선 밑줄로 '쓰는 자리'임을 보이고, 첫 빈 칸에 작은 안내 글(.cell-hint)을 적는다(render.js R.table · free-parts.js matrix) */
+.tbl :is(td,th).cell-blank{position:relative;height:72px}
+.tbl :is(td,th).cell-blank::after{content:"";position:absolute;left:20px;right:20px;bottom:14px;border-bottom:3px dotted var(--line)}
+.tbl :is(td,th) .cell-hint{font-size:var(--fs-cap);font-weight:700;line-height:1.35;color:var(--muted)}
+/* 자유 편성 비교표: 열 너비는 글 길이에 맞춘 colgroup 이 정한다(첫 열 고정 너비를 푼다) */
+.tbl.fz-cw{table-layout:fixed}
+.tbl.fz-cw tbody th{width:auto}
+/* ---------- 영어 문장 분석(sentence): 한 장면에 문장 하나 (render.js R.sentence) ----------
+   덩어리마다 세로 칸 [위: 성분 이름 · 문법 번호] [가운데: 영어] [아래: 직독직해]. 뼈대(주어·동사·목적어·보어)만 밑줄과 이름, 꾸밈은 표시 없음.
+   밑줄·동사 색·문법 말 바탕색은 그 단계의 표시(.sen-role · .sen-gram)가 나타날 때 함께 켠다(글 폭이 바뀌지 않는 속성만 바꾼다).
+   글자 크기는 문장 길이로 고른 배치(layout.js PICKERS.sentence): a 60 · b 52 · c 44 · d 38. 넘치면 다음 배치로 내려간다 */
+.sentence{--sen-en:60px;--sen-gl:30px;--sen-gap:40px;--sen-ko:36px;display:flex;flex-direction:column;gap:var(--s5);min-width:0}
+.slide.v-sen-b .sentence{--sen-en:52px;--sen-gl:28px;--sen-gap:36px;--sen-ko:34px}
+.slide.v-sen-c .sentence{--sen-en:44px;--sen-gl:26px;--sen-gap:30px;--sen-ko:32px;gap:var(--s4)}
+.slide.v-sen-d .sentence{--sen-en:38px;--sen-gl:24px;--sen-gap:26px;--sen-ko:30px;gap:var(--s3)}
+.slide.step-1 .sentence{--sen-ko:30px}
+/* 가장 작은 단계(긴 문장): 줄 사이·이름표 높이를 줄이고 '해석'·'문법' 머리글은 감춘다(왼쪽 세로줄과 번호 동그라미로 구별된다).
+   아래 칸은 문법 쪽을 넓게(문법 줄이 해석보다 길다) */
+.slide.v-sen-d .sen-line{row-gap:var(--s2)}
+.slide.v-sen-d .sen-tx{line-height:1.15}
+.slide.v-sen-d .sen-top{min-height:31px}
+.slide.v-sen-d .sen-gl{margin-top:4px;line-height:1.25}
+.slide.v-sen-d .sen-h{display:none}
+.slide:is(.v-sen-c,.v-sen-d) .sen-foot.n2{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+/* 간격 좁히기(layout.js tight) 단계의 문장 장면 몫 */
+.slide.tight .sentence{gap:var(--s2)}
+.slide.tight .sen-line{row-gap:var(--s1)}
+.slide.tight ol.sen-notes{gap:var(--s1)}
+.sen-line{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:var(--sen-gap);row-gap:var(--s3);min-width:0}
+.sen-c{position:relative;display:inline-grid;grid-template-rows:auto auto auto;justify-items:center;min-width:0;max-width:100%}
+.sen-top{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;font-size:var(--fs-cap);line-height:1.3;white-space:nowrap}
+.sen-role{font-weight:800;color:var(--accent-text);letter-spacing:.02em}
+.sen-num{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent2);color:#fff;font-size:20px;font-weight:800;line-height:1}
+.sen-tx{position:relative;max-width:100%;font-size:var(--sen-en);line-height:1.25;font-weight:600;color:var(--ink);text-align:center;word-break:normal;overflow-wrap:anywhere}
+.sen-w{text-decoration-line:underline;text-decoration-thickness:5px;text-decoration-skip-ink:none;text-underline-offset:.2em;text-decoration-color:transparent;transition:text-decoration-color .4s ease,color .4s ease}
+.sentence:has(.sen-role:is(.on,:not(.f))) .sen-c.core .sen-w{text-decoration-color:var(--accent)}
+.sentence:has(.sen-role:is(.on,:not(.f))) .sen-c.r-v .sen-w{color:var(--accent-text)}
+.sen-sl{position:absolute;left:100%;top:0;width:var(--sen-gap);text-align:center;color:var(--muted);font-weight:400}
+.sen-gw{transition:background-size .5s ease;background:linear-gradient(var(--mark),var(--mark)) 0 88%/0 40% no-repeat}
+.sentence:has(.sen-gram:is(.on,:not(.f))) .sen-gw{background-size:100% 40%}
+.sen-gl{margin-top:6px;max-width:max(11em,calc(var(--cw,0) * var(--sen-en) * .5));font-size:var(--sen-gl);line-height:1.3;font-weight:600;color:var(--muted);text-align:center;word-break:keep-all}
+.sen-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start;min-width:0}
+.sen-foot.n1{grid-template-columns:minmax(0,1fr)}
+.sen-h{display:block;margin-bottom:6px;font-size:var(--fs-cap);font-weight:800;line-height:1.3;color:var(--accent-text);letter-spacing:.04em}
+.sen-ko{border-left:8px solid var(--accent);padding:2px 0 4px var(--s3);min-width:0}
+.sen-ko p{margin:0;font-size:var(--sen-ko);line-height:1.45;font-weight:600;color:var(--ink);word-break:keep-all}
+.sen-gram{min-width:0}
+ol.sen-notes{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+ol.sen-notes li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;font-size:var(--t-small);line-height:1.4;word-break:keep-all}
+ol.sen-notes li > i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent2);color:#fff;font-size:20px;font-weight:800;line-height:1;align-self:start;margin-top:4px}
+ol.sen-notes li b{font-weight:800}

@@ -1,0 +1,58 @@
+# Teachwright 설계 (v0.1)
+
+- 정한 날: 2026-12-10
+- 바탕: `claude-teacher`(teacher kit 0.6.1, Python)와 `html pt`(Teachpod 0.1.1, Node.js)
+
+## 1. 무엇을, 누구를 위해
+
+- **쓰는 사람**: 교사, 교육 전문가
+- **쓰는 곳**: Claude, Codex 등 AI 에이전트 안. 플러그인·스킬 형태로 쓴다. 따로 설치하는 앱이 아니다.
+- **목표**: 어떤 에이전트에서든 같은 스킬과 같은 교육과정 근거로 같은 결과물(hwpx, 슬라이드 등)을 얻는다.
+- **하지 않을 것**: 독립 실행 앱(Teachpod 같은 화면) 만들기, 교과서 원문 내장, 학생 개인정보 저장
+- **실패로 보는 것**: 특정 에이전트에서만 돌아감, 근거 없는 성취기준 인용, 학생 실명이 남는 출력
+
+## 2. 만드는 방법 (선택: ① 역할 나누기)
+
+| 안 | 내용 | 판단 |
+|---|---|---|
+| ① 역할 나누기 | 교육과정 조회는 TypeScript MCP, 파일 생성은 스킬 안 스크립트(Python hwpx, JS 슬라이드) | **선택.** 검증된 코드를 살리고 MCP 중심 구조도 지킨다 |
+| ② TypeScript 통일 | hwpx 생성까지 TS로 다시 써서 모두 MCP 도구로 | 검증된 hwpx 코드(테스트 1,618개) 재작성으로 일정 지연 |
+| ③ 스킬만 | MCP 없이 데이터를 스킬 안 md로 | 정렬 사슬·성취수준 같은 차별점을 만들기 어렵다 |
+
+## 3. 저장소 구조
+
+```
+Teachwright/
+├─ skills/            스킬 10개 (Agent Skills 공개 표준 SKILL.md, 앱에 묶이지 않게)
+├─ shared/            스킬들이 함께 쓰는 참고 문서와 Python 스크립트 (빌드 때 스킬마다 복사)
+├─ tools/             build.py: 스킬 zip, Claude 플러그인, Codex 플러그인, 범용 스킬 폴더를 만든다
+├─ plugins/           앱별 얇은 포장 설정 (claude/, codex/)
+├─ evals/             스킬별 품질 평가 정의
+├─ data/kr/           교육과정 데이터 (JSON, 출처 필드 포함)
+├─ packages/
+│  ├─ curriculum/     핵심 엔진 (TypeScript 라이브러리): 데이터 읽기·검색·조회
+│  ├─ mcp/            MCP 서버 (stdio, npx 실행): 엔진을 도구로 노출
+│  └─ slides/         슬라이드 엔진 (Teachpod에서 분리): 덱 JSON → HTML
+└─ docs/
+```
+
+## 4. 원칙
+
+- 스킬 본문은 공통 형식으로 쓴다. Claude 전용 기능(훅, 슬래시 명령)은 `plugins/claude/`에만 둔다.
+- 실제 일을 하는 코드는 스크립트나 MCP 도구로 꺼낸다. 어느 에이전트에서든 같은 결과가 나오게 하기 위해서다.
+- 모든 성취기준 답에는 출처(고시 번호, 데이터 출처)를 붙인다.
+- 코드 라이선스는 MIT. 성취기준 데이터는 CC BY 4.0(greatsong/k-curriculum-2022) 출처 표기를 유지한다.
+- 기존 두 저장소의 git 기록은 가져오지 않는다. 교과서, 실제 교사 자료, 비밀 값, 개인 연락처는 옮기지 않는다.
+
+## 5. 나중으로 미룬 것
+
+- 원격 MCP(HTTP, Cloudflare Workers), REST API
+- 성취수준 데이터: 평가원 저작물은 공공누리 제2유형(비상업)이라 MIT·CC BY 배포와 맞지 않는다. NCIC에 서면 문의 전까지는 출처 링크만 싣는다. 허락을 받으면 제2유형 표기를 단 별도 데이터 묶음으로 둔다. (근거: `docs/research/achievement-levels-license.md`)
+- 2015 개정 교육과정, 나라별 팩(일본 등)
+
+## 6. 실행 환경 조건 (근거: `docs/research/agent-runtimes.md`)
+
+- hwpx 등 Python 스크립트는 표준 라이브러리만 쓴다. claude.ai·Claude API 환경은 인터넷이 막혀 있어 패키지를 설치할 수 없다.
+- 슬라이드 스크립트는 npm 의존성 없는 순수 JS로, Node 18에서 돌아가야 한다. claude.ai의 Node가 v18일 가능성이 높다.
+- Node가 없는 환경을 위한 대안 경로를 둔다.
+- 환경 점검용 시험 스킬을 evals/에 둔다. 각 에이전트에서 Python·Node 버전을 직접 확인한다.

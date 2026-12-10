@@ -1,0 +1,22 @@
+{
+  "name": "teachwright",
+  "interface": {
+    "displayName": "Teachwright"
+  },
+  "plugins": [
+    {
+      "name": "teachwright",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/teachwright/teachwright.git",
+        "path": "./plugins/teachwright",
+        "ref": "codex-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education"
+    }
+  ]
+}

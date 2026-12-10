@@ -1,0 +1,41 @@
+{
+  "name": "teachwright-mcp",
+  "version": "0.1.0",
+  "description": "MCP server (stdio) that gives any AI agent grounded access to national curriculum standards (first pack: Korea 2022)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "teachwright-mcp": "dist/cli.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "npm --prefix ../curriculum run build && tsc -p tsconfig.build.json && vitest run",
+    "start": "node dist/cli.js",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@teachwright/curriculum": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
+  }
+}

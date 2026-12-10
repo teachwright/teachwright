@@ -1,0 +1,30 @@
+{
+  "name": "@teachwright/slides",
+  "version": "0.1.0",
+  "description": "덱 JSON을 발표용 HTML 한 파일로 그리는 슬라이드 엔진 (Teachpod에서 분리). AI 에이전트가 스킬 안에서 명령줄로 부른다.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "teachwright-slides": "bin/teachwright-slides.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "engine/",
+    "fonts/",
+    "docs/",
+    "examples/",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "subject": "도덕 · 중2",
+  "unit": "교내 휴대전화 사용 규칙",
+  "title": "교내 휴대전화 사용 규칙",
+  "frame_name": "토의 기록형",
+  "align": "left",
+  "date": true,
+  "pages": 1,
+  "closing": "none",
+  "activities": [
+    {
+      "title": "토의 쟁점",
+      "parts": [
+        {
+          "kind": "card",
+          "label": "정리",
+          "text": "쉬는 시간 휴대전화 사용을 허용해야 할까?"
+        }
+      ]
+    },
+    {
+      "title": "내 생각과 근거",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "내 생각과 그 근거를 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "title": "모둠 친구 의견",
+      "parts": [
+        {
+          "kind": "grid",
+          "header": [
+            "친구 이름",
+            "의견",
+            "근거"
+          ],
+          "rows": [
+            [
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              },
+              {
+                "answer": null,
+                "lines": 2
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "합의안",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "모둠에서 합의한 내용을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "title": "성찰",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "토의를 돌아보며 내 생각을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "id": "v1",
+    "name": "기본 남색",
+    "main": "#1f3c74",
+    "sub": "#2563eb",
+    "tint": "#dfe7f3",
+    "line": "#c9d6ea",
+    "accent": "#ffd84d",
+    "font_title": "맑은 고딕",
+    "font_body": "맑은 고딕",
+    "head": "band",
+    "section": "band",
+    "table_head": "dark",
+    "number": "box_outline",
+    "scale": 1.0,
+    "line_px": 30,
+    "line_width": 0.12,
+    "margin_line": null
+  }
+}

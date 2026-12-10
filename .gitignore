@@ -1,0 +1,42 @@
+# 개인 문서 (실명·일정이 들어 있음, 공개하지 않음)
+Teachwright 플랜.md
+private/
+
+# 교사 참고자료·시험 자료 (교과서, 학교 문서, 실제 학생 자료가 들어갈 수 있음)
+/refer/
+/samples/
+/test/
+
+# 빌드 결과
+dist/
+dist.tmp/
+packages/*/dist/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# 파이썬 캐시, 테스트·커버리지 결과
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.test-temp*/
+
+# 스킬 평가 실행 결과
+evals-workspace/
+evals/results/
+
+# 비밀 값
+.env
+.env.*
+*token*.txt
+*secret*.txt
+
+# 운영체제 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 파이썬 가상환경
+.venv/

@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "id": "kr-2022",
+  "type": "framework",
+  "country": "KR",
+  "language": "ko",
+  "title": "2022 개정 교육과정",
+  "curriculumVersion": "2022",
+  "scope": "초등학교, 중학교, 고등학교 (직업계 고등학교 전문 교과 제외)",
+  "notices": [
+    {
+      "id": "교육부 고시 제2022-33호",
+      "issuer": "교육부",
+      "date": "2022-12-22",
+      "title": "초·중등학교 교육과정"
+    },
+    {
+      "id": "국가교육위원회 고시 제2024-3호",
+      "issuer": "국가교육위원회",
+      "date": null,
+      "title": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "k-curriculum-2022",
+      "role": "성취기준, 성취기준 해설",
+      "name": "greatsong/k-curriculum-2022",
+      "version": "v3.0.1",
+      "url": "https://github.com/greatsong/k-curriculum-2022",
+      "file": "data/standards.json",
+      "sha256": "f1c997a04f2ef7a06bf0c5e4168af6d3442187d6c6ac68e275d0dd1285325090",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)"
+    },
+    {
+      "id": "teacher-kit-core-ideas",
+      "role": "핵심 아이디어",
+      "name": "claude-teacher shared/curriculum/core-ideas",
+      "version": null,
+      "url": null,
+      "file": "core-ideas/*.md",
+      "sha256": null,
+      "license": null,
+      "licenseUrl": null,
+      "attribution": "교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮김"
+    }
+  ],
+  "citation": "2022 개정 교육과정 (교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)",
+  "notes": [
+    "초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.",
+    "성취기준 문장은 자동 대조만 거쳤다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.",
+    "핵심 아이디어가 이후 고시로 바뀌었는지는 대조하지 못했다."
+  ],
+  "schoolLevels": [
+    {
+      "id": "elementary",
+      "label": "초등학교"
+    },
+    {
+      "id": "middle",
+      "label": "중학교"
+    },
+    {
+      "id": "high",
+      "label": "고등학교"
+    }
+  ],
+  "gradeGroups": [
+    {
+      "id": "초1-2",
+      "label": "초등학교 1~2학년군",
+      "schoolLevel": "elementary",
+      "grades": [
+        1,
+        2
+      ],
+      "codePrefix": "2"
+    },
+    {
+      "id": "초3-4",
+      "label": "초등학교 3~4학년군",
+      "schoolLevel": "elementary",
+      "grades": [
+        3,
+        4
+      ],
+      "codePrefix": "4"
+    },
+    {
+      "id": "초5-6",
+      "label": "초등학교 5~6학년군",
+      "schoolLevel": "elementary",
+      "grades": [
+        5,
+        6
+      ],
+      "codePrefix": "6"
+    },
+    {
+      "id": "중1-3",
+      "label": "중학교 1~3학년군",
+      "schoolLevel": "middle",
+      "grades": [
+        7,
+        8,
+        9
+      ],
+      "codePrefix": "9"
+    },
+    {
+      "id": "고공통",
+      "label": "고등학교 공통 과목",
+      "schoolLevel": "high",
+      "grades": [
+        10
+      ],
+      "codePrefix": "10"
+    },
+    {
+      "id": "고선택",
+      "label": "고등학교 선택 과목",
+      "schoolLevel": "high",
+      "grades": [
+        10,
+        11,
+        12
+      ],
+      "codePrefix": "12"
+    }
+  ],
+  "categories": [
+    "공통",
+    "선택",
+    "일반선택",
+    "진로선택",
+    "융합선택"
+  ],
+  "files": {
+    "subjects": "subjects.json",
+    "standards": "standards.json",
+    "coreIdeas": "core-ideas.json"
+  },
+  "derivedLinks": [
+    {
+      "field": "coreIdea.subjectIds",
+      "origin": "interpretation",
+      "reviewed": false,
+      "method": "핵심 아이디어 문서의 과목 제목과 성취기준 데이터의 과목 이름을 맞춤 (괄호 안 학교급 반영)"
+    },
+    {
+      "field": "standard.coreIdeaIds",
+      "origin": "interpretation",
+      "reviewed": false,
+      "method": "같은 과목에서 성취기준의 영역 이름과 핵심 아이디어의 영역 이름이 같을 때만 이음"
+    }
+  ],
+  "textCorrections": {
+    "description": "원문 PDF 추출 때 한 낱말 안에 들어간 띄어쓰기를 고친 곳",
+    "rules": 37,
+    "list": "packages/curriculum/scripts/spacing-fixes.json"
+  },
+  "counts": {
+    "standards": 4451,
+    "uniqueCodes": 4440,
+    "duplicatedCodes": 11,
+    "subjects": 264,
+    "areas": 916,
+    "standardsWithExplanation": 2666,
+    "coreIdeas": 1133,
+    "coreIdeasWithSubject": 1123,
+    "subjectsWithCoreIdeas": 255,
+    "standardsLinkedToCoreIdeas": 2138,
+    "bySchoolLevel": {
+      "elementary": 611,
+      "middle": 714,
+      "high": 3126
+    },
+    "byGradeGroup": {
+      "초3-4": 231,
+      "초5-6": 280,
+      "초1-2": 100,
+      "중1-3": 714,
+      "고선택": 2860,
+      "고공통": 266
+    },
+    "byCategory": {
+      "공통": 1532,
+      "선택": 59,
+      "융합선택": 655,
+      "일반선택": 809,
+      "진로선택": 1396
+    }
+  },
+  "duplicatedCodes": [
+    "[12스문01-01]",
+    "[12스문01-02]",
+    "[12스문01-03]",
+    "[12심독01-01]",
+    "[12심독01-02]",
+    "[12심독01-03]",
+    "[12심독01-04]",
+    "[12심독02-01]",
+    "[12심독02-02]",
+    "[12심독02-03]",
+    "[12심독02-04]"
+  ],
+  "unmatchedCoreIdeaSubjects": [
+    "science: 생물의 유전",
+    "second-language: 생활 외국어 (중학교)"
+  ]
+}

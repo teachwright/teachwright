@@ -1,0 +1,166 @@
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const CLI = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
+
+/** MCP SDK 클라이언트를 쓰지 않고, 줄 단위 JSON-RPC 를 직접 주고받아 실제 통신을 확인한다. */
+class StdioClient {
+  private readonly child: ChildProcessWithoutNullStreams;
+  private buffer = '';
+  private nextId = 1;
+  private readonly waiting = new Map<number, (message: any) => void>();
+  readonly stderr: string[] = [];
+  readonly nonJsonLines: string[] = [];
+
+  constructor(args: string[] = []) {
+    this.child = spawn(process.execPath, [CLI, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.child.stdout.setEncoding('utf8');
+    this.child.stderr.setEncoding('utf8');
+    this.child.stderr.on('data', (chunk: string) => this.stderr.push(chunk));
+    this.child.stdout.on('data', (chunk: string) => {
+      this.buffer += chunk;
+      let end = this.buffer.indexOf('\n');
+      while (end !== -1) {
+        const line = this.buffer.slice(0, end).trim();
+        this.buffer = this.buffer.slice(end + 1);
+        if (line !== '') this.receive(line);
+        end = this.buffer.indexOf('\n');
+      }
+    });
+  }
+
+  private receive(line: string): void {
+    let message: any;
+    try {
+      message = JSON.parse(line);
+    } catch {
+      this.nonJsonLines.push(line);
+      return;
+    }
+    const resolve = this.waiting.get(message.id);
+    if (resolve) {
+      this.waiting.delete(message.id);
+      resolve(message);
+    }
+  }
+
+  request(method: string, params?: unknown): Promise<any> {
+    const id = this.nextId;
+    this.nextId += 1;
+    const promise = new Promise<any>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`${method} 응답이 오지 않았습니다. stderr: ${this.stderr.join('')}`)), 15000);
+      this.waiting.set(id, (message) => { clearTimeout(timer); resolve(message); });
+    });
+    this.child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return promise;
+  }
+
+  notify(method: string, params?: unknown): void {
+    this.child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method, params })}\n`);
+  }
+
+  close(): Promise<number | null> {
+    return new Promise((resolve) => {
+      this.child.once('exit', (code) => resolve(code));
+      this.child.stdin.end();
+      setTimeout(() => this.child.kill(), 3000).unref();
+    });
+  }
+}
+
+describe('stdio 종단 시험 (node dist/cli.js)', () => {
+  let client: StdioClient;
+  let initialized: any;
+
+  beforeAll(async () => {
+    client = new StdioClient();
+    initialized = await client.request('initialize', {
+      protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'teachwright-e2e', version: '0.0.0' },
+    });
+    client.notify('notifications/initialized');
+  });
+
+  afterAll(async () => {
+    await client.close();
+  });
+
+  it('initialize 에 서버 정보와 도구 기능으로 답한다', () => {
+    expect(initialized.error).toBeUndefined();
+    expect(initialized.result.serverInfo).toMatchObject({ name: 'teachwright-mcp', version: '0.1.0' });
+    expect(initialized.result.capabilities.tools).toBeDefined();
+    expect(initialized.result.instructions).toContain('search_curriculum');
+  });
+
+  it('tools/list 가 도구 다섯 개를 입력 형식과 함께 준다', async () => {
+    const { result } = await client.request('tools/list', {});
+    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+    const search = result.tools[0];
+    expect(search.inputSchema).toMatchObject({ type: 'object', required: ['query'] });
+    expect(search.inputSchema.properties.limit).toMatchObject({ type: 'integer', minimum: 1, maximum: 50 });
+    expect(search.annotations.readOnlyHint).toBe(true);
+  });
+
+  it('tools/call search_curriculum 이 성취기준과 출처를 준다', async () => {
+    const { result } = await client.request('tools/call', {
+      name: 'search_curriculum', arguments: { query: '광합성', school_level: '중학교', limit: 3 },
+    });
+    expect(result.isError).toBeFalsy();
+    const data = JSON.parse(result.content[0].text);
+    expect(data.total).toBeGreaterThan(0);
+    expect(data.results[0].statement).toContain('광합성');
+    expect(data.results[0].schoolLevel).toBe('중학교');
+    expect(data.source.notices).toContain('교육부 고시 제2022-33호');
+    expect(data.source.dataSource).toContain('greatsong/k-curriculum-2022 v3.0.1');
+  });
+
+  it('tools/call get_standard, get_subject, get_core_ideas, list_subjects 가 답한다', async () => {
+    const call = async (name: string, args: unknown): Promise<any> => {
+      const { result } = await client.request('tools/call', { name, arguments: args });
+      expect(result.isError, name).toBeFalsy();
+      return JSON.parse(result.content[0].text);
+    };
+    expect((await call('get_standard', { code: '9과01-01' })).standards[0].code).toBe('[9과01-01]');
+    expect((await call('get_subject', { subject: '과학', school_level: '중학교' })).subject.standardCount).toBe(87);
+    expect((await call('get_core_ideas', { subject: '수학', school_level: '중학교' })).count).toBeGreaterThan(0);
+    expect((await call('list_subjects', { school_level: '초등학교' })).count).toBe(14);
+  });
+
+  it('잘못된 입력은 통신 오류가 아니라 한국어 도구 오류로 답한다', async () => {
+    const { result, error } = await client.request('tools/call', { name: 'search_curriculum', arguments: { query: '' } });
+    expect(error).toBeUndefined();
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe("오류: 'query' 값이 비어 있습니다.");
+  });
+
+  it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
+    expect(client.nonJsonLines).toEqual([]);
+    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 4451개, 과목 264개)');
+  });
+});
+
+describe('실행 파일 옵션', () => {
+  const runCli = (args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }> => new Promise((resolve) => {
+    const child = spawn(process.execPath, [CLI, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => { stdout += String(chunk); });
+    child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+    child.on('exit', (code) => resolve({ code, stdout, stderr }));
+  });
+
+  it('--version 과 --help 를 보여 준다', async () => {
+    expect((await runCli(['--version'])).stdout.trim()).toBe('0.1.0');
+    expect((await runCli(['--help'])).stdout).toContain('사용법: teachwright-mcp');
+  });
+
+  it('없는 나라나 모르는 옵션이면 한국어로 알리고 실패로 끝난다', async () => {
+    const missing = await runCli(['--country', 'jp']);
+    expect(missing.code).toBe(1);
+    expect(missing.stderr).toContain("'jp' 나라의 교육과정 데이터가 없습니다");
+    const unknown = await runCli(['--nope']);
+    expect(unknown.code).toBe(1);
+    expect(unknown.stderr).toContain('모르는 옵션입니다: --nope');
+  });
+});

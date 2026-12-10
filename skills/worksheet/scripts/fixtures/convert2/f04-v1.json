@@ -1,0 +1,164 @@
+{
+  "subject": "수학 · 중1",
+  "unit": "일차방정식의 풀이",
+  "title": "일차방정식의 풀이",
+  "frame_name": "형성평가지형",
+  "align": "left",
+  "date": true,
+  "pages": 1,
+  "closing": "none",
+  "score": true,
+  "activities": [
+    {
+      "title": "선택형",
+      "parts": [
+        {
+          "kind": "columns",
+          "widths": [
+            50,
+            50
+          ],
+          "cols": [
+            [
+              {
+                "kind": "question",
+                "number": 1,
+                "item": {
+                  "kind": "선택형",
+                  "text": "등식의 성질로 옳은 것을 고르세요.",
+                  "options": [
+                    "양변에 같은 수를 더해도 등식은 성립한다.",
+                    "양변에서 서로 다른 수를 빼도 등식은 성립한다.",
+                    "한쪽에만 같은 수를 곱해도 등식은 성립한다.",
+                    "양변을 0으로 나누어도 등식은 성립한다.",
+                    "한쪽의 부호만 바꾸어도 등식은 성립한다."
+                  ],
+                  "cols": 1
+                }
+              },
+              {
+                "kind": "question",
+                "number": 2,
+                "item": {
+                  "kind": "선택형",
+                  "text": "2x + 3 = 11의 해를 고르세요.",
+                  "options": [
+                    "x = 1",
+                    "x = 2",
+                    "x = 3",
+                    "x = 4",
+                    "x = 5"
+                  ],
+                  "cols": 5
+                }
+              },
+              {
+                "kind": "question",
+                "number": 3,
+                "item": {
+                  "kind": "선택형",
+                  "text": "2x + 3 = 11에서 +3을 우변으로 이항한 식을 고르세요.",
+                  "options": [
+                    "2x = 11 + 3",
+                    "2x = 11 − 3",
+                    "2x = 3 − 11",
+                    "2x = 11 × 3",
+                    "2x = 11 ÷ 3"
+                  ],
+                  "cols": 2
+                }
+              }
+            ],
+            [
+              {
+                "kind": "text",
+                "text": "**단답형**"
+              },
+              {
+                "kind": "question",
+                "number": 4,
+                "item": {
+                  "kind": "단답형",
+                  "text": "3(x − 1) = x + 5의 해를 쓰세요."
+                }
+              },
+              {
+                "kind": "question",
+                "number": 5,
+                "item": {
+                  "kind": "단답형",
+                  "text": "x/2 + 1 = 4의 해를 쓰세요."
+                }
+              },
+              {
+                "kind": "text",
+                "text": "**O·X**"
+              },
+              {
+                "kind": "question",
+                "number": 6,
+                "item": {
+                  "kind": "O·X",
+                  "text": "등식의 양변에 같은 수를 곱해도 등식은 성립한다."
+                }
+              },
+              {
+                "kind": "question",
+                "number": 7,
+                "item": {
+                  "kind": "O·X",
+                  "text": "등식의 양변을 0으로 나누어도 된다."
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "서술형",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "5x − 7 = 2x + 8의 풀이 과정을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "title": "풀이 칸",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "풀이 과정을 정리하고 답을 확인하세요."
+        },
+        {
+          "kind": "space",
+          "lines": 2
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "id": "v1",
+    "name": "기본 남색",
+    "main": "#1f3c74",
+    "sub": "#2563eb",
+    "tint": "#dfe7f3",
+    "line": "#c9d6ea",
+    "accent": "#ffd84d",
+    "font_title": "맑은 고딕",
+    "font_body": "맑은 고딕",
+    "head": "band",
+    "section": "band",
+    "table_head": "dark",
+    "number": "box_outline",
+    "scale": 1.0,
+    "line_px": 30,
+    "line_width": 0.12,
+    "margin_line": null
+  }
+}

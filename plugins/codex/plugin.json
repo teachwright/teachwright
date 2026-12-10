@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "teachwright",
+  "version": "0.1.0",
+  "description": "초·중·고 교사를 위한 수업·평가·학교생활기록부 도우미 스킬 모음",
+  "author": {
+    "name": "AkazHoon and Teachwright contributors",
+    "url": "https://github.com/teachwright/teachwright"
+  },
+  "homepage": "https://github.com/teachwright/teachwright",
+  "repository": "https://github.com/teachwright/teachwright",
+  "license": "MIT",
+  "keywords": ["education", "teacher", "korea", "lesson-plan", "student-record"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Teachwright",
+        "shortDescription": "교사를 위한 수업·평가·학생부 스킬",
+        "longDescription": "수업지도안, 학습지, 수업 PPT, 수행평가 채점기준표, 시험 문항, 세특·창체·행특 초안을 2022 개정 교육과정 성취기준에 맞춰 만듭니다.",
+        "developerName": "Teachwright contributors",
+        "category": "Education",
+        "websiteURL": "https://github.com/teachwright/teachwright",
+        "defaultPrompt": [
+          "중2 수학 일차함수 단원 1차시 수업지도안 만들어 줘",
+          "이 관찰 메모로 과목 세특 초안 써 줘"
+        ]
+      }
+    }
+  }
+}
