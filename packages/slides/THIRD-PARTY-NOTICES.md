@@ -7,6 +7,20 @@
 `engine/` 과 `src/` 의 일부는 같은 저작자의 Teachpod 0.1.1(로컬 웹 앱)에서 가져와 다듬었다.
 엔진 안에는 다른 사람의 라이브러리 코드가 들어 있지 않다(외부 패키지 없음).
 
+## 지도 바탕 자료 (`engine/map-data/`) — 퍼블릭 도메인
+
+지도 장면(map)의 땅 모양·경계·강·지명 좌표는 Natural Earth(https://www.naturalearthdata.com) 자료로 만들었다.
+Natural Earth 는 퍼블릭 도메인이다("Natural Earth is in the public domain", 이용 약관: https://www.naturalearthdata.com/about/terms-of-use/). 저작권 표시 의무는 없지만 출처를 밝혀 둔다.
+Teachpod 의 지도 자료 만들기 스크립트가 아래 원본을 줄이고 부호화한 결과를 그대로 옮겼다(파일 머리에 같은 출처가 적혀 있다).
+
+| 파일 | 원본 (각 파일 머리의 출처 줄) |
+|---|---|
+| `map-data/world.js` | Natural Earth 1:50m Admin 0 – Countries (퍼블릭 도메인). 경계는 오늘날의 사실상 경계. 남극과 아주 작은 섬은 뺐다 |
+| `map-data/korea.js` | Natural Earth 1:10m Admin 1 – States, Provinces / Admin 0 – Countries(독도) / Rivers + lake centerlines (퍼블릭 도메인). 시도 이름은 Teachpod 저작자가 직접 적었다 |
+| `map-data/places.js` | Natural Earth 1:10m Populated Places (퍼블릭 도메인). 표에 없는 우리나라 시·군 등 일부 지명(줄 끝 값이 `"hand"`)은 Teachpod 저작자가 직접 적은 좌표다 |
+
+지도 이름 표(`engine/maps-names.js`: 보기·별칭·묶음·바다 이름 자리)와 지도 엔진(`maps.js`, `maps-draw.js`)은 Teachpod 저작자가 쓴 코드로 이 패키지의 MIT 라이선스를 따른다.
+
 ## 글꼴 (`fonts/`) — SIL Open Font License 1.1
 
 글꼴마다 폴더 안 `LICENSE.txt` 에 저작권 문구와 라이선스 전문이 있다. 라이선스 원문: https://openfontlicense.org

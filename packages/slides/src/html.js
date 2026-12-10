@@ -2,7 +2,9 @@
    Teachpod server/export.js 의 buildHTML 을 바탕으로 했다. 장면 배치는 DOM 측정이 필요하므로
    Node에서 그리지 않고, 엔진 JS를 파일 안에 넣어 보는 사람의 브라우저가 그린다. */
 import path from "node:path";
-import { engineText } from "./engine.js";
+import { engineText, loadEngine, CINE_JS, CINE_CSS, mapFiles } from "./engine.js";
+import { mapsOf, koreaOnly, mapWarnings } from "./maps.js";
+import { clean as cleanSentence } from "./sentence.js";
 import { DEFAULT_DESIGN, resolveDesign, familyDef, themeFonts, isDesign, suggestDesigns } from "./designs.js";
 import { planFonts, fontFaceCss, swapScript } from "./fonts.js";
 import { inlineImages } from "./images.js";
@@ -23,17 +25,27 @@ function hasSim(deck) {
   return JSON.stringify(deck.slides || []).includes("\"sim\":{");
 }
 
-/** 그리기 전에 엔진이 기대하는 최소 꼴로 맞춘다(새 덱을 돌려준다): 장면 id, 장 번호, 장 목록 */
+/* 시네마틱 연출을 켠 덱인가 (deck.cine.on === true, 또는 cine: true). 기본은 꺼짐 */
+function cineOn(deck) { return loadEngine().CineModel.isOn(deck); }
+
+/** 그리기 전에 엔진이 기대하는 최소 꼴로 맞춘다(새 덱을 돌려준다): 장면 id, 장 번호, 장 목록, 시네마틱 설정, 영어 문장 장면 정리 */
 export function prepareDeck(deck) {
   const chapters = Array.isArray(deck.chapters) && deck.chapters.length ? deck.chapters.map(String) : [""];
-  const slides = (deck.slides || []).map((s, i) => {
+  const slides = (deck.slides || []).map((s0, i) => {
+    /* 영어 문장 분석: 덩어리·성분·직독직해를 엔진이 그릴 꼴로(그릴 수 없으면 자료 읽기 장면으로, 까닭은 notes 에) */
+    const s = s0 && s0.type === "sentence" ? cleanSentence(s0) : s0;
     const o = { ...s };
     if (typeof o.id !== "string" || !/^[\w-]{1,40}$/.test(o.id)) o.id = "s" + (i + 1);
     const ch = Number.isInteger(+o.ch) ? +o.ch : 0;
     o.ch = Math.max(0, Math.min(ch, chapters.length - 1));
     return o;
   });
-  return { ...deck, id: typeof deck.id === "string" && deck.id ? deck.id : "teachwright-deck", chapters, slides };
+  const out = { ...deck, id: typeof deck.id === "string" && deck.id ? deck.id : "teachwright-deck", chapters, slides };
+  if (deck.cine != null) {
+    const c = loadEngine().CineModel.cleanDeckCine(deck.cine);
+    if (c && c.on) out.cine = JSON.parse(JSON.stringify(c)); else delete out.cine;
+  }
+  return out;
 }
 
 /**
@@ -50,7 +62,9 @@ export function buildHtml(deck, opts = {}) {
   const theme = resolveDesign(design);
   const base = prepareDeck({ ...deck, theme: design });
   const d = inlineImages(opts.student ? studentCopy(base) : base, opts.baseDir || process.cwd(), warnings);
-  if (hasType(d, "map") || JSON.stringify(d.slides).includes("\"map\":{")) warnings.push("지도(map)는 이 버전에서 그리지 않습니다. 지도 자리에 '지도를 그리지 못했습니다'가 보입니다.");
+  const maps = mapsOf(d).map((x) => x.map);
+  maps.forEach((m) => mapWarnings(m).forEach((w) => warnings.push("지도: " + w)));
+  const cine = cineOn(d);
   if (hasType(d, "embed")) warnings.push("영상·웹(embed) 장면은 인터넷에 연결돼야 보입니다.");
 
   const fam = familyDef(theme);
@@ -59,17 +73,21 @@ export function buildHtml(deck, opts = {}) {
   const fontCss = fontMode === "none" ? "" : fontFaceCss(plan.keys);
   const free = hasType(d, "free");
 
-  const css = ["deck.css", "deck-types.css"].concat(free ? ["free.css", "free-lesson.css"] : [], ["player.css"]).map(engineText).join("\n");
+  const css = ["deck.css", "deck-types.css"].concat(free ? ["free.css", "free-lesson.css"] : [], ["player.css"], cine ? CINE_CSS : []).map(engineText).join("\n");
   const js = [
     engineText("families/kit.js"),
     fam ? "var DeckFamilies=[" + jsonScript(fam) + "];" : "",
     engineText("themes.js"),
     fontMode === "none" ? "" : swapScript(plan.swaps),
     hasSim(d) ? engineText("sims.js") : "",
+    /* 지도 엔진과 바탕 자료: 지도를 쓴 덱에만(약 220KB). 한반도 지도만 쓰면 세계 자료는 넣지 않는다 */
+    maps.length ? mapFiles(koreaOnly(maps)).map(engineText).join("\n") : "",
     engineText("design-rules.js"),
     engineText("compose.js"),
     engineText("layout.js"),
     free ? ["free-lesson.js", "free-model.js", "free-parts.js", "free.js"].map(engineText).join("\n") : "",
+    /* 시네마틱 연출: deck.cine.on 이 true 인 덱에만 */
+    cine ? CINE_JS.map(engineText).join("\n") : "",
     engineText("render.js"),
     engineText("player.js")
   ].filter(Boolean).join("\n");

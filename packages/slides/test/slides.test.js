@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { buildHtml, prepareDeck } from "../src/html.js";
 import { validateDeck } from "../src/validate.js";
 import { listDesigns, resolveDesign, isDesign } from "../src/designs.js";
-import { loadEngine } from "../src/engine.js";
+import { loadEngine, loadMaps } from "../src/engine.js";
 import { studentCopy } from "../src/student.js";
 import { bundledFonts, FONTS_DIR } from "../src/fonts.js";
 import { sfntToWoff } from "../scripts/build-fonts.mjs";
@@ -52,9 +52,10 @@ for (const n of examples) {
     const urls = (html.match(/https?:\/\/[^\s"'()<>\\]+/g) || []).filter((u) => !/^http:\/\/www\.w3\.org\//.test(u) && !/^https:\/\/www\.youtube-nocookie\.com\/embed\/$/.test(u) && u !== "https://주소");
     assert.deepEqual(urls, []);
     for (const bad of ["/api/", "fetch(", "XMLHttpRequest", "sendBeacon", "/fonts/fonts.css"]) assert.ok(!html.includes(bad), "들어 있으면 안 되는 것: " + bad);
-    /* 이 버전에서 뺀 엔진은 넣지 않는다 */
-    assert.ok(!html.includes("TeachwrightMaps ="), "지도 엔진 없음");
-    assert.ok(!/g\.CineRun\s*=[^=]/.test(html), "시네마틱 엔진 없음");
+    /* 지도·시네마틱 엔진은 쓰는 덱에만 넣는다 */
+    const usesMap = JSON.stringify(deck.slides).includes("\"map\":{");
+    assert.equal(html.includes("g.TeachwrightMaps = {"), usesMap, "지도 엔진은 지도를 쓴 덱에만");
+    assert.equal(/g\.CineRun\s*=[^=]/.test(html), !!(deck.cine && deck.cine.on), "시네마틱 엔진은 cine.on 인 덱에만");
   });
 }
 
@@ -124,13 +125,15 @@ test("WOFF 감싸기: 표를 풀면 원래 sfnt 표와 같다", () => {
 
 test("엔진: 장면마다 slideHTML 이 오류 없이 그려진다 (Node vm, DOM 없이 글로 만드는 단계까지)", () => {
   const E = loadEngine();
+  loadMaps();   /* 지도 장면도 vm 안에서 SVG 까지 그려 본다 */
   for (const n of examples) {
     const deck = prepareDeck(load(n));
     deck.slides.forEach((s, i) => {
       const h = E.DeckRender.slideHTML(deck, s, i, {});
       assert.match(h, new RegExp("^<section class=\"slide t-" + s.type), n + " " + (i + 1));
       assert.ok(!h.includes("이 장면을 그리지 못했습니다"), n + " " + (i + 1) + "번째 장면 그리기 실패");
-      if (s.title && s.type !== "free") assert.ok(h.includes(E.DeckRender.esc(s.title.split("==").join("").split(" ")[0])), n + " " + (i + 1) + " 제목");
+      /* 시네마틱 blurText 는 제목을 글자마다 쪼개 그리므로 제목 글 견주기에서 뺀다 */
+      if (s.title && s.type !== "free" && !(deck.cine && s.anim && s.anim.blurText)) assert.ok(h.includes(E.DeckRender.esc(s.title.split("==").join("").split(" ")[0])), n + " " + (i + 1) + " 제목");
     });
   }
 });
@@ -196,7 +199,7 @@ test("검사: 잘못된 덱에 한국어 오류를 낸다", () => {
   assert.match(all, /1번째 장면\(quiz\): options가 2개 이상이어야 합니다/);
   assert.match(all, /1번째 장면\(quiz\): answer는 정답 보기 번호/);
   assert.match(all, /2번째 장면\(nope\): type "nope"는 없는 장면 종류입니다/);
-  assert.match(all, /3번째 장면\(map\): 지도\(map\) 장면은 이 버전에서 그리지 않습니다/);
+  assert.match(all, /3번째 장면\(map\): map\{view, points, routes, regions …\}가 필요합니다/);
   assert.match(all, /4번째 장면\(content\): ch\(장 번호\)는 0부터 0까지/);
   assert.match(all, /4번째 장면\(content\): items는 배열이어야 합니다/);
   assert.match(all, /blocks\[0\]\.kind "zzz"는 쓸 수 없습니다/);

@@ -1,13 +1,18 @@
 /* 덱 JSON 검사. 사람이 읽을 수 있는 한국어 오류(errors)와 알림(warnings)을 돌려준다.
    errors: 그리면 장면이 깨지거나 비는 문제 → render 가 멈춘다.
    warnings: 그려지지만 고치면 좋은 것(글 양 한도, 인터넷이 필요한 자료 등).
-   형식은 docs/schema.md (Teachpod server/prompt.js 의 장면 형식과 cleanKind 한도를 옮겼다). */
+   형식은 docs/schema.md (Teachpod server/prompt.js 의 장면 형식과 cleanKind 한도를 옮겼다).
+   글 양 한도는 src/budget.js, 지도는 src/maps.js, 영어 문장은 src/sentence.js, 시네마틱은 src/cine.js 가 맡는다. */
 import { isDesign, suggestDesigns } from "./designs.js";
+import { budgetWarnings, tierOf } from "./budget.js";
+import { check as sentenceCheck } from "./sentence.js";
+import { MAP_COLORS, MAP_BORDERS, mapWarnings, placeFinder } from "./maps.js";
+import { cineOn, deckCineErrors, slideCineCheck } from "./cine.js";
 
 export const TYPES = ["cover", "goals", "question", "section", "content", "timeline", "cards", "compare", "flow", "image", "embed", "numbers",
-  "quiz", "order", "think", "activity", "summary", "finale", "table", "options", "chart", "source", "vocab", "kinetic", "solve", "lab", "ask", "free", "sentence"];
-/* v0.1에서 그리지 않는 장면 종류 */
-export const UNSUPPORTED = { map: "지도(map) 장면은 이 버전에서 그리지 않습니다. image 장면이나 free 장면으로 바꾸세요." };
+  "quiz", "order", "think", "activity", "summary", "finale", "table", "options", "chart", "source", "vocab", "kinetic", "solve", "lab", "ask", "map", "free", "sentence"];
+/* 그리지 않는 장면 종류 (지금은 없다. 예전 버전과 이름을 맞추려고 남긴다) */
+export const UNSUPPORTED = {};
 export const INTENTS = ["설명", "순서", "비교", "확인", "활동", "질문", "자료", "정리", "표지"];
 const CATS = ["지식·이해", "과정·기능", "가치·태도"];
 const TRANS = ["slide", "fade", "zoom", "push", "morph", "none"];
@@ -16,8 +21,6 @@ const PIC_FX = ["fade", "zoom", "left", "right", "rise", "wipe", "blur", "pop"];
 const SOURCE_KINDS = ["사료", "지문", "기사", "통계", "본문", "대화문", "작품", "예문"];
 const FREE_KINDS = ["text", "pic", "cards", "diagram", "quiz", "steps", "strip", "sim", "map", "gallery", "choice", "sources", "lanes", "quiz2", "people"];
 const SIM_KINDS = ["cycle", "process", "route", "graph", "bars", "numberline", "balance", "particles", "circuit", "wave", "orbit", "diffusion", "watercycle"];
-/* 시네마틱 칸 (이 버전에서는 무시) */
-const CINE_KEYS = ["scene", "focus", "until", "picMood", "blurText", "quiet", "dur"];
 export const LIMITS = { title: 28, key: 28, src: 40 };
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -31,7 +34,7 @@ const RULES = {
   goals: (s, e, w) => { need(s, "title", e); list(s, "items", e, { min: 1, str: true }); if (Array.isArray(s.items) && s.items.length > 2) w("학습 목표는 2개 이내를 권합니다."); },
   question: (s, e) => { need(s, "title", e); },
   section: (s, e) => { need(s, "title", e); },
-  content: (s, e, w) => { need(s, "title", e); if (s.items != null) list(s, "items", e, { str: true }); if (Array.isArray(s.items) && s.items.length > 4) w("items는 4개 이내를 권합니다(넘치면 글이 줄어듭니다)."); },
+  content: (s, e) => { need(s, "title", e); if (s.items != null) list(s, "items", e, { str: true }); },
   timeline: (s, e) => { need(s, "title", e); list(s, "rows", e, { min: 1, max: 6, fields: ["date", "text"] }); },
   cards: (s, e) => { need(s, "title", e); list(s, "cards", e, { min: 1, max: 6, fields: ["h"] }); },
   compare: (s, e) => {
@@ -73,18 +76,20 @@ const RULES = {
   solve: (s, e) => { need(s, "title", e); need(s, "problem", e); list(s, "steps", e, { min: 1, max: 6, fields: ["m"] }); },
   lab: (s, e) => { need(s, "title", e); list(s, "steps", e, { min: 1, max: 5, str: true }); if (s.cols != null) list(s, "cols", e, { max: 4, str: true }); },
   ask: (s, e) => { need(s, "title", e); need(s, "what", e); },
-  sentence: (s, e) => {
-    need(s, "title", e); list(s, "chunks", e, { min: 1, max: 20 });
-    if (Array.isArray(s.chunks)) s.chunks.forEach((c, i) => { if (!Array.isArray(c) || !isStr(c[0])) e("chunks[" + i + "]는 [\"끊어 읽는 말\", 성분] 꼴이어야 합니다."); else if (c[1] != null && !["S", "V", "O", "C", "M"].includes(c[1])) e("chunks[" + i + "]의 성분은 \"S\"|\"V\"|\"O\"|\"C\"|\"M\"|null 가운데 하나여야 합니다."); });
+  sentence: (s, e, w) => {
+    need(s, "title", e);
+    const r = sentenceCheck(s);
+    r.errors.forEach(e); r.warnings.forEach(w);
   },
-  free: (s, e) => {
+  map: (s, e, w) => { need(s, "title", e); if (s.map == null) e("map{view, points, routes, regions …}가 필요합니다."); else mapSpec(s.map, "map", e, w); },
+  free: (s, e, w) => {
     need(s, "title", e); list(s, "blocks", e, { min: 1, max: 6 });
     if (!Array.isArray(s.blocks)) return;
     s.blocks.forEach((b, i) => {
       const p = "blocks[" + i + "]";
       if (!isObj(b)) { e(p + "는 객체여야 합니다."); return; }
       if (!FREE_KINDS.includes(b.kind)) { e(p + ".kind \"" + b.kind + "\"는 쓸 수 없습니다. " + FREE_KINDS.join("|") + " 가운데 하나여야 합니다."); return; }
-      if (b.kind === "map") e(p + ": " + UNSUPPORTED.map);
+      if (b.kind === "map") { if (b.map == null) e(p + "(map): map{view, points …}가 필요합니다."); else mapSpec(b.map, p + ".map", e, w); }
       if (b.at != null) {
         const a = b.at;
         if (!isObj(a) || !Number.isInteger(a.c) || !Number.isInteger(a.w) || a.c < 1 || a.c > 12 || a.w < 1 || a.c + a.w - 1 > 12) e(p + ".at는 {c(1~12), w, r(1~4), h} 꼴이고 c+w-1이 12를 넘지 않아야 합니다.");
@@ -115,8 +120,44 @@ function simCheck(sim, p, e) {
   if (sim.cfg != null && !isObj(sim.cfg)) e(p + ".cfg는 객체여야 합니다.");
 }
 
+/* 지도 설정 검사 (map 장면, image.map, free 의 map 요소). 꼴이 틀리면 오류, 지명을 찾지 못하거나 이름표가 겹치면 알림.
+   위치를 지어내지 않는다: 지명 표에 없는 곳은 그리지 않으므로 이름을 고치거나 경도·위도(at: [경도, 위도])를 적게 한다 */
+const MAP_ARRAYS = ["points", "routes", "regions", "lines", "rivers"];
+function mapSpec(m, p, e, w) {
+  if (!isObj(m)) { e(p + "는 {view, points, routes, regions …} 꼴의 객체여야 합니다."); return; }
+  const find = placeFinder(m);
+  if (m.view != null) {
+    if (isStr(m.view)) { if (!find.viewOk(m.view)) e(p + ".view \"" + m.view + "\"는 모르는 보기입니다. 한반도·남한·북한·한반도와 주변·동아시아·동북아시아·동남아시아·남아시아·서아시아·중앙아시아·아시아·유럽·유라시아·아프리카·북아메리카·남아메리카·오세아니아·세계 가운데 하나를 쓰거나 {lon:[서,동], lat:[남,북]}로 적으세요."); }
+    else if (!isObj(m.view) || !Array.isArray(m.view.lon) || !Array.isArray(m.view.lat)) e(p + ".view는 보기 이름(글) 또는 {lon:[서,동], lat:[남,북]}이어야 합니다.");
+  }
+  if (m.base != null && !["korea", "world"].includes(m.base)) e(p + ".base는 \"korea\" 또는 \"world\"여야 합니다.");
+  if (m.borders != null && !MAP_BORDERS.includes(m.borders)) e(p + ".borders는 " + MAP_BORDERS.map((x) => "\"" + x + "\"").join("|") + " 가운데 하나여야 합니다.");
+  MAP_ARRAYS.forEach((k) => { if (m[k] != null && !Array.isArray(m[k])) e(p + "." + k + "는 배열이어야 합니다."); });
+  const each = (k, fn) => (Array.isArray(m[k]) ? m[k] : []).forEach((x, i) => fn(x, p + "." + k + "[" + i + "]"));
+  const elem = (x, q) => {
+    if (x.color != null && !MAP_COLORS.includes(x.color)) e(q + ".color는 " + MAP_COLORS.join("|") + " 가운데 하나여야 합니다.");
+    if (x.step != null && !(Number.isInteger(x.step) && x.step >= 0 && x.step <= 30)) e(q + ".step은 0~30 정수(몇 번째 클릭에 나타날지)여야 합니다.");
+  };
+  each("points", (x, q) => {
+    if (isStr(x)) return;
+    if (!isObj(x)) { e(q + "는 {name, label, step, text …} 꼴이어야 합니다."); return; }
+    if (!nonEmpty(x.name) && x.at == null && x.lon == null) e(q + ": name(지명)이나 at([경도, 위도])이 필요합니다.");
+    if (x.kind != null && !["dot", "num", "star"].includes(x.kind)) e(q + ".kind는 \"dot\"|\"num\"|\"star\" 가운데 하나여야 합니다.");
+    elem(x, q);
+  });
+  each("routes", (x, q) => {
+    if (!isObj(x) || !Array.isArray(x.via) || x.via.length < 2) { e(q + "는 via[지나는 지명 2개 이상] 가 있는 객체여야 합니다."); return; }
+    elem(x, q);
+  });
+  each("regions", (x, q) => { if (isStr(x)) return; if (!isObj(x) || !nonEmpty(x.name)) { e(q + "는 {name(시도·나라 이름), color, step, text} 꼴이어야 합니다."); return; } elem(x, q); });
+  each("lines", (x, q) => { if (!isObj(x) || !Number.isFinite(Number(x.lat))) e(q + "는 {lat(위도 숫자), label} 꼴이어야 합니다."); });
+  const drawable = ["points", "routes", "regions"].some((k) => Array.isArray(m[k]) && m[k].length);
+  if (!drawable && m.view == null) { e(p + ": 그릴 것이 없습니다(points·routes·regions 가운데 하나 이상, 또는 view)."); return; }
+  mapWarnings(m).forEach((x) => w(p + ": " + x));
+}
+
 /* 모든 장면에 공통인 칸 */
-function common(s, chapters, e, w) {
+function common(s, chapters, cine, e, w) {
   if (s.ch != null && (!Number.isInteger(s.ch) || s.ch < 0 || (chapters && s.ch >= chapters))) e("ch(장 번호)는 0부터 " + ((chapters || 1) - 1) + "까지 정수여야 합니다.");
   if (s.sec != null && !(Number.isFinite(Number(s.sec)) && Number(s.sec) > 0)) e("sec(목표 시간)는 초 단위 양수여야 합니다.");
   if (s.cat != null && !CATS.includes(s.cat)) w("cat은 " + CATS.join("|") + " 가운데 하나를 씁니다.");
@@ -129,7 +170,7 @@ function common(s, chapters, e, w) {
     if (!isObj(s.image)) e("image는 {src, alt, caption} 또는 {sim} 꼴의 객체여야 합니다.");
     else {
       if (s.image.sim != null) simCheck(s.image.sim, "image.sim", e);
-      if (s.image.map != null) e("image.map: " + UNSUPPORTED.map);
+      if (s.image.map != null) mapSpec(s.image.map, "image.map", e, w);
       if (s.image.src != null && !isStr(s.image.src)) e("image.src는 그림 파일 경로나 주소(글)여야 합니다.");
     }
   }
@@ -139,12 +180,14 @@ function common(s, chapters, e, w) {
       if (s.anim.kt != null && !KT.includes(s.anim.kt)) e("anim.kt는 " + KT.join("|") + " 가운데 하나여야 합니다.");
       if (s.anim.pic != null && !PIC_FX.includes(s.anim.pic)) e("anim.pic은 " + PIC_FX.join("|") + " 가운데 하나여야 합니다.");
       if (s.anim.picMove != null && s.anim.picMove !== "drift") e("anim.picMove는 \"drift\"만 쓸 수 있습니다.");
-      if (CINE_KEYS.some((k) => s.anim[k] != null)) w("anim의 시네마틱 칸(" + CINE_KEYS.filter((k) => s.anim[k] != null).join(", ") + ")은 이 버전에서 무시됩니다.");
+      slideCineCheck(s, cine, e, w);
     }
   }
-  if (isStr(s.title) && len(s.title) > LIMITS.title) w("제목이 " + len(s.title) + "자입니다(" + LIMITS.title + "자 이내 권장, 넘치면 글자가 작아집니다).");
-  if (isStr(s.key) && len(s.key) > LIMITS.key) w("key가 " + len(s.key) + "자입니다(" + LIMITS.key + "자 이내 권장).");
-  if (isStr(s.src) && len(s.src) > LIMITS.src) w("src(근거 줄)가 " + len(s.src) + "자입니다(" + LIMITS.src + "자 이내 권장).");
+  /* 한 줄 글: 넘치면 제목은 두 줄이 되고, key·src 는 줄여 쓰고 전체는 notes 로 (자동으로 자르지 않는다) */
+  const vis = (t) => len(String(t).replace(/\*\*|==/g, ""));
+  if (isStr(s.title) && vis(s.title) > LIMITS.title) w("제목이 " + vis(s.title) + "자입니다(한 줄 " + LIMITS.title + "자, 권장 22자). 결론만 남기고 설명은 lead·notes 로 옮기세요.");
+  if (isStr(s.key) && vis(s.key) > LIMITS.key) w("key가 " + vis(s.key) + "자입니다(한 줄 " + LIMITS.key + "자). 한 문장으로 줄이고 전체 문장은 notes 로 옮기세요.");
+  if (isStr(s.src) && vis(s.src) > LIMITS.src) w("src(근거 줄)가 " + vis(s.src) + "자입니다(" + LIMITS.src + "자 이내). 자료 이름과 쪽만 남기세요.");
 }
 
 /**
@@ -168,15 +211,21 @@ export function validateDeck(deck, opts = {}) {
     errors.push("덱: slides(장면 배열)가 비었거나 없습니다.");
     return { ok: false, errors, warnings };
   }
+  deckCineErrors(deck.cine).forEach((m) => errors.push("덱: " + m));
+  const cine = cineOn(deck);
+  /* 글 양 한도: 덱 종류(수업·발표)와 학년 양식(fm-low-* 저학년, fm-upper-* 고학년) */
+  const budgetCtx = { kind: deck.kind === "talk" ? "talk" : "lesson", tier: isStr(design) ? tierOf(design) : "" };
   deck.slides.forEach((s, i) => {
     const where = (i + 1) + "번째 장면" + (isObj(s) && isStr(s.type) ? "(" + s.type + ")" : "");
     const e = (m) => errors.push(where + ": " + m), w = (m) => warnings.push(where + ": " + m);
     if (!isObj(s)) { e("장면은 객체여야 합니다."); return; }
     if (UNSUPPORTED[s.type]) { e(UNSUPPORTED[s.type]); return; }
     if (!TYPES.includes(s.type)) { e("type \"" + s.type + "\"는 없는 장면 종류입니다. " + TYPES.join(", ") + " 가운데 하나여야 합니다."); return; }
-    common(s, chapters, e, w);
+    const before = errors.length;
+    common(s, chapters, cine, e, w);
     RULES[s.type](s, e, w);
+    /* 꼴이 맞는 장면만 글 양을 잰다 (꼴이 틀리면 그 오류부터 고친다) */
+    if (errors.length === before) budgetWarnings(s, budgetCtx).forEach(w);
   });
-  if (deck.cine != null) warnings.push("덱: cine(시네마틱 연출)은 이 버전에서 무시됩니다.");
   return { ok: errors.length === 0, errors, warnings };
 }

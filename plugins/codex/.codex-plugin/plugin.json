@@ -17,5 +17,6 @@
     "lesson-plan",
     "student-record"
   ],
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
 }

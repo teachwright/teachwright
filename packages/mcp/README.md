@@ -4,12 +4,12 @@
 
 - 읽기만 한다. 파일을 쓰거나 인터넷에 접속하지 않는다. 데이터는 패키지에 들어 있다.
 - 모든 답에 출처(`source`: 고시 번호, 데이터 출처, 라이선스)가 붙는다.
-- 고등학교 성취수준(한국교육과정평가원, **비상업 조건**)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 조건이 달라, 답마다 따로 출처와 이용 조건을 붙인다.
+- 고등학교 성취수준(한국교육과정평가원)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 출처가 달라, 답마다 따로 출처를 붙인다.
 - 데이터에 없는 것은 없다고 답한다. 에이전트가 성취기준을 지어내지 않게 하기 위해서다.
 
 ## 도구 (v0.1)
 
-조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`) 도구, 그리고 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`가 있다 (모두 아홉 개).
+조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`), 문서 점검(`check_document`) 도구, 그리고 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`·`find_level_evidence`가 있다 (모두 열한 개).
 
 | 도구 | 하는 일 | 입력 |
 |---|---|---|
@@ -22,6 +22,8 @@
 | `get_course_plan_context` | 교과진도평가계획에 쓸 과목 전체 맥락을 한 번에: 영역별 성취기준, 핵심 아이디어, 영역별 '성취기준 적용 시 고려 사항', 교수⋅학습의 방향·방법, 평가의 방향·방법(고시 원문 그대로), 성취수준 개요 | `subject` 또는 `subject_id` 중 하나, `school_level`, `sections`(`standards`·`considerations`·`teaching`·`assessment`·`levels` 중 골라서, 없으면 전부), `include_explanation`(기본 끔) |
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
 | `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
+| `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `school_level`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
+| `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 고등학교 2022 개정만 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
 
@@ -145,13 +147,38 @@
 }
 ```
 
+### 문서 점검 (`check_document`)
+
+평가계획서·지도안·세특 초안처럼 성취기준 코드가 적힌 문서를 **다 쓴 뒤** 한 번 넣어 본다. LLM을 쓰지 않아 같은 입력에는 늘 같은 결과가 나온다.
+
+- `unknown_code`(error): 2022 개정에 없는 코드. 앞부분이 같은 코드 중 비슷한 것을 `suggestions`로 주고, 2022 에 없는 과목 약칭이면 "2015 개정 코드일 수 있습니다"라고 덧붙인다.
+- `statement_changed`(warn): 코드 옆 문장(같은 줄, 없으면 다음 줄. 한 줄에 코드가 여럿이거나 표(`|`)여도 코드마다 짝짓는다)이 성취기준 원문과 비슷하지만(글자 2-gram 유사도 0.6 이상) 같지 않을 때 `diff`(같은 말·빠진 말·더한 말)를 준다. 띄어쓰기·마침표·줄바꿈만 다르면 알리지 않는다.
+- `statement_mismatch`(warn): 같은 코드인데 문장이 전혀 다를 때(유사도 0.3 미만, 15자 이상). 다른 개정판 문장이거나 다른 성취기준 문장일 수 있다.
+- `subject_mismatch`·`school_level_mismatch`(warn): `subject`·`school_level` 을 준 경우 다른 과목·학교급 코드.
+- `duplicate_code`(info): 같은 코드가 여러 번 나올 때의 줄 번호 목록.
+- `coverage: true` 이고 `subject` 가 한 과목으로 정해지면 그 과목의 성취기준 중 문서에 없는 것을 영역별로 준다.
+- 두 과목이 같은 코드를 쓰면(예: 심화 영어 독해와 작문, 심화 독일어) 없는 코드로 알리지 않고, `subject` 를 주면 그 과목 문장과 견준다.
+- 답(실제로 내보내는 글자 수)이 40,000자를 넘으면 `tooLarge: true`, `summary`, 앞쪽 `findings` 일부만 주고 문서를 나눠 부르라고 안내한다. 받은 글은 저장하지 않는다. `notice`: "표시된 곳이 반드시 틀린 것은 아니며, 고칠지는 교사가 정합니다."
+
+```json
+{ "name": "check_document", "arguments": { "text": "[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]", "subject": "과학", "school_level": "중학교", "coverage": true } }
+```
+
+### 성취수준 근거 찾기 (`find_level_evidence`)
+
+성취수준 문장은 대개 같은 뼈대에 꾸밈말·끝 동사만 다르다. 그래서 수준마다 **바로 아래 수준에 없는 낱말·동사**(`distinctive`)를 뽑아 학생 기록과 맞춰 본다. 수준마다 맞은 표현(`matched`), 근거가 된 기록 문장(`evidence`, 최대 3개), 점수(`score`, 맞은 수 / `distinctive` 수)를 주고, 가장 가까운 수준 후보 1~2개(`closest`)를 낸다. 수준을 가르는 표현이 모두 맞으면 그 수준 하나만 내며(동점이면 더 높은 수준), 점수가 0.34 미만이거나 성취기준의 핵심 낱말이 기록에 없으면 `insufficient: true`("근거 부족")와 빈 `closest` 로 답한다. 성취수준이 없는 성취기준(초·중학교 등)은 오류가 아니라 `status: "no_levels"` 로 답한다. 등급을 정하지 않으며 `notice` 는 "성취수준 판정은 교사가 합니다"다. 성취수준 묶음이 있을 때만 `tools/list` 에 나온다.
+
+```json
+{ "name": "find_level_evidence", "arguments": { "code": "[10한사1-01-01]", "evidence": "고대 국가의 형성과 성장 과정을 역사적 맥락에서 종합적으로 파악하여 발표함." } }
+```
+
 ### 성취수준 (`get_achievement_levels`)
 
-- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 3,108개, 영역별 647개). 한국교육과정평가원 자료를 옮긴 것이고, 이용 조건은 **조사상 공공누리 제2유형(출처표시·비상업)으로 추정**한다(평가원 확인 전). 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 이용 조건, `reviewed: false`)를 붙인다. 성취수준을 보여 줄 때 이 출처와 조건을 함께 밝힌다.
+- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 3,108개, 영역별 647개). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
 - 고등학교 2022 개정 공통·선택과목만 있다. 초등·중학교 코드나 외국어·국제 계열 과목 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
 - 과목 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
 - `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels` 한 줄 힌트만 붙인다(본문은 넣지 않음).
-- 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구는 `tools/list`에 나오지 않고 나머지 일곱 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)는 이 데이터를 싣지 않는다.
+- 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구와 `find_level_evidence`는 `tools/list`에 나오지 않고 나머지 아홉 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)도 이 데이터를 함께 싣는다.
 
 입력 예와 답 (줄임):
 
@@ -176,7 +203,7 @@
     "publisher": "한국교육과정평가원",
     "documents": [{ "id": "ncic-782", "document": "2022 개정 교육과정에 따른 고등학교 역사과 공통과목 성취수준", "url": "https://ncic.re.kr/bbs/standard/view/782.do" }],
     "license": "공공누리 제2유형(출처표시-상업적 이용금지) — 조사상 추정, README.md 참고",
-    "conditions": ["비상업적 목적으로만 ...", "다시 쓸 때는 attribution 의 출처를 ...", "사람이 원문과 전수 대조하지 않았습니다 (reviewed: false) ..."],
+    "conditions": ["다시 쓸 때는 attribution 의 출처를 함께 밝힙니다."],
     "reviewed": false
   }
 }
@@ -336,4 +363,4 @@ gemini mcp add -s user teachwright node /절대/경로/packages/mcp/dist/cli.js
 
 - 코드: MIT
 - 성취기준 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
-- 성취수준 데이터: 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC). **비상업적 목적으로만** 쓰고 출처를 밝힌다(조사상 공공누리 제2유형 추정, 확인 필요). MIT·CC BY 4.0이 적용되지 않는다. 자세한 것은 `data/kr/2022/achievement-levels/README.md`.
+- 성취수준 데이터: 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC). 쓸 때 출처를 밝힌다. MIT·CC BY 4.0이 적용되지 않는다. 자세한 것은 `data/kr/2022/achievement-levels/README.md`.

@@ -183,7 +183,8 @@ describe('get_unit_context', () => {
     expect(area.coreIdeas.items[0]).toMatchObject({ origin: 'official', source: '교육부 고시 제2022-33호 [별책7] 원문 94쪽' });
     expect(data.achievementLevels).toMatchObject({ available: true, standardsWithLevels: 4, standardsWithoutLevels: 0, areaLevelCount: 1 });
     expect(data.achievementLevels.howToGet).toContain('get_achievement_levels');
-    expect(data.achievementLevels.conditions).toContain('비상업');
+    expect(data.achievementLevels.conditions).toContain('출처');
+    expect(data.achievementLevels.conditions).not.toContain('비상업');
     // 수준별 진술문 본문은 싣지 않는다.
     expect(JSON.stringify(data)).not.toContain('역사적 맥락에서 파악할 수 있다');
     expect(data.source.dataSource).toBe('greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)');

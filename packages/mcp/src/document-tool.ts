@@ -1,0 +1,57 @@
+/**
+ * check_document: 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 교육과정에 견주어 점검하는 도구.
+ * 점검은 엔진(@teachwright/curriculum 의 checkDocument)이 하고, 여기서는 입력을 넘기고 결과를 그대로 돌려준다.
+ */
+import { MAX_DOCUMENT_TEXT_CHARS, checkDocument } from '@teachwright/curriculum/core';
+
+import { flag, renderResult, schema, text, type ToolDefinition } from './tools.js';
+
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 요약과 앞쪽 발견만 남기고 나눠 부르라는 안내를 준다 (다른 도구와 같은 방식). */
+export const MAX_DOCUMENT_RESPONSE_CHARS = 40_000;
+/** 상한을 넘을 때 남겨 볼 앞쪽 발견 개수 후보 (큰 것부터 맞는 것을 고른다). */
+const KEPT_FINDING_STEPS = [40, 20, 10, 5, 0];
+
+export const DOCUMENT_TOOL: ToolDefinition = {
+  name: 'check_document',
+  title: '문서 점검',
+  description: [
+    '교사가 쓴 문서(평가계획서, 지도안, 학습지·시험 문항, 루브릭, 세특 초안 등)에 적힌 성취기준 코드와 문장을 2022 개정 교육과정에 견주어 규칙으로 점검한다 (LLM 없이, 같은 입력에는 같은 결과).',
+    '찾는 것(모두 줄 번호와 함께): 2022 개정에 없는 코드(비슷한 코드 후보, 2015 개정 코드일 가능성), 코드 옆 문장이 성취기준 원문과 비슷하지만 다른 곳(빠진 말·더한 말·바뀐 말), ' +
+      '같은 코드인데 문장이 전혀 다른 곳, subject·school_level 을 준 경우 다른 과목·학교급 코드, 같은 코드가 여러 번 나오는 곳(중복 배정 확인용), coverage 를 켜면 과목에서 문서에 빠진 성취기준.',
+    '결과는 규칙으로 찾은 참고 자료다. 표시된 곳이 반드시 틀린 것은 아니며 고칠지는 교사가 정한다. 문서를 고쳐 쓰지는 않고 어디가 다른지만 보인다. 답의 notice 를 교사에게 함께 전한다. 문서를 다 쓴 뒤에 한 번 부른다.',
+    `글은 ${MAX_DOCUMENT_TEXT_CHARS.toLocaleString('ko-KR')}자까지. 학생 이름 등 개인정보는 넣지 않는다. 세특 초안처럼 학생이 드러나는 글은 이름을 가명(학생A)으로 바꿔 보낸다. 서버는 받은 글을 저장하지 않는다.`,
+    'Check (deterministically, as advisory findings) the standard codes and statements in a teacher-written document against Korean 2022 curriculum standards.',
+  ].join('\n'),
+  inputSchema: schema({
+    text: text(`점검할 문서 (최대 ${MAX_DOCUMENT_TEXT_CHARS.toLocaleString('ko-KR')}자). 학생 이름은 가명으로 바꿔서 넣는다`, { maxLength: MAX_DOCUMENT_TEXT_CHARS }),
+    subject: text('문서가 다루는 과목 이름 (예: 과학, 한국사1). 주면 다른 과목 코드를 알리고, 두 과목이 같은 코드를 쓸 때 이 과목 문장과 견준다'),
+    school_level: text('문서의 학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨). 주면 다른 학교급 코드를 알린다'),
+    coverage: flag('true 면 subject 의 성취기준 가운데 문서에 없는 것을 영역별로 준다 (subject 가 한 과목으로 정해져야 함. 초·중·고에 같은 이름이 있으면 school_level 도)', false),
+  }, ['text']),
+  run(curriculum, args) {
+    const result = checkDocument(curriculum, {
+      text: String(args.text),
+      ...(args.subject === undefined ? {} : { subject: String(args.subject) }),
+      ...(args.school_level === undefined ? {} : { schoolLevel: String(args.school_level) }),
+      coverage: args.coverage === true,
+    });
+    const payload = { ...result };
+    const size = renderResult(curriculum, payload).length;
+    if (size <= MAX_DOCUMENT_RESPONSE_CHARS) return payload;
+    // 발견이 많아 상한을 넘으면 요약과 앞쪽 발견 일부만 남긴다. 남기는 양도 상한 안에 들 때까지 줄인다.
+    let trimmed: Record<string, unknown> = {};
+    for (const kept of KEPT_FINDING_STEPS) {
+      trimmed = {
+        tooLarge: true,
+        responseChars: size,
+        limit: MAX_DOCUMENT_RESPONSE_CHARS,
+        notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${MAX_DOCUMENT_RESPONSE_CHARS.toLocaleString('ko-KR')}자). 요약과 앞쪽 발견 ${Math.min(kept, result.findings.length)}개만 싣습니다. 문서를 나눠 다시 불러 주세요 (예: 단원이나 쪽 단위로).`,
+        summary: result.summary,
+        findings: result.findings.slice(0, kept),
+        omittedFindings: result.findings.length - Math.min(kept, result.findings.length),
+      };
+      if (renderResult(curriculum, trimmed).length <= MAX_DOCUMENT_RESPONSE_CHARS) break;
+    }
+    return trimmed;
+  },
+};

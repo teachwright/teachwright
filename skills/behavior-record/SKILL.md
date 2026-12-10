@@ -40,6 +40,7 @@ description: 학교생활기록부 행동특성 및 종합의견(행특) 문장 
 - `references/writing-style.md`: 3장 학생부 기록체
 - `references/school-levels.md`: 학교급별 학생부 항목
 - `scripts/neis_bytes.py`: NEIS 글자 수·바이트 계산
+- `scripts/record_lint.py`, `scripts/record_overlap.py`, `scripts/privacy_map.py`: 문장 점검, 학생 사이 겹침, 명단으로 가명 바꾸기. 쓰는 법은 `references/record-check-scripts.md`
 
 ## 1. 자료 요청
 
@@ -93,6 +94,8 @@ description: 학교생활기록부 행동특성 및 종합의견(행특) 문장 
    - **행특**: 학년 동안 관찰한 행동특성으로 학생을 총체적으로, 성장을 지원하는 관점에서 쓴다. 부정적 특성은 쓰지 않는다. 중·고는 **300자**(2026). 자세한 절차와 구성 틀은 **6절**을 따른다.
    - **대학 안내서에서 온 패턴**: 고등학교 참고로만 쓴다. 초·중학교에는 입시 관점을 쓰지 않는다.
 
+- 고등학교 교과 활동이 근거에 섞여 있어 그 성취기준의 성취수준 근거를 정리해야 하면 교육과정 도구 `find_level_evidence`(성취기준 코드와 활동 기록)를 쓸 수 있다(도구가 없으면 건너뜀). 등급은 문장에 쓰지 않고 판정은 교사가 한다. 학생 이름은 가명으로 바꿔 넣는다.
+
 ## 3. 여러 학생을 한꺼번에
 
 학생마다 대표 장면을 먼저 표로 정리해 교사에게 보여 주되, **표를 내고 기다리지 않는다.** 답변에서는 5절 순서대로 문장을 먼저 내고 표는 문장 뒤에 낸다. 나머지는 공통 규칙 9장을 따른다.
@@ -117,7 +120,7 @@ python scripts/neis_bytes.py --limit 300 --split 행특.txt
 
 ## 5. 점검과 출력
 
-1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다.
+1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 실행할 수 있으면 그 전에 저장한 초안으로 `python scripts/record_lint.py --split 파일`을 돌리고, 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
 2. 출력 순서는 공통 규칙 10장을 따른다. **문장을 맨 먼저 낸다.** 첫 응답의 책임 안내 바로 다음이 문장이다. 문장 뒤에 기본값으로 정한 내용(있을 때만), 학생별 근거 표, 뺀 내용(있을 때만, 종류만), 문장을 쓰지 못한 학생(있을 때만), 확인 필요(번호 목록 3개 이내, 목록 뒤에 "그 외 통과" 한 줄) 순으로 쓰고, 마지막 한 줄은 아래 3번대로 맨 끝에 둔다.
 
    ```

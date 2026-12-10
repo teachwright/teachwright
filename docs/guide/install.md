@@ -125,6 +125,7 @@ claude plugin install teachwright@teachwright
   설치된 판은 `claude plugin list`로 확인합니다.
 - **지우기**: Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다.
 - 플러그인에는 스킬 10개가 모두 들어 있습니다. 골라 설치하는 방식이 아닙니다.
+- 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)도 함께 연결됩니다. 따로 `claude mcp add`를 하지 않아도 됩니다. 연결 상태는 Claude Code 안에서 `/mcp`로 확인합니다.
 - Claude Code에서는 클로드 앱의 슬라이드와 디자인 기능이 없어 수업 PPT를 파이썬 생성기로 만듭니다. 이 생성기를 쓰려면 파이썬과 `python-pptx`가 필요합니다.
 - **(확인 필요)** 위 명령은 저장소 맨 위에 `.claude-plugin/marketplace.json`이 있고, 빌드한 플러그인이 `plugin` 가지에 올라가 있어야 동작합니다. 첫 릴리스 뒤 실제로 설치해 확인합니다.
 
@@ -143,6 +144,8 @@ codex plugin marketplace add teachwright/teachwright
 1. 터미널에서 `codex`를 실행합니다.
 2. `/plugins`를 입력해 플러그인 목록을 엽니다.
 3. `teachwright`를 골라 설치하고, **새 세션**을 열어 씁니다.
+
+- 플러그인에는 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 들어 있어, 설치하면 저절로 연결됩니다. 스킬 폴더로 설치(3-2)한 경우에는 교육과정 도구를 따로 연결해야 합니다.
 
 - 업데이트: `codex plugin marketplace upgrade`를 입력한 뒤 새 세션을 엽니다.
 - 지우기: `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. 플러그인만 지우는 방법은 `/plugins` 화면에서 확인하세요.

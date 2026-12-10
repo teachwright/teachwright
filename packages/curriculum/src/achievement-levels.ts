@@ -1,6 +1,6 @@
 /**
  * 성취수준 선택 묶음 (data/<나라>/<판>/achievement-levels/levels.json).
- * 교육과정 데이터와 이용 조건이 달라(비상업) 따로 싣는다. 없어도 엔진은 그대로 돈다.
+ * 교육과정 데이터와 출처·이용 조건이 달라 따로 싣는다. 없어도 엔진은 그대로 돈다.
  */
 import { CurriculumDataError } from './errors.js';
 import { normalizeCode } from './text.js';

@@ -304,7 +304,11 @@ python scripts/make_pptx.py 슬라이드.json 수업.pptx
 2. **deck.json 쓰기**: 2절 내용 구성(주기, 장 역할, 발표자 노트)을 그대로 지키고, 장면 종류와 칸은 `schema --all`을 따른다. 학습 목표는 `goals` 장면, 확인 문제는 `quiz` 장면, 발표자 노트는 각 장면의 `notes`에 쓴다.
    - **성취기준**: 1절 "성취기준" 규칙대로 지도안, 교육과정 도구(MCP)의 답, 또는 `references/curriculum-lookup.md` 절차로 찾은 자료에 있는 코드와 문장을 **한 글자도 바꾸지 않고** 덱의 `standards`와 `goals` 장면의 `standard`에 넣는다. 지어내거나 줄여 쓰지 않는다. 찾지 못했거나 2015 개정이면 넣지 않고 표지 장면의 `notes`에 `[확인 필요]`로 적는다.
    - 그림(`image.src`)은 deck.json 기준 상대 경로의 png·jpg로 쓴다. 3절 자료·그림 규칙이 같다.
+   - **지도**: 위치·이동·퍼져 나감·지역 구분이 내용의 핵심이면 `map` 장면(또는 `image.map`)을 쓴다. 자료에 나온 실제 지명만 쓰고 좌표·경로·날짜를 지어내지 않는다. 형식은 `scripts/slides/docs/schema.md` "지도".
+   - **영어 문장 분석**: 영어 본문은 `sentence` 장면에 한 장면 한 문장으로 올린다(끊어 읽기 → 직독직해 → 해석 → 문법). 흐름은 `references/subject-flow.md` "영어".
+   - **시네마틱 연출**(`cine`)은 기본으로 끈다. 교사가 영화 같은 효과를 원한다고 했을 때만 켜고 `schema.md` "시네마틱 연출"의 쓰는 규칙을 따른다.
 3. **검사**: `node scripts/slides/bin/teachwright-slides.js validate deck.json`. 끝 코드가 0이 아니면 한국어 오류 문구를 읽고 JSON을 고쳐 다시 검사한다. 0이 될 때까지 되풀이한다. 알림도 읽고 고칠 수 있으면 고친다. `--force`로 검사를 건너뛰지 않는다.
+   - **글 양 한도 알림**("…자입니다(한도 …자, …자 넘침)")은 글을 자르지 말고 고친다: 항목이 많으면 장면을 나누고 제목에 "(계속)"을 붙이며, 항목 하나가 길면 화면에는 핵심어만 두고 전체 문장은 `notes`로 옮긴다. 자세한 방법은 `scripts/slides/docs/authoring.md` 8절, 글자 크기·대비 규칙은 `scripts/slides/docs/design-rules.md`.
 4. **만들기**: `node scripts/slides/bin/teachwright-slides.js render deck.json -o 수업.html --design classroom`.
    - 디자인은 교사가 말하지 않으면 `classroom`이다. 교사가 분위기나 교과를 말하면 `designs`(또는 `designs --group 과학`) 목록에서 골라 id를 쓴다.
    - 파일은 글꼴이 들어가 보통 3~9MB다. 교사가 작은 파일을 원하면 `--fonts none`을 붙인다(그 PC의 글꼴로 보인다).

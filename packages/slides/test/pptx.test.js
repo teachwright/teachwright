@@ -11,8 +11,7 @@ import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildPptx, subjectDesign, designPalette } from "../src/pptx.js";
-import { crc32, writeZip } from "../src/pptx-xml.js";
-import { parseColor, paletteOf, parseMarkup, sniffSize, fitFs, contrast } from "../src/pptx-layout.js";
+import { crc32, writeZip, parseColor, paletteOf, parseMarkup, sniffSize, fitFs, contrast } from "../src/pptx-xml.js";
 import { TYPES } from "../src/validate.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -250,6 +249,37 @@ test("PPTX: 모든 장면 종류와 free 요소를 그리고, 그림(svg)·링�
   /* 표(a:tbl)와 막대 자라기(grow) 움직임 */
   assert.match(all, /<a:tbl>/);
   assert.match(all, /filter="wipe\(down\)"/);
+});
+
+test("PPTX: 지도 장면은 실제 지도(svg)로, 단계는 클릭 층으로, 시네마틱은 알림만 남긴다", () => {
+  const deck = load("lesson-map.json");
+  const r = buildPptx(deck, { baseDir: EX });
+  const { files, text } = openPptx(r.buffer);
+  const mi = deck.slides.findIndex((s) => s.type === "map");
+  const xml = text("ppt/slides/slide" + (mi + 1) + ".xml");
+  const svgs = [...files.keys()].filter((n) => n.endsWith(".svg")).map((n) => files.get(n).toString("utf8"));
+  assert.ok(svgs.length >= 4, "바탕 + 단계 층 3개 + 설명 장면의 지도");
+  for (const svg of svgs) {
+    assert.ok(!/var\(--|class="mp-sea"(?![^>]*fill=)/.test(svg), "CSS 변수 없이 색이 속성으로 들어간다");
+    assert.match(svg, /^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  }
+  assert.ok(svgs.join("").includes(">서울<") && svgs.join("").includes(">부산<"), "지명 이름표");
+  assert.match(xml, /<p:timing>.*clickEffect/s, "단계 층이 클릭으로 나온다");
+  assert.ok(xml.includes("대전 · 나라의 가운데쯤"), "지도 옆 목록");
+  /* 설명 장면의 image.map 도 그림이 된다 */
+  const ci = deck.slides.findIndex((s) => s.type === "content" && s.image && s.image.map);
+  assert.match(text("ppt/slides/slide" + (ci + 1) + ".xml"), /<asvg:svgBlip /);
+  /* 없는 지명은 빼고 노트에 남긴다, 그릴 것이 없으면 자리 + 안내 */
+  const odd = { title: "t", slides: [{ type: "map", title: "지도", map: { view: "남한", points: [{ name: "서울" }, { name: "없는마을" }] } },
+    { type: "map", title: "빈 지도", map: { points: [{ name: "없는마을" }] } }] };
+  const o = openPptx(buildPptx(odd).buffer);
+  assert.match(notesText(o.text("ppt/notesSlides/notesSlide1.xml")), /없는마을/);
+  assert.match(notesText(o.text("ppt/notesSlides/notesSlide2.xml")), /지도를 그리지 못해/);
+  assert.ok(o.text("ppt/slides/slide2.xml").includes("[지도: "));
+  /* 시네마틱 덱은 깨지지 않고 알림만 */
+  const cine = buildPptx(load("lesson-cine.json"), { baseDir: EX });
+  assert.ok(cine.warnings.some((w) => w.includes("시네마틱")));
+  openPptx(cine.buffer);
 });
 
 test("PPTX: 같은 덱과 날짜면 같은 파일이 나온다(그림은 한 번만 넣는다)", () => {

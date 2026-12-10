@@ -4,6 +4,7 @@
  */
 import type { PackData } from '@teachwright/curriculum/core';
 
+import achievementLevels from '../../../data/kr/2022/achievement-levels/levels.json' with { type: 'json' };
 import coreIdeas from '../../../data/kr/2022/core-ideas.json' with { type: 'json' };
 import framework from '../../../data/kr/2022/framework.json' with { type: 'json' };
 import standards from '../../../data/kr/2022/standards.json' with { type: 'json' };
@@ -15,6 +16,7 @@ export const BUNDLED_PACK: PackData = {
   version: '2022',
   framework,
   files: { 'subjects.json': subjects, 'standards.json': standards, 'core-ideas.json': coreIdeas },
-  // 교수⋅학습 및 평가는 고시 원문이라 원격에도 싣는다 (성취수준은 이용 조건이 달라 싣지 않는다).
+  // 성취수준(출처·attribution 포함)과 교수⋅학습 및 평가(고시 원문)도 원격에 함께 싣는다.
+  achievementLevels,
   teachingAssessment,
 };

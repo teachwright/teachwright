@@ -7,12 +7,13 @@ export const MCP_PATH = '/mcp';
 /** 상태 확인 경로. */
 export const HEALTH_PATHS: readonly string[] = ['/', '/health'];
 /**
- * 요청 본문 상한 (바이트). 가장 큰 정상 입력은 check_alignment (글 2만 자 + 코드 10개)이다.
+ * 요청 본문 상한 (바이트). 가장 큰 정상 입력은 check_document (글 6만 자)이고, 그다음이 check_alignment (글 2만 자 + 코드 10개)이다.
  * 클라이언트에 따라 한글을 UTF-8 (글자당 3바이트)이 아니라 \uXXXX (UTF-16 단위당 6바이트, 예: Python json.dumps 기본)로 보낸다.
- * 그래서 가장 큰 경우는 글 20,000 × 6 = 120,000 바이트, 코드 10 × 200자 × 6 = 12,000 바이트, 나머지 JSON-RPC 껍데기 1 KB 미만으로 약 133 KB 다.
- * 2만 자 글이 어떤 인코딩으로 와도 거절되지 않게 160 KiB 로 잡는다. SDK 기본값(4 MiB)보다는 훨씬 작아 남용을 막는다.
+ * 그래서 가장 큰 경우는 check_document 글 60,000 × 6 = 360,000 바이트에 JSON-RPC 껍데기와 나머지 인자 1 KB 미만으로 약 361 KB 다
+ * (check_alignment 는 글 20,000 × 6 + 코드 10 × 200자 × 6 = 약 133 KB).
+ * 6만 자 글이 어떤 인코딩으로 와도 거절되지 않게 400 KiB 로 잡는다. SDK 기본값(4 MiB)보다는 훨씬 작아 남용을 막는다.
  */
-export const MAX_REQUEST_BODY_BYTES = 160 * 1024;
+export const MAX_REQUEST_BODY_BYTES = 400 * 1024;
 
 /**
  * CORS: 브라우저에서 도는 MCP 클라이언트(예: MCP Inspector)가 부를 수 있을 만큼만 연다.

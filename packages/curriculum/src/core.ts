@@ -11,6 +11,12 @@ export { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
 export { TEACHING_ASSESSMENT_FILE } from './teaching-assessment.js';
 export { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment } from './alignment.js';
 export type { AlignmentInput, AlignmentKind, AlignmentResult, AlignmentSignal, KeywordOverlap, StandardAlignment } from './alignment.js';
+export { MAX_DOCUMENT_TEXT_CHARS, checkDocument, diffWords } from './document-check.js';
+export type {
+  DocumentCheckInput, DocumentCheckResult, DocumentFinding, DocumentFindingKind, WordDiff,
+} from './document-check.js';
+export { MAX_EVIDENCE_CHARS, findLevelEvidence } from './level-evidence.js';
+export type { LevelEvidence, LevelEvidenceInput, LevelEvidenceResult } from './level-evidence.js';
 export { extractKeywords } from './alignment-keywords.js';
 export { findVerbs, statementVerbs, verbTableView } from './alignment-verbs.js';
 export type { FoundVerb, StatementVerbs, VerbLevel } from './alignment-verbs.js';

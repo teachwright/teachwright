@@ -31,19 +31,20 @@ describe('묶은 데이터로 만든 엔진', () => {
   });
 });
 
-describe('성취수준은 원격에 넣지 않는다 (이용 조건 확인 전)', () => {
-  it('묶는 데이터(src/data.ts)에 성취수준 파일이 없고, 엔진에도 성취수준이 없다', () => {
+describe('성취수준도 원격에 싣는다', () => {
+  it('묶는 데이터(src/data.ts)에 성취수준 파일이 있고, 엔진이 성취수준을 안다', () => {
     const source = readFileSync(new URL('../src/data.ts', import.meta.url), 'utf8');
-    expect(source).not.toMatch(/achievement-levels|levels\.json/);
-    expect(BUNDLED_PACK.achievementLevels).toBeUndefined();
-    expect(curriculum.hasAchievementLevels()).toBe(false);
+    expect(source).toMatch(/achievement-levels\/levels\.json/);
+    expect(BUNDLED_PACK.achievementLevels).toBeDefined();
+    expect(curriculum.hasAchievementLevels()).toBe(true);
   });
 
-  it('get_achievement_levels 를 내놓지 않고, 불러도 성취수준을 주지 않는다', () => {
-    expect(availableTools(curriculum).map((tool) => tool.name)).not.toContain('get_achievement_levels');
-    const result = callTool(curriculum, 'get_achievement_levels', { code: '[10한사1-01-03]' });
-    expect(result.isError).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('조선의 성립과 정치 운영의 변화를 역사적 맥락에서');
+  it('get_achievement_levels 를 내놓고, 로컬과 같은 성취수준을 준다', () => {
+    expect(availableTools(curriculum).map((tool) => tool.name)).toContain('get_achievement_levels');
+    const remote = callTool(curriculum, 'get_achievement_levels', { code: '[10한사1-01-03]' });
+    expect(remote.isError).toBeFalsy();
+    expect(remote).toEqual(callTool(loadCurriculum(), 'get_achievement_levels', { code: '[10한사1-01-03]' }));
+    expect(JSON.stringify(remote)).toContain('한국교육과정평가원');
   });
 });
 
@@ -54,40 +55,32 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     return JSON.parse((result.content[0] as { text: string }).text);
   };
 
-  it('check_alignment 는 원격에서 성취수준 점검이 빠지고, 로컬과 나머지 결과가 같다', () => {
+  it('check_alignment 는 원격에서도 성취수준 점검을 하고, 로컬과 결과가 같다', () => {
     const args = { text: '[10한사1-01-03] 채점 기준: 조선의 성립과 정치 운영의 변화를 서술하였는가.', kind: 'rubric' };
     const remote = call('check_alignment', args);
-    expect(remote.achievementLevelsCheck).toMatchObject({ available: false, checked: false });
-    expect(remote.achievementLevelsCheck.note).toContain('성취수준 점검을 건너뛰었습니다');
-    expect(remote.summary.signalTypes.rubricNoLevels).toBeUndefined();
-    expect(remote.standards[0].achievementLevels).toBeUndefined();
+    expect(remote.achievementLevelsCheck.checked).toBe(true);
     const local = JSON.parse((callTool(loadCurriculum(), 'check_alignment', args).content[0] as { text: string }).text);
-    expect(local.achievementLevelsCheck.checked).toBe(true);
-    expect(remote.standards[0].content).toEqual(local.standards[0].content);
-    expect(remote.standards[0].verbs).toEqual(local.standards[0].verbs);
+    expect(remote).toEqual(local);
   });
 
-  it('get_course_plan_context 는 원격에서도 고시 원문(고려 사항, 교수⋅학습·평가)을 주고, 성취수준만 없다고 알린다', () => {
+  it('get_course_plan_context 는 원격에서도 고시 원문(고려 사항, 교수⋅학습·평가)과 성취수준을 주고, 로컬과 같다', () => {
     expect(curriculum.hasTeachingAssessment()).toBe(true);
     const args = { subject: '한국사1' };
     const remote = call('get_course_plan_context', args);
     expect(remote.considerations.areas).toHaveLength(3);
     expect(remote.teaching.sections.map((section: { kind: string }) => section.kind)).toEqual(['direction', 'method']);
     expect(remote.assessment.available).toBe(true);
-    expect(remote.achievementLevels.available).toBe(false);
-    expect(JSON.stringify(remote)).not.toContain('한국교육과정평가원');
+    expect(remote.achievementLevels.available).toBe(true);
     const local = JSON.parse((callTool(loadCurriculum(), 'get_course_plan_context', args).content[0] as { text: string }).text);
-    expect(local.achievementLevels.available).toBe(true);
-    for (const part of ['standards', 'coreIdeas', 'considerations', 'teaching', 'assessment', 'teachingAssessmentSource']) {
+    for (const part of ['standards', 'coreIdeas', 'considerations', 'teaching', 'assessment', 'achievementLevels', 'teachingAssessmentSource']) {
       expect(remote[part], part).toEqual(local[part]);
     }
   });
 
-  it('get_unit_context 는 원격에서 성취수준이 없다고 알린다', () => {
+  it('get_unit_context 는 원격에서도 성취수준이 있다고 알린다', () => {
     const unit = call('get_unit_context', { subject: '한국사1', area: '근대 이전 한국사의 이해' });
     expect(unit.areas[0].standards).toHaveLength(4);
-    expect(unit.achievementLevels.available).toBe(false);
-    expect(JSON.stringify(unit)).not.toContain('한국교육과정평가원');
+    expect(unit.achievementLevels.available).toBe(true);
   });
 
   it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 2만 자 글과 코드 10개도 본문 상한 안에 든다 (Python json.dumps 기본)', async () => {
@@ -107,6 +100,21 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     const data = JSON.parse(answer.result.content[0].text);
     expect(data.textLength).toBeGreaterThan(19_990);
     expect(data.summary.unknownCodes).toBe(10);
+  });
+
+  it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 6만 자 문서(check_document)도 본문 상한 안에 든다', async () => {
+    const escape = (value: string): string => value.replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const text = '가'.repeat(60_000 - 16) + ' [10한사1-01-03]';
+    const body = `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check_document","arguments":{"text":"${escape(text)}","school_level":"고등학교"}}}`;
+    expect(body.length).toBeGreaterThan(350_000);
+    expect(body.length).toBeLessThan(MAX_REQUEST_BODY_BYTES);
+    const response = await handle(new Request(`${BASE}${MCP_PATH}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body,
+    }));
+    expect(response.status).toBe(200);
+    const answer = await response.json() as any;
+    expect(answer.result.isError).toBeFalsy();
+    expect(JSON.parse(answer.result.content[0].text).summary.codesFound).toBe(1);
   });
 
   it('예상하지 못한 오류는 내용을 싣지 않고 고정 문구로 답한다 (HTTP 500, 도구 오류)', async () => {
@@ -207,9 +215,9 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
-  it('도구 8개를 내놓는다 (get_achievement_levels 없음)', async () => {
+  it('도구 11개를 내놓는다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment']);
+    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
     expect(tools.map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });

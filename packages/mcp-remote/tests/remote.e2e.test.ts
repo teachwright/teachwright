@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -16,6 +17,8 @@ const require = createRequire(import.meta.url);
 const WRANGLER = join(dirname(require.resolve('wrangler/package.json')), 'bin', 'wrangler.js');
 const LOCAL_CLI = fileURLToPath(new URL('../../mcp/dist/cli.js', import.meta.url));
 const STARTUP_TIMEOUT_MS = 90_000;
+/** Cloudflare Workers 무료 요금제의 압축 후 크기 한도 (3MB). */
+const WORKER_GZIP_LIMIT_BYTES = 3_000_000;
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -54,6 +57,8 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['search_curriculum', { query: '기후 변화', school_level: '중학교', limit: 3, include_explanation: true }],
   ['get_standard', { code: '[9과01-01]' }],
   ['get_standard', { code: '없는코드99-99' }],
+  ['check_document', { text: '[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]', subject: '과학', school_level: '중학교', coverage: true }],
+  ['get_achievement_levels', { codes: ['[10한사1-01-01]', '[10한사1-01-02]'], include_area_levels: true }],
   ['list_subjects', {}],
   ['list_subjects', { school_level: '초등학교' }],
   ['get_subject', { subject: '통합사회', school_level: '고등학교' }],
@@ -65,8 +70,6 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['search_curriculum', { query: '가 나 다 라 마 바 사 아 자 차 카' }],
   ['search_curriculum', { query: '다', limit: 50, offset: 4400 }],
 ];
-/** 로컬에만 있는 도구 (성취수준: 비상업 조건이라 원격에 넣지 않는다). */
-const LOCAL_ONLY_TOOLS = ['get_achievement_levels'];
 
 describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
   let wrangler: ChildProcess | undefined;
@@ -101,18 +104,21 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 
-  it('tools/list: 원격에는 get_achievement_levels 가 없고, 나머지 도구는 로컬과 같다', async () => {
+  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(8);
-    expect(remoteTools.tools.map((tool) => tool.name)).not.toContain('get_achievement_levels');
-    expect(localTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
-    expect(remoteTools.tools).toEqual(localTools.tools.filter((tool) => !LOCAL_ONLY_TOOLS.includes(tool.name)));
+    expect(remoteTools.tools).toHaveLength(11);
+    expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
+    expect(remoteTools.tools).toEqual(localTools.tools);
   });
 
-  it('원격에서 get_achievement_levels 와 없는 도구는 도구 오류로 답한다', async () => {
-    const levels = await remote.callTool({ name: 'get_achievement_levels', arguments: { code: '[10한사1-01-03]' } });
-    expect(levels.isError).toBe(true);
-    expect(JSON.stringify(levels.content)).not.toContain('역사적 맥락에서 파악할 수 있다');
+  it('원격에서 get_achievement_levels 는 로컬과 같은 답을 주고, 없는 도구는 도구 오류로 답한다', async () => {
+    const args = { code: '[10한사1-01-03]' };
+    const [remoteLevels, localLevels] = await Promise.all([
+      remote.callTool({ name: 'get_achievement_levels', arguments: args }),
+      local.callTool({ name: 'get_achievement_levels', arguments: args }),
+    ]);
+    expect(remoteLevels.isError).toBeFalsy();
+    expect(remoteLevels).toEqual(localLevels);
     for (const client of [remote, local]) expect((await client.callTool({ name: 'no_such_tool', arguments: {} })).isError).toBe(true);
   });
 
@@ -136,7 +142,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     const big = await fetch(`${base}/mcp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(200_000) } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(500_000) } }),
     });
     expect(big.status).toBe(413);
     expect((await fetch(`${base}/mcp`)).status).toBe(405);
@@ -144,39 +150,17 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
 });
 
 describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
-  it('성취수준 데이터가 번들에 들어가지 않는다', () => {
+  it('성취수준 데이터가 번들에 들어가고, 압축 크기가 무료 한도(3MB) 안에 든다', () => {
     const outdir = mkdtempSync(join(tmpdir(), 'teachwright-bundle-'));
     try {
       const built = spawnSync(process.execPath, [WRANGLER, 'deploy', '--dry-run', '--outdir', outdir], {
         cwd: PACKAGE_DIR, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1' }, encoding: 'utf8',
       });
       expect(built.status, built.stderr).toBe(0);
-      // 번들러가 한글을 \uXXXX 로 쓰므로, 성취수준 데이터에만 있는 ASCII 값(원 자료 sha256, 항목 id 꼴)으로 본다.
-      const bundle = readFileSync(join(outdir, 'index.js'), 'utf8');
-      expect(bundle).toContain('k-curriculum-2022');
-      expect(bundle).not.toContain('3243b29b09f1e7280b6ca3d9bd2599aab1896b2f61aa57463892ce90610e0896');
-      expect(bundle).not.toContain('ncic.re.kr/bbs/standard/view/');
-      expect(bundle).not.toContain('al:area:');
-      // 성취수준 출처 id(ncic-782 등)와 수준별 진술문도 없어야 한다. 번들러가 한글을 \\uXXXX 로 쓸 수 있어 두 꼴을 다 본다.
-      expect(bundle).not.toMatch(/ncic-\d/);
-      const levels = JSON.parse(readFileSync(new URL('../../../data/kr/2022/achievement-levels/levels.json', import.meta.url), 'utf8')) as {
-        items: Array<{ type: string; levels: Array<{ statement: string }> }>;
-      };
-      const standards = readFileSync(new URL('../../../data/kr/2022/standards.json', import.meta.url), 'utf8');
-      // 성취기준 문장과 글자까지 같지 않은(성취수준에만 있는) 진술문을 골라 본다.
-      const statements = levels.items.filter((item) => item.type === 'standardLevels').flatMap((item) => item.levels.map((level) => level.statement))
-        .filter((statement) => statement.length >= 20 && !standards.includes(statement)).slice(0, 200);
-      expect(statements.length).toBe(200);
-      const escaped = (value: string, upper: boolean): string => value.replace(/[^\x20-\x7e]/g, (char) => {
-        const hex = char.charCodeAt(0).toString(16).padStart(4, '0');
-        return `\\u${upper ? hex.toUpperCase() : hex}`;
-      });
-      for (const statement of statements) {
-        expect(bundle.includes(statement) || bundle.includes(escaped(statement, true)) || bundle.includes(escaped(statement, false)), statement).toBe(false);
-      }
-      // 견주는 방법이 맞는지: 번들에 실린 성취기준 문장은 같은 방법으로 찾아진다.
-      const known = '조선의 성립과 정치 운영의 변화를 파악한다.';
-      expect(bundle.includes(known) || bundle.includes(escaped(known, true)) || bundle.includes(escaped(known, false))).toBe(true);
+      const bundle = readFileSync(join(outdir, 'index.js'));
+      expect(bundle.toString('utf8')).toContain('k-curriculum-2022');
+      expect(bundle.toString('utf8')).toMatch(/ncic-\d/);
+      expect(gzipSync(bundle).length).toBeLessThan(WORKER_GZIP_LIMIT_BYTES);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }

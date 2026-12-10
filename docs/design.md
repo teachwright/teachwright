@@ -48,7 +48,7 @@ Teachwright/
 
 - 원격 MCP: `packages/mcp-remote`(Cloudflare Workers, 상태 없는 Streamable HTTP)로 만들었고 배포는 사용자 확인 뒤에 한다. **무료 요금제(하루 10만 요청, 요청당 CPU 10ms)를 목표로 한다.** 이를 위해 검색은 글자 2-gram 위치 색인을 쓴다. 색인은 Worker 시작 때 한 번 만들고(약 40ms, 시작 시간 상한 1초 안. 미리 만들어 번들에 넣으면 번들이 커져 이득이 없어 하지 않음), 검색 결과(순서·점수)는 예전 선형 탐색과 같다. 이 PC 기준 보통 질의는 도구 1ms 안쪽이고, 검색 낱말은 10개까지로 막아 최악도 약 2.5ms(HTTP 요청 전체 약 3.3ms)로 묶는다. curriculum 의 파일 시스템 없는 진입점(`@teachwright/curriculum/core`)을 써서 `nodejs_compat` 없이 돈다. 하루 10만 요청을 넘으면 유료(월 5달러)로 올린다. (2026-12-10 결정)
 - REST API
-- 성취수준 데이터: 2026-12-10 수록하기로 결정. 코드(MIT)·성취기준(CC BY 4.0)과 섞지 않고 `data/kr/2022/achievement-levels/` 별도 묶음으로 두며, 그 폴더에 출처(NCIC 성취수준 자료)와 이용 조건(조사상 공공누리 제2유형: 출처표시·비상업)을 따로 적는다. (근거: `docs/research/achievement-levels-license.md`)
+- 성취수준 데이터: 2026-12-10 수록하기로 결정. 코드(MIT)·성취기준(CC BY 4.0)과 섞지 않고 `data/kr/2022/achievement-levels/` 별도 묶음으로 두며, 그 폴더에 출처(NCIC 성취수준 자료)를 따로 적는다. 2026-12-10 사용자 결정으로 원격 서버와 npm 배포에도 모두 싣는다. (근거: `docs/research/achievement-levels-license.md`)
 - 2015 개정 교육과정, 나라별 팩(일본 등)
 
 ## 6. 실행 환경 조건 (근거: `docs/research/agent-runtimes.md`)

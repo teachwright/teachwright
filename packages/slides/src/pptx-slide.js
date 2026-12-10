@@ -1,19 +1,22 @@
 /* PPTX 장면 하나를 짓는 도구: 조각(글 상자·도형·선·그림·표)을 모으고, 공통 틀(바탕·머리글·제목·핵심 띠·바닥글)을 놓는다.
-   글 크기는 브라우저처럼 재지 못하므로 pptx-layout.js 의 어림(fitFs)으로 칸에 맞춘다. */
-import { SW, SH } from "./pptx-xml.js";
-import { SAFE, CONTENT_W, FRAME, TYPE, parseMarkup, fitFs, linesFor, loadImage, containIn, plain } from "./pptx-layout.js";
+   글 크기는 브라우저처럼 재지 못하므로 pptx-xml.js 의 배치 도우미(fitFs)으로 칸에 맞춘다. */
+import { SW, SH, SAFE, CONTENT_W, FRAME, TYPE, parseMarkup, fitFs, linesFor, loadImage, containIn, plain, mix } from "./pptx-xml.js";
+import { loadMaps } from "./engine.js";
+import { cleanMap } from "./maps.js";
 
 const SIM_NAMES = { cycle: "순환", process: "과정", route: "이동 경로", graph: "그래프", bars: "변하는 막대", numberline: "수직선", balance: "양팔 저울",
   particles: "입자 운동", circuit: "전자의 흐름", wave: "파동", orbit: "공전과 달의 모양", diffusion: "확산", watercycle: "물의 순환" };
 const KT = { rise: "kt-rise", pop: "kt-pop", type: "kt-type", stamp: "kt-stamp" };
 const PIC = { fade: "pic-fade", zoom: "pic-zoom", left: "pic-left", right: "pic-right", rise: "pic-rise", wipe: "pic-wipe", blur: "pic-blur", pop: "pic-pop" };
 export const GAP = 24;
+/** 그림 칸에 그릴 것이 있는가: 그림 파일, 움직이는 그림, 지도 */
+export const hasImage = (im) => !!(im && (im.src || (im.sim && im.sim.kind) || (im.map && typeof im.map === "object")));
 
 export class SlideBuilder {
   /** @param {object} ctx { pal, baseDir, warnings, deck, n } @param {object} s 장면 @param {number} index */
   constructor(ctx, s, index) {
     this.ctx = ctx; this.s = s; this.index = index; this.pal = ctx.pal;
-    this.items = []; this.links = []; this.clicks = 0;
+    this.items = []; this.links = []; this.clicks = 0; this.notesExtra = [];
     this.bg = ctx.pal.sheet;
   }
   /** 다음 클릭 번호 */
@@ -87,6 +90,7 @@ export class SlideBuilder {
   picture(box, image, o = {}) {
     if (!image) return null;
     if (image.sim && image.sim.kind) return this.simBox(box, image.sim, image.caption);
+    if (image.map && typeof image.map === "object" && !image.src) return this.mapBox(box, { alt: image.alt, caption: image.caption, ...image.map });
     const capH = image.caption ? 40 : 0;
     const slot = { x: box.x, y: box.y, w: box.w, h: box.h - capH };
     const got = loadImage(image.src, this.ctx.baseDir);
@@ -176,16 +180,154 @@ export class SlideBuilder {
   }
   /** 그림이 있으면 본문 칸을 글(왼쪽)·그림(오른쪽)으로 나눈다 */
   splitForImage(area, image, ratio = 0.4) {
-    if (!image || !(image.src || (image.sim && image.sim.kind))) return { text: area, pic: null };
+    if (!hasImage(image)) return { text: area, pic: null };
     const pw = Math.round(area.w * ratio);
     return { text: { ...area, w: area.w - pw - 40 }, pic: { x: area.x + area.w - pw, y: area.y, w: pw, h: area.h } };
   }
   /** pptx-xml.js packPptx 에 넘길 장면 */
+  /**
+   * 지도: 엔진이 그린 실제 지도(SVG 그림). o.steps 면 단계마다 층을 클릭으로 보이고, o.side 면 설명(text) 목록을 오른쪽에 둔다.
+   * 그리지 못하면 제목 자리 + 교사 메모 안내로 대신한다.
+   */
+  mapBox(box, map, o = {}) {
+    const capH = map.caption ? 40 : 0;
+    const texts = [].concat(map.points || [], map.routes || [], map.regions || []).filter((e) => e && e.text);
+    const side = o.side && texts.length ? Math.min(460, box.w * 0.36) : 0;
+    const area = { x: box.x, y: box.y, w: box.w - (side ? side + GAP : 0), h: box.h - capH };
+    const spec = o.steps ? map : { ...map, reveal: false };
+    const got = mapPictures(spec, area.w, area.h, this.pal);
+    got.notes.forEach((n) => this.notesExtra.push(n));
+    if (got.missing) {
+      this.warn(got.missing);
+      this.notesExtra.push("- 지도: PPTX에 지도를 그리지 못해 자리만 두었습니다. HTML 발표 자료에서 지도를 보거나 지도 그림 파일(image.src)을 넣어 주세요.");
+      return this.text(area.x, area.y, area.w, area.h, "[지도: " + (map.alt || map.caption || "지도 자리") + "]",
+        { fill: this.pal.soft, line: { c: this.pal.line, w: 2, dash: "dash" }, align: "ctr", valign: "ctr", c: this.pal.muted, fs: TYPE.label });
+    }
+    const placed = this.add({ t: "pic", ...area, buf: got.base, ext: "svg", alt: map.alt || "지도" });
+    /* 단계 번호 → 이 장면의 클릭 번호 (지도 층과 옆 목록 줄이 같은 클릭에 함께 나온다) */
+    const steps = [...new Set(got.layers.map((l) => l.step).concat(got.list.map((l) => l.step)).filter((n) => n > 0))].sort((a, b) => a - b);
+    const click = new Map(steps.map((n) => [n, this.step()]));
+    got.layers.forEach((l) => this.add({ t: "pic", ...area, buf: l.buf, ext: "svg", alt: "지도 " + l.step + "단계", an: { s: click.get(l.step), fx: "fade", dur: 500 } }));
+    if (side) {
+      const list = got.list.slice(0, 4);
+      const h = Math.min(130, (area.h - GAP * (list.length - 1)) / Math.max(1, list.length));
+      list.forEach((l, i) => this.text(area.x + area.w + GAP, area.y + i * (h + GAP), side, h, l.text,
+        { fill: this.pal.card, line: { c: this.pal.line, w: 2 }, geom: "roundRect", adj: 10000, fs: TYPE.small, valign: "ctr", c: this.pal.inkOnCard,
+          an: l.step > 0 ? { s: click.get(l.step), fx: "fade" } : undefined }));
+    }
+    if (map.caption) this.text(box.x, box.y + box.h - capH, box.w, capH, map.caption, { fs: TYPE.label - 2, c: this.pal.muted, align: "ctr", valign: "ctr", min: 16 });
+    return placed;
+  }
   done() {
-    const notes = this.ctx.notesFor(this.s);
+    const base = this.ctx.notesFor(this.s);
+    const notes = this.notesExtra.length && !this.ctx.student ? [base, ...this.notesExtra].filter(Boolean).join("\n") : base;
     return { name: plain(this.s.title || this.s.big || this.s.label || (this.s.lines || [])[0] || "") .slice(0, 120) || "장면 " + (this.index + 1),
       bg: this.bg, items: this.items, notes, trans: this.s.trans, links: this.links };
   }
 }
 
 export { SW, SH };
+
+/* ===== 지도 =====
+PPTX 지도: 엔진의 지도 그리기(TeachwrightMaps.render)가 만든 SVG를 그대로 그림으로 넣는다.
+   - 엔진 SVG는 HTML의 CSS(클래스·var())로 색을 입히므로, 같은 값을 속성(fill·stroke 등)으로 바꿔 넣어 PowerPoint가 읽게 한다.
+   - 단계(step)가 있는 요소는 같은 크기의 투명한 층 SVG로 떼어 내 클릭마다 나타나게 한다(좌표가 같아 바탕과 꼭 겹친다).
+   - 지명 표에 없는 곳은 cleanMap 이 빼고 그 사실을 교사 메모 줄로 돌려준다(위치를 지어내지 않는다). */
+
+const BLUE = { hex: "4F97D8", a: 1 };
+const WHITE = { hex: "FFFFFF", a: 1 };
+const FONT = "Malgun Gothic";
+const hex = (c) => "#" + c.hex;
+
+/* deck-types.css 의 .tp-map 규칙을 속성으로 (CSS 변수는 디자인 색으로 미리 계산) */
+function styleTable(pal) {
+  const card = pal.card || WHITE, ink = pal.ink;
+  const v = {
+    sea: hex(mix(card, BLUE, 0.16)), land: hex(mix(card, ink, 0.15)), ctx: hex(mix(card, ink, 0.07)), line: hex(mix(card, ink, 0.46)),
+    soft: hex(mix(card, ink, 0.52)), water: hex(mix(ink, BLUE, 0.58)), tag: "#FFFFFF", tagInk: "#18202C"
+  };
+  const stroke = (c, w, extra) => ({ fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round", stroke: c, "stroke-width": w, ...extra });
+  const text = { "font-weight": "700", "text-anchor": "middle", "dominant-baseline": "central", "font-family": FONT };
+  return {
+    "mp-sea": { fill: v.sea }, "mp-land": { fill: v.land }, "mp-ctx": { fill: v.ctx },
+    "mp-coast": stroke(v.line, "1.4"), "mp-border": stroke(v.line, "1.2", { "stroke-opacity": ".8" }),
+    "mp-prov": stroke(v.line, "1", { "stroke-opacity": ".42" }), "mp-mdl": stroke(v.line, "2.4", { "stroke-dasharray": "9 7" }),
+    "mp-river": stroke("#4F97D8", "1.8", { "stroke-opacity": ".75" }), "mp-par": stroke(hex(ink), "2.2", { "stroke-dasharray": "3 8", "stroke-opacity": ".7" }),
+    "mp-lead": stroke(v.tagInk, "1.6", { "stroke-opacity": ".6" }), "mp-islet": { fill: v.land, stroke: v.line, "stroke-width": "1.4" },
+    "mp-rg": { "fill-opacity": ".58" }, "mp-tag": { fill: v.tag, stroke: "#18202C", "stroke-opacity": ".22", "stroke-width": "1" },
+    "mp-tag-t": { ...text, fill: v.tagInk }, "mp-legend-t": { ...text, fill: v.tagInk, "text-anchor": "start", "font-weight": "600" },
+    "mp-legend-bg": { fill: v.tag, "fill-opacity": ".94", stroke: "#18202C", "stroke-opacity": ".18", "stroke-width": "1" },
+    "mp-rg-t": { ...text, fill: hex(ink), stroke: hex(card), "stroke-width": "5", "stroke-linejoin": "round", "paint-order": "stroke" },
+    "mp-par-t": { ...text, fill: hex(ink), stroke: hex(card), "stroke-width": "5", "stroke-linejoin": "round", "paint-order": "stroke" },
+    "mp-ctx-t": { ...text, fill: v.soft, "font-weight": "600" },
+    "mp-sea-t": { ...text, fill: v.water, "fill-opacity": ".8", "font-weight": "600", "font-style": "italic" },
+    "mp-river-t": { ...text, fill: v.water, "font-weight": "600", stroke: v.land, "stroke-width": "4", "stroke-linejoin": "round", "paint-order": "stroke" },
+    "mp-anchor": { fill: v.tagInk }, "mp-mk": { stroke: "#FFFFFF", "stroke-width": "3" }, "mp-num": { ...text, fill: "#FFFFFF" },
+    "mp-pulse": { opacity: "0" }, "mp-rt": { fill: "none", "stroke-width": "6", "stroke-linecap": "round", "stroke-linejoin": "round" },
+    "mp-rt-halo": { fill: "none", stroke: v.tag, "stroke-width": "11", "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": ".82" },
+    "mp-rt-head": { stroke: v.tag, "stroke-width": "2", "stroke-linejoin": "round" }
+  };
+}
+
+/** 엔진 SVG의 class·var() 를 PowerPoint가 읽는 속성으로 바꾼다 */
+export function inlineMapStyles(svg, pal) {
+  const table = styleTable(pal);
+  const accent = hex(pal.accent), accent2 = hex(pal.accent2 || pal.accent), gray = hex(mix(pal.card || WHITE, pal.ink, 0.58));
+  let out = svg.replace(/var\(--accent2,[^)]*\)/g, accent2).replace(/var\(--accent,[^)]*\)/g, accent).replace(/var\(--map-gray,[^)]*\)/g, gray)
+    .replace(/var\(--[\w-]+,\s*(#[0-9a-fA-F]{3,8})\)/g, "$1");
+  out = out.replace(/<(\w+)([^<>]*?)\sclass="([^"]*)"([^<>]*?)(\/?)>/g, (all, tag, before, cls, after, self) => {
+    const have = new Set([...(before + after).matchAll(/\s([\w:-]+)=/g)].map((m) => m[1]));
+    const add = {};
+    cls.split(/\s+/).forEach((c) => Object.entries(table[c] || {}).forEach(([k, val]) => { if (!have.has(k)) add[k] = val; }));
+    const attrs = Object.entries(add).map(([k, val]) => " " + k + '="' + val + '"').join("");
+    return "<" + tag + before + ' class="' + cls + '"' + attrs + after + self + ">";
+  });
+  /* 바깥 svg 에 글꼴을 정해 두고, 끝이 둥근 바탕(rounded)은 PPTX 그림 모서리와 맞지 않으니 그대로 둔다 */
+  return out.replace(/<svg /, '<svg font-family="' + FONT + '" ');
+}
+
+/* <g class="mp-el … f" data-s="n"> … </g> 묶음을 짝을 맞춰 떼어 낸다 → { rest, layers: Map(n → 글) } */
+function splitSteps(svg) {
+  const layers = new Map();
+  let rest = "", i = 0;
+  const open = /<g class="mp-el[^"]*\bf" data-s="(\d+)">/g;
+  for (let m; (m = open.exec(svg));) {
+    let depth = 0, j = m.index;
+    const tag = /<g[\s>]|<\/g>/g;
+    tag.lastIndex = j;
+    for (let t; (t = tag.exec(svg));) {
+      depth += t[0] === "</g>" ? -1 : 1;
+      if (!depth) { j = t.index + 4; break; }
+    }
+    rest += svg.slice(i, m.index);
+    const n = +m[1];
+    layers.set(n, (layers.get(n) || "") + svg.slice(m.index, j));
+    i = j;
+    open.lastIndex = j;
+  }
+  return { rest: rest + svg.slice(i), layers };
+}
+
+/**
+ * 지도 하나를 그림 조각으로.
+ * @returns {{base: Buffer, layers: {step:number, buf:Buffer}[], list: {step:number,text:string}[], notes: string[]} | {missing: string, notes: string[]}}
+ */
+export function mapPictures(map, w, h, pal) {
+  const { map: clean, notes } = cleanMap(map);
+  if (!clean) return { missing: "지도에 그릴 위치가 없습니다(지명을 확인해 주세요)", notes };
+  let r;
+  try {
+    r = loadMaps().render(clean, { w: Math.round(w), h: Math.round(h), mode: map.reveal === false ? "static" : "steps" });
+  } catch (e) {
+    return { missing: "지도를 그리지 못했습니다: " + e.message, notes };
+  }
+  const svg = inlineMapStyles(r.svg, pal);
+  const { rest, layers } = splitSteps(svg);
+  const head = /^<svg[^>]*>/.exec(svg)[0];
+  return {
+    base: Buffer.from(rest, "utf8"),
+    layers: [...layers.keys()].sort((a, b) => a - b).map((step) => ({ step, buf: Buffer.from(head + layers.get(step) + "</svg>", "utf8") })),
+    list: (r.list || []).map((x) => ({ step: x.step || 0, text: String(x.text || "") })),
+    notes: notes.concat((r.warnings || []).map((x) => "- 지도: " + x))
+  };
+}

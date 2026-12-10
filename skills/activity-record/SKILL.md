@@ -42,6 +42,7 @@ description: 학교생활기록부 창의적 체험활동 특기사항(자율·�
 - `references/writing-style.md`: 3장 학생부 기록체
 - `references/school-levels.md`: 학교급별 학생부 항목
 - `scripts/neis_bytes.py`: NEIS 글자 수·바이트 계산
+- `scripts/record_lint.py`, `scripts/record_overlap.py`, `scripts/privacy_map.py`: 문장 점검, 학생 사이 겹침, 명단으로 가명 바꾸기. 쓰는 법은 `references/record-check-scripts.md`
 
 ## 1. 자료 요청
 
@@ -111,6 +112,8 @@ description: 학교생활기록부 창의적 체험활동 특기사항(자율·�
    - **초등**: 자율·자치와 동아리를 합쳐 쓴다. 2026학년도부터 초등 서술형 항목은 **글자 수 제한이 없다** (학교 기준이 있으면 따름).
    - **대학 안내서에서 온 패턴**: 고등학교 참고로만 쓴다. 초·중학교에는 입시 관점을 쓰지 않는다.
 
+- 고등학교 교과 활동이 근거에 섞여 있어 그 성취기준의 성취수준 근거를 정리해야 하면 교육과정 도구 `find_level_evidence`(성취기준 코드와 활동 기록)를 쓸 수 있다(도구가 없으면 건너뜀). 등급은 문장에 쓰지 않고 판정은 교사가 한다. 학생 이름은 가명으로 바꿔 넣는다.
+
 ## 3. 여러 학생을 한꺼번에
 
 같은 활동을 쓴 학생이 셋 이상이면 쓰기 전에 비교표로 학생 사이의 차이를 정리한다. 비교표를 내고 기다리지 않는다. 답변에서는 5절 순서대로 문장을 먼저 내고, 비교표와 근거 표(5절)는 뒤에 한 표로 합친다. 나머지는 공통 규칙 9장을 따른다.
@@ -139,7 +142,7 @@ python scripts/neis_bytes.py --limit 500 --split 기록.txt
 
 ## 5. 점검과 출력
 
-1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다.
+1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 실행할 수 있으면 그 전에 저장한 초안으로 `python scripts/record_lint.py --split 파일`을 돌리고, 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
 2. 출력 순서는 공통 규칙 10장을 따른다. **문장을 맨 먼저 낸다.** 첫 응답의 책임 안내 바로 다음이 문장이다. 문장 뒤에 기본값으로 정한 내용(있을 때만), 학생별 근거 표, 뺀 내용(있을 때만), 문장을 쓰지 못한 학생(있을 때만), 확인 필요(번호 목록 3개 이내, 목록 뒤에 "그 외 통과" 한 줄) 순으로 쓰고, 마지막 한 줄은 아래 3번대로 맨 끝에 둔다. 장기결석으로 올린 학생이 있으면 확인 필요 목록 아래에 이 문구를 그대로 쓴다: "장기 결석 등으로 참여하지 못한 학생은 기재요령에 따라 해당 칸에 사유를 입력해야 합니다. 사유 문구는 학교에서 정한 문구로 직접 입력해 주세요."
 
    ```

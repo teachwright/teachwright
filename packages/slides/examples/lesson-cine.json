@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "lesson",
+  "title": "물을 아껴 쓰는 까닭",
+  "short": "물 절약(가상 수업)",
+  "theme": "classroom",
+  "cine": { "on": true, "mood": "soft" },
+  "chapters": ["생각 열기", "물의 쓰임", "정리하기"],
+  "slides": [
+    { "type": "cover", "ch": 0, "intent": "표지", "kicker": "초등 과학 · 시네마틱 예시(직접 쓴 가상 수업)", "big": "물", "title": "물을 아껴 쓰는 까닭", "anim": { "blurText": true }, "sec": 40 },
+    {
+      "type": "numbers", "ch": 1, "intent": "자료", "cat": "지식·이해", "sec": 150,
+      "title": "하루에 쓰는 물은 생각보다 많다",
+      "nums": [{ "v": "280L", "t": "한 사람이 하루에 쓰는 물(가상 값)" }, { "v": "14개", "t": "20L 물통으로 바꾸면" }],
+      "lead": "수치는 설명을 위한 가상 값입니다.",
+      "anim": { "scene": { "name": "dots", "s": 1, "total": 280, "unit": 20, "noun": "L", "label": "하루에 쓰는 물" } },
+      "notes": "[말] 점 하나가 20L입니다."
+    },
+    {
+      "type": "content", "ch": 1, "intent": "설명", "cat": "지식·이해", "sec": 150,
+      "title": "물은 씻기와 변기에 가장 많이 쓴다",
+      "items": ["샤워·목욕", "변기 물 내리기", "빨래와 설거지"],
+      "anim": { "stamp": { "t": "생활 속 물", "s": 2 } },
+      "key": "아끼는 곳도 씻기와 변기부터"
+    },
+    {
+      "type": "think", "ch": 2, "intent": "질문", "cat": "가치·태도", "sec": 180,
+      "title": "우리 집에서 물을 아낄 곳은?",
+      "lead": "혼자 1분 생각 → 짝과 2분 나누기",
+      "items": ["내가 오늘 쓴 물을 떠올려 보세요", "가장 쉽게 줄일 수 있는 곳은 어디인가요?"],
+      "reveal": false,
+      "anim": { "scene": { "name": "thinkbar", "s": 1, "sec": 60, "label": "생각할 시간" } }
+    },
+    { "type": "finale", "ch": 2, "intent": "정리", "title": "오늘의 약속", "message": "양치할 때 컵 하나만 쓰기", "sec": 30 }
+  ]
+}

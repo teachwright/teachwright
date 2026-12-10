@@ -16,7 +16,7 @@ function run(name: string, input?: unknown, engine = curriculum): { isError: boo
 
 describe('도구 목록', () => {
   it('기본 도구 다섯 개, 단원 맥락·교과진도평가계획 맥락·정렬 점검 도구, 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
-    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels']);
+    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
     expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
@@ -205,7 +205,8 @@ describe('get_achievement_levels', () => {
     expect(source.publisher).toBe('한국교육과정평가원');
     expect(source.license).toContain('공공누리 제2유형');
     expect(source.attribution).toContain('ncic.re.kr');
-    expect(source.conditions.join(' ')).toMatch(/비상업.*출처.*reviewed: false/s);
+    expect(source.conditions.join(' ')).toContain('출처');
+    expect(source.conditions.join(' ')).not.toContain('비상업');
     expect(source.reviewed).toBe(false);
     expect(data.source.license).toBe('CC BY 4.0');
   };
@@ -313,8 +314,8 @@ describe('get_achievement_levels', () => {
 });
 
 describe('성취수준 데이터가 없는 엔진 (원격 Worker 와 같은 조건)', () => {
-  it('성취수준 도구만 빠지고 나머지 여덟 개는 그대로 동작한다', () => {
-    expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment']);
+  it('성취수준 도구만 빠지고 나머지 아홉 개는 그대로 동작한다', () => {
+    expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'check_document']);
     expect(run('search_curriculum', { query: '광합성' }, withoutLevels).data).toEqual(run('search_curriculum', { query: '광합성' }).data);
     expect(run('get_subject', { subject: '한국사1' }, withoutLevels).data).toEqual(run('get_subject', { subject: '한국사1' }).data);
   });

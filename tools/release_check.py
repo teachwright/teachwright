@@ -10,11 +10,6 @@
         npm 에 올릴 패키지가 공개 대상이고(private 아님), repository 가 이 저장소를 가리키는지 본다.
         npm publish --provenance 는 repository.url 이 빌드한 GitHub 저장소와 다르면 거부한다.
 
-    python tools/release_check.py licensed-data PACK.json [--allow]
-        `npm pack --dry-run --json` 결과에 비상업 조건 데이터(성취수준, achievement-levels)가 들어 있으면
-        멈춘다. --allow 를 주면 경고만 하고 통과한다. 이 허용은 사용자가 공개 전에 정한다
-        (docs/research/achievement-levels-license.md).
-
 종료 코드: 0 통과, 1 검사 실패.
 """
 
@@ -33,8 +28,6 @@ PACKAGES_GLOB = "packages/*/package.json"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 TAG_PREFIX = "v"
 REFS_TAGS = "refs/tags/"
-# 비상업 조건(공공누리 제2유형으로 추정)이 붙은 데이터 폴더 이름. 이 이름이 든 경로는 기본으로 배포하지 않는다
-RESTRICTED_DATA_MARK = "achievement-levels"
 DEPENDENCY_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies", "devDependencies")
 RANGE_PREFIXES = ("", "^", "~", "=")
 
@@ -117,31 +110,6 @@ def npm_metadata_errors(package_dir: Path, folder: str | None = None) -> list[st
     return errors
 
 
-def pack_entries(pack_json: str) -> list[tuple[str, list[str]]]:
-    """`npm pack --dry-run --json` 출력에서 [(패키지 이름, 파일 경로 목록)]을 꺼낸다.
-
-    npm 판과 --workspace 사용 여부에 따라 모양이 다르다: [{...}] (npm 10 등), {"이름": {...}} (npm 12 + --workspace),
-    {...} 하나. 파일 목록(files)이 없는 모양이면 검사를 건너뛰지 않도록 ValueError 를 낸다.
-    """
-    data = json.loads(pack_json)
-    if isinstance(data, list):
-        items = data
-    elif isinstance(data, dict) and "files" in data:
-        items = [data]
-    elif isinstance(data, dict):
-        items = list(data.values())
-    else:
-        items = []
-    if not items or not all(isinstance(item, dict) and isinstance(item.get("files"), list) for item in items):
-        raise ValueError("npm pack --json 결과에서 파일 목록(files)을 찾지 못함")
-    return [(str(item.get("name", "?")), [str(entry["path"]) for entry in item["files"]]) for item in items]
-
-
-def restricted_files(paths: list[str]) -> list[str]:
-    """비상업 조건 데이터 폴더(achievement-levels)에 든 파일."""
-    return [path for path in paths if RESTRICTED_DATA_MARK in path.replace("\\", "/").split("/")]
-
-
 def _cmd_versions(args: argparse.Namespace, root: Path) -> int:
     try:
         expected = tag_version(args.tag) if args.tag else None
@@ -170,27 +138,6 @@ def _cmd_npm_metadata(args: argparse.Namespace, root: Path) -> int:
     return 0
 
 
-def _cmd_licensed_data(args: argparse.Namespace, root: Path) -> int:
-    try:
-        entries = pack_entries(Path(args.pack_json).read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        sys.stdout.write(f"오류: npm pack 결과를 읽을 수 없음: {error}\n")
-        return 1
-    found = [(name, restricted_files(paths)) for name, paths in entries]
-    found = [(name, paths) for name, paths in found if paths]
-    if not found:
-        sys.stdout.write("비상업 조건 데이터(achievement-levels) 없음\n")
-        return 0
-    lines = [f"  - {name}: {len(paths)}개 파일 (예: {paths[0]})" for name, paths in found]
-    if args.allow:
-        sys.stdout.write("경고: 비상업 조건 데이터(성취수준)를 함께 배포함 (명시적으로 허용됨):\n" + "\n".join(lines) + "\n")
-        return 0
-    sys.stdout.write("배포 멈춤: 비상업 조건(공공누리 제2유형 추정) 데이터가 패키지에 들어 있음:\n" + "\n".join(lines) + "\n"
-                     "  공개 배포해도 되는지 정한 뒤, 허용하려면 수동 실행 입력 allow_achievement_levels 를 켜거나\n"
-                     "  저장소 변수 ALLOW_ACHIEVEMENT_LEVELS 를 'true' 로 두세요 (docs/research/achievement-levels-license.md).\n")
-    return 1
-
-
 def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # 한국어가 아닌 콘솔에서도 깨지지 않게
         reconfigure = getattr(stream, "reconfigure", None)
@@ -202,12 +149,9 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     versions.add_argument("--tag", help="예: v0.1.0 (없으면 Claude 플러그인 버전을 기준으로)")
     metadata = commands.add_parser("npm-metadata", help="npm 에 올릴 package.json 을 검사한다")
     metadata.add_argument("packages", nargs="+", help="저장소 안 패키지 폴더 (예: packages/mcp)")
-    licensed = commands.add_parser("licensed-data", help="npm pack 결과에 성취수준 데이터가 있으면 멈춘다")
-    licensed.add_argument("pack_json", help="npm pack --dry-run --json 출력 파일")
-    licensed.add_argument("--allow", action="store_true", help="성취수준 데이터 배포를 허용한다 (경고만)")
     args = parser.parse_args(argv)
     root = root or Path(__file__).resolve().parent.parent
-    handlers = {"versions": _cmd_versions, "npm-metadata": _cmd_npm_metadata, "licensed-data": _cmd_licensed_data}
+    handlers = {"versions": _cmd_versions, "npm-metadata": _cmd_npm_metadata}
     return handlers[args.command](args, root)
 
 

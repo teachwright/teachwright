@@ -18,7 +18,8 @@ export const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
  */
 export function inlineImages(value, baseDir, warnings) {
   const walk = (v, key) => {
-    if (typeof v === "string") return key === "src" ? one(v) : v;
+    /* src2: 시네마틱 사진 효과(before·after, compare 류)의 두 번째 사진 */
+    if (typeof v === "string") return key === "src" || key === "src2" ? one(v) : v;
     if (Array.isArray(v)) return v.map((x) => walk(x, ""));
     if (v && typeof v === "object") {
       const out = {};

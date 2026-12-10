@@ -68,7 +68,7 @@ npm run build   # 모든 패키지 빌드
   2. npmjs.com → 그 패키지 → Settings → **Trusted publisher**에서 GitHub Actions를 고르고 `Organization or user`: `teachwright`, `Repository`: `teachwright`, `Workflow filename`: `release.yml`을 넣습니다. **Allowed actions에서 `npm publish`를 꼭 켭니다**(2026-09-03 이후 만든 연결은 기본이 stage publish만 허용).
   3. 같은 Settings의 Publishing access를 "Require two-factor authentication and disallow tokens"로 둡니다.
 - npm에 아직 없는 패키지는 워크플로가 경고만 남기고 건너뜁니다. 공개 저장소에서 trusted publishing으로 올리면 출처 증명(provenance)이 저절로 붙습니다.
-- `@teachwright/curriculum`에 성취수준 데이터(`achievement-levels`, 비상업 조건)가 들어 있으면 npm 배포는 **기본으로 멈춥니다**. 공개 배포를 정한 뒤에만 저장소 변수 `ALLOW_ACHIEVEMENT_LEVELS`를 `true`로 두거나 수동 실행의 `allow_achievement_levels`를 켭니다(`docs/research/achievement-levels-license.md`).
+- `@teachwright/curriiculum`에는 성취수준 데이터(`achievement-levels`)도 함께 실립니다. 출처(attribution)는 데이터와 도구 답에 그대로 둡니다.
 
 ## 3. 꼭 지킬 규칙
 

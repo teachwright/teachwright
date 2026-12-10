@@ -80,22 +80,24 @@ Node 쪽은 검사, 디자인 고르기, 그림·글꼴 넣기, 학생용 사본
 `render` 는 덱이 쓰는 글꼴 파일을 통째로 넣는다(자르지 않는다). 그래서 HTML은 보통 3~9MB다. 작게 하려면 `--fonts none`.
 글꼴을 다시 고르려면 Teachpod 글꼴 폴더를 두고 `node scripts/build-fonts.mjs <public/fonts>` (패키지를 만드는 사람만).
 
-## v0.1에서 뺀 것과 까닭
+## 지도와 시네마틱
+
+- **지도**(map 장면, `image.map`, free `map`): Natural Earth(퍼블릭 도메인) 바탕 위에 지명 표에 있는 곳만 점·경로·지역으로 그린다(`docs/schema.md` "지도"). 지도를 쓰는 덱에만 지도 엔진이 HTML에 들어가고, 한반도만 쓰면 세계 자료는 넣지 않는다. PPTX에는 같은 지도가 그림(svg)으로 들어가고 단계마다 클릭으로 나온다.
+- **시네마틱 연출**(`cine`): 기본 꺼짐. 덱에 `"cine": {"on": true}` 가 있을 때만 장면 효과·도장·흐림·자동 재생이 HTML에 들어간다(`docs/schema.md` "시네마틱 연출"). 교사가 원할 때만 켠다. PPTX에는 옮기지 않는다(알림만).
+- 글 양 한도와 넘칠 때 고치는 법은 `docs/authoring.md` 8절, 글자 크기·대비 같은 디자인 규칙은 `docs/design-rules.md`.
+
+## 뺀 것과 까닭
 
 | 뺀 것 | 까닭 |
 |---|---|
-| 지도(map 장면, 지도 엔진·자료 약 330KB) | 지명 → 좌표 정리를 Teachpod 서버(`server/maps.js`)가 했고, 지도 자료의 출처·라이선스를 따로 확인해야 한다. 검사에서 오류로 알린다 |
-| 시네마틱 연출(cine, 효과 48종) | 덱 전체를 켜는 선택 기능이고 핵심 장면 그리기와 떨어져 있다. 엔진은 없으면 건너뛴다. 칸이 있으면 무시하고 알린다 |
 | Teachpod식 PPTX(화면을 그려 읽는 방식)·PPTM(매크로) | 아래 "PPTX" |
 | 편집기(free-edit.js), 교사 양식(tpl-…) 가져오기 | 화면 기능 |
-
-넣은 것: 움직이는 그림(sims.js, 13종)과 자유 편성(free) 장면. 둘 다 브라우저만으로 돌고 외부 자료가 없으며, 쓰는 덱에만 파일에 들어간다.
 
 ## PPTX
 
 `teachwright-slides pptx deck.json -o 수업.pptx` 는 덱 JSON에서 바로 .pptx 를 쓴다. Node 내장 모듈(zlib·crypto)만 쓰고 python-pptx 같은 패키지가 필요 없다.
 
-- 장면 하나 = 슬라이드 하나. 장면 종류마다(`src/pptx-scenes.js`, free 는 `src/pptx-free.js`) 엔진의 고정 자리(`engine/design-rules.js` FRAME:
+- 장면 하나 = 슬라이드 하나. 장면 종류마다(`src/pptx-scenes.js`, free 요소 포함) 엔진의 고정 자리(`engine/design-rules.js` FRAME:
   머리글·제목·본문·핵심 띠·바닥글)와 글자 단계(TYPE)를 따라 글 상자·도형·그림·표를 놓는다. 모두 PowerPoint에서 고칠 수 있는 개체다.
 - 발표자 노트에 장면 `notes` 를 넣고, 확인 문제는 노트 끝에 `[정답]` 줄을 붙인다.
 - 클릭 등장(애니메이션): 확인 문제 정답 표시·해설, 예상 답, 카드 뒷면, 풀이 단계, 문장 분석 층, 순서 맞히기 답은 누르면 나온다.
@@ -103,7 +105,8 @@ Node 쪽은 검사, 디자인 고르기, 그림·글꼴 넣기, 학생용 사본
 - 색: 고른 디자인(`--design`, 덱 `theme`, 없으면 `--subject` 교과의 첫 디자인, 그것도 없으면 classroom)의 색을 테마(clrScheme)와 도형에 쓴다.
 - 글꼴은 넣지 않는다: 모두 맑은 고딕(PC 기본 글꼴). 글자 크기는 브라우저처럼 재지 못해 어림으로 맞추므로 PowerPoint에서 넘침을 한 번 본다.
 - 그림: png·jpg·gif 는 그대로, svg 는 PowerPoint 2016 이후가 보는 svg 그림으로 넣는다. webp·인터넷 주소 그림은 넣지 못해 자리 표시와 알림을 남긴다.
-- 움직이는 그림(sim)은 PPTX에서 움직이지 않는다: 순환·과정은 단계 도식으로, 나머지는 "HTML에서 움직인다"는 자리 표시로 둔다. 지도는 자리 표시.
+- 움직이는 그림(sim)은 PPTX에서 움직이지 않는다: 순환·과정은 단계 도식으로, 나머지는 "HTML에서 움직인다"는 자리 표시로 둔다.
+- 지도는 엔진이 그린 SVG의 색(CSS 변수)을 속성으로 바꿔 그림으로 넣고, 단계 요소는 같은 크기의 층으로 떼어 클릭마다 나오게 한다(`src/pptx-slide.js` 끝의 지도 부분). 시네마틱 연출은 옮기지 않는다.
 - `--student` 는 HTML과 같은 학생용 사본(노트·정답·예상 답 없음)으로 만든다.
 
 zip·XML 쓰기와 클릭 등장(p:timing)은 Teachpod `server/pptx-build.js`·`pptx-anim.js` 를 옮겼다. Teachpod는 숨은 브라우저 창으로 장면을 그려
