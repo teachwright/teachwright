@@ -1,7 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { loadCurriculum } from '@teachwright/curriculum';
-import { TOOLS, callTool } from 'teachwright-mcp';
+import { readFileSync } from 'node:fs';
+
+import { availableTools, callTool } from 'teachwright-mcp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { curriculumFromData } from '@teachwright/curriculum/core';
@@ -26,6 +28,22 @@ describe('묶은 데이터로 만든 엔진', () => {
     const local = loadCurriculum();
     expect(curriculum.framework.counts).toEqual(local.framework.counts);
     expect(callTool(curriculum, 'search_curriculum', { query: '광합성' })).toEqual(callTool(local, 'search_curriculum', { query: '광합성' }));
+  });
+});
+
+describe('성취수준은 원격에 넣지 않는다 (이용 조건 확인 전)', () => {
+  it('묶는 데이터(src/data.ts)에 성취수준 파일이 없고, 엔진에도 성취수준이 없다', () => {
+    const source = readFileSync(new URL('../src/data.ts', import.meta.url), 'utf8');
+    expect(source).not.toMatch(/achievement-levels|levels\.json/);
+    expect(BUNDLED_PACK.achievementLevels).toBeUndefined();
+    expect(curriculum.hasAchievementLevels()).toBe(false);
+  });
+
+  it('get_achievement_levels 를 내놓지 않고, 불러도 성취수준을 주지 않는다', () => {
+    expect(availableTools(curriculum).map((tool) => tool.name)).not.toContain('get_achievement_levels');
+    const result = callTool(curriculum, 'get_achievement_levels', { code: '[10한사1-01-03]' });
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('조선의 성립과 정치 운영의 변화를 역사적 맥락에서');
   });
 });
 
@@ -98,9 +116,10 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
-  it('도구 5개를 같은 이름으로 내놓는다', async () => {
+  it('기본 도구 5개만 내놓는다 (get_achievement_levels 없음)', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+    expect(tools.map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });
 

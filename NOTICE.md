@@ -9,8 +9,10 @@ Teachwright의 코드와 문서는 MIT 라이선스(`LICENSE`)를 따릅니다. 
 | `data/kr/2022/`, `shared/curriculum/2022/` | 2022 개정 교육과정 성취기준·해설·영역 | [greatsong/k-curriculum-2022](https://github.com/greatsong/k-curriculum-2022) v3.0.1 | CC BY 4.0 (출처 표시) |
 | 같은 곳 | 성취기준 원문 | 교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터) | 공공 저작물 |
 | `shared/curriculum/core-ideas/`, `teaching-assessment/`, `data/kr/2022/core-ideas.json` | 핵심 아이디어, 교수·학습 및 평가 | 위 고시의 교과별 별책 | 공공 저작물 |
+| `data/kr/2022/achievement-levels/` (npm 패키지 `@teachwright/curriculum`의 `data/kr/2022/achievement-levels/`에도 실림) | 고등학교 공통·선택과목 성취기준별·영역별 성취수준 | 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC) <https://ncic.re.kr/bbs/standard/list.do> | **비상업적 이용만, 출처 표시** (조사상 공공누리 제2유형 추정, 평가원 확인 전) |
 
-- 성취수준(한국교육과정평가원)은 아직 싣지 않았습니다. 이유는 `docs/research/achievement-levels-license.md`에 있습니다.
+- 성취수준 데이터에는 저장소의 MIT·CC BY 4.0이 적용되지 않습니다. 상업 배포물에 넣지 않고, 다시 쓸 때 위 출처를 붙입니다. 사람이 원문과 전수 대조하지 않았습니다(`reviewed: false`). 근거와 남은 의문은 `data/kr/2022/achievement-levels/README.md`, `docs/research/achievement-levels-license.md`에 있습니다.
+- 로컬 MCP 서버(`teachwright-mcp`)의 `get_achievement_levels` 도구가 이 데이터를 쓰며, 답마다 출처와 이용 조건을 붙입니다. 원격 MCP 서버(`packages/mcp-remote`)에는 이용 조건 확인 전이라 싣지 않았습니다.
 
 ## 코드와 파일
 

@@ -1,5 +1,6 @@
+import { ACHIEVEMENT_LEVELS_FILE, readAchievementLevels } from './achievement-levels.js';
 import { CurriculumDataError } from './errors.js';
-import type { CoreIdea, Framework, Standard, Subject } from './types.js';
+import type { AchievementLevelsData, CoreIdea, Framework, Standard, Subject } from './types.js';
 
 /** 이 엔진이 읽을 수 있는 데이터 형식 판. data/<나라>/schema.json 의 schemaVersion 과 같다. */
 export const SUPPORTED_SCHEMA_VERSION = 1;
@@ -12,6 +13,8 @@ export interface CurriculumPack {
   subjects: Subject[];
   standards: Standard[];
   coreIdeas: CoreIdea[];
+  /** 선택 묶음인 성취수준. 싣지 않았으면 null */
+  achievementLevels: AchievementLevelsData | null;
 }
 
 /**
@@ -23,6 +26,8 @@ export interface PackData {
   version: string;
   framework: unknown;
   files: Readonly<Record<string, unknown>>;
+  /** (선택) achievement-levels/levels.json 의 값. 이용 조건이 달라(비상업) 따로 받는다. 안 주면 성취수준 없이 만든다 */
+  achievementLevels?: unknown;
 }
 
 /** 오류 메시지에 쓸 위치 이름. 디스크에서 읽을 때는 파일 경로, 메모리에서는 파일 이름. */
@@ -62,5 +67,8 @@ export function packFromData(input: PackData, describe?: DescribeLocation): Curr
   if (standards.length !== framework.counts.standards || subjects.length !== framework.counts.subjects) {
     throw new CurriculumDataError(`framework.json 의 개수와 데이터 파일의 개수가 다릅니다: ${where('.')}`);
   }
-  return { country: input.country, version: input.version, framework, subjects, standards, coreIdeas };
+  const achievementLevels = input.achievementLevels === undefined || input.achievementLevels === null
+    ? null
+    : readAchievementLevels(input.achievementLevels, framework.id, new Set(standards.map((item) => item.id)), where(ACHIEVEMENT_LEVELS_FILE));
+  return { country: input.country, version: input.version, framework, subjects, standards, coreIdeas, achievementLevels };
 }

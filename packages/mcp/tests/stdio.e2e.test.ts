@@ -93,9 +93,11 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(initialized.result.instructions).toContain('search_curriculum');
   });
 
-  it('tools/list 가 도구 다섯 개를 입력 형식과 함께 준다', async () => {
+  it('tools/list 가 도구 여섯 개(성취수준 포함)를 입력 형식과 함께 준다', async () => {
     const { result } = await client.request('tools/list', {});
-    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_achievement_levels']);
+    expect(result.tools.every((tool: any) => tool.annotations.readOnlyHint === true)).toBe(true);
+    expect(result.tools[5].inputSchema.properties.codes).toMatchObject({ type: 'array', maxItems: 10 });
     const search = result.tools[0];
     expect(search.inputSchema).toMatchObject({ type: 'object', required: ['query'] });
     expect(search.inputSchema.properties.limit).toMatchObject({ type: 'integer', minimum: 1, maximum: 50 });
@@ -127,6 +129,15 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect((await call('list_subjects', { school_level: '초등학교' })).count).toBe(14);
   });
 
+  it('tools/call get_achievement_levels 가 수준별 진술문과 출처·이용 조건을 준다', async () => {
+    const { result } = await client.request('tools/call', { name: 'get_achievement_levels', arguments: { code: '[10한사1-01-03]' } });
+    expect(result.isError).toBeFalsy();
+    const data = JSON.parse(result.content[0].text);
+    expect(data.results[0].levels).toHaveLength(5);
+    expect(data.achievementLevelsSource.conditions[0]).toContain('비상업');
+    expect(data.achievementLevelsSource.reviewed).toBe(false);
+  });
+
   it('잘못된 입력은 통신 오류가 아니라 한국어 도구 오류로 답한다', async () => {
     const { result, error } = await client.request('tools/call', { name: 'search_curriculum', arguments: { query: '' } });
     expect(error).toBeUndefined();
@@ -136,7 +147,22 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
     expect(client.nonJsonLines).toEqual([]);
-    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 4451개, 과목 264개)');
+    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 4451개, 과목 264개, 성취수준 실음(비상업 조건))');
+  });
+});
+
+describe('--no-achievement-levels (성취수준 없이)', () => {
+  it('기본 도구 다섯 개만 내놓는다', async () => {
+    const client = new StdioClient(['--no-achievement-levels']);
+    try {
+      await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '0' } });
+      client.notify('notifications/initialized');
+      const { result } = await client.request('tools/list', {});
+      expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+      expect(client.stderr.join('')).toContain('(성취기준 4451개, 과목 264개)');
+    } finally {
+      await client.close();
+    }
   });
 });
 

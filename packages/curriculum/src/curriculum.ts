@@ -1,10 +1,11 @@
+import { AchievementLevelIndex } from './achievement-levels.js';
 import { CurriculumInputError } from './errors.js';
 import type { CurriculumPack } from './pack-data.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
 import { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
 import type {
-  Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
-  SearchResult, Standard, Subject, SubjectDetail,
+  AchievementLevelsData, AreaAchievementLevels, Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
+  SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail,
 } from './types.js';
 
 export const DEFAULT_SEARCH_LIMIT = 10;
@@ -84,6 +85,8 @@ export class Curriculum {
   private readonly byId = new Map<string, Standard>();
   private readonly subjectById = new Map<string, Subject>();
   private readonly coreIdeaById = new Map<string, CoreIdea>();
+  /** 선택 묶음인 성취수준 색인. 싣지 않았으면 null */
+  private readonly levels: AchievementLevelIndex | null;
 
   constructor(pack: CurriculumPack) {
     this.country = pack.country;
@@ -117,6 +120,35 @@ export class Curriculum {
     }
     this.textIndex = new TextIndex(FIELDS.flatMap((field) => this.standards.map(({ text }) => text[field])));
     for (const idea of pack.coreIdeas) this.coreIdeaById.set(idea.id, idea);
+    this.levels = pack.achievementLevels ? new AchievementLevelIndex(pack.achievementLevels) : null;
+  }
+
+  /** 성취수준 선택 묶음이 실려 있는지. 없으면 아래 성취수준 메서드는 모두 빈 값을 준다. */
+  hasAchievementLevels(): boolean {
+    return this.levels !== null;
+  }
+
+  /** 성취수준 묶음의 이용 조건과 원 자료 목록. 싣지 않았으면 null. */
+  achievementLevelsInfo(): Pick<AchievementLevelsData, 'license' | 'sources'> | null {
+    return this.levels ? { license: this.levels.data.license, sources: this.levels.data.sources } : null;
+  }
+
+  /** 성취기준 하나의 성취기준별 성취수준. 없으면 undefined. */
+  standardLevelsFor(standard: Standard): StandardAchievementLevels | undefined {
+    return this.levels?.forStandard(standard);
+  }
+
+  /** 성취기준이 든 영역의 영역별 성취수준. */
+  areaLevelsFor(standard: Standard): AreaAchievementLevels[] {
+    return this.levels?.areasForStandard(standard) ?? [];
+  }
+
+  /** 과목 하나의 성취수준 (성취기준별, 영역별). */
+  subjectAchievementLevels(subjectId: string): { standardLevels: StandardAchievementLevels[]; areaLevels: AreaAchievementLevels[] } {
+    return {
+      standardLevels: this.levels?.standardsForSubject(subjectId) ?? [],
+      areaLevels: this.levels?.areasForSubject(subjectId) ?? [],
+    };
   }
 
   /** 모든 답에 붙일 출처. */

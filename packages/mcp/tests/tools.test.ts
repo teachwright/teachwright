@@ -1,20 +1,23 @@
 import { loadCurriculum } from '@teachwright/curriculum';
 import { describe, expect, it } from 'vitest';
 
-import { TOOLS, callTool, validateArguments } from '../src/server.js';
+import { MAX_LEVELS_RESPONSE_CHARS, TOOLS, availableTools, callTool, validateArguments } from '../src/server.js';
 
 const curriculum = loadCurriculum();
+/** 성취수준(선택 묶음) 없이 만든 엔진. 원격 Worker 와 같은 조건이다. */
+const withoutLevels = loadCurriculum({ achievementLevels: false });
 
-function run(name: string, input?: unknown): { isError: boolean; text: string; data: any } {
-  const result = callTool(curriculum, name, input);
+function run(name: string, input?: unknown, engine = curriculum): { isError: boolean; text: string; data: any } {
+  const result = callTool(engine, name, input);
   const first = result.content[0];
   const text = first?.type === 'text' ? first.text : '';
   return { isError: result.isError === true, text, data: result.isError ? null : JSON.parse(text) };
 }
 
 describe('도구 목록', () => {
-  it('v0.1 도구 다섯 개를 내놓고, 모두 입력 형식과 설명이 있다', () => {
-    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+  it('기본 도구 다섯 개와 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
+    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_achievement_levels']);
+    expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
       expect(tool.inputSchema.additionalProperties).toBe(false);
@@ -193,5 +196,134 @@ describe('입력 검사', () => {
   it('기본값을 채운다', () => {
     const [search] = TOOLS;
     expect(validateArguments(search!.inputSchema, { query: ' 물 ' })).toEqual({ query: '물', include_explanation: false, limit: 10, offset: 0 });
+  });
+});
+
+describe('get_achievement_levels', () => {
+  const levelsSourceOk = (data: any): void => {
+    const source = data.achievementLevelsSource;
+    expect(source.publisher).toBe('한국교육과정평가원');
+    expect(source.license).toContain('공공누리 제2유형');
+    expect(source.attribution).toContain('ncic.re.kr');
+    expect(source.conditions.join(' ')).toMatch(/비상업.*출처.*reviewed: false/s);
+    expect(source.reviewed).toBe(false);
+    expect(data.source.license).toBe('CC BY 4.0');
+  };
+
+  it('도구 설명에 "고등학교 2022 개정만 있음"을 적는다', () => {
+    const tool = TOOLS.find((item) => item.name === 'get_achievement_levels')!;
+    expect(tool.description).toContain('고등학교 2022 개정 교육과정(공통·선택과목)만 있음');
+    expect(tool.requires).toBe('achievementLevels');
+  });
+
+  it('코드 하나: 수준별 진술문과 출처·이용 조건을 준다', () => {
+    const { isError, data } = run('get_achievement_levels', { code: '10한사1-01-03' });
+    expect(isError).toBe(false);
+    expect(data.foundCount).toBe(1);
+    expect(data.results[0]).toMatchObject({ code: '[10한사1-01-03]', status: 'found', subject: '한국사1', levelScale: 'ABCDE', sourceId: 'ncic-782', reviewed: false });
+    expect(data.results[0].levels[4]).toEqual({ level: 'E', statement: '조선의 성립과 정치 운영의 사례를 말할 수 있다.' });
+    expect(data.areaLevels).toBeUndefined();
+    levelsSourceOk(data);
+    expect(data.achievementLevelsSource.documents).toEqual([expect.objectContaining({ id: 'ncic-782', url: 'https://ncic.re.kr/bbs/standard/view/782.do' })]);
+  });
+
+  it('여러 코드: 있는 것·없는 것·모르는 코드를 각각 알리고, 요청하면 영역별 성취수준도 준다', () => {
+    const { data } = run('get_achievement_levels', { codes: ['[10한사1-01-01]', '[10한사1-01-02]', '9과01-01', '없는99-99'], include_area_levels: true });
+    expect(data.requested).toBe(4);
+    expect(data.results.map((item: any) => item.status)).toEqual(['found', 'found', 'noData', 'unknownCode']);
+    expect(data.results[2].notice).toContain('이 코드의 성취수준 데이터가 없습니다');
+    expect(data.results[2].notice).toContain('지어내지 마세요');
+    expect(data.results[3].notice).toContain('찾지 못했습니다');
+    expect(data.areaLevels.map((area: any) => area.id)).toEqual(['al:area:10한사1-01']);
+    expect(data.areaLevels[0].levels[0]).toHaveProperty('category');
+    levelsSourceOk(data);
+  });
+
+  it('성취수준이 없는 코드만 물으면 없다고 분명히 답한다 (원 자료에 없는 고등학교 코드 포함)', () => {
+    for (const code of ['[9과01-01]', '[2국01-01]', '[12심리02-04]']) {
+      const { isError, data } = run('get_achievement_levels', { code });
+      expect(isError, code).toBe(false);
+      expect(data.foundCount, code).toBe(0);
+      expect(data.notice).toContain('고등학교 2022 개정');
+      expect(data.results[0].status).toBe('noData');
+      levelsSourceOk(data);
+    }
+  });
+
+  it('과목 + 영역으로 찾는다', () => {
+    const { data } = run('get_achievement_levels', { subject: '한국사1', area: '근대 이전 한국사의 이해', include_area_levels: true });
+    expect(data.subject.id).toBe('high:사회:한국사1');
+    expect(data.results.map((item: any) => item.code)).toEqual(['[10한사1-01-01]', '[10한사1-01-02]', '[10한사1-01-03]', '[10한사1-01-04]']);
+    expect(data.areaLevels).toHaveLength(1);
+    expect(run('get_achievement_levels', { subject_id: 'high:사회:한국사1' }).data.count).toBeGreaterThan(4);
+    expect(run('get_achievement_levels', { subject: '한국사1', area: '연금술' }).text).toContain('있는 영역: 근대 이전 한국사의 이해');
+  });
+
+  it('원 자료에 성취수준이 없는 성취기준은 과목 결과에서 따로 알린다', () => {
+    const { data } = run('get_achievement_levels', { subject: '인간과 심리' });
+    expect(data.withoutLevels).toEqual(expect.arrayContaining(['[12심리02-04]', '[12심리02-05]', '[12심리03-04]']));
+  });
+
+  it('모호한 과목 이름은 성취수준이 있는 후보를 주고, 성취수준이 없는 과목은 없다고 답한다', () => {
+    const ambiguous = run('get_achievement_levels', { subject: '통합사회' });
+    expect(ambiguous.isError).toBe(false);
+    expect(ambiguous.data.candidates.map((item: any) => item.id)).toEqual(['high:사회:통합사회1', 'high:사회:통합사회2']);
+    expect(ambiguous.data.notice).toContain('subject_id');
+    const middle = run('get_achievement_levels', { subject: '과학' });
+    expect(middle.isError).toBe(false);
+    expect(middle.data.available).toBe(false);
+    expect(middle.data.notice).toContain('성취수준 데이터가 없습니다');
+    levelsSourceOk(middle.data);
+    expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학' }).data.available).toBe(false);
+    expect(run('get_achievement_levels', { subject: '마법학' }).text).toContain("'마법학' 과목을 찾지 못했습니다");
+  });
+
+  it('상한: 코드 10개를 넘으면 거절하고, 답이 너무 크면 영역별로 나눠 달라고 안내한다', () => {
+    const codes = Array.from({ length: 11 }, (_, index) => `[10한사1-01-0${index}]`);
+    expect(run('get_achievement_levels', { codes }).text).toContain("'codes' 값이 너무 많습니다 (11개, 최대 10개)");
+    expect(run('get_achievement_levels', { code: '[10한사1-01-99]', codes: codes.slice(1, 11) }).text).toContain('최대 10개');
+    const big = run('get_achievement_levels', { subject: '공통국어1', include_area_levels: true });
+    expect(big.isError).toBe(false);
+    expect(big.data.tooLarge).toBe(true);
+    expect(big.data.responseChars).toBeGreaterThan(MAX_LEVELS_RESPONSE_CHARS);
+    expect(big.data.notice).toContain('영역별로 나눠');
+    expect(big.data.results).toBeUndefined();
+    expect(big.data.areas.length).toBeGreaterThan(1);
+    levelsSourceOk(big.data);
+    const split = run('get_achievement_levels', { subject: '공통국어1', area: big.data.areas[0].name, include_area_levels: true });
+    expect(split.data.tooLarge).toBeUndefined();
+    expect(split.data.count).toBeGreaterThan(0);
+  });
+
+  it('입력이 없거나 섞이면 한국어로 알린다', () => {
+    expect(run('get_achievement_levels', {}).text).toContain('중 하나가 필요합니다');
+    expect(run('get_achievement_levels', { code: '[10한사1-01-01]', subject: '한국사1' }).text).toContain('함께 쓸 수 없습니다');
+    expect(run('get_achievement_levels', { code: '[10한사1-01-01]', area: '근대' }).text).toContain("'area' 는 subject");
+    expect(run('get_achievement_levels', { codes: '10한사1-01-01' }).text).toContain('글자 배열');
+    expect(run('get_achievement_levels', { codes: [] }).text).toContain("'codes' 값이 비어 있습니다");
+    expect(run('get_achievement_levels', { codes: [3] }).text).toContain("'codes[0]' 값은 글자여야 합니다");
+  });
+
+  it('get_standard 는 성취수준이 있을 때만 한 줄 힌트를 붙이고 본문은 넣지 않는다', () => {
+    const [high] = run('get_standard', { code: '[10한사1-01-03]' }).data.standards;
+    expect(high.achievementLevels).toBe('이 성취기준의 성취수준(수준별 진술문)은 get_achievement_levels 로 볼 수 있습니다.');
+    expect(JSON.stringify(high)).not.toContain('역사적 맥락에서 파악할 수 있다');
+    expect(run('get_standard', { code: '[9과01-01]' }).data.standards[0].achievementLevels).toBeUndefined();
+  });
+});
+
+describe('성취수준 데이터가 없는 엔진 (원격 Worker 와 같은 조건)', () => {
+  it('기본 도구 다섯 개만 내놓고 그대로 동작한다', () => {
+    expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+    expect(run('search_curriculum', { query: '광합성' }, withoutLevels).data).toEqual(run('search_curriculum', { query: '광합성' }).data);
+    expect(run('get_subject', { subject: '한국사1' }, withoutLevels).data).toEqual(run('get_subject', { subject: '한국사1' }).data);
+  });
+
+  it('get_standard 에 힌트를 붙이지 않고, get_achievement_levels 는 없는 도구로 답한다', () => {
+    expect(run('get_standard', { code: '[10한사1-01-03]' }, withoutLevels).data.standards[0].achievementLevels).toBeUndefined();
+    const { isError, text } = run('get_achievement_levels', { code: '[10한사1-01-03]' }, withoutLevels);
+    expect(isError).toBe(true);
+    expect(text).toContain("'get_achievement_levels' 도구는 없습니다 (이 서버에는 이 도구에 필요한 성취수준 데이터가 실려 있지 않습니다)");
+    expect(text).not.toContain('조선의 성립');
   });
 });

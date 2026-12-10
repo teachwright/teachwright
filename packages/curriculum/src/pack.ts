@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
 import { CurriculumDataError, CurriculumInputError } from './errors.js';
 import { SUPPORTED_SCHEMA_VERSION, packFromData, type CurriculumPack } from './pack-data.js';
 import type { Framework } from './types.js';
@@ -16,6 +17,11 @@ export interface PackLocation {
   version?: string;
   /** data 폴더. 안 주면 패키지에 실린 데이터 */
   dataDir?: string;
+  /**
+   * 성취수준 선택 묶음(achievement-levels/levels.json, 비상업 조건)을 읽을지. 기본 true.
+   * 파일이 없으면 묻지 않고 성취수준 없이 만든다.
+   */
+  achievementLevels?: boolean;
 }
 
 /** 패키지에 함께 실린 data 폴더. src/ 와 dist/ 어느 쪽에서 돌아도 한 단계 위다. */
@@ -78,5 +84,10 @@ export function loadPack(location: PackLocation): CurriculumPack {
   if (framework?.schemaVersion === SUPPORTED_SCHEMA_VERSION && framework.type === 'framework' && framework.files) {
     for (const name of Object.values(framework.files)) files[name] = readJson(join(dir, name));
   }
-  return packFromData({ country, version, framework, files }, (name) => (name === '.' ? dir : join(dir, name)));
+  const levelsPath = join(dir, ACHIEVEMENT_LEVELS_FILE);
+  const achievementLevels = location.achievementLevels !== false && existsSync(levelsPath) ? readJson(levelsPath) : undefined;
+  return packFromData(
+    { country, version, framework, files, ...(achievementLevels === undefined ? {} : { achievementLevels }) },
+    (name) => (name === '.' ? dir : join(dir, name)),
+  );
 }

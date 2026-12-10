@@ -4,9 +4,12 @@
 
 - 읽기만 한다. 파일을 쓰거나 인터넷에 접속하지 않는다. 데이터는 패키지에 들어 있다.
 - 모든 답에 출처(`source`: 고시 번호, 데이터 출처, 라이선스)가 붙는다.
+- 고등학교 성취수준(한국교육과정평가원, **비상업 조건**)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 조건이 달라, 답마다 따로 출처와 이용 조건을 붙인다.
 - 데이터에 없는 것은 없다고 답한다. 에이전트가 성취기준을 지어내지 않게 하기 위해서다.
 
 ## 도구 (v0.1)
+
+기본 도구 다섯 개와, 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`가 있다.
 
 | 도구 | 하는 일 | 입력 |
 |---|---|---|
@@ -15,6 +18,7 @@
 | `list_subjects` | 과목 목록 (입력이 없으면 학교급별 교과 요약) | `school_level`, `subject_group`, `category`, `grade_group` |
 | `get_subject` | 과목 하나의 성취기준을 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `area`, `include_explanation` |
 | `get_core_ideas` | 과목의 핵심 아이디어를 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `domain` |
+| `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
 
@@ -51,11 +55,48 @@
 }
 ```
 
+### 성취수준 (`get_achievement_levels`)
+
+- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 3,108개, 영역별 647개). 한국교육과정평가원 자료를 옮긴 것이고, 이용 조건은 **조사상 공공누리 제2유형(출처표시·비상업)으로 추정**한다(평가원 확인 전). 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 이용 조건, `reviewed: false`)를 붙인다. 성취수준을 보여 줄 때 이 출처와 조건을 함께 밝힌다.
+- 고등학교 2022 개정 공통·선택과목만 있다. 초등·중학교 코드나 외국어·국제 계열 과목 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
+- 과목 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. 답(JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
+- `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels` 한 줄 힌트만 붙인다(본문은 넣지 않음).
+- 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구는 `tools/list`에 나오지 않고 나머지 다섯 도구는 그대로 돈다. 원격 서버(`packages/mcp-remote`)는 이 데이터를 싣지 않는다.
+
+입력 예와 답 (줄임):
+
+```json
+{ "name": "get_achievement_levels", "arguments": { "code": "[10한사1-01-03]" } }
+```
+
+```json
+{
+  "mode": "codes", "requested": 1, "foundCount": 1,
+  "results": [
+    {
+      "code": "[10한사1-01-03]", "status": "found", "subject": "한국사1", "levelScale": "ABCDE",
+      "levels": [
+        { "level": "A", "statement": "조선의 성립과 정치 운영의 변화를 역사적 맥락에서 파악할 수 있다." },
+        { "level": "E", "statement": "조선의 성립과 정치 운영의 사례를 말할 수 있다." }
+      ],
+      "sourceId": "ncic-782", "origin": "official", "reviewed": false
+    }
+  ],
+  "achievementLevelsSource": {
+    "publisher": "한국교육과정평가원",
+    "documents": [{ "id": "ncic-782", "document": "2022 개정 교육과정에 따른 고등학교 역사과 공통과목 성취수준", "url": "https://ncic.re.kr/bbs/standard/view/782.do" }],
+    "license": "공공누리 제2유형(출처표시-상업적 이용금지) — 조사상 추정, README.md 참고",
+    "conditions": ["비상업적 목적으로만 ...", "다시 쓸 때는 attribution 의 출처를 ...", "사람이 원문과 전수 대조하지 않았습니다 (reviewed: false) ..."],
+    "reviewed": false
+  }
+}
+```
+
 잘못된 입력은 `isError: true`와 한국어 글로 답한다 (예: `오류: 'limit' 값은 50 이하여야 합니다.`).
 
 ## 다른 전송에서 쓰기 (원격 서버)
 
-패키지 진입점(`teachwright-mcp`)은 `createServer(curriculum)`, `callTool`, `TOOLS`를 내보낸다. `createServer`는 전송 방식에 묶이지 않아 stdio(`cli.js`)든 HTTP든 붙일 수 있다. 원격 서버 `packages/mcp-remote`(Cloudflare Workers, Streamable HTTP)가 이 함수를 그대로 써서, 로컬과 원격의 도구·답이 같다 (`tests/shared.test.ts`, `packages/mcp-remote/tests/remote.e2e.test.ts`가 확인).
+패키지 진입점(`teachwright-mcp`)은 `createServer(curriculum)`, `callTool`, `TOOLS`, `availableTools(curriculum)`를 내보낸다. `tools/list`에는 `availableTools`(엔진에 실린 데이터로 쓸 수 있는 도구)만 나간다. `createServer`는 전송 방식에 묶이지 않아 stdio(`cli.js`)든 HTTP든 붙일 수 있다. 원격 서버 `packages/mcp-remote`(Cloudflare Workers, Streamable HTTP)가 이 함수를 그대로 써서, 로컬과 원격의 도구·답이 같다. 다만 성취수준 도구 `get_achievement_levels`는 로컬에만 있다 (`tests/shared.test.ts`, `packages/mcp-remote/tests/remote.e2e.test.ts`가 확인).
 
 ```ts
 import { loadCurriculum } from '@teachwright/curriculum';
@@ -80,7 +121,7 @@ node packages/mcp/dist/cli.js --help
 
 npm에는 아직 올리지 않았다. 올린 뒤에는 `npx -y teachwright-mcp`로 실행할 수 있다. 아래 설정 예시는 저장소에서 빌드한 파일을 쓰는 형태이고, `/절대/경로`는 저장소를 받은 곳으로 바꾼다 (Windows 예: `C:\\Developer\\Teachwright\\packages\\mcp\\dist\\cli.js`). npm에 올린 뒤에는 `"command": "npx", "args": ["-y", "teachwright-mcp"]`로 바꾸면 된다.
 
-옵션: `--country kr`(나라 팩), `--curriculum 2022`(판), `--data-dir <폴더>`(다른 데이터 폴더).
+옵션: `--country kr`(나라 팩), `--curriculum 2022`(판), `--data-dir <폴더>`(다른 데이터 폴더), `--no-achievement-levels`(성취수준을 싣지 않음).
 
 ## 앱별 연결 설정
 
@@ -205,3 +246,4 @@ gemini mcp add -s user teachwright node /절대/경로/packages/mcp/dist/cli.js
 
 - 코드: MIT
 - 성취기준 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
+- 성취수준 데이터: 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC). **비상업적 목적으로만** 쓰고 출처를 밝힌다(조사상 공공누리 제2유형 추정, 확인 필요). MIT·CC BY 4.0이 적용되지 않는다. 자세한 것은 `data/kr/2022/achievement-levels/README.md`.

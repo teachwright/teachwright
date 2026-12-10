@@ -10,17 +10,19 @@ export interface ToolDefinition {
   title: string;
   description: string;
   inputSchema: InputSchema;
+  /** 이 도구에 필요한 선택 데이터 묶음. 엔진에 그 묶음이 없으면 tools/list 에 내놓지 않는다 */
+  requires?: 'achievementLevels';
   run: (curriculum: Curriculum, args: ToolArguments) => Record<string, unknown>;
 }
 
 const MAX_TEXT_LENGTH = 200;
-const MAX_CANDIDATES = 20;
+export const MAX_CANDIDATES = 20;
 
-const text = (description: string, extra: Partial<PropertySpec> = {}): PropertySpec => (
+export const text = (description: string, extra: Partial<PropertySpec> = {}): PropertySpec => (
   { type: 'string', description, minLength: 1, maxLength: MAX_TEXT_LENGTH, ...extra }
 );
-const flag = (description: string, value: boolean): PropertySpec => ({ type: 'boolean', description, default: value });
-const schema = (properties: Record<string, PropertySpec>, required: string[] = []): InputSchema => (
+export const flag = (description: string, value: boolean): PropertySpec => ({ type: 'boolean', description, default: value });
+export const schema = (properties: Record<string, PropertySpec>, required: string[] = []): InputSchema => (
   { type: 'object', properties, required, additionalProperties: false }
 );
 
@@ -72,7 +74,7 @@ function standardView(curriculum: Curriculum, standard: Standard, withExplanatio
   };
 }
 
-function subjectView(curriculum: Curriculum, subject: Subject): Record<string, unknown> {
+export function subjectView(curriculum: Curriculum, subject: Subject): Record<string, unknown> {
   return {
     id: subject.id,
     name: subject.name,
@@ -94,7 +96,7 @@ const coreIdeaSource = (idea: CoreIdea): string => (
 );
 
 const SUBJECT_NAME = (example: string): PropertySpec => text(`과목 이름 (예: ${example}). subject 나 subject_id 중 하나는 꼭 준다`);
-const SUBJECT_ID = text('과목 id (예: middle:과학:과학). list_subjects 나 후보 목록에서 확인한 값. 주면 subject 보다 먼저 쓴다');
+export const SUBJECT_ID = text('과목 id (예: middle:과학:과학). list_subjects 나 후보 목록에서 확인한 값. 주면 subject 보다 먼저 쓴다');
 
 type SubjectChoice = { subject: Subject } | { candidates: Record<string, unknown> };
 
@@ -130,7 +132,8 @@ function resolveSubject(curriculum: Curriculum, args: ToolArguments): SubjectCho
   };
 }
 
-export const TOOLS: ToolDefinition[] = [
+/** 성취수준 같은 선택 묶음이 없어도 쓰는 기본 도구 다섯 개. 전체 목록은 server.ts 의 TOOLS. */
+export const BASE_TOOLS: ToolDefinition[] = [
   {
     name: 'search_curriculum',
     title: '성취기준 검색',
@@ -197,7 +200,11 @@ export const TOOLS: ToolDefinition[] = [
         count: found.length,
         ...(found.length > 1 ? { notice: '이 코드는 두 과목에 함께 쓰입니다. 과목을 확인하고 맞는 것을 고르세요.' } : {}),
         standards: found.map((standard) => {
-          const view = standardView(curriculum, standard, true);
+          const view = {
+            ...standardView(curriculum, standard, true),
+            ...(curriculum.standardLevelsFor(standard)
+              ? { achievementLevels: '이 성취기준의 성취수준(수준별 진술문)은 get_achievement_levels 로 볼 수 있습니다.' } : {}),
+          };
           if (args.include_core_ideas !== true) return view;
           const linked = curriculum.coreIdeasForStandard(standard);
           return {

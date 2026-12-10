@@ -2,7 +2,7 @@
 
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
-- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 5개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`.
+- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 5개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`. 로컬의 성취수준 도구 `get_achievement_levels`는 이용 조건(비상업, 평가원 확인 전) 때문에 원격에 넣지 않았다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. KV·R2·데이터베이스를 쓰지 않는다. 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
@@ -92,7 +92,7 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 ```
 
 - `tests/handler.test.ts`: 처리기를 Node에서 바로 부른다. 경로·CORS·405·413, 공식 SDK 클라이언트(`StreamableHTTPClientTransport`)로 initialize → tools/list → tools/call.
-- `tests/remote.e2e.test.ts`: `wrangler dev`를 빈 포트에 띄우고, 공식 SDK 클라이언트로 원격과 **로컬 stdio 서버**(`packages/mcp/dist/cli.js`)에 같은 요청을 보내 서버 정보·안내문·tools/list·tools/call 13가지 결과가 같은지 비교한다.
+- `tests/remote.e2e.test.ts`: `wrangler dev`를 빈 포트에 띄우고, 공식 SDK 클라이언트로 원격과 **로컬 stdio 서버**(`packages/mcp/dist/cli.js`)에 같은 요청을 보내 서버 정보·안내문·tools/list(원격에 없는 `get_achievement_levels` 빼고)·tools/call 12가지 결과가 같은지 비교하고, 번들(`wrangler deploy --dry-run`)에 성취수준 데이터가 없는지 본다.
 - `npm run bundle`은 `wrangler deploy --dry-run --outdir dist`다. 이름에 deploy가 들어 있지만 `--dry-run`이라 올리지 않고 묶기만 한다.
 
 ## 배포하기 (사용자가 직접)
@@ -171,4 +171,4 @@ url = "https://mcp.teachwright.dev/mcp"
 
 - 코드: MIT
 - 성취기준 데이터: greatsong/k-curriculum-2022 (CC BY 4.0). 모든 도구 답의 `source`와 `/health`에 출처가 붙는다.
-- 성취수준 데이터(`data/kr/2022/achievement-levels/`, 비상업 조건)는 이 Worker에 **묶지 않는다.** 지금 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json` 넷뿐이다.
+- 성취수준 데이터(`data/kr/2022/achievement-levels/`, 비상업 조건)는 이 Worker에 **묶지 않는다.** 이용 조건(공공누리 제2유형 추정)을 한국교육과정평가원에 확인하기 전이라, 누구나 쓰는 공개 원격 주소로는 내놓지 않는다. 그래서 원격 `tools/list`에는 로컬 서버의 `get_achievement_levels`가 없다(`tests/handler.test.ts`, `tests/remote.e2e.test.ts`가 번들과 도구 목록으로 확인). 지금 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json` 넷뿐이다.

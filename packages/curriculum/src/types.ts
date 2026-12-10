@@ -165,6 +165,75 @@ export interface SubjectDetail {
   areas: Array<{ name: string | null; standards: Standard[] }>;
 }
 
+/** 성취수준 이름. 5수준(A~E), 3수준(A~C), 또는 이수(P) 한 수준. */
+export type AchievementLevelName = 'A' | 'B' | 'C' | 'D' | 'E' | 'P';
+export type AchievementLevelScale = 'ABCDE' | 'ABC' | 'P';
+
+/** 성취수준 항목의 원 자료 (NCIC 게시물). */
+export interface AchievementLevelSource {
+  /** 파일 머리 sources[].id (예: "ncic-782") */
+  id: string;
+  document: string;
+  url: string;
+  publisher: string;
+  year: number;
+}
+
+/** 성취기준 하나의 성취기준별 성취수준. id 는 "al:" + 성취기준 id. */
+export interface StandardAchievementLevels {
+  id: string;
+  type: 'standardLevels';
+  standardCode: string;
+  subjectId: string;
+  /** 원 자료 장 제목의 과목 이름 (예: 공통국어1) */
+  sourceSubject: string | null;
+  levelScale: AchievementLevelScale;
+  levels: Array<{ level: AchievementLevelName; statement: string }>;
+  curriculumVersion: string;
+  source: AchievementLevelSource;
+  origin: Origin;
+  reviewed: boolean;
+}
+
+/** 영역 하나의 영역별 성취수준. standardCodes 는 코드의 영역 번호로 기계적으로 이은 것. */
+export interface AreaAchievementLevels {
+  id: string;
+  type: 'areaLevels';
+  subjectId: string;
+  sourceSubject: string | null;
+  /** 원 자료의 영역 이름 (성취기준의 area 와 다를 수 있다) */
+  area: string | null;
+  areaIndex: number;
+  standardCodes: string[];
+  levelScale: AchievementLevelScale;
+  levels: Array<{ level: AchievementLevelName; category: string | null; statement: string }>;
+  curriculumVersion: string;
+  source: AchievementLevelSource;
+  origin: Origin;
+  reviewed: boolean;
+}
+
+/** 성취수준 묶음의 이용 조건. 교육과정 데이터(CC BY 4.0)와 다르다. */
+export interface AchievementLevelsLicense {
+  name: string;
+  url: string;
+  attribution: string;
+}
+
+export interface AchievementLevelsSourceDocument extends AchievementLevelSource {
+  attachment: string;
+  sha256: string;
+  postedDate: string;
+}
+
+/** 선택 묶음인 성취수준 데이터 (data/<나라>/<판>/achievement-levels/levels.json). */
+export interface AchievementLevelsData {
+  license: AchievementLevelsLicense;
+  sources: AchievementLevelsSourceDocument[];
+  standardLevels: StandardAchievementLevels[];
+  areaLevels: AreaAchievementLevels[];
+}
+
 export interface CoreIdeaGroup {
   subjectTitle: string;
   domain: string | null;

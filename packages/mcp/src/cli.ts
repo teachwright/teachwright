@@ -11,6 +11,9 @@ const HELP = `${SERVER_NAME} ${SERVER_VERSION}
   --country <나라>     나라 팩 (기본: kr)
   --curriculum <판>    교육과정 판 (기본: 그 나라의 가장 새 판, 예: 2022)
   --data-dir <폴더>    데이터 폴더 (기본: 패키지에 실린 데이터)
+  --no-achievement-levels
+                       성취수준(한국교육과정평가원, 비상업 조건)을 싣지 않음.
+                       get_achievement_levels 도구가 빠진다 (기본: 데이터가 있으면 실음)
   --version            판 번호를 보여 주고 끝냄
   --help               이 도움말
 `;
@@ -20,11 +23,12 @@ const say = (message: string): void => { process.stderr.write(`${message}\n`); }
 
 function parseArgs(argv: string[]): Partial<PackLocation> | 'help' | 'version' {
   const location: Partial<PackLocation> = {};
-  const names: Record<string, keyof PackLocation> = { '--country': 'country', '--curriculum': 'version', '--data-dir': 'dataDir' };
+  const names: Record<string, 'country' | 'version' | 'dataDir'> = { '--country': 'country', '--curriculum': 'version', '--data-dir': 'dataDir' };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!;
     if (arg === '--help' || arg === '-h') return 'help';
     if (arg === '--version' || arg === '-v') return 'version';
+    if (arg === '--no-achievement-levels') { location.achievementLevels = false; continue; }
     const key = names[arg];
     const value = argv[index + 1];
     if (!key) throw new Error(`모르는 옵션입니다: ${arg} (--help 로 사용법을 볼 수 있습니다)`);
@@ -44,7 +48,8 @@ async function main(): Promise<void> {
   const server = createServer(curriculum);
   await server.connect(new StdioServerTransport());
   const { counts, title } = curriculum.framework;
-  say(`${SERVER_NAME} ${SERVER_VERSION} 준비됨: ${title} (성취기준 ${counts.standards}개, 과목 ${counts.subjects}개)`);
+  const levels = curriculum.hasAchievementLevels() ? ', 성취수준 실음(비상업 조건)' : '';
+  say(`${SERVER_NAME} ${SERVER_VERSION} 준비됨: ${title} (성취기준 ${counts.standards}개, 과목 ${counts.subjects}개${levels})`);
 }
 
 main().catch((error: unknown) => {

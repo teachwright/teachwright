@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
-  Curriculum, CurriculumDataError, CurriculumInputError, listCountries, listVersions, loadCurriculum, loadPack,
+  Curriculum, CurriculumDataError, CurriculumInputError, curriculumFromData, listCountries, listVersions, loadCurriculum, loadPack,
   normalizeCode, splitTerms, squash,
 } from '../src/index.js';
 
@@ -234,5 +234,65 @@ describe('핵심 아이디어', () => {
     expect(found.length).toBeGreaterThan(0);
     expect(found[0]?.statement).toContain('확률');
     expect(() => curriculum.searchCoreIdeas('')).toThrow(CurriculumInputError);
+  });
+});
+
+describe('성취수준 (선택 묶음)', () => {
+  it('패키지 데이터에 성취수준이 실려 있고, 성취기준 하나의 수준별 진술문을 준다', () => {
+    expect(curriculum.hasAchievementLevels()).toBe(true);
+    const [standard] = curriculum.getStandard('[10한사1-01-03]');
+    const levels = curriculum.standardLevelsFor(standard!);
+    expect(levels?.levelScale).toBe('ABCDE');
+    expect(levels?.levels.map((item) => item.level)).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(levels?.levels[0]?.statement).toBe('조선의 성립과 정치 운영의 변화를 역사적 맥락에서 파악할 수 있다.');
+    expect(levels?.reviewed).toBe(false);
+    expect(curriculum.areaLevelsFor(standard!).map((area) => area.id)).toEqual(['al:area:10한사1-01']);
+    const info = curriculum.achievementLevelsInfo();
+    expect(info?.license.name).toContain('공공누리 제2유형');
+    expect(info?.license.attribution).toContain('한국교육과정평가원');
+    expect(info?.sources).toHaveLength(41);
+  });
+
+  it('중학교 성취기준과 원 자료에 없는 성취기준은 성취수준이 없다', () => {
+    expect(curriculum.standardLevelsFor(curriculum.getStandard('[9과01-01]')[0]!)).toBeUndefined();
+    expect(curriculum.standardLevelsFor(curriculum.getStandard('[12심리02-04]')[0]!)).toBeUndefined();
+  });
+
+  it('과목의 성취기준별·영역별 성취수준을 준다', () => {
+    const { standardLevels, areaLevels } = curriculum.subjectAchievementLevels('high:사회:한국사1');
+    expect(standardLevels.length).toBe(curriculum.getSubject('high:사회:한국사1')!.subject.standardCount);
+    expect(areaLevels.length).toBeGreaterThan(0);
+    expect(curriculum.subjectAchievementLevels('middle:과학:과학')).toEqual({ standardLevels: [], areaLevels: [] });
+  });
+
+  it('성취수준 없이도 엔진이 그대로 돈다 (읽지 않기, 데이터 객체에 안 넣기)', () => {
+    const without = loadCurriculum({ achievementLevels: false });
+    expect(without.hasAchievementLevels()).toBe(false);
+    expect(without.achievementLevelsInfo()).toBeNull();
+    const [standard] = without.getStandard('[10한사1-01-03]');
+    expect(standard?.statement).toBe(curriculum.getStandard('[10한사1-01-03]')[0]?.statement);
+    expect(without.standardLevelsFor(standard!)).toBeUndefined();
+    expect(without.areaLevelsFor(standard!)).toEqual([]);
+    expect(without.search('광합성')).toEqual(curriculum.search('광합성'));
+    expect(loadPack({ country: 'kr', achievementLevels: false }).achievementLevels).toBeNull();
+  });
+
+  it('형식이 맞지 않는 성취수준 데이터는 읽지 않는다', () => {
+    const pack = loadPack({ country: 'kr', achievementLevels: false });
+    const data = { country: 'kr', version: '2022', framework: pack.framework, files: {
+      'subjects.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'subjects', count: pack.subjects.length, items: pack.subjects },
+      'standards.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'standards', count: pack.standards.length, items: pack.standards },
+      'core-ideas.json': { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'coreIdeas', count: pack.coreIdeas.length, items: pack.coreIdeas },
+    } };
+    const head = { schemaVersion: 1, frameworkId: 'kr-2022', kind: 'achievementLevels', sources: [] };
+    const license = { name: 'n', url: 'u', attribution: 'a' };
+    expect(curriculumFromData(data).hasAchievementLevels()).toBe(false);
+    expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 1, items: [] } })).toThrow(/개수/);
+    expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, count: 0, items: [] } })).toThrow(/이용 조건/);
+    expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, kind: 'x', license, count: 0, items: [] } })).toThrow(CurriculumDataError);
+    const orphan = { id: 'al:[없는99-99]', type: 'standardLevels' };
+    expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 1, items: [orphan] } })).toThrow(/가리키는 성취기준이 없습니다/);
+    expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 1, items: [{ id: 'x', type: 'y' }] } })).toThrow(/종류/);
+    expect(curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 0, items: [] } }).hasAchievementLevels()).toBe(true);
   });
 });

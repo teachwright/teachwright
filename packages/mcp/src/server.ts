@@ -2,21 +2,38 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum/core';
 
-import { TOOLS } from './tools.js';
+import { ACHIEVEMENT_LEVELS_TOOL } from './achievement-tool.js';
+import { BASE_TOOLS, type ToolDefinition } from './tools.js';
 import { ToolInputError, validateArguments } from './validate.js';
 
 export const SERVER_NAME = 'teachwright-mcp';
 export const SERVER_VERSION = '0.1.0';
 
-export { TOOLS } from './tools.js';
+/** 모든 도구. 실제로 내놓는 도구는 엔진에 실린 데이터에 따라 다르다 (availableTools). */
+export const TOOLS: readonly ToolDefinition[] = [...BASE_TOOLS, ACHIEVEMENT_LEVELS_TOOL];
+export type { ToolDefinition } from './tools.js';
+export { MAX_LEVEL_CODES, MAX_LEVELS_RESPONSE_CHARS } from './achievement-tool.js';
+
+/**
+ * 이 엔진으로 쓸 수 있는 도구. 선택 묶음(성취수준)이 필요한 도구는 그 묶음이 실렸을 때만 준다.
+ * 원격 Worker 는 성취수준을 싣지 않으므로 get_achievement_levels 가 빠진다.
+ */
+export function availableTools(curriculum: Curriculum): ToolDefinition[] {
+  return TOOLS.filter((tool) => tool.requires !== 'achievementLevels' || curriculum.hasAchievementLevels());
+}
 export { ToolInputError, validateArguments } from './validate.js';
 
 const errorResult = (message: string): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `오류: ${message}` }] });
 
 /** 도구 하나를 실행한다. 모든 답에 출처(source)를 붙이고, 잘못된 입력은 한국어 오류로 돌려준다. */
 export function callTool(curriculum: Curriculum, name: string, input: unknown): CallToolResult {
-  const tool = TOOLS.find((item) => item.name === name);
-  if (!tool) return errorResult(`'${name}' 도구는 없습니다. 쓸 수 있는 도구: ${TOOLS.map((item) => item.name).join(', ')}`);
+  const tools = availableTools(curriculum);
+  const tool = tools.find((item) => item.name === name);
+  if (!tool) {
+    const missingData = TOOLS.some((item) => item.name === name)
+      ? ' (이 서버에는 이 도구에 필요한 성취수준 데이터가 실려 있지 않습니다)' : '';
+    return errorResult(`'${name}' 도구는 없습니다${missingData}. 쓸 수 있는 도구: ${tools.map((item) => item.name).join(', ')}`);
+  }
   try {
     const args = validateArguments(tool.inputSchema, input);
     const citation = curriculum.citation();
@@ -54,7 +71,7 @@ export function createServer(curriculum: Curriculum): Server {
     },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: TOOLS.map((tool) => ({
+    tools: availableTools(curriculum).map((tool) => ({
       name: tool.name,
       title: tool.title,
       description: tool.description,

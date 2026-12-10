@@ -1,5 +1,7 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,8 +62,9 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['search_curriculum', { query: '분수', limit: 999 }],
   ['search_curriculum', { query: '가 나 다 라 마 바 사 아 자 차 카' }],
   ['search_curriculum', { query: '다', limit: 50, offset: 4400 }],
-  ['no_such_tool', {}],
 ];
+/** 로컬에만 있는 도구 (성취수준: 비상업 조건이라 원격에 넣지 않는다). */
+const LOCAL_ONLY_TOOLS = ['get_achievement_levels'];
 
 describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
   let wrangler: ChildProcess | undefined;
@@ -96,10 +99,19 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 
-  it('tools/list 가 같다', async () => {
+  it('tools/list: 원격에는 get_achievement_levels 가 없고, 나머지 도구는 로컬과 같다', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
     expect(remoteTools.tools).toHaveLength(5);
-    expect(remoteTools).toEqual(localTools);
+    expect(remoteTools.tools.map((tool) => tool.name)).not.toContain('get_achievement_levels');
+    expect(localTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
+    expect(remoteTools.tools).toEqual(localTools.tools.filter((tool) => !LOCAL_ONLY_TOOLS.includes(tool.name)));
+  });
+
+  it('원격에서 get_achievement_levels 와 없는 도구는 도구 오류로 답한다', async () => {
+    const levels = await remote.callTool({ name: 'get_achievement_levels', arguments: { code: '[10한사1-01-03]' } });
+    expect(levels.isError).toBe(true);
+    expect(JSON.stringify(levels.content)).not.toContain('역사적 맥락에서 파악할 수 있다');
+    for (const client of [remote, local]) expect((await client.callTool({ name: 'no_such_tool', arguments: {} })).isError).toBe(true);
   });
 
   it.each(CALLS)('tools/call %s %j 결과가 같다', async (name, args) => {
@@ -127,4 +139,24 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(big.status).toBe(413);
     expect((await fetch(`${base}/mcp`)).status).toBe(405);
   });
+});
+
+describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
+  it('성취수준 데이터가 번들에 들어가지 않는다', () => {
+    const outdir = mkdtempSync(join(tmpdir(), 'teachwright-bundle-'));
+    try {
+      const built = spawnSync(process.execPath, [WRANGLER, 'deploy', '--dry-run', '--outdir', outdir], {
+        cwd: PACKAGE_DIR, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1' }, encoding: 'utf8',
+      });
+      expect(built.status, built.stderr).toBe(0);
+      // 번들러가 한글을 \uXXXX 로 쓰므로, 성취수준 데이터에만 있는 ASCII 값(원 자료 sha256, 항목 id 꼴)으로 본다.
+      const bundle = readFileSync(join(outdir, 'index.js'), 'utf8');
+      expect(bundle).toContain('k-curriculum-2022');
+      expect(bundle).not.toContain('3243b29b09f1e7280b6ca3d9bd2599aab1896b2f61aa57463892ce90610e0896');
+      expect(bundle).not.toContain('ncic.re.kr/bbs/standard/view/');
+      expect(bundle).not.toContain('al:area:');
+    } finally {
+      rmSync(outdir, { recursive: true, force: true });
+    }
+  }, 120_000);
 });

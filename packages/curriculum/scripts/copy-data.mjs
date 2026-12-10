@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // 저장소 루트의 data/<나라>/<판>/*.json 을 이 패키지의 data/ 로 복사한다.
 // npm 에 올릴 때 데이터가 패키지 안에 함께 실리게 하기 위해서다. 원본은 루트의 data/ 이다.
+// 선택 묶음 폴더(성취수준: achievement-levels/)는 이용 조건(README.md)과 함께 폴더째 복사한다.
+// 로컬 stdio 서버가 기본으로 성취수준을 쓰게 하기 위해서다. 원격 Worker(packages/mcp-remote)는 이 폴더를 묶지 않는다.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -9,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const source = resolve(here, '..', '..', '..', 'data');
 const target = resolve(here, '..', 'data');
+/** 판 폴더 안의 선택 묶음 폴더와 함께 복사할 파일 (데이터, 형식, 이용 조건). */
+const OPTIONAL_BUNDLES = { 'achievement-levels': ['levels.json', 'schema.json', 'README.md'] };
 
 if (!existsSync(source)) {
   // npm 에서 받은 패키지 안에서는 루트 data/ 가 없다. 이미 실린 사본을 그대로 쓴다.
@@ -29,6 +33,14 @@ for (const country of readdirSync(source)) {
     for (const file of readdirSync(versionDir).filter((name) => name.endsWith('.json'))) {
       cpSync(join(versionDir, file), join(target, country, version, file));
       copied += 1;
+    }
+    for (const [bundle, files] of Object.entries(OPTIONAL_BUNDLES)) {
+      if (!existsSync(join(versionDir, bundle, files[0]))) continue;
+      mkdirSync(join(target, country, version, bundle), { recursive: true });
+      for (const file of files.filter((name) => existsSync(join(versionDir, bundle, name)))) {
+        cpSync(join(versionDir, bundle, file), join(target, country, version, bundle, file));
+        copied += 1;
+      }
     }
   }
 }

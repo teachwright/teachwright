@@ -1,6 +1,13 @@
 /** 도구 입력 형식. tools/list 에 그대로 나가는 JSON Schema 이면서 입력 검사에도 쓴다. */
+/** 배열 입력의 항목 형식. 지금은 글자 배열만 쓴다. */
+export interface ItemSpec {
+  type: 'string';
+  minLength?: number;
+  maxLength?: number;
+}
+
 export interface PropertySpec {
-  type: 'string' | 'integer' | 'boolean';
+  type: 'string' | 'integer' | 'boolean' | 'array';
   description: string;
   enum?: readonly string[];
   minLength?: number;
@@ -8,6 +15,9 @@ export interface PropertySpec {
   minimum?: number;
   maximum?: number;
   default?: string | number | boolean;
+  items?: ItemSpec;
+  minItems?: number;
+  maxItems?: number;
 }
 
 export interface InputSchema {
@@ -22,11 +32,22 @@ export class ToolInputError extends Error {
   override name = 'ToolInputError';
 }
 
-export type ToolArguments = Record<string, string | number | boolean | undefined>;
+export type ToolArguments = Record<string, string | number | boolean | string[] | undefined>;
 
-const TYPE_NAMES: Record<PropertySpec['type'], string> = { string: '글자', integer: '정수', boolean: '참/거짓(true/false)' };
+const TYPE_NAMES: Record<PropertySpec['type'], string> = { string: '글자', integer: '정수', boolean: '참/거짓(true/false)', array: '글자 배열' };
 
-function checkValue(name: string, spec: PropertySpec, value: unknown): string | number | boolean {
+function checkArray(name: string, spec: PropertySpec, value: unknown): string[] {
+  if (!Array.isArray(value)) throw new ToolInputError(`'${name}' 값은 ${TYPE_NAMES.array}이어야 합니다 (예: ["값1", "값2"]).`);
+  if (spec.minItems !== undefined && value.length < spec.minItems) throw new ToolInputError(`'${name}' 값이 비어 있습니다.`);
+  if (spec.maxItems !== undefined && value.length > spec.maxItems) {
+    throw new ToolInputError(`'${name}' 값이 너무 많습니다 (${value.length}개, 최대 ${spec.maxItems}개). 나눠서 다시 불러 주세요.`);
+  }
+  const item: PropertySpec = { type: 'string', description: '', ...spec.items };
+  return value.map((entry, index) => checkValue(`${name}[${index}]`, item, entry) as string);
+}
+
+function checkValue(name: string, spec: PropertySpec, value: unknown): string | number | boolean | string[] {
+  if (spec.type === 'array') return checkArray(name, spec, value);
   if (spec.type === 'string') {
     if (typeof value !== 'string') throw new ToolInputError(`'${name}' 값은 ${TYPE_NAMES.string}여야 합니다.`);
     const text = value.trim();
