@@ -104,9 +104,9 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 
-  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document 포함)', async () => {
+  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(10);
+    expect(remoteTools.tools).toHaveLength(11);
     expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
     expect(remoteTools.tools).toEqual(localTools.tools);
   });

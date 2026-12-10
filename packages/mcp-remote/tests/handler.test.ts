@@ -200,9 +200,9 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
-  it('도구 10개를 내놓는다 (get_achievement_levels, check_document 포함)', async () => {
+  it('도구 11개를 내놓는다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document']);
+    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
     expect(tools.map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });

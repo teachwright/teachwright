@@ -15,6 +15,8 @@ export { MAX_DOCUMENT_TEXT_CHARS, checkDocument, diffWords } from './document-ch
 export type {
   DocumentCheckInput, DocumentCheckResult, DocumentFinding, DocumentFindingKind, WordDiff,
 } from './document-check.js';
+export { MAX_EVIDENCE_CHARS, findLevelEvidence } from './level-evidence.js';
+export type { LevelEvidence, LevelEvidenceInput, LevelEvidenceResult } from './level-evidence.js';
 export { extractKeywords } from './alignment-keywords.js';
 export { findVerbs, statementVerbs, verbTableView } from './alignment-verbs.js';
 export type { FoundVerb, StatementVerbs, VerbLevel } from './alignment-verbs.js';

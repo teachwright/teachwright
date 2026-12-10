@@ -24,7 +24,7 @@ const CONDITIONS = [
 type Levelled = { source: StandardAchievementLevels['source']; reviewed: boolean };
 
 /** 모든 답에 붙이는 성취수준 출처와 이용 조건. documents 는 이 답에 쓰인 원 자료만. */
-function levelsSource(curriculum: Curriculum, used: readonly Levelled[]): Record<string, unknown> {
+export function levelsSource(curriculum: Curriculum, used: readonly Levelled[]): Record<string, unknown> {
   const info = curriculum.achievementLevelsInfo();
   const documents = new Map(used.map(({ source }) => [source.id, {
     id: source.id, document: source.document, url: source.url, publisher: source.publisher, year: source.year,
