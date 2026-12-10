@@ -90,7 +90,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 `get_unit_context`·`get_course_plan_context`·`check_alignment` 줄은 번들이 아니라 `packages/mcp/dist`의 `callTool`을 성취수준 없는 엔진으로 부른 값이다(JSON 만들기 포함, HTTP 처리 제외).
 
-Cloudflare 서버의 CPU는 이 PC와 다르므로, 배포 뒤 대시보드의 CPU 시간 지표로 다시 확인한다 (**확인 필요**).
+Cloudflare 서버의 CPU는 이 PC와 다르므로 배포 뒤 대시보드로 확인했다. 2026-12-10 지난 24시간 호출 177번(정렬 점검·진도계획 도구 시험 포함): **CPU 시간 0.74 ms**(대시보드 표시값), "CPU 시간 제한 초과" 0번, 오류 0번. 시작 시간(Worker Startup Time)은 교수·학습 데이터를 넣은 뒤 366 ms.
 
 ## 개발과 시험
 
