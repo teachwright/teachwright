@@ -157,7 +157,34 @@ describe('checkAlignment', () => {
     expect(quoted.documentVerbs.found).toEqual([]);
     expect(quoted.standards[0]!.verbs!.comparison).toBe('notCompared');
     expect(quoted.standards[0]!.signals.find((item) => item.type === 'noDocumentVerbs')).toMatchObject({ severity: 'info' });
-    expect(quoted.summary.signalCount).toBe(0);
+    expect(signalTypes(quoted.standards[0]!.signals)).not.toContain('verbLevelLower');
+    expect(quoted.standards[0]!.verbs!.origin).toBe('interpretation');
+  });
+
+  it('성취기준 문장을 옮겨 적기만 하고 다른 내용을 다루면 내용 신호가 난다 (옮긴 문장은 빼고 본다)', () => {
+    const text = '학습 목표: 조선의 성립과 정치 운영의 변화를 파악한다.\n활동: 오늘은 축구 경기 규칙을 배우고 운동장에서 달리기를 합니다.';
+    const result = checkAlignment(curriculum, { text, codes: ['[10한사1-01-03]'] });
+    expect(result.standards[0]!.content!.statement).toMatchObject({ matchedCount: 0, ratio: 0 });
+    const signal = result.standards[0]!.signals.find((item) => item.type === 'contentNotVisible');
+    expect(signal!.message).toContain('그대로 옮겨 적은 부분은 빼고');
+    expect(result.limits.join(' ')).toContain('그대로 옮겨 적은 부분은 빼고');
+    // 옮겨 적은 문장 말고 활동에서도 다루면 신호가 없다.
+    const covered = checkAlignment(curriculum, { text: `${text}\n활동 2: 조선의 성립 과정과 정치 운영의 변화를 연표로 정리한다.`, codes: ['[10한사1-01-03]'] });
+    expect(covered.standards[0]!.content!.statement.ratio).toBe(1);
+    // 해설 문장을 그대로 옮긴 것도 뺀다.
+    const explained = checkAlignment(curriculum, { text: '[10한사1-01-03] 아울러 왜란과 호란의 전개 과정 및 역사적 의미를 파악한다. 활동: 축구를 한다.' });
+    expect(explained.standards[0]!.content!.explanation!.matched).not.toContain('왜란');
+  });
+
+  it('옮겨 적은 성취기준은 마침표가 빠지거나 줄바꿈·띄어쓰기가 달라도 빼고 본다', () => {
+    const statement = '근대 이전 국제 관계와 대외 교류의 시대적 특징을 비교한다.';
+    const variants = [statement, statement.replace(/\.$/, ''), statement.replace(' ', '\n'), statement.replace(/ /g, '  '), statement.replace('관계와', '관계와,')];
+    for (const quoted of variants) {
+      const result = checkAlignment(curriculum, { text: `[10한사1-02-01] 목표: ${quoted}\n문항: 빈칸을 채우시오.`, kind: 'items' });
+      expect(result.documentVerbs.found.map((item) => item.verb), quoted).toEqual(['채우다']);
+      expect(result.standards[0]!.verbs!.comparison, quoted).toBe('documentLower');
+      expect(signalTypes(result.standards[0]!.signals), quoted).toEqual(expect.arrayContaining(['verbLevelLower', 'contentNotVisible']));
+    }
   });
 
   it('코드 섞임: 학교급이나 과목이 다른 성취기준이 한 문서에 있으면 알린다', () => {
@@ -225,12 +252,50 @@ describe('checkAlignment', () => {
     expect(signalTypes(result.documentSignals)).toContain('tooManyCodesInText');
   });
 
+  it('병적인 입력: 대괄호 코드가 수천 개여도 목록과 답 크기, 시간이 묶인다', () => {
+    let fake = '';
+    for (let index = 0; fake.length < 19_980; index += 1) fake += `[1가${String(Math.floor(index / 100) % 100).padStart(2, '0')}-${String(index % 100).padStart(2, '0')}] `;
+    const withCodes = checkAlignment(curriculum, { text: fake.slice(0, 19_990), codes: ['[10한사1-01-03]'] });
+    expect(withCodes.codes).toMatchObject({ foundInTextCount: 30, inTextNotRequestedCount: 30, textScanStopped: true, requestedNotInText: [] });
+    expect(withCodes.codes.foundInText).toHaveLength(20);
+    expect(withCodes.codes.inTextNotRequested).toHaveLength(20);
+    const message = withCodes.documentSignals.find((item) => item.type === 'codeInTextNotRequested')!.message;
+    expect(message).toContain('30개 이상');
+    expect(message).not.toContain('[1가');
+    expect(signalTypes(withCodes.documentSignals)).toContain('textCodeScanStopped');
+    expect(JSON.stringify(withCodes, null, 2).length).toBeLessThan(12_000);
+
+    const fromText = checkAlignment(curriculum, { text: fake.slice(0, 19_990) });
+    expect(fromText.codes).toMatchObject({ usedFrom: 'text', truncatedTo: 10, foundInTextCount: 30, textScanStopped: true });
+    expect(fromText.summary.unknownCodes).toBe(10);
+    expect(JSON.stringify(fromText, null, 2).length).toBeLessThan(12_000);
+
+    // 실제 코드 4,440개를 이어 붙인 글: 30개까지만 찾고 앞의 10개만 점검한다.
+    const all = curriculum.listSubjects().flatMap((subject) => curriculum.getSubject(subject.id)!.areas.flatMap((area) => area.standards.map((standard) => standard.code)));
+    const real = [...new Set(all)].join(' ').slice(0, 19_990);
+    checkAlignment(curriculum, { text: real });
+    const started = performance.now();
+    const result = checkAlignment(curriculum, { text: real, kind: 'rubric' });
+    const elapsed = performance.now() - started;
+    expect(result.codes).toMatchObject({ foundInTextCount: 30, textScanStopped: true });
+    expect(result.standards).toHaveLength(10);
+    expect(JSON.stringify(result, null, 2).length).toBeLessThan(40_000);
+    // 이 PC 에서 약 2 ms. 느린 시험 기계에서도 흔들리지 않게 넉넉히 잡되, 예전(코드마다 조회, 15 ms 이상)으로 돌아가면 걸리게 한다.
+    expect(elapsed).toBeLessThan(40);
+  });
+
+  it('같은 코드가 수천 번 나오는 글도 한 번만 센다', () => {
+    const result = checkAlignment(curriculum, { text: '[10한사1-01-03] '.repeat(1200) });
+    expect(result.codes).toMatchObject({ used: ['[10한사1-01-03]'], foundInTextCount: 1 });
+    expect(result.codes.textScanStopped).toBeUndefined();
+  });
+
   it('가장 큰 입력(2만 자, 코드 10개, 루브릭)에서도 답이 4만 자를 넘지 않는다', () => {
     const codes = curriculum.getSubject('high:사회:한국사1')!.areas.flatMap((area) => area.standards).map((standard) => standard.code).slice(0, MAX_ALIGNMENT_CODES);
     const text = `${ALIGNED_LESSON}\n`.repeat(200).slice(0, MAX_ALIGNMENT_TEXT_CHARS);
     const result = checkAlignment(curriculum, { text, codes, kind: 'rubric' });
     expect(result.standards).toHaveLength(MAX_ALIGNMENT_CODES);
-    expect(JSON.stringify(result).length).toBeLessThan(40_000);
+    expect(JSON.stringify(result, null, 2).length).toBeLessThan(40_000);
   });
 });
 
@@ -254,6 +319,11 @@ C: 조선의 성립과 정치 운영의 변화를 부분적으로 설명한다.`
     expect(withLevels.standards[0]!.achievementLevels!.overlap!.matched).toEqual(expect.arrayContaining(['조선', '성립']));
     // 성취수준 진술문 원문은 싣지 않는다 (get_achievement_levels 로 본다).
     expect(JSON.stringify(withLevels.standards[0]!.achievementLevels)).not.toContain('역사적 맥락에서 파악할 수 있다');
+  });
+
+  it('"A4 용지", "B5" 같은 말은 수준 표시로 보지 않는다', () => {
+    const result = checkAlignment(curriculum, { text: '[10한사1-01-03] 루브릭: A4 용지에 B5 크기로 정리한다', kind: 'rubric' });
+    expect(result.achievementLevelsCheck.levelMarkers).toEqual({ found: false, scheme: null, markers: [] });
   });
 
   it('상·중·하, 우수·보통·미흡, 점수로 나눈 것도 수준 구분으로 본다', () => {

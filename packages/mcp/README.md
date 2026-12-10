@@ -62,7 +62,7 @@
 - `area` 없이 부르면 영역 목록(`mode: "areas"`)만 준다. 영역 이름(일부도 됨)을 `area`에 넣어 다시 부르면 그 영역의 성취기준(코드·고시 원문·해설), 이어진 핵심 아이디어, 성취수준 개요를 준다(`mode: "unit"`). `codes`를 주면 그 성취기준만 주고, `codes`만 줘도 과목을 찾아 준다.
 - 핵심 아이디어 연결은 `get_standard`와 같다: `link`가 `area`(영역 이름이 같아 이음), `subject`(과목 전체의 핵심 아이디어), `none`(연결 데이터 없음. 오류가 아님)이고 `linkOrigin: "interpretation"`이다.
 - 성취수준은 진술문을 싣지 않는다. 성취기준마다 `achievementLevels: { levelScale, levelCount }`(없으면 `null`)와 전체 개요(`standardsWithLevels`, `areaLevelCount`, `howToGet`)만 준다. 본문은 `get_achievement_levels`로 본다. 성취수준 데이터가 없는 서버(원격)에서는 `available: false`와 "지어내지 마세요"로 답한다.
-- 답(JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`·`codes`로 나누거나 `include_explanation`을 끄라고 안내한다. 지금 데이터에서는 한 과목의 여러 영역을 한꺼번에 받아도 약 31,000자가 가장 크다.
+- 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`·`codes`로 나누거나 `include_explanation`을 끄라고 안내한다. 지금 데이터에서는 한 과목의 여러 영역을 한꺼번에 받아도 약 31,000자가 가장 크다.
 
 ```json
 { "name": "get_unit_context", "arguments": { "subject": "한국사1", "area": "근대 이전 한국사의 이해" } }
@@ -82,7 +82,9 @@
 | 성취수준 | 성취수준 데이터가 있고 `kind`가 `rubric`일 때만: 루브릭에 수준 구분(A~E, 상·중·하, 우수·보통·미흡, 점수)이 보이는지, 성취수준 진술문의 핵심 낱말이 나오는지. 데이터가 없는 서버(원격)에서는 건너뛰고 `achievementLevelsCheck.available: false`로 밝힌다 | `rubricNoLevels`, `rubricLevelsNotVisible` |
 
 - 답: `summary`(점검한 성취기준 수, 확인할 신호 수 `signalCount`, 알림 수 `infoCount`, 신호 종류별 개수), `codes`, `documentSignals`, `documentVerbs`, `standards`(성취기준별 `content`·`verbs`·`upstream`·`achievementLevels`·`signals`), `coreIdeas`, `achievementLevelsCheck`, `suggestions`(고칠 점), `verbTable`, `method`, `limits`, `source`.
-- **동사 묶음 표는 해석이다** (`verbTable.origin: "interpretation"`). 고시가 정한 분류가 아니라 블룸 신교육목표분류를 참고해 Teachwright가 묶었다. 정의적·실기 동사(참여한다, 실천한다, 기른다 등)는 표에 넣지 않아 비교하지 않는다. 성취기준 4,451개 가운데 끝 동사가 표에 있는 것은 약 3,200개다.
+- 성취기준 문장이나 해설을 글에 그대로 옮겨 적은 부분은 빼고 본다 (낱말 겹침과 동사 모두). 마침표·줄바꿈·띄어쓰기가 달라도 뺀다. 옮겨 적기만 하고 활동·문항에서 다루지 않은 경우를 가리려는 것이다.
+- 크기: 글에서 찾는 코드는 30개까지(넘으면 `codes.textScanStopped: true`), 코드 목록(`codes.foundInText`, `codes.inTextNotRequested`)은 20개까지 싣고 전체 개수는 `foundInTextCount`·`inTextNotRequestedCount`로 준다. 답이 40,000자를 넘으면(두 과목에 쓰이는 코드가 여럿일 때) 내용 대신 `tooLarge: true`와 `summary`를 주고 `codes`를 나눠 부르라고 안내한다.
+- **동사 묶음 표는 해석이다** (`verbTable.origin: "interpretation"`, 성취기준별 `verbs.origin`도 같다). 고시가 정한 분류가 아니라 블룸 신교육목표분류를 참고해 Teachwright가 묶었다. 정의적·실기 동사(참여한다, 실천한다, 기른다 등)는 표에 넣지 않아 비교하지 않는다. 성취기준 4,451개 가운데 끝 동사가 표에 있는 것은 약 3,200개다.
 
 | 묶음 | 동사 |
 |---|---|
@@ -104,12 +106,12 @@
   "kind": "items",
   "notice": "규칙으로 찾은 참고용 신호입니다 (LLM 이나 사람이 판단한 것이 아님). ... 판단은 교사가 합니다.",
   "summary": { "standardsChecked": 1, "unknownCodes": 0, "signalCount": 1, "infoCount": 0, "signalTypes": { "verbLevelLower": 1 } },
-  "codes": { "usedFrom": "text", "used": ["[10한사1-02-03]"] },
+  "codes": { "usedFrom": "text", "used": ["[10한사1-02-03]"], "foundInText": ["[10한사1-02-03]"], "foundInTextCount": 1 },
   "documentVerbs": { "found": [{ "verb": "쓰다", "level": "low", "count": 1 }, { "verb": "고르다", "level": "low", "count": 1 }], "highestLevel": "low" },
   "standards": [{
     "code": "[10한사1-02-03]", "status": "found",
     "content": { "statement": { "total": 4, "matchedCount": 3, "ratio": 0.75, "matched": ["사회", "구조", "신분제"], "missing": ["근대"] } },
-    "verbs": { "ending": "분석한다", "final": { "verb": "분석하다", "level": "mid", "levelLabel": "중간" }, "comparison": "documentLower" },
+    "verbs": { "ending": "분석한다", "final": { "verb": "분석하다", "level": "mid", "levelLabel": "중간" }, "comparison": "documentLower", "origin": "interpretation" },
     "upstream": { "area": "근대 이전 한국사의 탐구", "coreIdeaLink": "subject", "linkOrigin": "interpretation" },
     "signals": [{ "type": "verbLevelLower", "severity": "check", "message": "성취기준의 끝 동사는 '분석한다'(중간 묶음)인데, 글에서 찾은 활동·문항 동사는 낮음 묶음까지입니다 (쓰다, 고르다). 낱말만 본 것이라 실제 과제가 요구하는 사고 수준은 다를 수 있습니다. 동사 묶음 표는 해석입니다." }]
   }],
@@ -121,7 +123,7 @@
 
 - 데이터: `data/kr/2022/achievement-levels/` (성취기준별 3,108개, 영역별 647개). 한국교육과정평가원 자료를 옮긴 것이고, 이용 조건은 **조사상 공공누리 제2유형(출처표시·비상업)으로 추정**한다(평가원 확인 전). 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 이용 조건, `reviewed: false`)를 붙인다. 성취수준을 보여 줄 때 이 출처와 조건을 함께 밝힌다.
 - 고등학교 2022 개정 공통·선택과목만 있다. 초등·중학교 코드나 외국어·국제 계열 과목 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
-- 과목 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. 답(JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
+- 과목 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
 - `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels` 한 줄 힌트만 붙인다(본문은 넣지 않음).
 - 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구는 `tools/list`에 나오지 않고 나머지 일곱 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)는 이 데이터를 싣지 않는다.
 

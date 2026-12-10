@@ -7,12 +7,12 @@ import {
   type AreaAchievementLevels, type Curriculum, type Standard, type StandardAchievementLevels, type Subject,
 } from '@teachwright/curriculum/core';
 
-import { MAX_CANDIDATES, SUBJECT_ID, capResponse, flag, schema, subjectView, text, type ToolDefinition } from './tools.js';
+import { MAX_CANDIDATES, SUBJECT_ID, areaKey, capResponse, flag, schema, subjectView, text, type ToolDefinition } from './tools.js';
 import { ToolInputError, type ToolArguments } from './validate.js';
 
 /** 한 번에 물을 수 있는 성취기준 코드 수. */
 export const MAX_LEVEL_CODES = 10;
-/** 답(JSON 글자 수) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다. */
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다. */
 export const MAX_LEVELS_RESPONSE_CHARS = 40_000;
 
 const SCOPE = '성취수준 데이터는 고등학교 2022 개정 공통·선택과목만 있습니다 (초등학교·중학교, 외국어·국제 계열 선택과목 등은 없음).';
@@ -89,8 +89,8 @@ function areaView(area: AreaAchievementLevels): Record<string, unknown> {
 }
 
 /** 내용을 다 만든 뒤 글자 수가 상한을 넘으면 내용 대신 나눠 부르라는 안내로 바꾼다. */
-function capped(payload: Record<string, unknown>, advice: string, extra: Record<string, unknown>): Record<string, unknown> {
-  return capResponse(payload, MAX_LEVELS_RESPONSE_CHARS, advice, { mode: payload.mode, ...extra });
+function capped(curriculum: Curriculum, payload: Record<string, unknown>, advice: string, extra: Record<string, unknown>): Record<string, unknown> {
+  return capResponse(curriculum, payload, MAX_LEVELS_RESPONSE_CHARS, advice, { mode: payload.mode, ...extra });
 }
 
 function requestedCodes(args: ToolArguments): string[] {
@@ -137,7 +137,7 @@ function byCodes(curriculum: Curriculum, codes: readonly string[], withAreas: bo
     ...(withAreas ? { areaLevels: [...areas.values()].map(areaView) } : {}),
     achievementLevelsSource: levelsSource(curriculum, used),
   };
-  return capped(payload, withAreas ? 'include_area_levels 를 끄거나 codes 를 나눠 다시 불러 주세요.' : 'codes 를 나눠 다시 불러 주세요.', {
+  return capped(curriculum, payload, withAreas ? 'include_area_levels 를 끄거나 codes 를 나눠 다시 불러 주세요.' : 'codes 를 나눠 다시 불러 주세요.', {
     achievementLevelsSource: levelsSource(curriculum, []),
   });
 }
@@ -206,7 +206,7 @@ function bySubject(curriculum: Curriculum, args: ToolArguments, withAreas: boole
   const all = (curriculum.getSubject(subject.id)?.areas ?? []).flatMap((area) => area.standards);
   let selected = all;
   if (args.area !== undefined) {
-    const wanted = squash(String(args.area));
+    const wanted = areaKey(args.area)!;
     const codesInArea = new Set(areaLevels.filter((area) => squash(area.area ?? '').includes(wanted)).flatMap((area) => area.standardCodes));
     selected = all.filter((standard) => squash(standard.area ?? '').includes(wanted) || codesInArea.has(standard.code));
     if (selected.length === 0) {
@@ -240,7 +240,7 @@ function bySubject(curriculum: Curriculum, args: ToolArguments, withAreas: boole
     ...(withAreas ? { areaLevels: areas.map(areaView) } : {}),
     achievementLevelsSource: levelsSource(curriculum, used),
   };
-  return capped(payload, 'area 에 영역 이름을 넣어 영역별로 나눠 불러 주세요.', {
+  return capped(curriculum, payload, 'area 에 영역 이름을 넣어 영역별로 나눠 불러 주세요.', {
     subject: view,
     areas: subject.areas.map((area) => ({ name: area.name, standardCount: area.standardCount })),
     achievementLevelsSource: levelsSource(curriculum, []),

@@ -134,7 +134,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     const big = await fetch(`${base}/mcp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(100_000) } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(200_000) } }),
     });
     expect(big.status).toBe(413);
     expect((await fetch(`${base}/mcp`)).status).toBe(405);
@@ -155,6 +155,26 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       expect(bundle).not.toContain('3243b29b09f1e7280b6ca3d9bd2599aab1896b2f61aa57463892ce90610e0896');
       expect(bundle).not.toContain('ncic.re.kr/bbs/standard/view/');
       expect(bundle).not.toContain('al:area:');
+      // 성취수준 출처 id(ncic-782 등)와 수준별 진술문도 없어야 한다. 번들러가 한글을 \\uXXXX 로 쓸 수 있어 두 꼴을 다 본다.
+      expect(bundle).not.toMatch(/ncic-\d/);
+      const levels = JSON.parse(readFileSync(new URL('../../../data/kr/2022/achievement-levels/levels.json', import.meta.url), 'utf8')) as {
+        items: Array<{ type: string; levels: Array<{ statement: string }> }>;
+      };
+      const standards = readFileSync(new URL('../../../data/kr/2022/standards.json', import.meta.url), 'utf8');
+      // 성취기준 문장과 글자까지 같지 않은(성취수준에만 있는) 진술문을 골라 본다.
+      const statements = levels.items.filter((item) => item.type === 'standardLevels').flatMap((item) => item.levels.map((level) => level.statement))
+        .filter((statement) => statement.length >= 20 && !standards.includes(statement)).slice(0, 200);
+      expect(statements.length).toBe(200);
+      const escaped = (value: string, upper: boolean): string => value.replace(/[^\x20-\x7e]/g, (char) => {
+        const hex = char.charCodeAt(0).toString(16).padStart(4, '0');
+        return `\\u${upper ? hex.toUpperCase() : hex}`;
+      });
+      for (const statement of statements) {
+        expect(bundle.includes(statement) || bundle.includes(escaped(statement, true)) || bundle.includes(escaped(statement, false)), statement).toBe(false);
+      }
+      // 견주는 방법이 맞는지: 번들에 실린 성취기준 문장은 같은 방법으로 찾아진다.
+      const known = '조선의 성립과 정치 운영의 변화를 파악한다.';
+      expect(bundle.includes(known) || bundle.includes(escaped(known, true)) || bundle.includes(escaped(known, false))).toBe(true);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }

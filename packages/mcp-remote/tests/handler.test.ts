@@ -74,6 +74,42 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     expect(JSON.stringify(unit)).not.toContain('한국교육과정평가원');
   });
 
+  it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 2만 자 글과 코드 10개도 본문 상한 안에 든다 (Python json.dumps 기본)', async () => {
+    const escape = (value: string): string => value.replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const text = '가'.repeat(20_000 - 16) + ' [10한사1-01-03]';
+    // 코드 칸도 가장 길게(200자 × 10개) 채운다. 없는 코드라 점검 결과는 "없는 코드"지만 거절되지는 않아야 한다.
+    const codes = Array.from({ length: 10 }, (_, index) => `${'나'.repeat(199)}${index}`);
+    const body = `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"check_alignment","arguments":{"text":"${escape(text)}","codes":[${codes.map((code) => `"${escape(code)}"`).join(',')}],"kind":"lesson"}}}`;
+    expect(body.length).toBeGreaterThan(130_000);
+    expect(body.length).toBeLessThan(MAX_REQUEST_BODY_BYTES);
+    const response = await handle(new Request(`${BASE}${MCP_PATH}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body,
+    }));
+    expect(response.status).toBe(200);
+    const answer = await response.json() as any;
+    expect(answer.result.isError).toBeFalsy();
+    const data = JSON.parse(answer.result.content[0].text);
+    expect(data.textLength).toBeGreaterThan(19_990);
+    expect(data.summary.unknownCodes).toBe(10);
+  });
+
+  it('예상하지 못한 오류는 내용을 싣지 않고 고정 문구로 답한다 (HTTP 500, 도구 오류)', async () => {
+    // 무엇을 읽어도 예외를 내는 엔진: 서버를 만드는 데서 실패한다.
+    const exploding = new Proxy({}, { get() { throw new Error('secret-internal-detail'); } }) as typeof curriculum;
+    const failed = await createRemoteHandler(exploding)(rpc({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    expect(failed.status).toBe(500);
+    const failedBody = await failed.text();
+    expect(JSON.parse(failedBody).error.message).toBe('서버 내부 오류입니다.');
+    expect(failedBody).not.toContain('secret');
+    // 도구 안에서 난 예외도 내용 없이 답한다.
+    const broken = Object.create(curriculum) as typeof curriculum;
+    broken.getStandard = () => { throw new Error('secret-internal-detail'); };
+    const response = await createRemoteHandler(broken)(rpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_standard', arguments: { code: '9과01-01' } } }));
+    const body = await response.text();
+    expect(JSON.parse(body).result.isError).toBe(true);
+    expect(body).not.toContain('secret');
+  });
+
   it('가장 긴 글(한글 2만 자)도 본문 상한 안에 들어 처리된다', async () => {
     const text = `[10한사1-01-03] ${'조선의 성립과 정치 운영의 변화를 정리한다. '.repeat(900)}`.slice(0, 20_000);
     const request = rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'check_alignment', arguments: { text, kind: 'lesson' } } });

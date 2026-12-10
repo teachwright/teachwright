@@ -95,12 +95,33 @@ export const coreIdeaSource = (idea: CoreIdea): string => (
   `교육부 고시 제2022-33호 [${idea.source.book}]${idea.source.page ? ` 원문 ${idea.source.page}쪽` : ''}`
 );
 
+/** 모든 답에 붙이는 출처 (고시 번호, 데이터 출처, 라이선스). */
+export function sourceView(curriculum: Curriculum): Record<string, unknown> {
+  const citation = curriculum.citation();
+  return {
+    curriculum: citation.framework,
+    notices: citation.notices,
+    dataSource: citation.dataSource,
+    dataSourceUrl: citation.dataSourceUrl,
+    license: citation.license,
+    citation: citation.text,
+    notes: citation.notes,
+  };
+}
+
+/** 도구 결과를 실제로 내보내는 글자열로 만든다 (출처를 붙이고 들여쓴 JSON). 크기 상한도 이 글자열로 잰다. */
+export function renderResult(curriculum: Curriculum, payload: Record<string, unknown>): string {
+  return JSON.stringify({ ...payload, source: sourceView(curriculum) }, null, 2);
+}
+
 /**
- * 내용을 다 만든 뒤 글자 수(JSON)가 상한을 넘으면 내용 대신 나눠 부르라는 안내로 바꾼다.
+ * 내용을 다 만든 뒤 실제로 내보낼 글자열(renderResult: 출처 포함, 들여쓴 JSON)이 상한을 넘으면 내용 대신 나눠 부르라는 안내로 바꾼다.
  * advice 는 어떻게 나눠 부를지, extra 는 안내와 함께 남길 값(과목, 영역 목록 등)이다.
  */
-export function capResponse(payload: Record<string, unknown>, limit: number, advice: string, extra: Record<string, unknown>): Record<string, unknown> {
-  const size = JSON.stringify(payload).length;
+export function capResponse(
+  curriculum: Curriculum, payload: Record<string, unknown>, limit: number, advice: string, extra: Record<string, unknown>,
+): Record<string, unknown> {
+  const size = renderResult(curriculum, payload).length;
   if (size <= limit) return payload;
   return {
     tooLarge: true,
@@ -109,6 +130,17 @@ export function capResponse(payload: Record<string, unknown>, limit: number, adv
     notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${limit.toLocaleString('ko-KR')}자). ${advice}`,
     ...extra,
   };
+}
+
+/**
+ * 영역 이름 입력을 비교용으로 바꾼다. 안 줬으면 null.
+ * "·" 처럼 띄어쓰기·가운뎃점뿐이라 정규화하면 비는 값은 모든 영역과 맞아 버리므로 입력 오류로 본다.
+ */
+export function areaKey(value: ToolArguments[string]): string | null {
+  if (value === undefined) return null;
+  const key = squash(String(value));
+  if (key === '') throw new ToolInputError(`'area' 값 '${String(value)}'에 영역 이름이 없습니다. 영역 이름이나 그 일부를 넣어 주세요.`);
+  return key;
 }
 
 /** 성취기준과 핵심 아이디어를 이은 방식(link)마다 붙이는 설명. 연결은 고시가 정한 것이 아니라 이름으로 이은 것이다. */
@@ -298,7 +330,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
       if ('candidates' in choice) return choice.candidates;
       const { subject } = choice;
       const detail = curriculum.getSubject(subject.id)!;
-      const wanted = args.area === undefined ? null : squash(String(args.area));
+      const wanted = areaKey(args.area);
       const areas = detail.areas.filter((area) => wanted === null || squash(area.name ?? '').includes(wanted));
       if (areas.length === 0) {
         throw new ToolInputError(

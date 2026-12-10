@@ -5,14 +5,14 @@
 import { normalizeCode, squash, type CoreIdea, type Curriculum, type Standard, type Subject } from '@teachwright/curriculum/core';
 
 import {
-  CORE_IDEA_LINK_NOTES, SCHOOL_LEVEL, SUBJECT_ID, SUBJECT_NAME, capResponse, coreIdeaSource, coreIdeaView, flag, resolveSubject, schema, subjectView, text,
+  CORE_IDEA_LINK_NOTES, SCHOOL_LEVEL, SUBJECT_ID, SUBJECT_NAME, areaKey, capResponse, coreIdeaSource, coreIdeaView, flag, resolveSubject, schema, subjectView, text,
   type ToolDefinition,
 } from './tools.js';
 import { ToolInputError, type ToolArguments } from './validate.js';
 
 /** 한 번에 줄 수 있는 성취기준 코드 수. */
 export const MAX_UNIT_CODES = 10;
-/** 답(JSON 글자 수) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다 (get_achievement_levels 와 같은 방식). */
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다 (get_achievement_levels 와 같은 방식). */
 export const MAX_UNIT_RESPONSE_CHARS = 40_000;
 
 const DO_NOT_INVENT = '성취수준을 지어내지 마세요.';
@@ -46,7 +46,12 @@ function chooseSubject(curriculum: Curriculum, args: ToolArguments, codes: reado
 }
 
 function requestedCodes(args: ToolArguments): string[] {
-  const unique = [...new Set((args.codes as string[] | undefined) ?? [])];
+  // 대괄호·공백만 다른 같은 코드("9과01-01", "[9과01-01]")는 하나로 본다. "코드|과목" 은 과목까지 같아야 같다.
+  const byKey = new Map(((args.codes as string[] | undefined) ?? []).map((code) => {
+    const [codePart = '', subjectPart] = code.split('|');
+    return [`${normalizeCode(codePart)}|${squash(subjectPart ?? '')}`, code] as const;
+  }));
+  const unique = [...byKey.values()];
   if (unique.length > MAX_UNIT_CODES) {
     throw new ToolInputError(`성취기준 코드가 너무 많습니다 (${unique.length}개, 최대 ${MAX_UNIT_CODES}개). 나눠서 다시 불러 주세요.`);
   }
@@ -58,7 +63,7 @@ interface UnitArea { name: string | null; total: number; standards: Standard[] }
 /** 영역 이름(일부)과 코드로 단원에 들 성취기준을 고른다. 맞는 것이 없으면 있는 영역이나 빠진 코드를 알려 준다. */
 function selectAreas(curriculum: Curriculum, subject: Subject, args: ToolArguments, codes: readonly string[]): UnitArea[] {
   const detail = curriculum.getSubject(subject.id)!;
-  const wanted = args.area === undefined ? null : squash(String(args.area));
+  const wanted = areaKey(args.area);
   const inArea = detail.areas.filter((area) => wanted === null || squash(area.name ?? '').includes(wanted));
   if (inArea.length === 0) {
     throw new ToolInputError(
@@ -194,7 +199,7 @@ export const UNIT_CONTEXT_TOOL: ToolDefinition = {
       achievementLevels: levelsOverview(curriculum, subject, standards),
       nextSteps: '초안을 쓴 뒤 check_alignment 에 글과 이 코드들을 넣으면 성취기준과의 정렬을 참고용으로 점검합니다.',
     };
-    return capResponse(payload, MAX_UNIT_RESPONSE_CHARS, 'area 를 더 좁히거나 codes 로 나누거나 include_explanation 을 꺼서 다시 불러 주세요.', {
+    return capResponse(curriculum, payload, MAX_UNIT_RESPONSE_CHARS, 'area 를 더 좁히거나 codes 로 나누거나 include_explanation 을 꺼서 다시 불러 주세요.', {
       mode: 'unit',
       subject: view,
       areas: areaList,

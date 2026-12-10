@@ -21,7 +21,8 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 ## 남용 막기
 
-- 요청 본문 상한 **96 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 가장 큰 입력은 `check_alignment`의 글(최대 2만 자, 한글이면 UTF-8로 약 60 KB)이고, 다른 도구의 입력 글자는 200자 이하다. (`check_alignment`를 넣으면서 64 KiB에서 올렸다.)
+- 요청 본문 상한 **160 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 가장 큰 입력은 `check_alignment`의 글(최대 2만 자)과 코드 10개다. 한글을 UTF-8로 보내면 약 60 KB지만, `\uXXXX`로 적어 보내는 클라이언트(Python `json.dumps` 기본)는 글 120,000바이트 + 코드 12,000바이트로 약 133 KB가 되므로, 어떤 인코딩으로 와도 거절되지 않게 잡았다. 다른 도구의 입력 글자는 200자 이하다.
+- 예상하지 못한 오류는 내용을 싣지 않고 고정 문구로만 답한다 (HTTP 500, 도구 오류 모두).
 - 결과 개수 상한은 도구에 이미 있다: 검색 `limit` 최대 50(기본 10), 과목 후보 최대 20개, `offset` 최대 10000. 검색 낱말은 10개까지.
 - CORS는 브라우저용 MCP 클라이언트가 쓰는 만큼만 연다: `Access-Control-Allow-Origin: *`, 메서드 `POST, GET, OPTIONS`, 헤더 `Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID`. 쿠키·인증을 쓰지 않으므로 `Allow-Credentials`는 주지 않는다.
 - 요청 수 제한은 코드에 넣지 않았다. 필요하면 배포 뒤 Cloudflare 대시보드의 요청 수 제한 규칙(WAF)이나 Workers Rate Limiting 바인딩을 쓴다 (설정법은 **확인 필요**).
@@ -45,8 +46,8 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 | 항목 | 값 | 상한 (Cloudflare 문서) |
 |---|---|---|
-| 번들 (압축 전, `Total Upload`) | **7,265 KiB** (약 7.1 MiB) | 64 MiB (무료·유료 같음) |
-| 번들 (gzip) | 758 KiB | "압축 크기 상한 없음" (참고값) |
+| 번들 (압축 전, `Total Upload`) | **7,271 KiB** (약 7.1 MiB) | 64 MiB (무료·유료 같음) |
+| 번들 (gzip) | 760 KiB | "압축 크기 상한 없음" (참고값) |
 | 시작 시간 (`wrangler check startup`, 이 PC, 3번) | 170~235 ms (그중 검색 색인 만들기 36~47 ms) | 1초 |
 | 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
 

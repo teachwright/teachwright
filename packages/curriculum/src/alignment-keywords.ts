@@ -76,19 +76,38 @@ function fitsParticle(before: string, particle: string): boolean {
   return final === 0 || (need === 'openOrRieul' && final === RIEUL_FINAL);
 }
 
-const isProtected = (word: string): boolean => PROTECTED_WORDS.has(word) || PROTECTED_ENDINGS.some((ending) => word.endsWith(ending));
+/** 끝 글자로 묶은 목록 (순서 유지). 어절마다 모든 어미·조사를 견주지 않고 끝 글자가 같은 것만 견주려고 만든다. */
+function byLastChar(items: readonly string[]): ReadonlyMap<string, readonly string[]> {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const last = item[item.length - 1]!;
+    const group = groups.get(last);
+    if (group) group.push(item);
+    else groups.set(last, [item]);
+  }
+  return groups;
+}
+const NONE: readonly string[] = [];
+const VERB_ENDINGS_BY_LAST = byLastChar(VERB_ENDINGS);
+const PARTICLES_BY_LAST = byLastChar(PARTICLES);
+const PROTECTED_ENDINGS_BY_LAST = byLastChar(PROTECTED_ENDINGS);
+const lastOf = (word: string): string => word[word.length - 1] ?? '';
+
+const isProtected = (word: string): boolean => (
+  PROTECTED_WORDS.has(word) || (PROTECTED_ENDINGS_BY_LAST.get(lastOf(word)) ?? NONE).some((ending) => word.endsWith(ending))
+);
 
 /** 용언 어미를 뗀다. 맞는 어미가 없거나 남는 것이 너무 짧으면 null. */
 function stripVerbEnding(word: string): string | null {
   if (isProtected(word)) return null;
-  const ending = VERB_ENDINGS.find((item) => word.length - item.length >= MIN_KEYWORD_LENGTH && word.endsWith(item));
+  const ending = (VERB_ENDINGS_BY_LAST.get(lastOf(word)) ?? NONE).find((item) => word.length - item.length >= MIN_KEYWORD_LENGTH && word.endsWith(item));
   return ending === undefined ? null : word.slice(0, -ending.length);
 }
 
 /** 조사를 뗀다. 한 글자만 남으면 핵심 낱말이 아니므로 빈 글자를 준다 ("수의", "삶과", "말이나"). */
 function stripParticle(word: string): string {
   if (isProtected(word)) return word;
-  for (const particle of PARTICLES) {
+  for (const particle of PARTICLES_BY_LAST.get(lastOf(word)) ?? NONE) {
     if (!word.endsWith(particle) || word.length <= particle.length) continue;
     const rest = word.slice(0, -particle.length);
     if (!fitsParticle(rest, particle)) continue;

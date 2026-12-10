@@ -5,7 +5,10 @@
  */
 import { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment, type AlignmentKind } from '@teachwright/curriculum/core';
 
-import { schema, text, type ToolDefinition } from './tools.js';
+import { capResponse, schema, text, type ToolDefinition } from './tools.js';
+
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다 (다른 도구와 같은 방식). */
+export const MAX_ALIGNMENT_RESPONSE_CHARS = 40_000;
 
 export const ALIGNMENT_TOOL: ToolDefinition = {
   name: 'check_alignment',
@@ -31,12 +34,16 @@ export const ALIGNMENT_TOOL: ToolDefinition = {
     kind: text('글의 종류: lesson(지도안), items(문항·학습지), rubric(루브릭·채점 기준), record(세특 등 기록), other', { enum: ALIGNMENT_KINDS, default: 'other' }),
   }, ['text']),
   run(curriculum, args) {
-    return {
-      ...checkAlignment(curriculum, {
-        text: String(args.text),
-        kind: String(args.kind) as AlignmentKind,
-        ...(args.codes === undefined ? {} : { codes: args.codes as string[] }),
-      }),
-    };
+    const result = checkAlignment(curriculum, {
+      text: String(args.text),
+      kind: String(args.kind) as AlignmentKind,
+      ...(args.codes === undefined ? {} : { codes: args.codes as string[] }),
+    });
+    // 목록마다 상한이 있어 보통은 넘지 않는다. 두 과목에 쓰이는 코드가 많을 때처럼 넘으면 요약만 남긴다.
+    return capResponse(curriculum, { ...result }, MAX_ALIGNMENT_RESPONSE_CHARS, 'codes 를 나눠(예: 다섯 개씩) 다시 불러 주세요.', {
+      kind: result.kind,
+      advisory: result.notice,
+      summary: result.summary,
+    });
   },
 };

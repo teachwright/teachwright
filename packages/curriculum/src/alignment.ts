@@ -4,7 +4,7 @@
  * LLM 을 쓰지 않아 같은 입력에는 늘 같은 결과가 나온다. 결과는 참고용 신호이고 판단은 교사가 한다.
  * 파일 시스템을 쓰지 않는다 (Workers 에서도 돈다). 받은 글은 저장하지 않는다.
  */
-import { COGNITIVE_VERB_STEMS, VERB_LEVEL_LABELS, findVerbs, highestLevel, isLowerLevel, statementVerbs, verbTableView, type FoundVerb, type VerbLevel } from './alignment-verbs.js';
+import { COGNITIVE_VERB_STEMS, VERB_LEVEL_LABELS, findVerbsInNormalized, highestLevel, isLowerLevel, statementVerbs, verbTableView, type FoundVerb, type VerbLevel } from './alignment-verbs.js';
 import { extractKeywords } from './alignment-keywords.js';
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
@@ -22,6 +22,12 @@ export type AlignmentKind = typeof ALIGNMENT_KINDS[number];
 const LOW_OVERLAP_RATIO = 0.5;
 /** 결과에 적는 낱말 목록 길이 상한 (답 크기를 묶으려고). 개수는 따로 준다. */
 const MAX_LISTED_KEYWORDS = 20;
+/** 결과에 적는 코드 목록 길이 상한. 개수는 따로 준다. */
+const MAX_LISTED_CODES = 20;
+/** 글에서 찾는 코드 수(중복 뺀 것) 상한. 넘으면 그만 찾고 그 사실을 알린다 (코드를 수천 개 넣은 글로 답과 시간이 커지지 않게). */
+const MAX_TEXT_CODES = 30;
+/** 옮겨 적은 것으로 보고 뺄 문장의 최소 길이 (글자·숫자만 센 것). 짧은 문장은 우연히 겹칠 수 있어 빼지 않는다. */
+const MIN_QUOTE_LETTERS = 8;
 /** 수준 구분으로 보려면 같은 방식의 표시가 이만큼은 달라야 한다 (A와 B, 상과 중). */
 const MIN_LEVEL_MARKERS = 2;
 
@@ -61,6 +67,8 @@ export interface StandardAlignment {
     final: { verb: string; level: VerbLevel; levelLabel: string } | null;
     others: Array<{ verb: string; level: VerbLevel }>;
     comparison: 'documentLower' | 'ok' | 'notCompared';
+    /** 동사 묶음과 그에 따른 비교는 해석이다 */
+    origin: 'interpretation';
   };
   upstream?: { area: string | null; coreIdeaLink: 'area' | 'subject' | 'none'; linkOrigin: 'interpretation'; coreIdeaIds: string[]; note: string };
   achievementLevels?: { available: boolean; levelScale?: string; levelCount?: number; overlap?: KeywordOverlap; note: string };
@@ -75,9 +83,15 @@ export interface AlignmentResult {
   codes: {
     usedFrom: 'argument' | 'text';
     used: string[];
+    /** 글에서 찾은 코드 (앞의 MAX_LISTED_CODES 개까지). 전체 개수는 foundInTextCount */
     foundInText: string[];
+    foundInTextCount: number;
+    /** 글에 적혔지만 codes 에 없는 코드 (앞의 MAX_LISTED_CODES 개까지). 전체 개수는 inTextNotRequestedCount */
     inTextNotRequested: string[];
+    inTextNotRequestedCount: number;
     requestedNotInText: string[];
+    /** 글 속 코드가 많아 MAX_TEXT_CODES 개까지만 찾았으면 true (개수는 "이상"이다) */
+    textScanStopped?: true;
     truncatedTo?: number;
   };
   documentSignals: AlignmentSignal[];
@@ -97,6 +111,7 @@ export interface AlignmentResult {
 
 const NOTICE = '규칙으로 찾은 참고용 신호입니다 (LLM 이나 사람이 판단한 것이 아님). 신호가 있어도 문서가 틀렸다는 뜻이 아니고, 신호가 없어도 정렬을 보증하지 않습니다. 판단은 교사가 합니다.';
 const LIMITS = [
+  '성취기준 문장이나 해설을 그대로 옮겨 적은 부분은 빼고 봅니다 (옮겨 적기만 하고 활동·문항에서 다루지 않은 경우를 가리려고).',
   '낱말이 글에 나오는지만 봅니다. 같은 뜻의 다른 표현은 "빠진 낱말"로 나올 수 있고, 낱말이 나와도 그 내용을 실제로 다뤘다는 뜻은 아닙니다.',
   '조사와 어미는 규칙으로 뗍니다 (형태소 분석기 없음). 낱말이 어색하게 잘려 보일 수 있습니다.',
   '동사 묶음 표는 해석입니다. 문서 전체의 동사를 한꺼번에 보므로 어느 활동·문항이 어느 성취기준을 겨냥하는지는 가르지 못합니다.',
@@ -109,24 +124,89 @@ const CODE_PATTERN = /(?<![0-9A-Za-z가-힣])\d{1,2}[가-힣]{1,3}(?:\([가-힣]
 const OPEN_BRACKETS = '[［';
 
 interface TextCode { code: string; key: string; known: boolean }
+interface TextCodes { codes: TextCode[]; stopped: boolean }
 
 /**
- * 글 안의 성취기준 코드를 찾는다 (나온 순서, 중복 없음).
+ * 글 안의 성취기준 코드를 찾는다 (나온 순서, 중복 없음, MAX_TEXT_CODES 개까지).
  * 대괄호로 싼 것은 데이터에 없어도 코드로 보고(없는 코드 신호), 대괄호가 없는 것은 데이터에 있을 때만 코드로 본다.
  */
-function codesInText(curriculum: Curriculum, text: string): TextCode[] {
+function codesInText(curriculum: Curriculum, text: string): TextCodes {
   const found = new Map<string, TextCode>();
+  const seen = new Set<string>();
   for (const match of text.matchAll(CODE_PATTERN)) {
-    const key = normalizeCode(match[0]);
-    if (found.has(key)) continue;
-    const standards = curriculum.getStandard(match[0]);
     let before = match.index - 1;
     while (before >= 0 && text[before] === ' ') before -= 1;
     const bracketed = before >= 0 && OPEN_BRACKETS.includes(text[before]!);
+    // 같은 글자열을 다시 만나면 건너뛴다 (같은 코드가 수천 번 나오는 글에서 정규화를 되풀이하지 않게).
+    const raw = `${bracketed ? '[' : ''}${match[0]}`;
+    if (seen.has(raw)) continue;
+    seen.add(raw);
+    const key = normalizeCode(match[0]);
+    if (found.has(key)) continue;
+    const standards = curriculum.getStandard(match[0]);
     if (standards.length === 0 && !bracketed) continue;
+    if (found.size >= MAX_TEXT_CODES) return { codes: [...found.values()], stopped: true };
     found.set(key, { code: standards[0]?.code ?? `[${match[0]}]`, key, known: standards.length > 0 });
   }
-  return [...found.values()];
+  return { codes: [...found.values()], stopped: false };
+}
+
+/** 띄어쓰기와 문장부호로 보고 건너뛰는 글자 (옮겨 적은 문장을 찾을 때 마침표·줄바꿈 차이를 없애려고). */
+function isSeparator(code: number): boolean {
+  return code <= 0x2f || (code >= 0x3a && code <= 0x40) || (code >= 0x5b && code <= 0x60) || (code >= 0x7b && code <= 0xbf)
+    || (code >= 0x2000 && code <= 0x206f) || (code >= 0x3000 && code <= 0x303f);
+}
+
+const lettersOnly = (text: string): string => {
+  let letters = '';
+  for (let at = 0; at < text.length; at += 1) if (!isSeparator(text.charCodeAt(at))) letters += text[at];
+  return letters;
+};
+
+/** 성취기준 문장과 해설의 문장들 (글자·숫자만 남긴 꼴). 글에서 이 문장을 그대로 옮긴 부분을 찾는 데 쓴다. */
+function quotableSentences(standards: readonly Standard[]): string[] {
+  const sentences = new Set<string>();
+  for (const standard of standards) {
+    for (const sentence of [standard.statement, ...(standard.explanation ?? '').split(/(?<=[.?!])\s+/)]) {
+      const letters = lettersOnly(normalizeText(sentence));
+      if (letters.length >= MIN_QUOTE_LETTERS) sentences.add(letters);
+    }
+  }
+  return [...sentences];
+}
+
+/**
+ * 글에서 성취기준 문장·해설 문장을 그대로 옮긴 부분을 빈칸으로 바꾼다 (정규화한 글을 돌려준다).
+ * 옮겨 적은 문장의 낱말과 동사를 문서가 다룬 내용·과제로 세지 않으려는 것이다.
+ * 띄어쓰기, 줄바꿈, 문장부호가 달라도 찾도록 글자·숫자만 남긴 꼴로 견준다.
+ */
+function withoutQuotedStandards(text: string, standards: readonly Standard[]): string {
+  const normalized = normalizeText(text);
+  const positions = new Int32Array(normalized.length);
+  let letters = '';
+  for (let at = 0; at < normalized.length; at += 1) {
+    if (isSeparator(normalized.charCodeAt(at))) continue;
+    positions[letters.length] = at;
+    letters += normalized[at];
+  }
+  const filter = new PairFilter(letters);
+  const ranges: Array<[number, number]> = [];
+  for (const sentence of quotableSentences(standards)) {
+    if (!filter.mayContain(sentence)) continue;
+    for (let at = letters.indexOf(sentence); at !== -1; at = letters.indexOf(sentence, at + sentence.length)) {
+      ranges.push([positions[at]!, positions[at + sentence.length - 1]! + 1]);
+    }
+  }
+  if (ranges.length === 0) return normalized;
+  ranges.sort((a, b) => a[0] - b[0]);
+  let rest = '';
+  let from = 0;
+  for (const [start, end] of ranges) {
+    if (start > from) rest += normalized.slice(from, start);
+    rest += ' ';
+    from = Math.max(from, end);
+  }
+  return rest + normalized.slice(from);
 }
 
 /**
@@ -162,12 +242,24 @@ function overlap(keywords: readonly string[], lookup: TextLookup): KeywordOverla
   };
 }
 
-const keywordsOf = (text: string): string[] => extractKeywords(text, COGNITIVE_VERB_STEMS).map(squash);
+/**
+ * 글 하나의 핵심 낱말. 성취기준 문장·해설·성취수준 진술문은 바뀌지 않는 데이터라 한 번 뽑은 것을 기억해 둔다
+ * (같은 성취기준을 다시 점검할 때 긴 해설에서 낱말을 다시 뽑지 않는다). 받은 글(교사의 문서)은 여기에 넣지 않는다.
+ */
+const keywordCache = new Map<string, readonly string[]>();
+function keywordsOf(text: string): readonly string[] {
+  const cached = keywordCache.get(text);
+  if (cached) return cached;
+  const keywords = extractKeywords(text, COGNITIVE_VERB_STEMS).map(squash);
+  keywordCache.set(text, keywords);
+  return keywords;
+}
 
 /** 루브릭 글에서 수준 구분 표시를 찾는다. 같은 방식의 표시가 둘 이상 달라야 수준 구분으로 본다. */
 function levelMarkers(text: string): { found: boolean; scheme: string | null; markers: string[] } {
   const schemes: Array<[string, RegExp]> = [
-    ['A~E', /(?<![A-Za-z])[A-E](?![A-Za-z])/g],
+    // "A4 용지", "B5" 같은 말을 수준 표시로 보지 않게 뒤에 숫자가 오는 것은 뺀다.
+    ['A~E', /(?<![A-Za-z])[A-E](?![A-Za-z0-9])/g],
     ['상·중·하', /(?<![가-힣])[상중하](?![가-힣])/g],
     ['수준 낱말', /매우 ?우수|우수|보통|미흡|노력 ?요함|매우 ?잘함|잘함|탁월|기초|미도달/g],
     ['수준·단계·점수', /\d ?(?:수준|단계|점)/g],
@@ -200,7 +292,7 @@ function checkContent(standard: Standard, document: DocumentView, signals: Align
       type: 'contentNotVisible',
       severity: 'check',
       message: `성취기준 문장의 핵심 낱말 ${statement.total}개 가운데 ${statement.matchedCount}개만 글에 나옵니다 (빠진 낱말: ${statement.missing.join(', ')}). ` +
-        '성취기준 내용이 문서에 잘 드러나지 않을 수 있습니다. 다른 표현으로 다뤘다면 그대로 두어도 됩니다.',
+        '성취기준 내용이 문서에 잘 드러나지 않을 수 있습니다 (성취기준 문장을 그대로 옮겨 적은 부분은 빼고 보았습니다). 다른 표현으로 다뤘다면 그대로 두어도 됩니다.',
     });
   }
   return { statement, explanation };
@@ -208,7 +300,7 @@ function checkContent(standard: Standard, document: DocumentView, signals: Align
 
 function checkVerbs(standard: Standard, document: DocumentView, signals: AlignmentSignal[]): NonNullable<StandardAlignment['verbs']> {
   const { final, ending, others } = statementVerbs(standard.statement);
-  const base = { ending, final: final ? { ...final, levelLabel: VERB_LEVEL_LABELS[final.level] } : null, others };
+  const base = { ending, final: final ? { ...final, levelLabel: VERB_LEVEL_LABELS[final.level] } : null, others, origin: 'interpretation' as const };
   if (!final) {
     signals.push({ type: 'verbNotInTable', severity: 'info', message: `끝 동사 '${ending}'은(는) 동사 묶음 표에 없어 인지 수준을 비교하지 않았습니다.` });
     return { ...base, comparison: 'notCompared' };
@@ -282,15 +374,20 @@ function checkStandard(curriculum: Curriculum, standard: Standard, document: Doc
 /** 여러 성취기준에 걸친 신호: 글과 인자의 코드 차이, 과목·학교급 섞임, 루브릭의 수준 구분. */
 function documentSignals(result: Pick<AlignmentResult, 'codes' | 'kind'>, found: readonly Standard[], markers: { found: boolean } | null): AlignmentSignal[] {
   const signals: AlignmentSignal[] = [];
-  const { inTextNotRequested, requestedNotInText, truncatedTo } = result.codes;
-  if (inTextNotRequested.length > 0) {
-    signals.push({ type: 'codeInTextNotRequested', severity: 'check', message: `글에는 적혀 있지만 codes 에 없는 성취기준 코드: ${inTextNotRequested.join(', ')}. 이 코드도 겨냥한다면 함께 점검해 보세요.` });
+  const { inTextNotRequestedCount, requestedNotInText, truncatedTo, textScanStopped } = result.codes;
+  const orMore = textScanStopped ? ' 이상' : '';
+  // 코드 목록은 codes 에 한 번만 싣고, 글에서는 개수만 말한다 (같은 목록이 답에 되풀이되지 않게).
+  if (inTextNotRequestedCount > 0) {
+    signals.push({ type: 'codeInTextNotRequested', severity: 'check', message: `글에는 적혀 있지만 codes 에 없는 성취기준 코드가 ${inTextNotRequestedCount}개${orMore} 있습니다 (codes.inTextNotRequested). 이 코드도 겨냥한다면 함께 점검해 보세요.` });
   }
   if (requestedNotInText.length > 0) {
-    signals.push({ type: 'requestedCodeNotInText', severity: 'info', message: `codes 로 받았지만 글에는 적혀 있지 않은 코드: ${requestedNotInText.join(', ')}. 문서에 성취기준 코드를 적어 두면 나중에 찾기 쉽습니다.` });
+    signals.push({ type: 'requestedCodeNotInText', severity: 'info', message: `codes 로 받았지만 글에는 적혀 있지 않은 코드가 ${requestedNotInText.length}개 있습니다 (codes.requestedNotInText). 문서에 성취기준 코드를 적어 두면 나중에 찾기 쉽습니다.` });
   }
   if (truncatedTo !== undefined) {
     signals.push({ type: 'tooManyCodesInText', severity: 'info', message: `글에서 찾은 코드가 많아 앞의 ${truncatedTo}개만 점검했습니다. 나머지는 codes 로 나눠 다시 불러 주세요.` });
+  }
+  if (textScanStopped) {
+    signals.push({ type: 'textCodeScanStopped', severity: 'info', message: `글 속 성취기준 코드가 너무 많아 ${MAX_TEXT_CODES}개까지만 찾았습니다. 글을 나눠 다시 불러 주세요.` });
   }
   const schoolLevels = [...new Set(found.map((standard) => standard.schoolLevel))];
   const subjects = [...new Set(found.map((standard) => standard.subject))];
@@ -326,32 +423,36 @@ function requestedCodes(codes: readonly string[] | undefined): string[] {
   return unique;
 }
 
-/** 요청한 코드와 글 안의 코드를 견주어, 점검할 코드와 둘의 차이를 정한다. */
-function resolveCodes(requested: readonly string[], inText: readonly TextCode[]): AlignmentResult['codes'] {
+/** 요청한 코드와 글 안의 코드를 견주어, 점검할 코드와 둘의 차이를 정한다. 목록은 MAX_LISTED_CODES 개까지만 싣고 개수를 따로 준다. */
+function resolveCodes(requested: readonly string[], inText: TextCodes): AlignmentResult['codes'] {
+  const listed = (items: readonly TextCode[]): string[] => items.slice(0, MAX_LISTED_CODES).map((item) => item.code);
+  const stopped = inText.stopped ? { textScanStopped: true as const } : {};
   if (requested.length === 0) {
-    if (inText.length === 0) {
+    if (inText.codes.length === 0) {
       throw new CurriculumInputError('글에서 성취기준 코드를 찾지 못했습니다. 겨냥한 성취기준 코드를 codes 에 넣어 주세요 (예: ["[10한사1-01-03]"]). 코드를 모르면 search_curriculum 으로 먼저 찾습니다.');
     }
-    const used = inText.slice(0, MAX_ALIGNMENT_CODES).map((item) => item.code);
+    const used = inText.codes.slice(0, MAX_ALIGNMENT_CODES).map((item) => item.code);
     return {
-      usedFrom: 'text', used, foundInText: inText.map((item) => item.code), inTextNotRequested: [], requestedNotInText: [],
-      ...(inText.length > used.length ? { truncatedTo: used.length } : {}),
+      usedFrom: 'text', used, foundInText: listed(inText.codes), foundInTextCount: inText.codes.length,
+      inTextNotRequested: [], inTextNotRequestedCount: 0, requestedNotInText: [],
+      ...stopped,
+      ...(inText.codes.length > used.length ? { truncatedTo: used.length } : {}),
     };
   }
   const requestedKeys = new Set(requested.map((code) => normalizeCode(code.split('|')[0] ?? '')));
-  const textKeys = new Set(inText.map((item) => item.key));
+  const textKeys = new Set(inText.codes.map((item) => item.key));
+  const notRequested = inText.codes.filter((item) => !requestedKeys.has(item.key));
   return {
     usedFrom: 'argument',
     used: [...requested],
-    foundInText: inText.map((item) => item.code),
-    inTextNotRequested: inText.filter((item) => !requestedKeys.has(item.key)).map((item) => item.code),
-    requestedNotInText: requested.filter((code) => !textKeys.has(normalizeCode(code.split('|')[0] ?? ''))),
+    foundInText: listed(inText.codes),
+    foundInTextCount: inText.codes.length,
+    inTextNotRequested: listed(notRequested),
+    inTextNotRequestedCount: notRequested.length,
+    // 글 속 코드를 다 찾지 못했으면(너무 많아 멈춤) "글에 없다"고 말할 수 없어 비워 둔다.
+    requestedNotInText: inText.stopped ? [] : requested.filter((code) => !textKeys.has(normalizeCode(code.split('|')[0] ?? ''))),
+    ...stopped,
   };
-}
-
-/** 글에서 성취기준 문장을 그대로 옮긴 부분을 뺀다 (옮겨 적은 성취기준의 동사를 문서의 과제 동사로 세지 않으려고). */
-function withoutQuotedStatements(text: string, standards: readonly Standard[]): string {
-  return standards.reduce((rest, standard) => rest.split(normalizeText(standard.statement)).join(' '), normalizeText(text));
 }
 
 /**
@@ -368,8 +469,11 @@ export function checkAlignment(curriculum: Curriculum, input: AlignmentInput): A
   const codes = resolveCodes(requestedCodes(input.codes), codesInText(curriculum, text));
   const resolved = codes.used.map((code) => ({ code, standards: curriculum.getStandard(code) }));
   const found = resolved.flatMap((item) => item.standards);
-  const verbs = findVerbs(withoutQuotedStatements(text, found));
-  const document: DocumentView = { kind, lookup: new TextLookup(squash(text)), verbs, highest: highestLevel(verbs) };
+  // 옮겨 적은 성취기준 문장·해설을 뺀 글로 낱말 겹침과 동사를 본다.
+  const own = withoutQuotedStandards(text, found);
+  const verbs = findVerbsInNormalized(own);
+  // own 은 이미 정규화한 글이라 띄어쓰기와 가운뎃점만 없애면 squash 한 것과 같다.
+  const document: DocumentView = { kind, lookup: new TextLookup(own.replace(/[\s·]/g, '')), verbs, highest: highestLevel(verbs) };
   const ideas = new Map<string, CoreIdea>();
   const standards = resolved.flatMap(({ code, standards: matches }): StandardAlignment[] => {
     if (matches.length > 0) return matches.map((standard) => checkStandard(curriculum, standard, document, ideas, matches.length > 1));

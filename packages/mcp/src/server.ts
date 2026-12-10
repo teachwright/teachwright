@@ -4,7 +4,7 @@ import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum/c
 
 import { ACHIEVEMENT_LEVELS_TOOL } from './achievement-tool.js';
 import { ALIGNMENT_TOOL } from './alignment-tool.js';
-import { BASE_TOOLS, type ToolDefinition } from './tools.js';
+import { BASE_TOOLS, renderResult, type ToolDefinition } from './tools.js';
 import { UNIT_CONTEXT_TOOL } from './unit-context-tool.js';
 import { ToolInputError, validateArguments } from './validate.js';
 
@@ -16,6 +16,7 @@ export const TOOLS: readonly ToolDefinition[] = [...BASE_TOOLS, UNIT_CONTEXT_TOO
 export type { ToolDefinition } from './tools.js';
 export { MAX_LEVEL_CODES, MAX_LEVELS_RESPONSE_CHARS } from './achievement-tool.js';
 export { MAX_UNIT_CODES, MAX_UNIT_RESPONSE_CHARS } from './unit-context-tool.js';
+export { MAX_ALIGNMENT_RESPONSE_CHARS } from './alignment-tool.js';
 
 /**
  * 이 엔진으로 쓸 수 있는 도구. 선택 묶음(성취수준)이 필요한 도구는 그 묶음이 실렸을 때만 준다.
@@ -25,6 +26,9 @@ export function availableTools(curriculum: Curriculum): ToolDefinition[] {
   return TOOLS.filter((tool) => tool.requires !== 'achievementLevels' || curriculum.hasAchievementLevels());
 }
 export { ToolInputError, validateArguments } from './validate.js';
+
+/** 예상하지 못한 오류에 답하는 고정 문구. */
+export const UNEXPECTED_ERROR = '도구를 실행하다 문제가 생겼습니다. 같은 입력으로 다시 생기면 Teachwright 저장소에 알려 주세요.';
 
 const errorResult = (message: string): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `오류: ${message}` }] });
 
@@ -39,24 +43,11 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown): 
   }
   try {
     const args = validateArguments(tool.inputSchema, input);
-    const citation = curriculum.citation();
-    const payload = {
-      ...tool.run(curriculum, args),
-      source: {
-        curriculum: citation.framework,
-        notices: citation.notices,
-        dataSource: citation.dataSource,
-        dataSourceUrl: citation.dataSourceUrl,
-        license: citation.license,
-        citation: citation.text,
-        notes: citation.notes,
-      },
-    };
-    return { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] };
+    return { content: [{ type: 'text', text: renderResult(curriculum, tool.run(curriculum, args)) }] };
   } catch (error) {
     if (error instanceof ToolInputError || error instanceof CurriculumInputError) return errorResult(error.message);
-    const detail = error instanceof Error ? error.message : String(error);
-    return errorResult(`도구를 실행하다 문제가 생겼습니다 (${detail}). 같은 입력으로 다시 생기면 Teachwright 저장소에 알려 주세요.`);
+    // 예상하지 못한 오류의 내용(error.message)은 싣지 않는다. 이 함수는 공개 원격 서버도 쓰므로 내부 사정이 새지 않게 고정 문구로 답한다.
+    return errorResult(UNEXPECTED_ERROR);
   }
 }
 

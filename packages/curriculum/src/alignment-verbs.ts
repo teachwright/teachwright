@@ -78,13 +78,17 @@ export interface FoundVerb {
 
 interface VerbMatch extends VerbEntry { index: number; end: number }
 
+/** 이보다 짧은 글에서는 2-gram 거름망을 만들지 않는다. */
+const MIN_FILTER_TEXT_LENGTH = 2000;
+
 /** 정규화한 글에서 표의 동사가 쓰인 자리를 모두 찾는다 (자리 순서). */
 function matchVerbs(normalized: string): VerbMatch[] {
   const matches: VerbMatch[] = [];
-  const filter = new PairFilter(normalized);
+  // 거름망(128 KB 비트맵)은 긴 글에서만 만든다. 성취기준 문장처럼 짧은 글은 바로 찾는 편이 빠르다.
+  const filter = normalized.length >= MIN_FILTER_TEXT_LENGTH ? new PairFilter(normalized) : null;
   for (const entry of HADA_ENTRIES) {
     const { stem, tail } = entry;
-    if (!filter.mayContain(stem)) continue;
+    if (filter && !filter.mayContain(stem)) continue;
     for (let at = normalized.indexOf(stem); at !== -1; at = normalized.indexOf(stem, at + stem.length)) {
       // 한 글자 어간(답)은 다른 낱말의 끝 글자와 겹치지 않게 앞이 한글이 아닐 때만 받는다.
       if (stem.length === 1 && at > 0 && isHangul(normalized[at - 1]!)) continue;
@@ -102,8 +106,13 @@ function matchVerbs(normalized: string): VerbMatch[] {
 
 /** 글에서 표에 있는 동사를 찾아 동사별 횟수로 돌려준다 (처음 나온 순서). */
 export function findVerbs(text: string): FoundVerb[] {
+  return findVerbsInNormalized(normalizeText(text));
+}
+
+/** findVerbs 와 같되, 이미 normalizeText 를 거친 글을 받는다 (긴 글을 두 번 정규화하지 않으려고). */
+export function findVerbsInNormalized(normalized: string): FoundVerb[] {
   const found = new Map<string, FoundVerb>();
-  for (const { label, level } of matchVerbs(normalizeText(text))) {
+  for (const { label, level } of matchVerbs(normalized)) {
     const item = found.get(label);
     found.set(label, item ? { ...item, count: item.count + 1 } : { verb: label, level, count: 1 });
   }
