@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://teachwright.dev/schema/curriculum/achievement-levels-v1.json",
+  "title": "Teachwright 성취수준 데이터 형식 (schemaVersion 1)",
+  "description": "data/kr/2022/achievement-levels/levels.json 의 형식. 성취기준(standards.json)·과목(subjects.json)과 id 로 잇는다. 이 묶음은 코드(MIT)·성취기준(CC BY 4.0)과 이용 조건이 다르다(README.md).",
+  "$defs": {
+    "level": { "enum": ["A", "B", "C", "D", "E", "P"], "description": "성취수준. 5수준(A~E), 3수준(A~C), 또는 이수(P) 한 수준" },
+    "levelScale": { "enum": ["ABCDE", "ABC", "P"], "description": "이 항목이 쓰는 수준 체계. P 는 교양·보건 등 이수 여부만 가르는 과목의 영역별 성취수준" },
+    "category": {
+      "enum": ["지식·이해", "과정·기능", "가치·태도", null],
+      "description": "내용 체계 범주. 원문의 '지식･이해', '지식ㆍ이해' 등을 '지식·이해' 꼴로 맞춘 것. 범주 구분 없이 진술한 자료면 null"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "원문 진술문. 칸 안 여러 문단은 공백 하나로 이었고 문단 앞뒤 공백만 지웠다. ⟪ ⟫ 안은 한글 수식 스크립트 원문이다 (예: ⟪y= {ax+b} over {cx+d}⟫)"
+    },
+    "itemSource": {
+      "type": "object",
+      "required": ["id", "document", "url", "publisher", "year"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^ncic-[0-9]+$", "description": "파일 머리 sources[].id" },
+        "document": { "type": "string", "minLength": 1, "description": "자료 이름 (문서 표지 제목)" },
+        "url": { "type": "string", "pattern": "^https://ncic\\.re\\.kr/bbs/standard/view/[0-9]+\\.do$", "description": "NCIC 게시물 주소" },
+        "publisher": { "const": "한국교육과정평가원", "description": "발행 기관" },
+        "year": { "type": "integer", "minimum": 2022, "description": "발행(게시) 연도" }
+      }
+    },
+    "standardLevels": {
+      "description": "성취기준 하나의 성취기준별 성취수준. CASE 로는 성취기준 CFItem 에 isChildOf 로 붙는 CFItem(수준 진술) 묶음",
+      "type": "object",
+      "required": ["id", "type", "standardCode", "subjectId", "sourceSubject", "levelScale", "levels", "curriculumVersion", "source", "origin", "reviewed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^al:\\[[^\\[\\]|]+\\](\\|.+)?$", "description": "al: + standards.json 의 id (보통 성취기준 코드, 두 과목에 쓰이는 코드면 '코드|과목')" },
+        "type": { "const": "standardLevels" },
+        "standardCode": { "type": "string", "pattern": "^\\[[^\\[\\]|]+\\]$", "description": "standards.json 의 code" },
+        "subjectId": { "type": "string", "pattern": "^(elementary|middle|high):[^:]+:.+$", "description": "subjects.json 의 id (코드로 찾은 것)" },
+        "sourceSubject": { "type": ["string", "null"], "description": "원 자료 장 제목의 과목 이름 (예: 공통국어1). subjects.json 은 공통국어1·2 를 한 과목으로 묶는다" },
+        "levelScale": { "$ref": "#/$defs/levelScale" },
+        "levels": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["level", "statement"],
+            "additionalProperties": false,
+            "properties": { "level": { "$ref": "#/$defs/level" }, "statement": { "$ref": "#/$defs/statement" } }
+          }
+        },
+        "curriculumVersion": { "const": "2022" },
+        "source": { "$ref": "#/$defs/itemSource" },
+        "origin": { "const": "official", "description": "평가원 자료 원문" },
+        "reviewed": { "type": "boolean", "description": "사람이 원문과 대조해 확인했는지" }
+      }
+    },
+    "areaLevels": {
+      "description": "영역 하나의 영역별 성취수준. 범주(지식·이해 등)마다 나눠 진술한 자료가 많다",
+      "type": "object",
+      "required": ["id", "type", "subjectId", "sourceSubject", "area", "areaIndex", "standardCodes", "levelScale", "levels", "curriculumVersion", "source", "origin", "reviewed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^al:area:[^:|]+-[0-9]{2}(\\|.+)?$", "description": "al:area: + 코드 앞자리 + 영역 차례 (예: al:area:10한사1-01). 코드가 두 과목에 쓰이면 뒤에 '|과목'" },
+        "type": { "const": "areaLevels" },
+        "subjectId": { "type": "string", "pattern": "^(elementary|middle|high):[^:]+:.+$" },
+        "sourceSubject": { "type": ["string", "null"] },
+        "area": { "type": ["string", "null"], "description": "원 자료의 영역 이름 (standards.json 의 area 와 다를 수 있다)" },
+        "areaIndex": { "type": "integer", "minimum": 1, "description": "장 안의 영역 차례. 성취기준 코드 가운데 두 자리와 같다" },
+        "standardCodes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^\\[[^\\[\\]|]+\\]$" },
+          "description": "이 영역의 성취기준 코드. 코드 가운데 두 자리(영역 번호)로 기계적으로 이은 것"
+        },
+        "levelScale": { "$ref": "#/$defs/levelScale" },
+        "levels": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["level", "category", "statement"],
+            "additionalProperties": false,
+            "properties": {
+              "level": { "$ref": "#/$defs/level" },
+              "category": { "$ref": "#/$defs/category" },
+              "statement": { "$ref": "#/$defs/statement" }
+            }
+          }
+        },
+        "curriculumVersion": { "const": "2022" },
+        "source": { "$ref": "#/$defs/itemSource" },
+        "origin": { "const": "official" },
+        "reviewed": { "type": "boolean" }
+      }
+    }
+  },
+  "type": "object",
+  "required": ["schemaVersion", "frameworkId", "kind", "license", "sources", "counts", "count", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "frameworkId": { "const": "kr-2022" },
+    "kind": { "const": "achievementLevels" },
+    "license": {
+      "type": "object",
+      "required": ["name", "url", "attribution"],
+      "properties": { "name": { "type": "string" }, "url": { "type": "string" }, "attribution": { "type": "string" } }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "document", "url", "publisher", "year", "attachment", "sha256", "postedDate"],
+        "properties": {
+          "attachment": { "type": "string", "description": "게시물 첨부 파일 이름 (hwp)" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "받은 hwp 파일의 sha256" },
+          "postedDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["standardLevels", "areaLevels", "statements", "subjects"],
+      "additionalProperties": { "type": "integer" }
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [{ "$ref": "#/$defs/standardLevels" }, { "$ref": "#/$defs/areaLevels" }]
+      }
+    }
+  }
+}
