@@ -1,53 +1,42 @@
-"""2022 개정 교육과정 성취기준 데이터를 교과별 마크다운으로 바꾼다.
+"""data/kr/2022 의 JSON(유일한 원천)에서 스킬이 읽는 교육과정 마크다운을 만든다.
 
-입력: greatsong/k-curriculum-2022 의 standards.json (CC BY 4.0, 고시 원문은 교육부 고시 제2022-33호 등)
-출력: shared/curriculum/2022/{elementary,middle,high}/<e|m|h><번호 3자리>.md 와 2022/INDEX.md
+입력: data/kr/2022/standards.json, core-ideas.json (Teachwright 형식, 만든 곳: packages/curriculum/scripts/build-kr-data.mjs)
+      data/kr/2022/markdown/core-ideas-headers.json (핵심 아이디어 파일마다 맨 위에 붙는 설명 줄)
+출력: shared/curriculum/2022/{elementary,middle,high}/<e|m|h><번호 3자리>.md, 2022/INDEX.md, core-ideas/<교과>.md
       (파일 이름은 ASCII만 쓴다. claude.ai 스킬 업로드가 한글·괄호·+ 가 든 경로를 거부한다.
        교과군·과목 이름은 INDEX.md 표에 있다.)
+content-elements/, teaching-assessment/ 는 JSON에 없으므로 만들지도 지우지도 않는다.
 
 사용법:
-    python tools/import_curriculum.py standards.json
+    python tools/import_curriculum.py            # md 를 다시 쓴다
+    python tools/import_curriculum.py --check    # 쓰지 않고, 저장된 md 와 바이트까지 같은지만 본다 (다르면 1)
+    python tools/import_curriculum.py --data <data/kr/2022 폴더> --root <shared/curriculum 폴더>
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ROOT = REPO_ROOT / "shared" / "curriculum"
+DEFAULT_DATA = REPO_ROOT / "data" / "kr" / "2022"
+HEADERS_FILE = Path("markdown") / "core-ideas-headers.json"
 SOURCE = ("데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0, https://github.com/greatsong/k-curriculum-2022) / "
           "원문: 교육부 고시 제2022-33호 및 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터)")
-LEVELS = {"초등학교": "elementary", "중학교": "middle", "고등학교": "high"}
 LEVEL_NAMES = {"elementary": "초등학교", "middle": "중학교", "high": "고등학교"}
-DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "shared" / "curriculum"
-REQUIRED_FIELDS = ("code", "subject_group", "subject", "content")
-OPTIONAL_FIELDS = ("grade_group", "curriculum_category", "area", "explanation")  # 없거나 null 이면 빈 값
-# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 268개라
+STANDARD_FIELDS = ("code", "statement", "schoolLevel", "subjectGroup", "subject")  # 문자열이어야 한다
+OPTIONAL_FIELDS = ("gradeGroup", "category", "area", "explanation")  # 문자열 또는 null
+# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 264개라
 # claude.ai 스킬 제한(200개)을 넘고, 두 과목씩이면 148개라 스킬에 다른 파일을 더할 여유가 없다. 한 과목은 쪼개지 않는다
 MAX_FILE_BYTES = 40 * 1024
 AMENDMENT_NOTE = ("초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 "
                   "2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.")
-# 원본 PDF 추출 때 한 낱말 안에 들어간 띄어쓰기. 앞뒤 글자까지 넣어 다른 곳이 바뀌지 않게 한다.
-SPACING_FIXES = (
-    ("특징으 로는", "특징으로는"), ("이해함으 로써", "이해함으로써"), ("조사함 으로써", "조사함으로써"),
-    ("개괄 적으로", "개괄적으로"), ("동역학 적 상황", "동역학적 상황"), ("후천적 면역 으로", "후천적 면역으로"),
-    ("계산 하거나", "계산하거나"), ("어떻게 활용 하는지", "어떻게 활용하는지"), ("공 통점", "공통점"),
-    ("결상 공 식이나", "결상 공식이나"), ("수권, 기 권이", "수권, 기권이"), ("기 조력이", "기조력이"),
-    ("정 도로만", "정도로만"), ("따로 정 해져", "따로 정해져"), ("생 존하는", "생존하는"), ("확 산할", "확산할"),
-    ("탄 성력", "탄성력"), ("전환되면 서 ", "전환되면서 "), ("방 법이나", "방법이나"), ("토 의하도록", "토의하도록"),
-    ("태 양전지", "태양전지"), ("중규모 저 기압", "중규모 저기압"), ("설명 체 계의", "설명 체계의"),
-    ("행 성계", "행성계"), ("초⋅중⋅고 등학교", "초⋅중⋅고등학교"), ("전기 신 호로", "전기 신호로"),
-    ("기본 단 위체", "기본 단위체"), ("예 방을", "예방을"), ("장 점과", "장점과"), ("쌍 성계", "쌍성계"),
-    ("추 정한", "추정한"), ("반 복적", "반복적"), ("과학적 용 어로", "과학적 용어로"), ("파 형을", "파형을"),
-    ("일기도 작 성은", "일기도 작성은"), ("대한 의 식을", "대한 의식을"), ("법칙을 이 용해", "법칙을 이용해"),
-)
-
-
-def fix_spacing(text: str) -> str:
-    for wrong, right in SPACING_FIXES:
-        text = text.replace(wrong, right)
-    return text
+GENERATED = re.compile(r"[emh]\d{3}\.md")
 
 
 def table_cell(text: str) -> str:
@@ -55,51 +44,57 @@ def table_cell(text: str) -> str:
     return " ".join(text.splitlines()).replace("|", "\\|")
 
 
-def _row_level(row: dict) -> str | None:
-    """행의 학교급(elementary 등)을 돌려준다. 쓰는 값이 문자열이 아니면 ValueError."""
-    where = row.get("code") if isinstance(row.get("code"), str) else "코드 없음"
-    if not isinstance(row.get("school_level") or "", str):
-        raise ValueError(f"{where}: 'school_level' 값이 문자열이 아님")
-    level = LEVELS.get(row.get("school_level") or "")
-    if level:  # 제외할 행(직업계)은 나머지 값을 쓰지 않으므로 검사하지 않는다
-        for key in REQUIRED_FIELDS:
-            if not isinstance(row.get(key), str):
-                raise ValueError(f"{where}: '{key}' 값이 없거나 문자열이 아님")
-        for key in OPTIONAL_FIELDS:
-            if not isinstance(row.get(key) or "", str):
-                raise ValueError(f"{where}: '{key}' 값이 문자열이 아님")
-    return level
-
-
 def file_name(level: str, number: int) -> str:
     """학교급 첫 글자와 학교급 안 순번으로 만든 ASCII 파일 이름 (예: middle 5번째 → m005.md)."""
     return f"{level[0]}{number:03d}.md"
 
 
-def group_rows(rows: list[dict]) -> dict[tuple[str, str, str], list[dict]]:
+def load_items(path: Path, kind: str) -> list[dict]:
+    """Teachwright 모음 파일({kind, items: [...]})의 항목을 읽는다."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("kind") != kind or not isinstance(data.get("items"), list):
+        raise ValueError(f"{path.name}: kind 가 '{kind}' 인 모음 파일이 아님")
+    if not all(isinstance(item, dict) for item in data["items"]):
+        raise ValueError(f"{path.name}: items 는 객체 목록이어야 함")
+    return data["items"]
+
+
+def _check_standard(item: dict) -> None:
+    where = item.get("id") if isinstance(item.get("id"), str) else "id 없음"
+    for key in STANDARD_FIELDS:
+        if not isinstance(item.get(key), str):
+            raise ValueError(f"{where}: '{key}' 값이 없거나 문자열이 아님")
+    for key in OPTIONAL_FIELDS:
+        if not isinstance(item.get(key) or "", str):
+            raise ValueError(f"{where}: '{key}' 값이 문자열이 아님")
+    if item["schoolLevel"] not in LEVEL_NAMES:
+        raise ValueError(f"{where}: 'schoolLevel' 값을 모름 ({item['schoolLevel']})")
+
+
+def group_standards(items: list[dict]) -> dict[tuple[str, str, str], list[dict]]:
+    """(학교급, 교과군, 과목)마다 성취기준을 원래 순서대로 묶는다."""
     groups: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
-    for row in rows:
-        level = _row_level(row)
-        if level:  # 직업계 전문교과(학교급 없음)는 제외
-            groups[(level, row["subject_group"], row["subject"])].append(row)
+    for item in items:
+        _check_standard(item)
+        groups[(item["schoolLevel"], item["subjectGroup"], item["subject"])].append(item)
     return dict(groups)
 
 
-def render_subject(level: str, subject_group: str, subject: str, rows: list[dict]) -> str:
-    grades = ", ".join(sorted({r.get("grade_group") or "" for r in rows} - {""}))
-    categories = ", ".join(sorted({r.get("curriculum_category") or "" for r in rows} - {""}))
+def render_subject(level: str, subject_group: str, subject: str, items: list[dict]) -> str:
+    grades = ", ".join(sorted({r.get("gradeGroup") or "" for r in items} - {""}))
+    categories = ", ".join(sorted({r.get("category") or "" for r in items} - {""}))
     lines = [f"# 2022 개정 / {LEVEL_NAMES[level]} / {subject_group} / {subject}", "",
-             f"- 학년(군): {grades}", f"- 구분: {categories}", f"- 성취기준 수: {len(rows)}", f"- {SOURCE}", ""]
+             f"- 학년(군): {grades}", f"- 구분: {categories}", f"- 성취기준 수: {len(items)}", f"- {SOURCE}", ""]
     areas: dict[str, list[dict]] = defaultdict(list)
-    for row in rows:  # 원래 순서를 지키며 영역별로 묶는다
-        areas[row.get("area") or "영역 없음"].append(row)
-    for area, items in areas.items():
+    for item in items:  # 원래 순서를 지키며 영역별로 묶는다
+        areas[item.get("area") or "영역 없음"].append(item)
+    for area, rows in areas.items():
         lines += [f"## {area}", "", "| 코드 | 성취기준 |", "|---|---|"]
-        lines += [f"| {table_cell(r['code'])} | {table_cell(fix_spacing(r['content']))} |" for r in items]
-        notes = [r for r in items if r.get("explanation")]
+        lines += [f"| {table_cell(r['code'])} | {table_cell(r['statement'])} |" for r in rows]
+        notes = [r for r in rows if r.get("explanation")]
         if notes:
             lines += ["", "### 성취기준 해설", ""]
-            lines += [f"- **{r['code']}** {fix_spacing(r['explanation'])}" for r in notes]
+            lines += [f"- **{r['code']}** {r['explanation']}" for r in notes]
         lines.append("")
     return "\n".join(lines)
 
@@ -107,7 +102,7 @@ def render_subject(level: str, subject_group: str, subject: str, rows: list[dict
 def render_index(entries: list[tuple[str, str, str, str, int]]) -> str:
     lines = ["# 2022 개정 교육과정 성취기준 색인", "", f"- {SOURCE}", f"- 참고: {AMENDMENT_NOTE}", "",
              "학교급과 교과로 파일을 찾은 뒤 그 파일만 연다.", ""]
-    for level in ("elementary", "middle", "high"):
+    for level in LEVEL_NAMES:
         lines += [f"## {LEVEL_NAMES[level]}", "", "| 교과군 | 과목 | 파일 | 성취기준 수 |", "|---|---|---|---|"]
         lines += [f"| {table_cell(group)} | {table_cell(subject)} | {level}/{name} | {count} |"
                   for lv, group, subject, name, count in entries if lv == level]
@@ -115,50 +110,148 @@ def render_index(entries: list[tuple[str, str, str, str, int]]) -> str:
     return "\n".join(lines)
 
 
-def write_dataset(rows: list[dict], root: Path) -> int:
-    base = root / "2022"
+def render_standards(items: list[dict]) -> dict[str, str]:
+    """성취기준 → {'2022/middle/m001.md': 내용, ..., '2022/INDEX.md': 색인}."""
     entries = []
-    pages: dict[tuple[str, str], list[str]] = {}  # (학교급, 파일 이름) → 과목 페이지들
+    pages: dict[str, list[str]] = {}  # '학교급/파일 이름' → 과목 페이지들
     numbers: dict[str, int] = defaultdict(int)
     previous: tuple[str, str] | None = None
-    for (level, group, subject), items in sorted(group_rows(rows).items()):
-        page = render_subject(level, group, subject, items)
-        current = pages.get((level, file_name(level, numbers[level]))) if numbers[level] else None
+    for (level, group, subject), rows in sorted(group_standards(items).items()):
+        page = render_subject(level, group, subject, rows)
+        current = pages.get(f"{level}/{file_name(level, numbers[level])}") if numbers[level] else None
         used = len("\n".join(current).encode("utf-8")) if current else 0
         if previous != (level, group) or current is None or used + len(page.encode("utf-8")) + 1 > MAX_FILE_BYTES:
             numbers[level] += 1
         name = file_name(level, numbers[level])
-        pages.setdefault((level, name), []).append(page)
-        entries.append((level, group, subject, name, len(items)))
+        pages.setdefault(f"{level}/{name}", []).append(page)
+        entries.append((level, group, subject, name, len(rows)))
         previous = (level, group)
     if not entries:
-        raise ValueError("학교급(초·중·고)이 있는 성취기준이 하나도 없음")
-    for level in LEVEL_NAMES:  # 지난번에 만든 파일(예: 이번엔 없는 m012.md)이 남지 않게 지운다
-        for stale in (base / level).glob(f"{level[0]}[0-9][0-9][0-9].md"):
-            stale.unlink()
-    for (level, name), subject_pages in pages.items():
-        target = base / level / name
+        raise ValueError("성취기준이 하나도 없음")
+    outputs = {f"2022/{path}": "\n".join(subject_pages) for path, subject_pages in pages.items()}
+    outputs["2022/INDEX.md"] = render_index(entries)
+    return outputs
+
+
+def _core_idea_slug(item: dict) -> str:
+    file = (item.get("source") or {}).get("file")
+    match = re.fullmatch(r"core-ideas/([a-z-]+)\.md", file) if isinstance(file, str) else None
+    if not match or not isinstance(item.get("statement"), str) or not isinstance(item.get("subjectTitle"), str):
+        raise ValueError(f"{item.get('id', 'id 없음')}: source.file, statement, subjectTitle 을 읽을 수 없음")
+    return match.group(1)
+
+
+def _book(item: dict) -> str:
+    return str(item["source"].get("book") or "").removeprefix("별책")
+
+
+def _subject_note(first: dict, default_book: str, has_domains: bool) -> str | None:
+    """과목 제목 아래 괄호 줄: 영역이 없으면 원문 쪽, 파일의 기본 별책과 다르면 별책 번호."""
+    page = None if has_domains else first["source"].get("page")
+    parts = [f"원문 {page}쪽"] if page is not None else []
+    if _book(first) != default_book:
+        parts.append(f"별책 {_book(first)}")
+    return f"({', '.join(parts)})" if parts else None
+
+
+def render_core_idea_file(slug: str, items: list[dict], header: list[str]) -> str:
+    match = next((re.search(r"\[별책 (\d+)\]", line) for line in header if line.startswith("- 출처:")), None)
+    if not match:
+        raise ValueError(f"core-ideas/{slug}.md 머리말의 '- 출처:' 줄에서 별책 번호를 찾지 못함")
+    lines = [*header, ""]
+    subjects: list[list[dict]] = []
+    for item in items:  # 과목 제목이 바뀔 때마다 새 과목
+        if not subjects or subjects[-1][0]["subjectTitle"] != item["subjectTitle"]:
+            subjects.append([])
+        subjects[-1].append(item)
+    for rows in subjects:
+        has_domains = any(r.get("domain") for r in rows)
+        lines += [f"## {rows[0]['subjectTitle']}", ""]
+        note = _subject_note(rows[0], match.group(1), has_domains)
+        if note:
+            lines += [note, ""]
+        domain = None
+        for index, row in enumerate(rows):
+            if has_domains and row.get("domain") != domain:
+                domain = row.get("domain")
+                page = row["source"].get("page")
+                lines += [f"### {domain}{f' (원문 {page}쪽)' if page is not None else ''}", ""]
+            lines.append(f"- {row['statement']}")
+            last = index == len(rows) - 1
+            if last or (has_domains and rows[index + 1].get("domain") != domain):
+                lines.append("")
+    return "\n".join(lines)
+
+
+def render_core_ideas(items: list[dict], headers: dict[str, list[str]]) -> dict[str, str]:
+    """핵심 아이디어 → {'core-ideas/<교과>.md': 내용}. 파일 순서와 문장 순서는 JSON 순서를 따른다."""
+    by_file: dict[str, list[dict]] = defaultdict(list)
+    for item in items:
+        by_file[_core_idea_slug(item)].append(item)
+    missing = sorted(set(by_file) ^ set(headers))
+    if missing:
+        raise ValueError(f"핵심 아이디어 머리말과 데이터의 교과 파일이 맞지 않음: {', '.join(missing)}")
+    return {f"core-ideas/{slug}.md": render_core_idea_file(slug, rows, headers[slug]) for slug, rows in by_file.items()}
+
+
+def build_outputs(data_dir: Path = DEFAULT_DATA) -> dict[str, str]:
+    """JSON 원천에서 만들 md 전체 (shared/curriculum 기준 상대 경로 → 내용)."""
+    headers = json.loads((data_dir / HEADERS_FILE).read_text(encoding="utf-8"))
+    if not isinstance(headers, dict) or not all(isinstance(v, list) for v in headers.values()):
+        raise ValueError(f"{HEADERS_FILE.as_posix()}: 교과 파일 이름 → 줄 목록 꼴이어야 함")
+    outputs = render_standards(load_items(data_dir / "standards.json", "standards"))
+    outputs.update(render_core_ideas(load_items(data_dir / "core-ideas.json", "coreIdeas"), headers))
+    return outputs
+
+
+def _stale_files(outputs: dict[str, str], root: Path) -> list[Path]:
+    """지난번에 만든 성취기준 파일 중 이번에는 없는 것 (예: m012.md). 손으로 둔 다른 파일은 건드리지 않는다."""
+    found = [path for level in LEVEL_NAMES for path in (root / "2022" / level).glob("*.md") if GENERATED.fullmatch(path.name)]
+    found += list((root / "core-ideas").glob("*.md"))
+    return [path for path in found if path.relative_to(root).as_posix() not in outputs]
+
+
+def differences(outputs: dict[str, str], root: Path) -> list[str]:
+    """저장된 md 와 바이트까지 다른 파일 (없는 파일, 남은 옛 파일 포함)."""
+    different = [path for path, text in sorted(outputs.items())
+                 if not (root / path).is_file() or (root / path).read_bytes() != text.encode("utf-8")]
+    return different + [f"{path.relative_to(root).as_posix()} (남은 옛 파일)" for path in _stale_files(outputs, root)]
+
+
+def write_outputs(outputs: dict[str, str], root: Path) -> None:
+    for stale in _stale_files(outputs, root):
+        stale.unlink()
+    for path, text in outputs.items():
+        target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("\n".join(subject_pages), encoding="utf-8")
-    (base / "INDEX.md").write_text(render_index(entries), encoding="utf-8")
-    return sum(count for *_, count in entries)
+        target.write_bytes(text.encode("utf-8"))  # 줄바꿈은 운영체제와 상관없이 LF
 
 
 def main(argv: list[str] | None = None, root: Path = DEFAULT_ROOT) -> int:
-    args = sys.argv[1:] if argv is None else argv
     sys.stdout.reconfigure(encoding="utf-8")
-    if len(args) != 1:
-        sys.stdout.write("사용법: python tools/import_curriculum.py standards.json\n")
-        return 2
+    parser = argparse.ArgumentParser(prog="import_curriculum.py", description="data/kr JSON → shared/curriculum md")
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="data/kr/2022 폴더")
+    parser.add_argument("--root", type=Path, default=root, help="shared/curriculum 폴더")
+    parser.add_argument("--check", action="store_true", help="쓰지 않고 저장된 md 와 같은지만 본다")
     try:
-        rows = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            raise ValueError("최상위가 객체 목록이어야 함")
-        total = write_dataset(rows, root)
-    except (OSError, ValueError, KeyError) as error:  # JSONDecodeError, UnicodeDecodeError는 ValueError
-        sys.stdout.write(f"입력 오류: {args[0]} 를 처리할 수 없음 ({type(error).__name__}: {error})\n")
+        args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    except SystemExit as exit_:
+        return int(exit_.code or 0)
+    try:
+        outputs = build_outputs(args.data)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:  # JSONDecodeError 는 ValueError
+        sys.stdout.write(f"입력 오류: {args.data} 를 처리할 수 없음 ({type(error).__name__}: {error})\n")
         return 1
-    sys.stdout.write(f"완료: 성취기준 {total}개\n")
+    if args.check:
+        different = differences(outputs, args.root)
+        if different:
+            sys.stdout.write("JSON 원천과 md 가 다릅니다. `python tools/import_curriculum.py` 로 다시 만드세요.\n")
+            sys.stdout.write("".join(f"- {path}\n" for path in different))
+            return 1
+        sys.stdout.write(f"같음: md {len(outputs)}개가 JSON 원천과 바이트까지 같습니다.\n")
+        return 0
+    write_outputs(outputs, args.root)
+    sys.stdout.write(f"완료: md {len(outputs)}개를 썼습니다 ({args.root}).\n")
     return 0
 
 

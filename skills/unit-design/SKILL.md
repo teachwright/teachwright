@@ -81,7 +81,7 @@ description: 초·중·고 모든 교과의 단원 설계서를 한글(hwpx)로 
 
 - 교사가 성취기준을 주면 그대로 쓴다. 주지 않았으면 `references/curriculum-lookup.md` 절차로 찾아 제안하고 확인받는다. 질문 없이 진행할 때는 찾은 것을 쓰고 "확인 필요"에 적는다.
 - 적용 교육과정(2015/2022 개정)을 판별한다. 이 키트의 데이터는 2022 개정뿐이므로 2015 개정 학년은 교사 자료에서 받고, 없으면 `[확인 필요]`로 둔다.
-- **핵심 아이디어**와 **내용 요소**는 `references/curriculum/core-ideas/`, `references/curriculum/content-elements/`에서 단원이 속한 과목·영역을 찾아 문장 그대로 쓴다. 파일이 없는 교과는 교사 자료에서 받는다.
+- **핵심 아이디어**와 **내용 요소**는 `references/curriculum/core-ideas/`, `references/curriculum/content-elements/`에서 단원이 속한 과목·영역을 찾아 문장 그대로 쓴다(핵심 아이디어는 교육과정 도구가 있으면 `get_core_ideas`로 찾아도 된다, `references/curriculum-lookup.md`). 파일이 없는 교과는 교사 자료에서 받는다.
 - **교수⋅학습 및 평가 원문을 읽는다.** `references/curriculum/teaching-assessment/`에서 그 과목의 `## 과목` 제목 줄을 `grep -n "^## " 파일`로 찾고, 단원 영역의 "성취기준 적용 시 고려 사항"과 "평가의 방향·방법"만 읽는다. 수행과제의 결과물, 평가 방법, 차시 활동은 이 원문이 권하는 방법과 맞춘다(예: 한국사는 사료 분석·해석, 논쟁적 주제의 다른 해석 비교, 역사 글쓰기, 학기 초 진단평가). 원문에 근거한 선택이면 설계 미리보기의 해당 줄 끝에 "(교육과정 평가 방법)"처럼 짧게 밝힌다.
 
 ## 3. 설계 순서

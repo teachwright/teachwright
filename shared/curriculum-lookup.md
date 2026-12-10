@@ -6,6 +6,34 @@
 
 - `references/curriculum-transition.md`: 학년별 적용 교육과정 판별표와 코드 형식
 - `references/curriculum/`: 원문에서 옮긴 성취기준 데이터 (교과별 파일). 데이터가 있는 교과 목록은 `references/curriculum/README.md`의 "현재 상태" 표를 본다.
+- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`
+
+## 조회 방법 고르기: 도구 먼저, 없으면 파일
+
+**teachwright 교육과정 도구를 쓸 수 있으면 도구로 찾는다.** 쓸 수 있는 도구 목록에 `search_curriculum`, `get_standard` 같은 이름이 있으면 연결된 것이다. 앱에 따라 도구 이름 앞에 서버 이름 같은 말이 붙어 보이므로, 이름의 끝부분(위 다섯 이름)으로 알아본다.
+**도구가 없으면** 지금처럼 이 스킬 안의 `references/curriculum/` 파일을 읽는다(2절의 파일 절차). 도구를 부르다 연결 오류가 나도 파일로 넘어간다.
+
+두 길은 같은 데이터다. 파일은 도구가 쓰는 JSON에서 만든 것이라 문장이 글자까지 같다. 그래서 도구가 "없다"고 답한 성취기준을 파일에서 다시 찾지 않는다. 바로 3절로 간다.
+
+| 할 일 | 도구가 있을 때 | 도구가 없을 때 (파일) |
+|---|---|---|
+| 코드로 찾기 | `get_standard` (`code`. 대괄호 없어도 됨) | 2022 폴더 전체에서 코드 검색 |
+| 낱말·주제로 찾기 | `search_curriculum` (`query`, 아는 만큼 `school_level`·`subject`·`grade_group`) | `INDEX.md` → 과목 파일 |
+| 한 과목의 성취기준 전체 | `get_subject` (`subject` 또는 `subject_id`, `school_level`, 필요하면 `area`) | 과목 제목부터 다음 제목 앞까지 |
+| 과목 이름·목록 확인 | `list_subjects` | `INDEX.md` |
+| 핵심 아이디어 | `get_core_ideas` (`subject` 또는 `subject_id`, 필요하면 `domain`) | `references/curriculum/core-ideas/` (이 스킬에 있을 때) |
+
+- `get_subject`·`get_core_ideas`가 과목을 하나로 정하지 못하면 후보 과목 목록을 돌려준다. 학교급과 학년으로 하나를 골라 그 `subject_id`로 다시 부른다. 고를 수 없으면 후보를 모두 보여 준다.
+- 성취기준 해설이 필요하면 `search_curriculum`·`get_subject`에 `include_explanation`을 켠다. `get_standard`는 해설을 함께 준다.
+- 내용 요소와 교수⋅학습 및 평가는 도구에 없다. 이 스킬에 `references/curriculum/content-elements/`, `teaching-assessment/`가 있으면 그 파일을 읽는다.
+
+**출처는 어느 길이든 같게 붙인다.** 성취기준이나 핵심 아이디어를 보여 준 답에는 끝에 출처 한 줄을 단다.
+
+> 출처: 2022 개정 교육과정(교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)
+
+- 도구로 찾았으면 결과의 `source`(고시 번호, 데이터 출처, 라이선스)를 옮겨 쓴다. 파일로 찾았으면 과목 파일 머리의 `- 데이터:` 줄을 옮겨 쓴다. 둘 다 위 문장과 같은 내용이다.
+- 핵심 아이디어는 고시 별책과 원문 쪽이 있으면 함께 적는다(도구 결과의 `source`, 파일의 `### 영역 (원문 N쪽)` 줄).
+- 문서 안에 성취기준을 여러 개 넣어도 출처 줄은 한 번이면 된다. 학교 제출 문서에 문장을 그대로 옮길 때는 고시 원문 대조를 권한다(데이터는 자동 대조만 거쳤다).
 
 ## 절차
 
@@ -23,6 +51,8 @@
 > 적용 교육과정: 2022 개정 (중학교 2학년, 2026학년도 기준)
 
 ### 2. 데이터에서 찾기
+
+도구가 있으면 위 표의 도구로 찾고, 아래 규칙(코드가 여러 과목에서 나오면 모두 보여 주기, 해설, 원문 그대로)을 똑같이 따른다. `get_standard`는 같은 코드의 과목을 모두 돌려준다. 아래 번호 절차는 도구가 없을 때의 파일 절차다.
 
 1. `references/curriculum/2022/INDEX.md`(색인)를 열어 학교급과 교과(과목)로 파일 이름을 찾는다.
 2. 그 과목이 든 파일 **하나만** 연다 (예: 중학교 과학은 `references/curriculum/2022/middle/m001.md`. 파일 이름은 번호뿐이니 반드시 `INDEX.md`에서 찾는다). 한 파일에 같은 교과군 과목이 여러 개 들어 있다. 파일 전체를 읽지 말고 `# 2022 개정 / 학교급 / 교과군 / 과목` 제목의 줄 번호를 먼저 찾아 (예: `grep -n "^# 2022 개정" 파일`) 그 제목부터 다음 제목 앞까지만 읽는다. 파일은 영역별 성취기준 표와 성취기준 해설로 되어 있다.

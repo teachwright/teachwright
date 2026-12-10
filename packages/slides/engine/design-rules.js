@@ -1,10 +1,10 @@
-/* Teachpod 슬라이드 디자인 규칙 — 기계용 (숫자를 한 곳에 모은 파일).
-   사람이 읽는 설명은 docs/Teachpod_슬라이드_디자인규칙.md, 옮기는 순서는 docs/Teachpod_디자인규칙_구현설계.md.
+/* 슬라이드 디자인 규칙 — 기계용 (숫자를 한 곳에 모은 파일).
+   사람이 읽는 설명은 덱 작성 규칙은 docs/authoring.md.
 
    여기서 값을 가져가는 곳 (2026-12-01 연결됨):
      - 엔진: deck.css 의 CSS 변수(cssVars 와 같은 값), layout.js 의 배치 고르기·넘침 처리(pickColumns·PIC·UNDERFLOW·FRAMELESS_TYPES)
      - 서버: deck-budget.js 의 글 양 한도(BUDGET·TABLE·COMMON), prompt.js 의 지시문 숫자
-     - 검사기: scripts/lint/measure.js 의 기준값(lintThresholds)과 규칙 검사
+     - 검사 기준값(lintThresholds): 화면 검사 도구가 쓰는 값 (이 패키지에는 그 도구가 없다)
 
    단위: 모든 길이는 "장면 px" = 엔진 장면 1600×900 기준. 1920×1080으로 볼 때는 ×1.2 (px1920).
    조사 문서의 1920 기준 값과 견줄 때는 반드시 px1920()으로 바꿔서 본다.

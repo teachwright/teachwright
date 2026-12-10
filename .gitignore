@@ -40,3 +40,6 @@ desktop.ini
 
 # 파이썬 가상환경
 .venv/
+
+# Cloudflare Workers 로컬 실행 파일
+.wrangler/

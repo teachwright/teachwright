@@ -1,5 +1,5 @@
 /* 자유 편성 장면(type "free") 그리기 · 맞추기 · 재기.
-   설계: docs/Teachpod_자유편성_설계.md · 자료 모델: free-model.js · 도식 부품: free-parts.js · 모양: free.css
+   형식: docs/schema.md 의 free 장면 · 자료 모델: free-model.js · 도식 부품: free-parts.js · 모양: free.css
 
    틀(머리글 줄 · 제목 · 띠 · 바닥글)은 다른 장면과 같은 자리 그대로. 내용 칸 안만 12열 격자(.fz)에 요소를 놓는다.
    요소의 겉은 엔진·템플릿이 이미 꾸미는 부품(.card · .box · .opt · .tbl · ol.act-steps · figure.ph · .key)을 그대로 써서
@@ -598,7 +598,7 @@
     if (minFont < FLOOR.text - 0.5) issues.push({ code: "small", block: smallAt, size: Math.round(minFont * 10) / 10, msg: "글자가 하한(" + FLOOR.text + ")보다 작습니다: " + (Math.round(minFont * 10) / 10) });
     /* 움직이는 그림 속 글자: 그림 판이 작은 칸에 맞춰 줄어들면 글자도 함께 줄어든다(실제 AI 평가 M3: 장면 px 12).
        그림 엔진(sims.js textPx)이 칸 크기로 셈한 '보통 글자'의 화면 크기가 하한 아래면 알린다 — 고침은 그림 칸 넓히기(free-model.js fixByIssues) */
-    var S = g.TeachpodSims;
+    var S = g.TeachwrightSims;
     if (S && S.textPx) blocks.forEach(function (bl) {
       [].forEach.call(bl.querySelectorAll(".sim[data-sim]"), function (el) {
         var px = S.textPx(el);

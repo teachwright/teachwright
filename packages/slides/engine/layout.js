@@ -1,5 +1,5 @@
 /* 장면 배치: 내용을 보고 배치를 고르고(pick), 그린 뒤 넘침·모자람을 재어 맞춘다(settle).
-   규칙은 docs/Teachpod_슬라이드_디자인규칙.md 7장, 숫자는 design-rules.js(DeckRules)에서 가져온다.
+   규칙은 덱 작성 규칙은 docs/authoring.md, 숫자는 design-rules.js(DeckRules)에서 가져온다.
 
    하지 않는 것: 장면 전체 축소, 제목·핵심 띠 축소, 겹쳐 그리기.
    넘칠 때 순서: ① 다른 배치 ② 본문 한 단계(36 → 30) ③ 간격 좁히기 ④ 그림 칸 줄이기 ⑤ 그래도 넘치면 crowded(장면 나누기 대상).
@@ -775,7 +775,7 @@
   /* 지도 칸(.map-box): 칸의 실제 크기로 지도를 다시 그린다. 크기를 CSS 로 줄이면 지도 속 글자도 같이 줄어들기 때문에
      그림을 줄이지 않고 그 크기에 맞는 지도를 새로 만든다. 이미 나타난 단계(.on)는 그대로 둔다 */
   function fitMaps(slideEl) {
-    var M = g.TeachpodMaps;
+    var M = g.TeachwrightMaps;
     if (!M || !M.render) return;
     [].forEach.call(slideEl.querySelectorAll(".map-box[data-map]"), function (box) {
       var w = box.clientWidth, h = box.clientHeight, spec, res, on = 0;

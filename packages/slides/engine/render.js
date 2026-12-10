@@ -323,7 +323,7 @@
      sim = { kind: "particles"|"circuit"|…, cfg: {…} }. 편집 화면·PPT·인쇄에는 정지 그림, 발표 화면에서는 움직인다 */
   function simOK(sim) { return !!(sim && typeof sim === "object" && /^[a-z]{2,20}$/.test(String(sim.kind || ""))); }
   function simHTML(sim) {
-    var S = g.TeachpodSims, cfg = sim.cfg && typeof sim.cfg === "object" ? sim.cfg : {};
+    var S = g.TeachwrightSims, cfg = sim.cfg && typeof sim.cfg === "object" ? sim.cfg : {};
     var known = S && S.kinds && S.kinds.some(function (k) { return k.id === sim.kind; });
     var poster = "";
     /* sim.clear: 판 바탕 없이(투명하게) 그린다 — sims.js 가 data-clear 를 읽고, deck.css 가 그림 칸 바탕을 뺀다 */
@@ -338,7 +338,7 @@
      layout.js(fitMaps)가 칸의 실제 크기를 재서 그 크기로 다시 그린다 — 지도 속 글자가 줄어들지 않는다 */
   function mapOK(m) { return !!(m && typeof m === "object" && !Array.isArray(m) && (Array.isArray(m.points) || Array.isArray(m.regions) || Array.isArray(m.routes) || m.view)); }
   function mapBox(spec, mode, stepBase, w, h) {
-    var M = g.TeachpodMaps, res = null;
+    var M = g.TeachwrightMaps, res = null;
     if (M && M.render) { try { res = M.render(spec, { w: w, h: h, mode: mode, stepBase: stepBase }); } catch (e) { res = null; } }
     var inner = res && res.svg ? res.svg : '<div class="sim-miss"><b>지도</b><span>' + (res && res.warnings[0] ? esc(res.warnings[0]) : "지도를 그리지 못했습니다") + "</span></div>";
     return { res: res, html: '<div class="map-box" data-map="' + esc(JSON.stringify(spec)) + '" data-mode="' + mode + '" data-sb="' + stepBase + '">' + inner + "</div>" };
@@ -1105,7 +1105,7 @@
   function fit(slideEl) {
     var z = g.DeckLayout && slideEl ? g.DeckLayout.settle(slideEl) : 1;
     /* 움직이는 그림의 정지 그림을 그림 칸의 실제 크기에 맞춰 다시 그린다(sims.js fitIn): 작은 칸에서도 그림 속 글자가 읽히는 크기를 지킨다 */
-    try { if (slideEl && g.TeachpodSims && g.TeachpodSims.fitIn) g.TeachpodSims.fitIn(slideEl); } catch (e) { /* 맞추지 못해도 처음 그린 그림이 남는다 */ }
+    try { if (slideEl && g.TeachwrightSims && g.TeachwrightSims.fitIn) g.TeachwrightSims.fitIn(slideEl); } catch (e) { /* 맞추지 못해도 처음 그린 그림이 남는다 */ }
     return z;
   }
 

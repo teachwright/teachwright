@@ -53,7 +53,7 @@ for (const n of examples) {
     assert.deepEqual(urls, []);
     for (const bad of ["/api/", "fetch(", "XMLHttpRequest", "sendBeacon", "/fonts/fonts.css"]) assert.ok(!html.includes(bad), "들어 있으면 안 되는 것: " + bad);
     /* 이 버전에서 뺀 엔진은 넣지 않는다 */
-    assert.ok(!html.includes("TeachpodMaps ="), "지도 엔진 없음");
+    assert.ok(!html.includes("TeachwrightMaps ="), "지도 엔진 없음");
     assert.ok(!/g\.CineRun\s*=[^=]/.test(html), "시네마틱 엔진 없음");
   });
 }
@@ -240,5 +240,17 @@ test("명령줄: render·validate·schema·designs 와 끝 코드", () => {
     assert.equal(run("render", path.join(EX, "lesson-basic.json"), "-o", out, "--format", "pptx").status, 2);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("엔진: 옛 앱 이름(TeachpodSims 등)과 이 저장소에 없는 Teachpod 문서 경로가 남지 않는다", () => {
+  const dirs = ["engine", "src", "bin", "docs"];
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })   // recursive 선택은 Node 18.17부터라 직접 돈다
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const files = dirs.flatMap((d) => walk(path.join(ROOT, d)));
+  for (const file of files) {
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(!/Teachpod(Sims|Maps)/.test(text), path.relative(ROOT, file) + ": 옛 전역 이름");
+    assert.ok(!/Teachpod_[^\s`]*\.md/.test(text), path.relative(ROOT, file) + ": 없는 Teachpod 문서 경로");
   }
 });

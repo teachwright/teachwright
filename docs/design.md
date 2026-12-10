@@ -46,8 +46,9 @@ Teachwright/
 
 ## 5. 나중으로 미룬 것
 
-- 원격 MCP(HTTP, Cloudflare Workers), REST API
-- 성취수준 데이터: 평가원 저작물은 공공누리 제2유형(비상업)이라 MIT·CC BY 배포와 맞지 않는다. NCIC에 서면 문의 전까지는 출처 링크만 싣는다. 허락을 받으면 제2유형 표기를 단 별도 데이터 묶음으로 둔다. (근거: `docs/research/achievement-levels-license.md`)
+- 원격 MCP: `packages/mcp-remote`(Cloudflare Workers, 상태 없는 Streamable HTTP)로 만들었고 배포는 사용자 확인 뒤에 한다. **무료 요금제(하루 10만 요청, 요청당 CPU 10ms)를 목표로 한다.** 이를 위해 검색은 빌드 때 만든 색인으로 1ms 안쪽에 끝나게 한다. 하루 10만 요청을 넘으면 유료(월 5달러)로 올린다. (2026-12-10 결정)
+- REST API
+- 성취수준 데이터: 2026-12-10 수록하기로 결정. 코드(MIT)·성취기준(CC BY 4.0)과 섞지 않고 `data/kr/2022/achievement-levels/` 별도 묶음으로 두며, 그 폴더에 출처(NCIC 성취수준 자료)와 이용 조건(조사상 공공누리 제2유형: 출처표시·비상업)을 따로 적는다. (근거: `docs/research/achievement-levels-license.md`)
 - 2015 개정 교육과정, 나라별 팩(일본 등)
 
 ## 6. 실행 환경 조건 (근거: `docs/research/agent-runtimes.md`)

@@ -109,5 +109,5 @@ npm test        # node:test, 브라우저 없이 (Node 18 이상)
 
 Teachpod 0.1.1(같은 저작자의 로컬 HTML 슬라이드 앱)에서 슬라이드 엔진(`public/engine`)과 HTML 내보내기(`server/export.js`),
 장면 형식(`server/prompt.js`)을 분리했다. 바꾼 것: 서버 글꼴 경로 제거(`engine/themes.js` FONT_CSS), 명령줄·검사·글꼴 묶음 새로 작성.
-엔진 안의 전역 이름(`TeachpodSims` 등)은 호환을 위해 그대로 두었다. 엔진에는 서버 호출·통계·업데이트 확인·잠금 코드·외부 요청이 없다
+엔진의 전역 이름은 `TeachwrightSims`, `TeachwrightMaps` 로 바꿨다(Teachpod의 `TeachpodSims` 등). 엔진에는 서버 호출·통계·업데이트 확인·잠금 코드·외부 요청이 없다
 (남는 외부 주소는 사용자가 덱에 쓴 영상·링크·그림 주소뿐이다). 라이선스: MIT(`LICENSE`), 글꼴은 OFL(`THIRD-PARTY-NOTICES.md`).

@@ -15,7 +15,7 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 - **고시**: 교육부 고시 제2022-33호 「초·중등학교 교육과정」(2022. 12. 22.), 국가교육위원회 고시 제2024-3호.
 - **성취기준·해설 데이터**: [greatsong/k-curriculum-2022](https://github.com/greatsong/k-curriculum-2022) v3.0.1의 `data/standards.json`. **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>). 이 폴더의 데이터를 다시 쓸 때는 이 출처 표기를 유지한다.
   - 바꾼 점: 직업계 전문 교과(1,993행)를 뺐다. 필드 이름을 바꿨다. 한 낱말 안에 잘못 들어간 띄어쓰기 37곳을 고쳤다(목록: `packages/curriculum/scripts/spacing-fixes.json`). `keywords`와 `application_notes`는 옮기지 않았다. 핵심 아이디어 연결(`coreIdeaIds`)을 더했다.
-- **핵심 아이디어**: 교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮긴 문장이다(claude-teacher 키트의 `shared/curriculum/core-ideas/`를 거쳐 옴).
+- **핵심 아이디어**: 교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮긴 문장이다(처음에는 claude-teacher 키트의 `shared/curriculum/core-ideas/`를 거쳐 왔다). 이제는 `2022/core-ideas.json`이 원천이다.
 - 이 저장소의 코드는 MIT, 이 폴더의 데이터는 위 출처 조건을 따른다.
 
 ### 알아 둘 점
@@ -91,23 +91,35 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 
 정렬 사슬(핵심역량 → 교과 역량 → 핵심 아이디어 → 성취기준 → 성취수준 → 수업 → 평가 → 기록)은 같은 방식으로 넓힌다. 새 항목 종류(`type`)와 그 파일을 더하고, 항목 사이는 id 배열로 잇고, 연결이 원문에 있는지 풀이인지를 `origin`으로 밝힌다.
 
+## 원천과 생성물
+
+- **이 폴더의 JSON이 교육과정 데이터의 유일한 원천이다.** 교육과정 MCP(`teachwright-mcp`)는 이 JSON을 읽고(`packages/curriculum`의 `copy-data`가 패키지 안으로 복사한다), 스킬이 읽는 `shared/curriculum/2022/**/*.md`, `2022/INDEX.md`, `core-ideas/*.md`는 `tools/import_curriculum.py`가 이 JSON에서 만든 생성물이다.
+- `2022/markdown/core-ideas-headers.json`은 핵심 아이디어 md 파일마다 맨 위에 붙는 설명 줄이다(데이터 항목이 아니라 패키지에는 싣지 않는다).
+- 고치는 법: JSON을 고친 뒤 `python tools/import_curriculum.py`로 md를 다시 만든다. `tools/test_import_curriculum.py`가 JSON에서 만든 md와 저장소의 md를 바이트까지 대조하므로, 한쪽만 고치면 시험이 실패한다.
+- 원 데이터(greatsong/k-curriculum-2022)의 새 판을 받아 성취기준을 다시 만들 때는 아래 "다시 만드는 법"을 쓴 뒤 md도 다시 만든다.
+
 ## 다시 만드는 법
 
 ```bash
 # 1. 원 데이터(v3.0.1)를 받는다
 curl -L -o standards.json https://raw.githubusercontent.com/greatsong/k-curriculum-2022/v3.0.1/data/standards.json
 
-# 2. 변환한다 (--kit 은 claude-teacher 의 shared/curriculum 폴더, 읽기만 한다)
-node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json --kit ../claude-teacher/shared/curriculum
+# 2. 변환한다 (핵심 아이디어는 저장된 2022/core-ideas.json 을 원천으로 읽고, 과목 연결 subjectIds 만 다시 계산한다)
+node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json
 
 # 저장된 데이터와 같은지만 볼 때
-node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json --kit ../claude-teacher/shared/curriculum --check
+node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json --check
+
+# 3. 스킬이 읽는 md 를 다시 만든다
+python tools/import_curriculum.py
 ```
+
+이 저장소만 있으면 된다(예전에 쓰던 claude-teacher 폴더는 필요 없다). `--kit <shared/curriculum 폴더>`를 주면 그 폴더의 `2022/**/*.md`와 변환 결과를 글자 단위로 더 대조한다(선택). `--core-ideas <파일>`로 다른 핵심 아이디어 파일을 줄 수 있다.
 
 스크립트는 다음을 검사하고 하나라도 어긋나면 파일을 쓰지 않는다.
 
 - 원 파일의 sha256이 v3.0.1과 같은지
 - 성취기준 4,451행, 서로 다른 코드 4,440개, 과목 264개, 핵심 아이디어 1,133개인지
 - 코드 앞자리와 학년(군), 학교급이 서로 맞는지
-- claude-teacher 키트의 `2022/**/*.md` 66개 파일과 (과목, 코드)마다 문장, 해설, 영역이 글자까지 같은지
+- (`--kit`을 줬을 때) 그 폴더의 `2022/**/*.md` 66개 파일과 (과목, 코드)마다 문장, 해설, 영역이 글자까지 같은지
 - 띄어쓰기 수정 규칙 37개가 모두 쓰였는지

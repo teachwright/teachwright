@@ -1,4 +1,4 @@
-/* 장면 종류별 배치 (deck.css 다음에 읽는다). 규칙: docs/Teachpod_슬라이드_디자인규칙.md 7장, 숫자: design-rules.js.
+/* 장면 종류별 배치 (deck.css 다음에 읽는다). 규칙: 덱 작성 규칙은 docs/authoring.md, 숫자: design-rules.js.
    - 내용은 내용 칸(.zone) 안에서만 놓인다. 제목·띠·바닥글 자리는 deck.css의 틀이 정한다.
    - 글자 크기는 구실 변수로만 쓴다: --t-body(본문 36) · --t-small(좁은 칸 본문 30, 하한) · --t-head(카드 머리·소제목 44) · --fs-cap(꼬리표 24).
      넘치면 layout.js가 .step-1(본문 30) · .tight(간격 좁힘)을, 내용이 적으면 .grow(본문 44) · .grow-2(칸 글 44 · 칸 머리 54)를 장면에 붙인다.

@@ -1,6 +1,6 @@
 # 덱 작성 안내 (교사·AI용)
 
-Teachpod `server/prompt.js` 의 수업·발표 구성 원칙과 `docs/Teachpod_설계원칙.md`·`Teachpod_슬라이드_디자인규칙.md` 에서 덱을 쓸 때 지킬 규칙만 추렸다. 형식은 `schema.md`.
+Teachpod 0.1.1(같은 저작자의 HTML 슬라이드 앱)의 수업·발표 구성 원칙과 슬라이드 디자인 규칙에서 덱을 쓸 때 지킬 규칙만 추렸다. 형식은 `schema.md`.
 
 ## 0. 근거
 

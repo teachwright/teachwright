@@ -1,5 +1,5 @@
 /* 장면 공통 디자인. 장면 크기 1600×900 (1px ≈ 0.6pt).
-   규칙: docs/Teachpod_슬라이드_디자인규칙.md · 숫자: engine/design-rules.js(DeckRules.cssVars) · 장면 종류별 배치: deck-types.css
+   규칙: 덱 작성 규칙은 docs/authoring.md · 숫자: engine/design-rules.js(DeckRules.cssVars) · 장면 종류별 배치: deck-types.css
    테마는 색·글꼴·모서리·장식만 바꾸고, 글자 크기 단계·간격 단계·틀 자리·강조색의 뜻은 바꾸지 않는다. */
 .deck{
   --bg:#e9edf2; --sheet:#fff; --ink:#172033; --muted:#55627a; --line:#dce2ea; --card:#f3f6fa;

@@ -11,6 +11,7 @@ skills/<name>/SKILL.md 가 언급하는 `references/...`, `scripts/...` 경로�
 shared/ 의 마크다운이 `다른파일.md` 처럼 backtick 으로 언급한 파일도 함께 따라간다.
 스크립트가 import 하는 같은 폴더 모듈은 ast 로 읽어 따라가고, 빠진 모듈이 있으면 오류로 막는다.
 스킬이 쓰지 않는 파일은 SKILL_EXCLUDES 에 적어 따라가지 않게 한다.
+SKILL_PACKAGES 에 적은 저장소 패키지(예: packages/slides 슬라이드 엔진)는 실행에 필요한 항목만 스킬 안 폴더에 넣는다.
 
 사용법:
     python tools/build.py           # 검사 후 빌드
@@ -33,6 +34,10 @@ MAX_NAME_LENGTH = 64
 MAX_DESCRIPTION_LENGTH = 1024
 MAX_SKILL_FILES = 200  # claude.ai 스킬 zip 하나에 담을 수 있는 파일 수
 WARN_SKILL_FILES = 180  # 이만큼 넘으면 빌드는 되지만 상한이 가깝다고 알린다
+# 스킬 하나의 압축 전 용량 상한. Claude API 스킬 문서의 "Total upload size must be under 30 MB (uncompressed)".
+# claude.ai 업로드 도움말에는 수치가 없어(2026-12-10 확인) 같은 값을 쓴다
+MAX_SKILL_BYTES = 30 * 1024 * 1024
+BYTES_PER_MB = 1024 * 1024
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # 경로 문자는 ASCII로 제한해서 "x.md를" 같은 조사가 경로에 붙지 않게 한다
 EXPLICIT_REF = re.compile(r"\b(references|scripts)/([A-Za-z0-9_\-./]*)")
@@ -86,6 +91,14 @@ SKILL_EXCLUDES: dict[str, tuple[str, ...]] = {
     "unit-design": _RECORD_ONLY + _EXAM_FORM_ONLY,
     # 교과진도평가계획: 교수⋅학습 및 평가 원문과 핵심 아이디어는 쓰고, 내용 요소는 쓰지 않는다
     "course-plan": _RECORD_ONLY + _EXAM_FORM_ONLY + ("references/curriculum/content-elements/",),
+}
+
+# 스킬 안에 통째로 넣는 저장소 패키지: 스킬 이름 -> ((스킬 안 폴더, 저장소 안 패키지 폴더, 넣을 항목), ...).
+# 슬라이드 엔진은 실행에 필요한 것만 넣는다. examples/·test/·scripts/(글꼴 다시 고르기)·README.md는 뺀다.
+# package.json은 "type": "module"을 Node에 알려야 하므로 넣는다 (없으면 Node 18이 src/*.js를 CommonJS로 읽는다)
+SLIDES_RUNTIME = ("package.json", "LICENSE", "THIRD-PARTY-NOTICES.md", "bin", "src", "engine", "fonts", "docs")
+SKILL_PACKAGES: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
+    "class-slides": (("scripts/slides", "packages/slides", SLIDES_RUNTIME),),
 }
 
 
@@ -212,12 +225,18 @@ def _wanted_refs(text: str) -> list[tuple[str, str, bool]]:
     return explicit + bare
 
 
-def _resolve_reference(root: Path, skill_dir: Path, kind: str, raw: str, required: bool):
-    """(정리된 경로, 원본 경로, 오류 문장)을 돌려준다."""
+def _is_provided(target: str, provided: frozenset[str]) -> bool:
+    """target(스킬 안 경로)이 패키지로 들어오는 파일이거나 그 파일들이 든 폴더인가."""
+    return target in provided or any(path.startswith(target + "/") for path in provided)
+
+
+def _resolve_reference(root: Path, skill_dir: Path, kind: str, raw: str, required: bool,
+                       provided: frozenset[str] = frozenset()):
+    """(정리된 경로, 원본 경로, 오류 문장)을 돌려준다. provided 는 패키지로 들어오는 스킬 안 경로."""
     rel = _normalise_ref(raw)
     if rel is None:
         return None, None, f"{skill_dir.name}: '{kind}/{raw}' 경로가 안전하지 않음 (상위 폴더·절대 경로 금지)"
-    if not rel or (skill_dir / kind / rel).exists():
+    if not rel or (skill_dir / kind / rel).exists() or _is_provided(f"{kind}/{rel}", provided):
         return None, None, None
     base = root / "shared" / SHARED_SUBDIR[kind]
     source = base / rel
@@ -265,8 +284,12 @@ def _import_targets(root: Path, skill_dir: Path, script: Path) -> dict[str, Path
     return wanted
 
 
-def collect_dependencies(root: Path, skill_dir: Path) -> tuple[dict[str, Path], list[str]]:
-    """스킬이 필요로 하는 shared 파일을 {스킬 안 경로: 원본 경로}로 돌려준다."""
+def collect_dependencies(root: Path, skill_dir: Path,
+                         provided: frozenset[str] = frozenset()) -> tuple[dict[str, Path], list[str]]:
+    """스킬이 필요로 하는 shared 파일을 {스킬 안 경로: 원본 경로}로 돌려준다.
+
+    provided 는 패키지(SKILL_PACKAGES)로 들어오는 스킬 안 경로다. 문서가 언급해도 shared 에서 찾지 않는다.
+    """
     deps: dict[str, Path] = {}
     errors: list[str] = []
     # SKILL.md 뿐 아니라 스킬 폴더의 references/*.md 등이 언급한 shared 파일도 따라간다
@@ -296,7 +319,7 @@ def collect_dependencies(root: Path, skill_dir: Path) -> tuple[dict[str, Path], 
             continue
 
         for kind, raw, required in _wanted_refs(document.read_text(encoding="utf-8")):
-            rel, source, error = _resolve_reference(root, skill_dir, kind, raw, required)
+            rel, source, error = _resolve_reference(root, skill_dir, kind, raw, required, provided)
             if error:
                 errors.append(error)
             if source is not None:
@@ -359,6 +382,26 @@ def _skill_files(skill_dir: Path) -> dict[str, Path]:
     }
 
 
+def package_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]]:
+    """SKILL_PACKAGES 에 적은 패키지 파일을 {스킬 안 경로: 원본}으로 돌려준다. 빠진 항목은 오류."""
+    files: dict[str, Path] = {}
+    errors: list[str] = []
+    for target, package, items in SKILL_PACKAGES.get(name, ()):
+        base = root / package
+        for item in items:
+            source = base / item
+            if not source.exists() or _is_link(source) or not _is_inside(source, base):
+                errors.append(f"{name}: 패키지 '{package}/{item}'이(가) 없거나 링크라 넣을 수 없음")
+                continue
+            files.update(_expand(source, f"{target}/{item}") if source.is_dir() else {f"{target}/{item}": source})
+    return files, errors
+
+
+def skill_bytes(files: dict[str, Path]) -> int:
+    """스킬 파일들의 압축 전 용량 합."""
+    return sum(path.stat().st_size for path in files.values())
+
+
 def _license_file(root: Path) -> dict[str, Path]:
     """저장소 LICENSE 를 스킬마다 함께 넣는다 (zip 하나만 받아 가도 라이선스가 따라가게)."""
     license_path = root / "LICENSE"
@@ -375,9 +418,10 @@ def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
         meta = parse_frontmatter(skill_text)
         errors += [f"{skill_dir.name}: {e}" for e in validate_frontmatter(meta, skill_dir.name)]
         errors += [f"{skill_dir.name}: {e}" for e in plain_value_errors(skill_text)]
-        deps, dep_errors = collect_dependencies(root, skill_dir)
-        errors += dep_errors
-        manifests[skill_dir.name] = {**deps, **_skill_files(skill_dir), **_license_file(root)}
+        packaged, package_errors = package_files(root, skill_dir.name)
+        deps, dep_errors = collect_dependencies(root, skill_dir, frozenset(packaged))
+        errors += package_errors + dep_errors
+        manifests[skill_dir.name] = {**deps, **_skill_files(skill_dir), **packaged, **_license_file(root)}
         errors += exclusion_findings(root, skill_dir.name, manifests[skill_dir.name])[0]
         errors += _check_imports(root, skill_dir.name, manifests[skill_dir.name])
         # claude.ai 업로드는 한글·괄호·+ 가 든 경로를 "invalid characters"로 거부한다
@@ -386,6 +430,10 @@ def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
         if len(manifests[skill_dir.name]) > MAX_SKILL_FILES:
             errors.append(f"{skill_dir.name}: 파일 {len(manifests[skill_dir.name])}개 "
                           f"(claude.ai 업로드는 {MAX_SKILL_FILES}개까지)")
+        size = skill_bytes(manifests[skill_dir.name])
+        if size >= MAX_SKILL_BYTES:
+            errors.append(f"{skill_dir.name}: 압축 전 {size / BYTES_PER_MB:.1f}MB "
+                          f"(스킬 업로드는 {MAX_SKILL_BYTES // BYTES_PER_MB}MB 미만)")
     return manifests, errors + _check_plugin_meta(root)
 
 
@@ -564,7 +612,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         lines = [f"  - {w}" for w in warnings]
         sys.stdout.write("\n".join(["경고 (shared 문서가 이 스킬에 없는 파일을 언급함):", *lines]) + "\n")
     for name, files in manifests.items():
-        sys.stdout.write(f"  {name}: {file_count_line(len(files))}\n")
+        sys.stdout.write(f"  {name}: {file_count_line(len(files))}, 압축 전 {skill_bytes(files) / BYTES_PER_MB:.1f}MB\n")
     sys.stdout.write(f"완료: 스킬 {len(manifests)}개\n")
     return 0
 

@@ -497,7 +497,7 @@
   };
   /* 움직이는 그림: 지금 장면 것만 움직이고 지나간 장면은 멈춘다 (그림 찍기·인쇄 모드에서는 정지 그림 그대로) */
   Player.prototype.liveSims = function () {
-    var S = g.TeachpodSims, self = this;
+    var S = g.TeachwrightSims, self = this;
     if (!S || document.documentElement.classList.contains("shot")) return;
     this.wraps.forEach(function (w, k) { if (k !== self.i) { try { S.unmountIn(w); } catch (e) { /* 무시 */ } } });
     try { S.mountIn(this.wraps[this.i]); } catch (e) { /* 움직이는 그림이 실패해도 정지 그림은 남는다 */ }

@@ -1,5 +1,5 @@
 /* 움직이는 그림(시뮬레이션) 엔진: 수업 슬라이드 안에서 실제로 움직이고, 교사가 값을 바꿔 가며 설명하는 그림.
-   - window.TeachpodSims 하나만 내보낸다. 외부 라이브러리 없음, ES5 문법.
+   - window.TeachwrightSims 하나만 내보낸다. 외부 라이브러리 없음, ES5 문법.
    - 장면마다 init/step/draw 를 한 벌만 만들고, 같은 draw 를 (1) 살아 있는 캔버스 (2) 정지 SVG(poster) 양쪽에 쓴다.
      poster 는 캔버스 그리기 명령을 SVG 글로 옮겨 적는 작은 "기록 붓"(SvgCtx)으로 만든다.
    - 장면 좌표는 항상 800x500 이고, el 크기에 맞춰 비율을 유지하며 가운데로 맞춘다. 아래 약 50은 조절 막대가 덮는다. */
@@ -2045,7 +2045,7 @@
     return n;
   }
 
-  g.TeachpodSims = {
+  g.TeachwrightSims = {
     kinds: ORDER.map(function (id) {
       var M = IMPL[id].meta;
       return { id: M.id, name: M.name, desc: M.desc, defaults: JSON.parse(JSON.stringify(M.defaults)), fields: JSON.parse(JSON.stringify(M.fields)) };

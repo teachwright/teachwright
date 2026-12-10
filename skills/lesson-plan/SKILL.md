@@ -17,7 +17,7 @@ description: 초·중·고 모든 교과의 수업지도안(교수·학습 과�
 
 - `references/school-levels.md`: 학교급별 차시 시간과 수업 특성
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
-- `references/curriculum/core-ideas/`: 고시문에서 옮긴 핵심 아이디어. `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md`
+- `references/curriculum/core-ideas/`: 고시문에서 옮긴 핵심 아이디어(17개 교과). `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md` 등
 - `references/curriculum/content-elements/`: 고시문에서 옮긴 내용 요소(지식·이해, 과정·기능, 가치·태도). `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md`(과학 계열 선택 과목 포함)
 - `references/subject-competencies.md`: 2022 개정 교과 역량 이름
 - `references/performance-levels.md`: 공용 용어와 수준 진술의 일곱 축
@@ -146,7 +146,7 @@ description: 초·중·고 모든 교과의 수업지도안(교수·학습 과�
 - **학습 문제로 쓰는 차시**: 3절에 따라 학습 문제를 쓰면 칸 이름을 `학습 문제`로 바꾸고 칸에는 학습 문제만 쓴다. 왜 그렇게 썼는지는 문서에 적지 않는다. 학교 양식의 칸 이름은 그대로 둔다.
 - **교과 역량**: 교사가 주지 않았으면 `references/subject-competencies.md`에서 고른다. 표에서 `[확인 필요]`인 교과(과학, 역사)는 칸에 `[확인 필요]`를 두고 기억으로 역량 이름을 지어내지 않는다.
 - **내용 영역**: 이 칸의 영역은 교육과정의 내용 영역이다. 수행평가의 평가 영역(만점이 있는 단위)과 다른 말이므로 앞말을 붙여 쓴다. 학교 양식의 칸 이름이 "영역"이면 그대로 둔다. 영역 이름은 `references/curriculum/core-ideas/`의 것을 쓴다. 성취기준 파일의 소제목은 내용 영역보다 작을 수 있다 (예: 과학의 "물질의 상태 변화"는 내용 영역 "물질" 안에 든다).
-- **핵심 아이디어**: `references/curriculum/core-ideas/`에서 찾아 문장 그대로 쓴다. 영역을 나누지 않은 고등 과목은 과목의 문장에서 고른다. 없으면 `[확인 필요]`로 둔다.
+- **핵심 아이디어**: `references/curriculum/core-ideas/`에서 찾아(교육과정 도구가 있으면 `get_core_ideas`, `references/curriculum-lookup.md`) 문장 그대로 쓴다. 영역을 나누지 않은 고등 과목은 과목의 문장에서 고른다. 없으면 `[확인 필요]`로 둔다.
 - **내용 요소**: `references/curriculum/content-elements/`에서 단원이 속한 과목·영역·학년(군) 칸을 찾아 문장 그대로 쓴다. 원문 표에서 칸이 합쳐졌거나 비어 있다고 밝힌 곳은 그대로 밝힌다. 2022 개정 학년에만 쓰며, 2015 개정 학년의 내용 요소와 교과 파일이나 과목이 없는 경우는 교사 자료에서 받고 없으면 `[확인 필요]`로 둔다.
 
 ### 5-2. 교수·학습 활동표

@@ -1,5 +1,5 @@
 /* 자유 편성 장면의 자료 모델 (화면 없이 도는 순수 계산: 엔진·서버·검사기가 함께 쓴다).
-   설계: docs/Teachpod_자유편성_설계.md
+   형식: docs/schema.md 의 free 장면
 
    장면 = { type:"free", eyebrow, title, src, key, notes, …, blocks:[요소] }
    요소 = { kind, at:{c,w,r,h}(12열 격자 칸: c 시작 열 1~12 · w 열 수 · r 시작 줄 · h 줄 수), step(공개 순서), each(낱개 공개), … 종류별 칸 }
