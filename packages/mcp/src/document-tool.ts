@@ -8,8 +8,6 @@ import { flag, renderResult, schema, text, type ToolDefinition } from './tools.j
 
 /** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 요약과 앞쪽 발견만 남기고 나눠 부르라는 안내를 준다 (다른 도구와 같은 방식). */
 export const MAX_DOCUMENT_RESPONSE_CHARS = 40_000;
-/** 상한을 넘을 때 남겨 볼 앞쪽 발견 개수 후보 (큰 것부터 맞는 것을 고른다). */
-const KEPT_FINDING_STEPS = [40, 20, 10, 5, 0];
 
 export const DOCUMENT_TOOL: ToolDefinition = {
   name: 'check_document',
@@ -38,20 +36,34 @@ export const DOCUMENT_TOOL: ToolDefinition = {
     const payload = { ...result };
     const size = renderResult(curriculum, payload).length;
     if (size <= MAX_DOCUMENT_RESPONSE_CHARS) return payload;
-    // 발견이 많아 상한을 넘으면 요약과 앞쪽 발견 일부만 남긴다. 남기는 양도 상한 안에 들 때까지 줄인다.
-    let trimmed: Record<string, unknown> = {};
-    for (const kept of KEPT_FINDING_STEPS) {
-      trimmed = {
-        tooLarge: true,
-        responseChars: size,
-        limit: MAX_DOCUMENT_RESPONSE_CHARS,
-        notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${MAX_DOCUMENT_RESPONSE_CHARS.toLocaleString('ko-KR')}자). 요약과 앞쪽 발견 ${Math.min(kept, result.findings.length)}개만 싣습니다. 문서를 나눠 다시 불러 주세요 (예: 단원이나 쪽 단위로).`,
-        summary: result.summary,
-        findings: result.findings.slice(0, kept),
-        omittedFindings: result.findings.length - Math.min(kept, result.findings.length),
-      };
-      if (renderResult(curriculum, trimmed).length <= MAX_DOCUMENT_RESPONSE_CHARS) break;
+    // 발견이 많아 상한을 넘으면 요약과 앞쪽 발견 일부만 남긴다. 다시 그려 보며 줄이지 않고, 발견마다 크기를 어림해 한 번에 자른다.
+    const trimmed = (kept: number): Record<string, unknown> => ({
+      tooLarge: true,
+      responseChars: size,
+      limit: MAX_DOCUMENT_RESPONSE_CHARS,
+      notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${MAX_DOCUMENT_RESPONSE_CHARS.toLocaleString('ko-KR')}자). 요약과 앞쪽 발견 ${kept}개만 싣습니다. 문서를 나눠 다시 불러 주세요 (예: 단원이나 쪽 단위로).`,
+      summary: result.summary,
+      findings: result.findings.slice(0, kept),
+      omittedFindings: result.findings.length - kept,
+    });
+    // 발견 없는 틀의 크기 (안내의 개수 자리는 가장 긴 수로 잡아 넉넉히 센다).
+    let used = renderResult(curriculum, trimmed(0)).length + String(result.findings.length).length + EMPTY_ARRAY_OVERHEAD;
+    let kept = 0;
+    for (const finding of result.findings) {
+      used += renderedFindingChars(finding);
+      if (used > MAX_DOCUMENT_RESPONSE_CHARS) break;
+      kept += 1;
     }
-    return trimmed;
+    return trimmed(kept);
   },
 };
+
+/** 빈 배열 "[]" 이 발견을 담으면 늘어나는 글자 ("[\n" 와 "\n  ]"). */
+const EMPTY_ARRAY_OVERHEAD = 4;
+/** 들여쓴 답 안에서 발견 하나가 차지하는 글자 수: 자기 JSON + 줄마다 들여쓰기 4칸 + 쉼표·줄바꿈. 실제보다 작게 세지 않는다. */
+function renderedFindingChars(finding: unknown): number {
+  const own = JSON.stringify(finding, null, 2);
+  let lines = 1;
+  for (let at = own.indexOf('\n'); at !== -1; at = own.indexOf('\n', at + 1)) lines += 1;
+  return own.length + 4 * lines + 2;
+}

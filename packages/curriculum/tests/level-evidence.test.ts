@@ -66,6 +66,60 @@ describe('findLevelEvidence', () => {
     expect(() => findLevelEvidence(curriculum, { code: CODE, evidence: '가'.repeat(MAX_EVIDENCE_CHARS) })).not.toThrow();
   });
 
+  it('바로 아래 수준과 가를 낱말이 없으면 위 수준과의 차이로 되돌아가 계산하고 그 사실을 밝힌다', () => {
+    // [12기환03-01] A 문장의 핵심 낱말은 모두 B 문장에도 있다.
+    const statementA = curriculum.standardLevelsFor(curriculum.getStandard('[12기환03-01]')[0]!)!.levels[0]!.statement;
+    const result = findLevelEvidence(curriculum, { code: '[12기환03-01]', evidence: statementA });
+    const a = result.levels.find((item) => item.level === 'A')!;
+    expect(a.distinctive.length).toBeGreaterThan(0);
+    expect(a.distinctiveFrom).toBe('own');
+    expect(a.score).toBe(1);
+    expect(result.closest[0]).toBe('A');
+    expect(result.levels.find((item) => item.level === 'B')!.distinctiveFrom).toBe('below');
+  });
+
+  it('수준 문장을 그대로 기록으로 넣으면 거의 늘 그 수준이 맨 위 후보다 (전체 성취수준 문장)', () => {
+    const seen = new Set<string>();
+    const plain = (text: string): string => text.replace(/[\s.,]/g, '');
+    let total = 0;
+    let hit = 0;
+    // 한 성취기준 안에서 두 수준 문장이 글자까지 같은 경우(데이터 그대로, 약 300곳)는 어느 규칙으로도 가를 수 없어 따로 센다.
+    let separable = 0;
+    let separableHit = 0;
+    for (const subject of curriculum.listSubjects()) {
+      for (const area of curriculum.getSubject(subject.id)?.areas ?? []) {
+        for (const standard of area.standards) {
+          const data = curriculum.standardLevelsFor(standard);
+          if (!data || seen.has(standard.code)) continue;
+          seen.add(standard.code);
+          for (const level of data.levels) {
+            const ok = findLevelEvidence(curriculum, { code: standard.code, evidence: level.statement }).closest[0] === level.level;
+            const duplicated = data.levels.some((other) => other.level !== level.level && plain(other.statement) === plain(level.statement));
+            total += 1;
+            if (ok) hit += 1;
+            if (!duplicated) {
+              separable += 1;
+              if (ok) separableHit += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(total).toBeGreaterThan(14_000);
+    expect(separableHit / separable).toBeGreaterThanOrEqual(0.99);  // 고치기 전 약 86.6%, 고친 뒤 100%
+    expect(hit / total).toBeGreaterThanOrEqual(0.975);  // 고치기 전 84.9%, 고친 뒤 98.0% (중복 문장의 아래쪽 수준만 틀림)
+  }, 120_000);
+
+  it('점수가 같은 수준은 숨기지 않고 함께 보인다', () => {
+    // A(역사)와 D(사건)가 0.5 로 같다. 예전에는 동점 D 를 숨기고 더 낮은 E(0.33)를 보였다.
+    const result = findLevelEvidence(curriculum, { code: CODE, evidence: '고대 국가의 역사적 사건을 정리함.' });
+    const scores = new Map(result.levels.map((item) => [item.level, item.score]));
+    expect(scores.get('A')).toBe(0.5);
+    expect(scores.get('D')).toBe(0.5);
+    // 둘의 순서는 동점 가르기(기록과 수준 문장의 표현 겹침)가 정한다. 여기서는 D 문장이 기록과 더 겹친다.
+    expect([...result.closest].sort()).toEqual(['A', 'D']);
+  });
+
   it('notice 는 판정을 교사가 한다고 밝히고, 같은 입력은 같은 결과', () => {
     const first = findLevelEvidence(curriculum, { code: CODE, evidence: A_RECORD });
     expect(first.notice).toContain('성취수준 판정은 교사가 합니다');

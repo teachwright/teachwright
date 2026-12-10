@@ -70,4 +70,15 @@ describe('check_document', () => {
     expect(data.summary.errors).toBeGreaterThan(0);
     expect(Array.isArray(data.findings)).toBe(true);
   }, 30_000);
+
+  it('상한을 넘을 때 크기를 한 번 어림해 상한 안에 드는 만큼 발견을 남긴다', () => {
+    const lines = Array.from({ length: 1500 }, (_, index) => `[${10 + (index % 90)}과99-${String(Math.floor(index / 90) + 1).padStart(2, '0')}] 줄${index}`);
+    const { text: out, data } = run({ text: lines.join('\n').slice(0, 60_000) });
+    expect(out.length).toBeLessThanOrEqual(MAX_DOCUMENT_RESPONSE_CHARS);
+    // 예전에는 40·20·10·5·0개 가운데 맞는 것을 골라 최대 40개였다. 이제 상한에 드는 만큼 (발견 하나는 약 300자) 남긴다.
+    expect(data.findings.length).toBeGreaterThan(80);
+    expect(out.length).toBeGreaterThan(MAX_DOCUMENT_RESPONSE_CHARS * 0.9);
+    expect(data.omittedFindings).toBe(data.summary.errors + data.summary.warnings + data.summary.infos - data.findings.length);
+    expect(data.notice).toContain(`앞쪽 발견 ${data.findings.length}개만`);
+  }, 30_000);
 });

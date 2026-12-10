@@ -6,6 +6,7 @@
  */
 import { COGNITIVE_VERB_STEMS, VERB_LEVEL_LABELS, findVerbsInNormalized, highestLevel, isLowerLevel, statementVerbs, verbTableView, type FoundVerb, type VerbLevel } from './alignment-verbs.js';
 import { extractKeywords } from './alignment-keywords.js';
+import { acceptsUnknown, codeKey, codeMatches, foldWidth } from './code-scan.js';
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
 import { PairFilter, normalizeCode, normalizeText, squash } from './text.js';
@@ -119,34 +120,27 @@ const LIMITS = [
   '문서 하나와 성취기준 사이만 봅니다. 지도안 ↔ 문항 ↔ 기록처럼 문서끼리의 정렬은 보지 않습니다.',
 ];
 
-/** 성취기준 코드 꼴 (대괄호 없이). 예: 9과01-01, 10한사1-01-03, 9사(일사)01-01, 12미적Ⅰ-01-01 */
-export const CODE_PATTERN = /(?<![0-9A-Za-z가-힣])\d{1,2}[가-힣]{1,3}(?:\([가-힣]{1,3}\))?(?:[ⅠⅡⅢI]{1,3}|\d)?[-‐‑–—−]?\d{2}[-‐‑–—−]\d{2}(?!\d)/g;
-export const OPEN_BRACKETS = '[［';
-
 interface TextCode { code: string; key: string; known: boolean }
 interface TextCodes { codes: TextCode[]; stopped: boolean }
 
 /**
- * 글 안의 성취기준 코드를 찾는다 (나온 순서, 중복 없음, MAX_TEXT_CODES 개까지).
- * 대괄호로 싼 것은 데이터에 없어도 코드로 보고(없는 코드 신호), 대괄호가 없는 것은 데이터에 있을 때만 코드로 본다.
+ * 글 안의 성취기준 코드를 찾는다 (나온 순서, 중복 없음, MAX_TEXT_CODES 개까지). 찾는 규칙은 code-scan.ts 에 있다
+ * (괄호로 싼 것은 데이터에 없어도 코드로 보고, 괄호가 없는 것은 데이터에 있거나 그럴듯한 코드 꼴일 때만 본다).
  */
 function codesInText(curriculum: Curriculum, text: string): TextCodes {
   const found = new Map<string, TextCode>();
   const seen = new Set<string>();
-  for (const match of text.matchAll(CODE_PATTERN)) {
-    let before = match.index - 1;
-    while (before >= 0 && text[before] === ' ') before -= 1;
-    const bracketed = before >= 0 && OPEN_BRACKETS.includes(text[before]!);
+  for (const match of codeMatches(foldWidth(text))) {
     // 같은 글자열을 다시 만나면 건너뛴다 (같은 코드가 수천 번 나오는 글에서 정규화를 되풀이하지 않게).
-    const raw = `${bracketed ? '[' : ''}${match[0]}`;
+    const raw = `${match.bracketed ? '[' : ''}${match.raw}`;
     if (seen.has(raw)) continue;
     seen.add(raw);
-    const key = normalizeCode(match[0]);
+    const key = codeKey(match);
     if (found.has(key)) continue;
-    const standards = curriculum.getStandard(match[0]);
-    if (standards.length === 0 && !bracketed) continue;
+    const standards = curriculum.getStandard(match.raw);
+    if (standards.length === 0 && !acceptsUnknown(match)) continue;
     if (found.size >= MAX_TEXT_CODES) return { codes: [...found.values()], stopped: true };
-    found.set(key, { code: standards[0]?.code ?? `[${match[0]}]`, key, known: standards.length > 0 });
+    found.set(key, { code: standards[0]?.code ?? `[${match.compact}]`, key, known: standards.length > 0 });
   }
   return { codes: [...found.values()], stopped: false };
 }

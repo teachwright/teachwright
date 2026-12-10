@@ -3,7 +3,7 @@
  * 2022 개정 교육과정 데이터에 견주어 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 겹침, 빠진 성취기준을 줄 번호와 함께 알린다.
  * 규칙만 쓴다 (LLM·난수·시간 없음). 같은 입력은 늘 같은 결과.
  */
-import { CODE_PATTERN, OPEN_BRACKETS } from './alignment.js';
+import { acceptsUnknown, codeKey, codeMatches, foldWidth } from './code-scan.js';
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
 import { diffWords, type WordDiff } from './text-diff.js';
@@ -76,15 +76,28 @@ function bigrams(text: string): Map<string, number> {
   return counts;
 }
 
+interface Comparable { text: string; pairs: Map<string, number> }
+const comparableOf = (text: string): Comparable => {
+  const squashed = comparable(text);
+  return { text: squashed, pairs: bigrams(squashed) };
+};
+/** 공식 문장의 비교용 꼴은 성취기준마다 한 번만 만든다 (같은 성취기준이 글마다 되풀이 견주어진다). */
+const officialComparables = new WeakMap<Standard, Comparable>();
+function officialOf(standard: Standard): Comparable {
+  const cached = officialComparables.get(standard);
+  if (cached) return cached;
+  const made = comparableOf(standard.statement);
+  officialComparables.set(standard, made);
+  return made;
+}
+
 /** 글자 2-gram Dice 계수 (0~1). */
-function similarity(a: string, b: string): number {
-  if (a === b) return 1;
-  const left = bigrams(a);
-  const right = bigrams(b);
-  const total = Math.max(a.length - 1, 0) + Math.max(b.length - 1, 0);
+function similarity(a: Comparable, b: Comparable): number {
+  if (a.text === b.text) return 1;
+  const total = Math.max(a.text.length - 1, 0) + Math.max(b.text.length - 1, 0);
   if (total === 0) return 0;
   let shared = 0;
-  for (const [pair, count] of left) shared += Math.min(count, right.get(pair) ?? 0);
+  for (const [pair, count] of a.pairs) shared += Math.min(count, b.pairs.get(pair) ?? 0);
   return (2 * shared) / total;
 }
 
@@ -100,19 +113,34 @@ function editDistance(a: string, b: string): number {
   return previous[b.length]!;
 }
 
-interface CodeCatalog { codes: string[]; abbreviations: Set<string> }
+interface CatalogCode { code: string; key: string }
+interface CodeCatalog { abbreviations: Set<string>; byPrefix: Map<string, CatalogCode[]> }
 const catalogs = new WeakMap<Curriculum, CodeCatalog>();
+/** 비슷한 코드를 찾아 줄 없는 코드 수 상한. 없는 코드 수천 개짜리 글에서도 한 번 부르는 값이 작게 머물게 한다. */
+export const MAX_SUGGESTED_UNKNOWN_CODES = 30;
 
-/** 2022 의 모든 성취기준 코드와 과목 약칭 (처음 필요할 때 한 번 만든다). */
+/** 2022 의 과목 약칭과 "앞부분(학년+과목 약칭) → 코드 목록" 색인 (처음 필요할 때 한 번 만들어 둔다). */
 function catalogOf(curriculum: Curriculum): CodeCatalog {
   const cached = catalogs.get(curriculum);
   if (cached) return cached;
-  const codes: string[] = [];
+  const seen = new Set<string>();
+  const abbreviations = new Set<string>();
+  const byPrefix = new Map<string, CatalogCode[]>();
   for (const subject of curriculum.listSubjects()) {
-    for (const area of curriculum.getSubject(subject.id)?.areas ?? []) for (const standard of area.standards) codes.push(standard.code);
+    for (const area of curriculum.getSubject(subject.id)?.areas ?? []) {
+      for (const { code } of area.standards) {
+        if (seen.has(code)) continue;
+        seen.add(code);
+        const key = normalizeCode(code);
+        abbreviations.add(abbreviationOf(key));
+        const prefix = prefixOf(key);
+        const list = byPrefix.get(prefix);
+        if (list) list.push({ code, key });
+        else byPrefix.set(prefix, [{ code, key }]);
+      }
+    }
   }
-  const unique = [...new Set(codes)];
-  const catalog = { codes: unique, abbreviations: new Set(unique.map((code) => abbreviationOf(normalizeCode(code)))) };
+  const catalog = { abbreviations, byPrefix };
   catalogs.set(curriculum, catalog);
   return catalog;
 }
@@ -120,10 +148,10 @@ function catalogOf(curriculum: Curriculum): CodeCatalog {
 /** 없는 코드와 비슷한 코드: 앞부분(학년·과목 약칭)이 같은 코드 중 편집 거리가 가까운 것. */
 function suggestionsFor(curriculum: Curriculum, key: string): string[] {
   const prefix = prefixOf(key);
-  const same = prefix === '' ? [] : catalogOf(curriculum).codes.filter((code) => prefixOf(normalizeCode(code)) === prefix);
-  if (same.length === 0) return curriculum.suggestCodes(key, MAX_SUGGESTIONS);
+  const same = prefix === '' ? undefined : catalogOf(curriculum).byPrefix.get(prefix);
+  if (same === undefined) return curriculum.suggestCodes(key, MAX_SUGGESTIONS);
   return same
-    .map((code, order) => ({ code, order, distance: editDistance(key, normalizeCode(code)) }))
+    .map((item, order) => ({ code: item.code, order, distance: editDistance(key, item.key) }))
     .sort((x, y) => x.distance - y.distance || x.order - y.order)
     .slice(0, MAX_SUGGESTIONS)
     .map((item) => item.code);
@@ -140,25 +168,31 @@ function resolveScope(curriculum: Curriculum, input: DocumentCheckInput): Scope 
   return { subjectIds: new Set(found.map((subject) => subject.id)), level };
 }
 
-/** 한 줄에서 성취기준 코드를 찾는다. 대괄호로 싼 것은 데이터에 없어도 코드로 보고, 대괄호가 없는 것은 데이터에 있을 때만 본다. */
-function scanLine(curriculum: Curriculum, line: string, lineNumber: number): CodeHit[] {
+interface CodeLookup { key: string; standards: Standard[] }
+
+/**
+ * 한 줄에서 성취기준 코드를 찾는다 (규칙은 code-scan.ts: 괄호로 싼 것은 데이터에 없어도 코드로 본다).
+ * lookups 는 한 번 부를 동안 같은 코드 글자열의 정규화·조회를 다시 하지 않게 하는 캐시다.
+ */
+function scanLine(curriculum: Curriculum, line: string, lineNumber: number, lookups: Map<string, CodeLookup>): CodeHit[] {
   const hits: CodeHit[] = [];
-  for (const match of line.matchAll(CODE_PATTERN)) {
-    let before = match.index - 1;
-    while (before >= 0 && line[before] === ' ') before -= 1;
-    const bracketed = before >= 0 && OPEN_BRACKETS.includes(line[before]!);
-    const standards = curriculum.getStandard(match[0]);
-    if (standards.length === 0 && !bracketed) continue;
-    const start = bracketed ? before : match.index;
+  for (const match of codeMatches(foldWidth(line))) {
+    let lookup = lookups.get(match.raw);
+    if (lookup === undefined) {
+      lookup = { key: codeKey(match), standards: curriculum.getStandard(match.raw) };
+      lookups.set(match.raw, lookup);
+    }
+    const { key, standards } = lookup;
+    if (standards.length === 0 && !acceptsUnknown(match)) continue;
     hits.push({
-      line: lineNumber, start, end: match.index + match[0].length, code: standards[0]?.code ?? `[${match[0]}]`,
-      key: normalizeCode(match[0]), standards, written: null,
+      line: lineNumber, start: match.start, end: match.end, code: standards[0]?.code ?? `[${match.compact}]`,
+      key, standards, written: null,
     });
   }
   return hits;
 }
 
-const cleanSentence = (raw: string): string => raw.replace(/\|/g, ' ').replace(/^[\s\]］:：\-–—,;.)>]+/, '').replace(/[\s[［,;|]+$/, '').replace(/\s+/g, ' ');
+const cleanSentence = (raw: string): string => raw.replace(/\|/g, ' ').replace(/^[\s\]］:：\-–—,;.)）>】〕〉》」』]+/, '').replace(/[\s[［(（【〔<〈《「『,;|]+$/, '').replace(/\s+/g, ' ');
 
 /** 글의 첫 문장만 (성취기준 문장은 "…다."로 끝난다). 교사가 뒤에 덧붙인 말을 견주지 않으려는 것. */
 function firstSentence(text: string): string {
@@ -191,11 +225,11 @@ function pairStatements(lines: readonly string[], hitsByLine: readonly CodeHit[]
 function closestOfficial(hit: CodeHit, written: string, scope: Scope): { standard: Standard; score: number } {
   const scoped = scope.subjectIds === null ? hit.standards : hit.standards.filter((item) => scope.subjectIds!.has(item.subjectId));
   const pool = scoped.length > 0 ? scoped : hit.standards;
-  const target = comparable(written);
+  const target = comparableOf(written);
   let best = { standard: pool[0]!, score: -1 };
   for (const standard of pool) {
-    const official = comparable(standard.statement);
-    const score = target.includes(official) ? 1 : similarity(official, target);
+    const official = officialOf(standard);
+    const score = target.text.includes(official.text) ? 1 : similarity(official, target);
     if (score > best.score) best = { standard, score };
   }
   return best;
@@ -222,11 +256,12 @@ function statementFinding(hit: CodeHit, scope: Scope): DocumentFinding | null {
   return null;
 }
 
-function unknownCodeFinding(curriculum: Curriculum, hit: CodeHit, lines: number[]): DocumentFinding {
-  const suggestions = suggestionsFor(curriculum, hit.key);
+function unknownCodeFinding(curriculum: Curriculum, hit: CodeHit, lines: number[], suggest: boolean): DocumentFinding {
+  const suggestions = suggest ? suggestionsFor(curriculum, hit.key) : [];
   const maybe2015 = !catalogOf(curriculum).abbreviations.has(abbreviationOf(hit.key));
   const hint = maybe2015 ? ' 2022 개정에 없는 과목 약칭이라 2015 개정 교육과정 코드일 수 있습니다.' : '';
-  const similar = suggestions.length > 0 ? ` 비슷한 코드: ${suggestions.join(', ')}` : '';
+  const similar = suggestions.length > 0 ? ` 비슷한 코드: ${suggestions.join(', ')}`
+    : suggest ? '' : ` (없는 코드가 많아 비슷한 코드는 앞 ${MAX_SUGGESTED_UNKNOWN_CODES}개에만 붙였습니다.)`;
   return {
     kind: 'unknown_code', severity: 'error', line: hit.line, code: hit.code, lines,
     message: `2022 개정 교육과정에 없는 성취기준 코드입니다.${hint}${similar}`,
@@ -273,18 +308,25 @@ export function checkDocument(curriculum: Curriculum, input: DocumentCheckInput)
   }
   const scope = resolveScope(curriculum, input);
   const lines = input.text.split(/\r\n|\r|\n/);
-  const hitsByLine = lines.map((line, index) => scanLine(curriculum, line, index + 1));
+  const lookups = new Map<string, CodeLookup>();
+  const hitsByLine = lines.map((line, index) => scanLine(curriculum, line, index + 1, lookups));
   pairStatements(lines, hitsByLine);
   const hits = hitsByLine.flat();
   const occurrences = new Map<string, CodeHit[]>();
-  for (const hit of hits) occurrences.set(hit.key, [...(occurrences.get(hit.key) ?? []), hit]);
+  for (const hit of hits) {
+    const group = occurrences.get(hit.key);
+    if (group) group.push(hit);
+    else occurrences.set(hit.key, [hit]);
+  }
 
   const findings: DocumentFinding[] = [];
+  let unknownCount = 0;
   for (const group of occurrences.values()) {
     const first = group[0]!;
     const lineNumbers = group.map((item) => item.line);
     if (first.standards.length === 0) {
-      findings.push(unknownCodeFinding(curriculum, first, lineNumbers));
+      unknownCount += 1;
+      findings.push(unknownCodeFinding(curriculum, first, lineNumbers, unknownCount <= MAX_SUGGESTED_UNKNOWN_CODES));
       continue;
     }
     findings.push(...scopeFindings(curriculum, first, input, scope));

@@ -57,7 +57,8 @@ def dice(a: tuple[Counter, int], b: tuple[Counter, int]) -> float:
     """두 글의 두 글자 묶음이 겹치는 정도 (0~1)."""
     if not a[1] or not b[1]:
         return 0.0
-    hit = sum(min(count, b[0].get(gram, 0)) for gram, count in a[0].items())
+    left, right = a[0], b[0]
+    hit = sum(min(left[gram], right[gram]) for gram in left.keys() & right.keys())
     return 2 * hit / (a[1] + b[1])
 
 
@@ -75,7 +76,13 @@ def _sentences(entry: int, text: str, ignore: list[str]) -> list[dict]:
         for x, y in sorted(spans, reverse=True):
             plain = plain[:x] + " " + plain[y:]
         if tokens:
-            found.append({"entry": entry, "sentence": index, "text": line, "tokens": tokens,
+            words = [token["word"] for token in tokens]
+            positions: dict[str, list[int]] = {}
+            for at, word in enumerate(words):
+                positions.setdefault(word, []).append(at)
+            # words·positions·same 은 문장 짝마다 다시 만들지 않으려고 미리 만들어 둔다
+            found.append({"entry": entry, "sentence": index, "text": line, "tokens": tokens, "words": words,
+                          "positions": positions, "same": _same_text(line), "plain": plain,
                           "grams": _bigrams(plain), "plain_len": len(re.sub(r"\s+", "", plain))})
     return found
 
@@ -83,11 +90,16 @@ def _sentences(entry: int, text: str, ignore: list[str]) -> list[dict]:
 class _Groups:
     def __init__(self) -> None:
         self.groups: dict[str, dict] = {}
+        self._seen: dict[str, set[tuple]] = {}   # 묶음마다 이미 넣은 자리 (목록을 훑지 않고 겹침을 거른다)
 
     def add(self, kind: str, phrase: str, items: list[dict]) -> None:
-        group = self.groups.setdefault(f"{kind}:{phrase}", {"kind": kind, "phrase": phrase, "items": []})
+        key = f"{kind}:{phrase}"
+        group = self.groups.setdefault(key, {"kind": kind, "phrase": phrase, "items": []})
+        seen = self._seen.setdefault(key, set())
         for item in items:
-            if item not in group["items"]:
+            mark = (item["entry"], item["sentence"], item["start"], item["end"])
+            if mark not in seen:
+                seen.add(mark)
                 group["items"].append(item)
 
     def has(self, kind: str, phrase: str) -> bool:
@@ -107,21 +119,45 @@ def _same_text(text: str) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", text).strip())
 
 
-def _compare(a: dict, b: dict, groups: _Groups, min_run: int, near_copy: bool) -> None:
-    aw, bw = [t["word"] for t in a["tokens"]], [t["word"] for t in b["tokens"]]
-    if _same_text(a["text"]) == _same_text(b["text"]):
-        groups.add("same", a["text"], [_whole(a), _whole(b)])
-    for x in range(len(aw)):
-        for y in range(len(bw)):
+def _runs(a: dict, b: dict, min_run: int) -> list[tuple[int, int, int]]:
+    """두 문장에서 min_run 어절 이상 이어지는 같은 줄 (a 시작, b 시작, 길이). 같은 어절이 있는 자리에서만 시작해 본다."""
+    aw, bw, positions = a["words"], b["words"], b["positions"]
+    runs = []
+    for x, word in enumerate(aw):
+        for y in positions.get(word, ()):
             if x and y and aw[x - 1] == bw[y - 1]:
                 continue   # 더 앞에서 시작한 같은 줄의 일부
-            n = 0
+            n = 1
             while x + n < len(aw) and y + n < len(bw) and aw[x + n] == bw[y + n]:
                 n += 1
             if n >= min_run:
-                groups.add("similar", " ".join(aw[x:x + n]), [_item(a, x, x + n - 1), _item(b, y, y + n - 1)])
+                runs.append((x, y, n))
+    return runs
+
+
+def _maybe_near(a: dict, b: dict) -> bool:
+    """닮은 정도가 NEAR 를 넘을 수 있는지 길이만으로 먼저 본다 (다이스 계수는 짧은 쪽 길이의 두 배 / 합을 넘지 못한다)."""
+    la, lb = a["grams"][1], b["grams"][1]
+    return la + lb > 0 and 2 * min(la, lb) >= NEAR * (la + lb)
+
+
+def _near(a: dict, b: dict, cache: dict[tuple[str, str], bool]) -> bool:
+    """닮은 정도가 NEAR 이상인지. 같은 두 글은 한 번만 견준다 (한 학생 글에 같은 문장이 되풀이될 때)."""
+    key = (a["plain"], b["plain"])
+    if key not in cache:
+        cache[key] = _maybe_near(a, b) and dice(a["grams"], b["grams"]) >= NEAR
+    return cache[key]
+
+
+def _compare(a: dict, b: dict, groups: _Groups, min_run: int, near_copy: bool,
+             near_cache: dict[tuple[str, str], bool] | None = None) -> None:
+    aw, bw = a["words"], b["words"]
+    if a["same"] == b["same"]:
+        groups.add("same", a["text"], [_whole(a), _whole(b)])
+    for x, y, n in _runs(a, b, min_run):
+        groups.add("similar", " ".join(aw[x:x + n]), [_item(a, x, x + n - 1), _item(b, y, y + n - 1)])
     if (near_copy and a["plain_len"] >= NEAR_MIN and b["plain_len"] >= NEAR_MIN
-            and dice(a["grams"], b["grams"]) >= NEAR and not groups.has("same", a["text"])):
+            and not groups.has("same", a["text"]) and _near(a, b, {} if near_cache is None else near_cache)):
         groups.add("similar", a["text"], [_whole(a), _whole(b)])
     tail = ENDING_WORDS
     if len(aw) >= tail and len(bw) >= tail and aw[-tail:] == bw[-tail:]:
@@ -136,10 +172,11 @@ def overlap(texts: list[str], ignore: list[str] | None = None, min_run: int = MI
     min_run = min_run if isinstance(min_run, int) and min_run > 1 else MIN_RUN
     sentences = [s for number, text in enumerate(texts, 1) for s in _sentences(number, str(text or ""), phrases)]
     groups = _Groups()
+    near_cache: dict[tuple[str, str], bool] = {}
     for i, a in enumerate(sentences):
         for b in sentences[i + 1:]:
             if a["entry"] != b["entry"]:
-                _compare(a, b, groups, min_run, near_copy)
+                _compare(a, b, groups, min_run, near_copy, near_cache)
     found = list(groups.groups.values())
     summary = {kind: sum(1 for g in found if g["kind"] == kind) for kind in KIND_LABELS}
     return {"summary": summary, "groups": found}
