@@ -1,0 +1,17 @@
+/**
+ * Worker 에 함께 묶는 교육과정 데이터 (저장소 data/kr/2022). wrangler(esbuild)가 번들에 넣는다.
+ * Worker 에는 파일 시스템이 없으므로 loadCurriculum 대신 @teachwright/curriculum/core 의 curriculumFromData 에 이 값을 넘긴다.
+ */
+import type { PackData } from '@teachwright/curriculum/core';
+
+import coreIdeas from '../../../data/kr/2022/core-ideas.json' with { type: 'json' };
+import framework from '../../../data/kr/2022/framework.json' with { type: 'json' };
+import standards from '../../../data/kr/2022/standards.json' with { type: 'json' };
+import subjects from '../../../data/kr/2022/subjects.json' with { type: 'json' };
+
+export const BUNDLED_PACK: PackData = {
+  country: 'kr',
+  version: '2022',
+  framework,
+  files: { 'subjects.json': subjects, 'standards.json': standards, 'core-ideas.json': coreIdeas },
+};

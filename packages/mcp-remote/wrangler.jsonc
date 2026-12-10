@@ -1,0 +1,13 @@
+// Teachwright 원격 교육과정 MCP (Cloudflare Workers)
+// 계정 ID 같은 개인 값은 여기에 넣지 않는다. 배포하는 사람이 `wrangler login` 으로 로그인하면 된다.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "teachwright-mcp",
+  "main": "src/index.ts",
+  // workerd 1.20261207 이 지원하는 날짜 안에서 고른다.
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat 은 쓰지 않는다. 엔진은 파일 시스템 없는 @teachwright/curriculum/core 로 불러온다.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "dev": { "port": 8787, "ip": "127.0.0.1" }
+}

@@ -53,6 +53,20 @@
 
 잘못된 입력은 `isError: true`와 한국어 글로 답한다 (예: `오류: 'limit' 값은 50 이하여야 합니다.`).
 
+## 다른 전송에서 쓰기 (원격 서버)
+
+패키지 진입점(`teachwright-mcp`)은 `createServer(curriculum)`, `callTool`, `TOOLS`를 내보낸다. `createServer`는 전송 방식에 묶이지 않아 stdio(`cli.js`)든 HTTP든 붙일 수 있다. 원격 서버 `packages/mcp-remote`(Cloudflare Workers, Streamable HTTP)가 이 함수를 그대로 써서, 로컬과 원격의 도구·답이 같다 (`tests/shared.test.ts`, `packages/mcp-remote/tests/remote.e2e.test.ts`가 확인).
+
+```ts
+import { loadCurriculum } from '@teachwright/curriculum';
+import { createServer } from 'teachwright-mcp';
+
+const server = createServer(loadCurriculum());
+await server.connect(/* 원하는 MCP 전송 */);
+```
+
+파일 시스템이 없는 곳(Cloudflare Workers 등)에서는 `@teachwright/curriculum/core`의 `curriculumFromData({ country, version, framework, files })`로 엔진을 만든다. `server.ts`·`tools.ts`도 이 진입점만 불러오므로 `nodejs_compat` 없이 묶인다.
+
 ## 실행
 
 Node.js 20 이상이 필요하다.

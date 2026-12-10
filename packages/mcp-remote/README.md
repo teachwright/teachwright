@@ -1,0 +1,172 @@
+# @teachwright/mcp-remote
+
+Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
+
+- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 5개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`.
+- 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
+- 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
+- 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. KV·R2·데이터베이스를 쓰지 않는다. 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
+
+## 주소
+
+| 경로 | 방법 | 하는 일 |
+|---|---|---|
+| `/mcp` | POST | MCP 엔드포인트 (Streamable HTTP) |
+| `/mcp` | GET, DELETE | 405 (상태 없는 서버라 알림 스트림·세션 종료가 없다. 명세대로 405로 답한다) |
+| `/`, `/health` | GET | 상태 확인 (서버 이름·판, 성취기준 수, 데이터 출처) |
+| 모든 경로 | OPTIONS | CORS 사전 요청 |
+
+## 남용 막기
+
+- 요청 본문 상한 **64 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 도구 입력 글자는 200자 이하라 정상 요청은 몇 KB를 넘지 않는다.
+- 결과 개수 상한은 도구에 이미 있다: 검색 `limit` 최대 50(기본 10), 과목 후보 최대 20개, `offset` 최대 10000. 검색 낱말은 10개까지.
+- CORS는 브라우저용 MCP 클라이언트가 쓰는 만큼만 연다: `Access-Control-Allow-Origin: *`, 메서드 `POST, GET, OPTIONS`, 헤더 `Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID`. 쿠키·인증을 쓰지 않으므로 `Allow-Credentials`는 주지 않는다.
+- 요청 수 제한은 코드에 넣지 않았다. 필요하면 배포 뒤 Cloudflare 대시보드의 요청 수 제한 규칙(WAF)이나 Workers Rate Limiting 바인딩을 쓴다 (설정법은 **확인 필요**).
+
+## 왜 이 방식인가 (2026-12-10 공식 문서 확인)
+
+| 안 | 필요한 것 | 판단 |
+|---|---|---|
+| **공식 SDK `@modelcontextprotocol/sdk` 1.x의 `WebStandardStreamableHTTPServerTransport`** | 이미 쓰는 SDK 하나 | **선택.** 웹 표준 Request/Response로 돌아 Workers에서 그대로 쓴다. `sessionIdGenerator`를 주지 않으면 상태 없음. 로컬 서버의 `createServer`를 그대로 붙일 수 있다 |
+| Cloudflare `agents` 패키지의 `createMcpHandler` | `agents`, MCP SDK **v2**(`@modelcontextprotocol/server`), `zod` | 상태 없음이라 조건은 맞지만, 의존성이 셋 늘고 SDK v2로 도구 정의를 다시 써야 해서 로컬 서버와 코드를 나눌 수 없다 |
+| `McpAgent` | Durable Objects | Cloudflare 문서에서 **deprecated**. 상태가 있는 방식 |
+
+근거:
+- Cloudflare MCP 전송: <https://developers.cloudflare.com/agents/model-context-protocol/transport/> ("Streamable HTTP: The standard transport method for remote MCP connections", `createMcpHandler`는 상태 없음, `McpAgent`는 deprecated)
+- `createMcpHandler` API: <https://developers.cloudflare.com/agents/api-reference/mcp-handler-api/> (`@modelcontextprotocol/server` v2, `agents`, `zod` 필요. v1 전송 옵션은 거부)
+- 공식 SDK의 웹 표준 전송: `node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.d.ts` ("works on any runtime that supports Web Standards: Node.js 18+, Cloudflare Workers ..."; "If not provided, session management is disabled (stateless mode)")
+
+## 크기와 시간 (2026-12-10 측정, 무료 요금제 기준)
+
+운영은 Cloudflare **무료 요금제**(요청당 CPU 10 ms, 하루 100,000 요청)로 한다.
+
+| 항목 | 값 | 상한 (Cloudflare 문서) |
+|---|---|---|
+| 번들 (압축 전, `Total Upload`) | **7,183 KiB** (약 7.0 MiB) | 64 MiB (무료·유료 같음) |
+| 번들 (gzip) | 740 KiB | "압축 크기 상한 없음" (참고값) |
+| 시작 시간 (`wrangler check startup`, 이 PC, 3번) | 170~235 ms (그중 검색 색인 만들기 36~47 ms) | 1초 |
+| 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
+
+출처: <https://developers.cloudflare.com/workers/platform/limits/> ("Worker size (uncompressed) 64 MiB", "There is no compressed size limit", "A Worker must parse and execute its global scope ... within 1 second", 무료 요청 하루 100,000건).
+
+- 검색은 `@teachwright/curriculum`의 **글자 2-gram 위치 색인**을 쓴다. Worker가 시작할 때 한 번 만들고 요청 때는 색인만 본다. 결과(순서·점수·matchedIn)는 예전 선형 탐색과 같다 (`packages/curriculum/tests/search-index.test.ts`).
+- 색인을 미리 만들어 번들에 넣지 않은 까닭: 만드는 데 40 ms 안팎이고, 시작 시간의 나머지 대부분은 7 MB 스크립트를 읽는 시간이다. 색인을 번들에 넣으면 번들이 수 MB 커져 읽는 시간이 그만큼 는다.
+- 검색 낱말(중복 뺀 것)은 **10개까지**다. 검색 시간이 낱말 수에 비례해서, 흔한 한 글자 낱말 100개짜리 질의는 8~12 ms가 걸렸다(무료 요금제 상한 위험). 넘으면 한국어 오류로 답한다.
+- 압축 전 크기가 원본 JSON(약 4.3 MB)보다 큰 것은 번들러가 한글을 `\uXXXX`로 바꿔 쓰기 때문이다. 상한과 거리가 멀어 그대로 둔다.
+- `nodejs_compat`을 쓰지 않는다. 엔진을 파일 시스템 없는 진입점 `@teachwright/curriculum/core`(`curriculumFromData`)로 불러오며, 번들에 `node:` 모듈이 없다.
+
+요청 하나의 시간 (Node 24에서 묶은 Worker 번들을 직접 불러 200번씩 잼, ms, 중앙값/95%/최대. "HTTP 전체"는 Request → Response, SDK 처리와 JSON 만들기 포함. 최대값의 튀는 값은 GC):
+
+| 도구 | 입력 | 도구만 | HTTP 전체 |
+|---|---|---|---|
+| search_curriculum | 광합성 | 0.13 / 0.35 / 0.81 | 0.54 / 1.07 / 2.88 |
+| search_curriculum | 기후 변화 탐구 | 0.29 / 0.49 / 2.85 | 0.84 / 1.27 / 2.48 |
+| search_curriculum | 탐구 (과학, 중학교) | 0.16 / 0.54 / 0.85 | 0.51 / 1.25 / 4.27 |
+| search_curriculum | 다 (50개, 해설 포함) | 0.70 / 1.03 / 1.63 | 1.33 / 1.90 / 4.29 |
+| search_curriculum | 할 수 있다 (50개) | 0.57 / 0.91 / 1.58 | 1.11 / 1.77 / 3.92 |
+| search_curriculum | **최악**: 흔한 한 글자 10개 (50개, 해설 포함) | 2.42 / 3.01 / 3.58 | 3.28 / 4.09 / 5.85 |
+| get_standard | 9과01-01 | 0.04 / 0.05 / 0.14 | 0.56 / 0.66 / 0.73 |
+| get_standard | 없는 코드 | 0.14 / 0.19 / 0.37 | 0.60 / 0.68 / 4.27 |
+| list_subjects | 입력 없음 | 0.11 / 0.18 / 3.21 | 0.61 / 0.73 / 0.91 |
+| list_subjects | 고등학교 (응답 77 KB) | 0.32 / 0.41 / 0.77 | 1.55 / 1.98 / 13.69 |
+| get_subject | 통합사회, 고등학교 (후보) | 0.04 / 0.06 / 0.12 | 0.49 / 0.69 / 9.20 |
+| get_subject | 중학교 과학, 해설 포함 | 0.16 / 0.19 / 0.26 | 1.00 / 1.12 / 4.67 |
+| get_core_ideas | 수학, 중학교 | 0.06 / 0.08 / 0.13 | 0.50 / 0.64 / 0.80 |
+| get_core_ideas | "과" (후보 많음) | 0.06 / 0.09 / 0.11 | 0.55 / 0.80 / 3.91 |
+
+Cloudflare 서버의 CPU는 이 PC와 다르므로, 배포 뒤 대시보드의 CPU 시간 지표로 다시 확인한다 (**확인 필요**).
+
+## 개발과 시험
+
+```bash
+# 저장소 루트에서
+npm install
+npm run build          # 모든 패키지 빌드. 이 패키지는 형식 검사 + 번들(dist/, 배포하지 않음)
+npm test               # 모든 패키지 시험
+
+# 이 패키지만
+npm run dev  -w @teachwright/mcp-remote    # http://127.0.0.1:8787/mcp (wrangler dev, 로그인 필요 없음)
+npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
+```
+
+- `tests/handler.test.ts`: 처리기를 Node에서 바로 부른다. 경로·CORS·405·413, 공식 SDK 클라이언트(`StreamableHTTPClientTransport`)로 initialize → tools/list → tools/call.
+- `tests/remote.e2e.test.ts`: `wrangler dev`를 빈 포트에 띄우고, 공식 SDK 클라이언트로 원격과 **로컬 stdio 서버**(`packages/mcp/dist/cli.js`)에 같은 요청을 보내 서버 정보·안내문·tools/list·tools/call 13가지 결과가 같은지 비교한다.
+- `npm run bundle`은 `wrangler deploy --dry-run --outdir dist`다. 이름에 deploy가 들어 있지만 `--dry-run`이라 올리지 않고 묶기만 한다.
+
+## 배포하기 (사용자가 직접)
+
+> 이 저장소의 자동화(에이전트)는 배포하지 않는다. 아래는 Cloudflare 계정 주인이 직접 한다.
+
+1. **계정 준비**: <https://dash.cloudflare.com/sign-up> 에서 가입한다. 무료 요금제(Workers Free)로 시작할 수 있다. 처음 배포할 때 `*.workers.dev` 하위 도메인 이름을 정하라고 할 수 있다.
+2. **로그인**: 저장소 루트에서 `npx wrangler login` (브라우저가 열린다). 계정 ID는 `wrangler.jsonc`에 적지 않는다. 계정이 여러 개면 `CLOUDFLARE_ACCOUNT_ID` 환경 변수로 고른다.
+3. **배포**:
+   ```bash
+   npm install
+   npm run build
+   cd packages/mcp-remote
+   npx wrangler deploy
+   ```
+   이 패키지에는 실수로 배포하지 않도록 `deploy` 스크립트를 일부러 넣지 않았다.
+4. **확인**: 나온 주소(예: `https://teachwright-mcp.<하위도메인>.workers.dev`)에서 `/health`를 열어 `"status": "ok"`를 본다. MCP 주소는 그 뒤에 `/mcp`를 붙인 것이다.
+5. **(선택) 사용자 도메인**: Cloudflare에 올린 도메인이 있으면 `wrangler.jsonc`에 아래를 넣고 다시 배포하거나, 대시보드 Workers & Pages → 이 Worker → Settings → Domains & Routes → Add → Custom Domain에서 붙인다. 그 호스트 이름에 CNAME 레코드가 이미 있으면 안 된다. (근거: <https://developers.cloudflare.com/workers/configuration/routing/custom-domains/>)
+   ```jsonc
+   "routes": [{ "pattern": "mcp.example.org", "custom_domain": true }]
+   ```
+6. **고친 뒤 다시 배포**: 데이터나 코드를 바꾸면 `npm run build` 뒤 `npx wrangler deploy`를 다시 한다. 데이터는 번들에 들어 있으므로 다시 배포해야 바뀐다.
+
+## 앱에서 연결하기 (배포 뒤)
+
+아래 `https://<주소>/mcp`는 배포해서 받은 주소로 바꾼다. 각 앱의 공식 문서를 2026-12-10에 열어 확인했다. 실제 앱에서 연결해 보는 시험은 배포 전이라 **아직 하지 않았다.**
+
+### claude.ai (사용자 지정 커넥터)
+
+문서: <https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp>
+
+- Pro·Max: **Customize → Connectors → "+ Add" → "Add custom connector"**, 주소를 넣고 Continue. 로그인 방식은 **No sign-in**을 고른다.
+- Team·Enterprise: Owner가 **Organization settings → Connectors → Add → Custom → Web**으로 추가하고, 구성원은 Customize → Connectors에서 Connect.
+- Free 요금제도 쓸 수 있지만 사용자 지정 커넥터는 **1개까지**.
+- 주소는 Anthropic 클라우드에서 닿아야 하고 **HTTPS 기본 포트(443)**만 된다. `workers.dev`·사용자 도메인 모두 해당한다. 로컬 `wrangler dev` 주소(127.0.0.1:8787)는 연결되지 않는다.
+
+### ChatGPT (개발자 모드, 사용자 지정 MCP)
+
+문서: <https://developers.openai.com/api/docs/guides/developer-mode>, 도움말 <https://help.openai.com/en/articles/12584461>
+
+- 개발자 문서 기준: **Plugins에서 + → "Add custom MCP server"** → 이름 입력 → Connection에 Server URL 입력 → 인증 **No authentication** → 위험 안내 확인 → **Create as a plugin** → 대화에서 쓰기 전에 설치.
+- 지원 전송: "SSE and streaming HTTP". 인증: OAuth, 인증 없음 등.
+- 도구에 `readOnlyHint`가 없으면 쓰기 동작으로 보고 매번 확인을 묻는다. 이 서버의 도구 5개는 모두 `readOnlyHint: true`다.
+- **확인 필요**: 개발자 모드를 켜는 메뉴 위치와 쓸 수 있는 요금제. 문서마다 다르다 (개발자 문서·검색 요약은 Plus·Pro·Business·Enterprise·Edu, 도움말 문서는 Business·Enterprise·Edu에 쓰기 동작 포함 기능을 베타로 배포한다고 적음). Business에서는 관리자만 켤 수 있다는 설명이 있다.
+- 도구 설명이 바뀌면 커넥터 설정에서 새로고침(Refresh)해야 한다는 안내가 있다 (**확인 필요**, 공식 문서 아닌 출처).
+
+### Claude Code
+
+문서: <https://code.claude.com/docs/en/mcp>
+
+```bash
+claude mcp add --transport http teachwright https://<주소>/mcp
+# 모든 프로젝트에서: --scope user,  저장소에 함께 두려면: --scope project (.mcp.json 에 기록)
+```
+
+`.mcp.json` 형식 (`type`을 빼면 stdio로 잘못 읽고 건너뛴다):
+
+```json
+{ "mcpServers": { "teachwright": { "type": "http", "url": "https://<주소>/mcp" } } }
+```
+
+### Codex (CLI·IDE 확장)
+
+문서: <https://developers.openai.com/codex/mcp> (→ <https://learn.chatgpt.com/docs/extend/mcp?surface=cli> 로 넘어감)
+
+`~/.codex/config.toml` (신뢰한 프로젝트라면 `.codex/config.toml`도 됨):
+
+```toml
+[mcp_servers.teachwright]
+url = "https://<주소>/mcp"
+```
+
+또는 `codex mcp add teachwright --url https://<주소>/mcp`. `codex mcp list`, TUI의 `/mcp`로 확인한다. `auth` 기본값이 `oauth`로 적혀 있어, 인증 없는 서버에서 로그인을 요구하는지는 **확인 필요** (실제 연결 시험 필요).
+
+## 출처와 라이선스
+
+- 코드: MIT
+- 성취기준 데이터: greatsong/k-curriculum-2022 (CC BY 4.0). 모든 도구 답의 `source`와 `/health`에 출처가 붙는다.
+- 성취수준 데이터(`data/kr/2022/achievement-levels/`, 비상업 조건)는 이 Worker에 **묶지 않는다.** 지금 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json` 넷뿐이다.

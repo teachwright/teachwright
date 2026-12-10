@@ -1,6 +1,6 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum';
+import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum/core';
 
 import { TOOLS } from './tools.js';
 import { ToolInputError, validateArguments } from './validate.js';

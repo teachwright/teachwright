@@ -3,20 +3,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CurriculumDataError, CurriculumInputError } from './errors.js';
-import type { CoreIdea, Framework, Standard, Subject } from './types.js';
+import { SUPPORTED_SCHEMA_VERSION, packFromData, type CurriculumPack } from './pack-data.js';
+import type { Framework } from './types.js';
 
-/** 이 엔진이 읽을 수 있는 데이터 형식 판. data/<나라>/schema.json 의 schemaVersion 과 같다. */
-export const SUPPORTED_SCHEMA_VERSION = 1;
-
-/** 나라 팩 하나의 한 판(예: kr / 2022)에 든 데이터. */
-export interface CurriculumPack {
-  country: string;
-  version: string;
-  framework: Framework;
-  subjects: Subject[];
-  standards: Standard[];
-  coreIdeas: CoreIdea[];
-}
+export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
+export type { CurriculumPack, PackData } from './pack-data.js';
 
 export interface PackLocation {
   /** 나라 팩 이름 (ISO 3166-1 두 글자 소문자, 예: "kr") */
@@ -61,20 +52,6 @@ function readJson(path: string): unknown {
   }
 }
 
-function readCollection<T>(path: string, kind: string, frameworkId: string): T[] {
-  const data = readJson(path) as { schemaVersion?: unknown; frameworkId?: unknown; kind?: unknown; count?: unknown; items?: unknown };
-  if (data === null || typeof data !== 'object' || !Array.isArray(data.items)) {
-    throw new CurriculumDataError(`데이터 파일에 items 배열이 없습니다: ${path}`);
-  }
-  if (data.schemaVersion !== SUPPORTED_SCHEMA_VERSION || data.kind !== kind || data.frameworkId !== frameworkId) {
-    throw new CurriculumDataError(`데이터 파일의 판이나 종류가 맞지 않습니다: ${path}`);
-  }
-  if (data.count !== data.items.length) {
-    throw new CurriculumDataError(`데이터 파일에 적힌 개수(${String(data.count)})와 실제 개수(${data.items.length})가 다릅니다: ${path}`);
-  }
-  return data.items as T[];
-}
-
 /** 나라 팩 한 판을 읽는다. 파일이 없거나 형식이 다르면 오류를 낸다. */
 export function loadPack(location: PackLocation): CurriculumPack {
   const dataDir = location.dataDir ?? defaultDataDir();
@@ -95,15 +72,11 @@ export function loadPack(location: PackLocation): CurriculumPack {
   }
 
   const dir = join(dataDir, country, version);
-  const framework = readJson(join(dir, 'framework.json')) as Framework;
-  if (framework?.schemaVersion !== SUPPORTED_SCHEMA_VERSION || framework.type !== 'framework' || !framework.files) {
-    throw new CurriculumDataError(`framework.json 의 형식 판이 맞지 않습니다 (읽을 수 있는 판: ${SUPPORTED_SCHEMA_VERSION}): ${dir}`);
+  const framework = readJson(join(dir, 'framework.json')) as Partial<Framework> | null;
+  const files: Record<string, unknown> = {};
+  // 형식 판이 맞을 때만 나머지 파일을 읽는다. 맞지 않으면 packFromData 가 형식 판 오류를 낸다.
+  if (framework?.schemaVersion === SUPPORTED_SCHEMA_VERSION && framework.type === 'framework' && framework.files) {
+    for (const name of Object.values(framework.files)) files[name] = readJson(join(dir, name));
   }
-  const subjects = readCollection<Subject>(join(dir, framework.files.subjects), 'subjects', framework.id);
-  const standards = readCollection<Standard>(join(dir, framework.files.standards), 'standards', framework.id);
-  const coreIdeas = readCollection<CoreIdea>(join(dir, framework.files.coreIdeas), 'coreIdeas', framework.id);
-  if (standards.length !== framework.counts.standards || subjects.length !== framework.counts.subjects) {
-    throw new CurriculumDataError(`framework.json 의 개수와 데이터 파일의 개수가 다릅니다: ${dir}`);
-  }
-  return { country, version, framework, subjects, standards, coreIdeas };
+  return packFromData({ country, version, framework, files }, (name) => (name === '.' ? dir : join(dir, name)));
 }

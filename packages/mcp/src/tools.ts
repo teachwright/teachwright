@@ -1,7 +1,7 @@
 import {
-  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, squash,
+  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, squash,
   type CoreIdea, type Curriculum, type SearchFilters, type Standard, type Subject,
-} from '@teachwright/curriculum';
+} from '@teachwright/curriculum/core';
 
 import { ToolInputError, type InputSchema, type PropertySpec, type ToolArguments } from './validate.js';
 
@@ -141,7 +141,7 @@ export const TOOLS: ToolDefinition[] = [
       'Search achievement standards of the Korean 2022 national curriculum by keyword.',
     ].join('\n'),
     inputSchema: schema({
-      query: text('찾을 낱말 (예: "광합성", "분수 덧셈", "기후 변화")'),
+      query: text(`찾을 낱말 (예: "광합성", "분수 덧셈", "기후 변화"). 낱말은 ${MAX_SEARCH_TERMS}개까지`),
       school_level: SCHOOL_LEVEL,
       grade_group: GRADE_GROUP,
       subject: text('과목 이름 또는 그 일부 (예: 과학, 공통수학1)'),

@@ -3,15 +3,16 @@
 //
 // 입력
 //   --standards <파일>  greatsong/k-curriculum-2022 v3.0.1 의 data/standards.json (CC BY 4.0)
-//   --kit <폴더>        claude-teacher 의 shared/curriculum 폴더. 핵심 아이디어(core-ideas/*.md)를 읽고,
-//                       2022/**/*.md 와 변환 결과를 대조한다. 읽기만 한다.
+//   --core-ideas <파일> 핵심 아이디어의 원천. 기본값은 저장소의 data/kr/2022/core-ideas.json
+//                       (문장·과목 제목·영역·출처는 그대로 두고, 과목 연결 subjectIds 만 다시 계산한다)
+//   --kit <폴더>        (선택) 2022/**/*.md 가 든 shared/curriculum 폴더. 주면 변환 결과와 글자 단위로 대조한다.
+//                       이 저장소의 md 는 tools/import_curriculum.py 가 JSON 에서 만든 생성물이다.
 //   --out <폴더>        결과를 쓸 곳. 기본값은 저장소의 data/kr
 //   --check             파일을 쓰지 않고, 이미 있는 결과와 같은지만 본다 (다르면 종료 코드 1)
 //
 // 사용 예
 //   node packages/curriculum/scripts/build-kr-data.mjs \
-//     --standards ../k-curriculum-2022/data/standards.json \
-//     --kit ../claude-teacher/shared/curriculum
+//     --standards ../k-curriculum-2022/data/standards.json
 //
 // 의존 패키지 없이 Node.js 20 이상에서 돈다.
 
@@ -66,15 +67,16 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const name = argv[i];
     if (name === '--check') args.check = true;
-    else if (['--standards', '--kit', '--out'].includes(name)) {
+    else if (['--standards', '--core-ideas', '--kit', '--out'].includes(name)) {
       if (argv[i + 1] === undefined) throw new DataError(`${name} 뒤에 경로가 없습니다.`);
       args[name.slice(2)] = resolve(argv[i + 1]);
       i += 1;
     } else throw new DataError(`알 수 없는 옵션: ${name}`);
   }
-  if (!args.standards || !args.kit) {
-    throw new DataError('사용법: build-kr-data.mjs --standards <standards.json> --kit <claude-teacher/shared/curriculum> [--out <폴더>] [--check]');
+  if (!args.standards) {
+    throw new DataError('사용법: build-kr-data.mjs --standards <standards.json> [--core-ideas <core-ideas.json>] [--kit <shared/curriculum>] [--out <폴더>] [--check]');
   }
+  args['core-ideas'] ??= join(REPO_ROOT, 'data', 'kr', '2022', 'core-ideas.json');
   return args;
 }
 
@@ -203,43 +205,19 @@ function buildSubjects(standards) {
 
 // ---------------------------------------------------------------- 핵심 아이디어
 
-function parseCoreIdeaFile(slug, text) {
-  const lines = text.split(/\r?\n/);
-  const header = lines.find((line) => line.startsWith('- 출처:')) ?? '';
-  const defaultBook = header.match(/\[별책 (\d+)\]/)?.[1];
-  if (!defaultBook) throw new DataError(`core-ideas/${slug}.md: 출처 줄에서 별책 번호를 찾지 못했습니다.`);
-
-  const items = [];
-  let subject = null; // { title, name, qualifier, book, page }
-  let domain = null; // { name, page }
-  for (const [index, line] of lines.entries()) {
-    const where = `core-ideas/${slug}.md ${index + 1}행`;
-    if (line.startsWith('## ')) {
-      const title = line.slice(3).trim();
-      const match = title.match(/^(.*?)\s*\(([^()]*)\)$/);
-      subject = { title, name: match ? match[1] : title, qualifier: match ? match[2] : null, book: defaultBook, page: null };
-      domain = null;
-    } else if (line.startsWith('### ')) {
-      if (!subject) throw new DataError(`${where}: 과목 제목보다 영역 제목이 먼저 나왔습니다.`);
-      const match = line.slice(4).trim().match(/^(.*?)\s*\(원문 (\d+)쪽\)$/);
-      domain = match ? { name: match[1], page: Number(match[2]) } : { name: line.slice(4).trim(), page: null };
-    } else if (/^\((원문 \d+쪽)?(, )?(별책 \d+)?\)$/.test(line) && line !== '()') {
-      if (!subject) throw new DataError(`${where}: 과목 제목보다 쪽 번호가 먼저 나왔습니다.`);
-      const page = line.match(/원문 (\d+)쪽/)?.[1];
-      const book = line.match(/별책 (\d+)/)?.[1];
-      if (page) subject.page = Number(page);
-      if (book) subject.book = book;
-    } else if (line.startsWith('- ') && subject) {
-      items.push({
-        statement: line.slice(2).trim(), subjectTitle: subject.title, subjectName: subject.name,
-        qualifier: subject.qualifier, domain: domain?.name ?? null, book: subject.book,
-        page: domain?.page ?? subject.page,
-      });
-    } else if (line.trim() !== '' && !line.startsWith('# ') && subject) {
-      throw new DataError(`${where}: 해석하지 못한 줄입니다: ${line.slice(0, 40)}`);
+/** 저장된 core-ideas.json 을 원천으로 읽는다. md(shared/curriculum/core-ideas)는 이 JSON 에서 만든 생성물이다. */
+function readCoreIdeas(path) {
+  const data = JSON.parse(readFileSync(path, 'utf8'));
+  if (data?.kind !== 'coreIdeas' || !Array.isArray(data.items)) throw new DataError(`${path}: kind 가 coreIdeas 인 모음 파일이 아닙니다.`);
+  return data.items.map((item) => {
+    const slug = item?.source?.file?.match(/^core-ideas\/([a-z-]+)\.md$/)?.[1];
+    if (!slug || !CORE_IDEA_FILES[slug]) throw new DataError(`${item?.id ?? 'id 없음'}: source.file 이 알려진 핵심 아이디어 파일이 아닙니다.`);
+    for (const key of ['id', 'statement', 'subjectTitle']) {
+      if (typeof item[key] !== 'string' || item[key] === '') throw new DataError(`${item.id ?? 'id 없음'}: '${key}' 값이 없습니다.`);
     }
-  }
-  return items;
+    const match = item.subjectTitle.match(/^(.*?)\s*\(([^()]*)\)$/);
+    return { ...item, slug, subjectName: match ? match[1] : item.subjectTitle, qualifier: match ? match[2] : null };
+  });
 }
 
 /** 핵심 아이디어 문서의 과목 제목이 가리키는 학교급. null 이면 학교급을 가리지 않는다. */
@@ -261,35 +239,27 @@ const splitNumbered = (name) => {
 const subjectNameParts = (name) => name.split(', ').flatMap(splitNumbered)
   .flatMap((part) => [part, part.replace(/\(.*\)$/, '')]).map(squash);
 
-function buildCoreIdeas(kitDir, subjects) {
-  const dir = join(kitDir, 'core-ideas');
-  const found = readdirSync(dir).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -3)).sort(byText);
-  const unknown = found.filter((slug) => !CORE_IDEA_FILES[slug]);
-  if (unknown.length) throw new DataError(`core-ideas 폴더에 모르는 파일이 있습니다: ${unknown.join(', ')}`);
-
+function buildCoreIdeas(path, subjects) {
   const coreIdeas = [];
   const unmatchedTitles = new Set();
-  for (const slug of found) {
-    const parsed = parseCoreIdeaFile(slug, readFileSync(join(dir, `${slug}.md`), 'utf8'));
-    parsed.forEach((item, index) => {
-      const levels = qualifierLevels(item.qualifier);
-      const wanted = squash(item.subjectName);
-      const subjectIds = subjects
-        .filter((subject) => (!levels || levels.includes(subject.schoolLevel)) && subjectNameParts(subject.name).includes(wanted))
-        .map((subject) => subject.id);
-      if (subjectIds.length === 0) unmatchedTitles.add(`${slug}: ${item.subjectTitle}`);
-      coreIdeas.push({
-        id: `ci:${slug}:${String(index + 1).padStart(3, '0')}`,
-        type: 'coreIdea',
-        statement: item.statement,
-        subjectTitle: item.subjectTitle,
-        domain: item.domain,
-        subjectIds,
-        curriculumVersion: '2022',
-        source: { book: `별책${item.book}`, document: null, page: item.page, file: `core-ideas/${slug}.md` },
-        origin: 'official',
-        reviewed: false,
-      });
+  for (const item of readCoreIdeas(path)) {
+    const levels = qualifierLevels(item.qualifier);
+    const wanted = squash(item.subjectName);
+    const subjectIds = subjects
+      .filter((subject) => (!levels || levels.includes(subject.schoolLevel)) && subjectNameParts(subject.name).includes(wanted))
+      .map((subject) => subject.id);
+    if (subjectIds.length === 0) unmatchedTitles.add(`${item.slug}: ${item.subjectTitle}`);
+    coreIdeas.push({
+      id: item.id,
+      type: 'coreIdea',
+      statement: item.statement,
+      subjectTitle: item.subjectTitle,
+      domain: item.domain ?? null,
+      subjectIds,
+      curriculumVersion: '2022',
+      source: item.source,
+      origin: item.origin,
+      reviewed: item.reviewed,
     });
   }
   return { coreIdeas, unmatchedTitles: [...unmatchedTitles] };
@@ -468,7 +438,7 @@ function main() {
   const fixer = makeFixer(fixes);
   const built = buildStandards(upstream.rows, fixer.fix);
   const subjects = buildSubjects(built.standards);
-  const { coreIdeas, unmatchedTitles } = buildCoreIdeas(args.kit, subjects);
+  const { coreIdeas, unmatchedTitles } = buildCoreIdeas(args['core-ideas'], subjects);
   const { standards, linked } = linkCoreIdeas(built.standards, coreIdeas);
 
   const problems = [];
@@ -480,10 +450,12 @@ function main() {
   const unusedFixes = [...fixer.used].filter(([, count]) => count === 0).map(([wrong]) => wrong);
   if (unusedFixes.length) problems.push(`쓰이지 않은 띄어쓰기 수정: ${unusedFixes.join(' / ')}`);
 
-  const kit = parseKitMarkdown(args.kit);
-  if (kit.rows.length !== standards.length) problems.push(`원본 md 행 수 ${kit.rows.length} 와 변환 결과 ${standards.length} 가 다릅니다.`);
-  if (kit.subjectCount !== subjects.length) problems.push(`원본 md 과목 수 ${kit.subjectCount} 와 변환 결과 ${subjects.length} 가 다릅니다.`);
-  problems.push(...compareWithKit(standards, kit));
+  const kit = args.kit ? parseKitMarkdown(args.kit) : null;
+  if (kit) {
+    if (kit.rows.length !== standards.length) problems.push(`md 행 수 ${kit.rows.length} 와 변환 결과 ${standards.length} 가 다릅니다.`);
+    if (kit.subjectCount !== subjects.length) problems.push(`md 과목 수 ${kit.subjectCount} 와 변환 결과 ${subjects.length} 가 다릅니다.`);
+    problems.push(...compareWithKit(standards, kit));
+  }
 
   const framework = buildFramework({ standards, subjects, coreIdeas, duplicatedCodes: built.duplicatedCodes, linked, fixes, unmatchedTitles });
   const outputs = {
@@ -498,7 +470,7 @@ function main() {
   log(`핵심 아이디어 ${coreIdeas.length}개 (과목과 이어진 것 ${framework.counts.coreIdeasWithSubject}개, 핵심 아이디어가 있는 과목 ${framework.counts.subjectsWithCoreIdeas}개)`);
   log(`영역 이름으로 핵심 아이디어와 이어진 성취기준 ${linked}개`);
   log(`띄어쓰기 수정 ${[...fixer.used.values()].reduce((sum, value) => sum + value, 0)}곳 (규칙 ${fixes.length}개)`);
-  log(`원본 md 대조: ${kit.rows.length}행, 과목 ${kit.subjectCount}개`);
+  if (kit) log(`md 대조: ${kit.rows.length}행, 과목 ${kit.subjectCount}개`);
   if (unmatchedTitles.length) log(`과목을 찾지 못한 핵심 아이디어 제목 ${unmatchedTitles.length}개: ${unmatchedTitles.join(' / ')}`);
 
   if (problems.length) {

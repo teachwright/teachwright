@@ -1,6 +1,7 @@
 import { CurriculumInputError } from './errors.js';
-import type { CurriculumPack } from './pack.js';
-import { countOccurrences, normalizeCode, normalizeText, splitTerms, squash } from './text.js';
+import type { CurriculumPack } from './pack-data.js';
+import { TextIndex, type CountBuffers } from './search-index.js';
+import { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
 import type {
   Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
   SearchResult, Standard, Subject, SubjectDetail,
@@ -8,17 +9,45 @@ import type {
 
 export const DEFAULT_SEARCH_LIMIT = 10;
 export const MAX_SEARCH_LIMIT = 50;
+/**
+ * 한 번에 찾을 낱말(중복 뺀 것) 수 상한. 검색 시간이 낱말 수에 비례하므로,
+ * 요청당 CPU 시간이 짧은 곳(Cloudflare Workers 무료 요금제 10 ms)에서도 돌게 막는다.
+ */
+export const MAX_SEARCH_TERMS = 10;
 
 /** 낱말 하나가 어느 칸에서 발견됐는지에 따른 점수. 성취기준 문장을 가장 무겁게 본다. */
 const FIELD_WEIGHTS: Record<MatchField, number> = { code: 30, statement: 10, area: 6, subject: 4, explanation: 2 };
+/** 점수를 매기고 matchedIn 을 채우는 칸 순서. 결과의 matchedIn 순서가 이 순서(낱말 순서 다음)를 따른다. */
+const FIELDS = Object.keys(FIELD_WEIGHTS) as MatchField[];
 const EXACT_CODE_BONUS = 100;
 const WHOLE_QUERY_BONUS = 15;
 const MAX_REPEAT_BONUS = 3;
+/** 계수 정렬 칸 수 상한. 넘으면(낱말·점수가 아주 많을 때) 비교 함수 정렬로 돌아간다. */
+const MAX_SORT_BUCKETS = 1 << 20;
 
 interface IndexedStandard {
   standard: Standard;
   position: number;
   text: Record<MatchField, string>;
+  /** squash 한 교과(군) 이름 (subjectGroup 조건 비교용) */
+  subjectGroupKey: string;
+}
+
+/** 검색 한 번의 낱말 점수. 배열 위치 = 성취기준 순서(position). */
+interface TermScores {
+  score: Int32Array;
+  matchedTerms: Int32Array;
+  /** matchedIn 을 찾은 순서대로 담은 수 (8진수 자리마다 FIELDS 번호 + 1) */
+  fieldOrder: Int32Array;
+  /** 낱말이 하나라도 든 성취기준 위치들 */
+  found: Int32Array;
+  foundCount: number;
+}
+
+function decodeFields(order: number): MatchField[] {
+  const fields: MatchField[] = [];
+  for (let rest = order; rest > 0; rest = Math.floor(rest / 8)) fields.unshift(FIELDS[(rest % 8) - 1]!);
+  return fields;
 }
 
 interface IndexedSubject {
@@ -42,6 +71,13 @@ export class Curriculum {
   readonly framework: Framework;
 
   private readonly standards: IndexedStandard[];
+  /**
+   * 다섯 칸(FIELDS 순서)의 글을 칸마다 성취기준 수만큼 이어 담은 글자 위치 색인.
+   * 칸 f 의 성취기준 p 는 문서 번호 f × 성취기준 수 + p 다. 검색이 매번 모든 성취기준을 훑지 않게 한다.
+   */
+  private readonly textIndex: TextIndex;
+  /** 과목 id 별 성취기준 (데이터 순서). */
+  private readonly standardsBySubject = new Map<string, Standard[]>();
   private readonly subjects: IndexedSubject[];
   private readonly coreIdeas: CoreIdea[];
   private readonly byCode = new Map<string, Standard[]>();
@@ -64,6 +100,7 @@ export class Curriculum {
         subject: squash(`${standard.subject} ${standard.subjectGroup}`),
         explanation: squash(standard.explanation ?? ''),
       },
+      subjectGroupKey: squash(standard.subjectGroup),
     }));
     this.subjects = pack.subjects.map((subject) => ({ subject, names: subjectNameVariants(subject.name) }));
     for (const { standard, text } of this.standards) {
@@ -73,6 +110,12 @@ export class Curriculum {
       else this.byCode.set(text.code, [standard]);
     }
     for (const subject of pack.subjects) this.subjectById.set(subject.id, subject);
+    for (const { standard } of this.standards) {
+      const list = this.standardsBySubject.get(standard.subjectId);
+      if (list) list.push(standard);
+      else this.standardsBySubject.set(standard.subjectId, [standard]);
+    }
+    this.textIndex = new TextIndex(FIELDS.flatMap((field) => this.standards.map(({ text }) => text[field])));
     for (const idea of pack.coreIdeas) this.coreIdeaById.set(idea.id, idea);
   }
 
@@ -121,61 +164,149 @@ export class Curriculum {
     return [...new Set(found)].slice(0, limit);
   }
 
-  private passes(standard: Standard, filters: SearchFilters, subjectIds: Set<string> | null): boolean {
+  private passes(indexed: IndexedStandard, filters: SearchFilters, subjectGroupKey: string | null, subjectIds: Set<string> | null): boolean {
+    const { standard } = indexed;
     if (filters.schoolLevel && standard.schoolLevel !== filters.schoolLevel) return false;
     if (filters.gradeGroup && standard.gradeGroup !== filters.gradeGroup) return false;
     if (filters.category && standard.category !== filters.category) return false;
-    if (filters.subjectGroup && squash(standard.subjectGroup) !== squash(filters.subjectGroup)) return false;
+    if (subjectGroupKey !== null && indexed.subjectGroupKey !== subjectGroupKey) return false;
     if (subjectIds && !subjectIds.has(standard.subjectId)) return false;
     return true;
+  }
+
+  /** 칸(field) 하나에서 needle 이 든 성취기준 위치와 횟수를 buffers 에 담고 개수를 돌려준다. */
+  private countInField(fieldIndex: number, needle: string, buffers: CountBuffers): number {
+    const size = this.standards.length;
+    const found = this.textIndex.count(needle, fieldIndex * size, (fieldIndex + 1) * size, buffers);
+    for (let index = 0; index < found; index += 1) buffers.docs[index]! -= fieldIndex * size;
+    return found;
+  }
+
+  /**
+   * 낱말마다 색인으로 나온 횟수를 세어 점수를 매긴다.
+   * 점수 규칙은 예전 선형 탐색과 같다: 칸마다 (가중치 + 반복 보너스), matchedIn 은 처음 발견한 순서.
+   */
+  private scoreTerms(terms: readonly string[], buffers: CountBuffers): TermScores {
+    const size = this.standards.length;
+    const score = new Int32Array(size);
+    const matchedTerms = new Int32Array(size);
+    const termScore = new Int32Array(size);
+    const fieldMask = new Uint8Array(size);
+    const fieldOrder = new Int32Array(size);
+    const touched = new Int32Array(size);
+    const found = new Int32Array(size);
+    let foundCount = 0;
+    for (const term of terms) {
+      let touchedCount = 0;
+      for (let fieldIndex = 0; fieldIndex < FIELDS.length; fieldIndex += 1) {
+        const field = FIELDS[fieldIndex]!;
+        const weight = FIELD_WEIGHTS[field];
+        const bit = 1 << fieldIndex;
+        const firstDoc = fieldIndex * size;
+        const count = this.textIndex.count(field === 'code' ? normalizeCode(term) : term, firstDoc, firstDoc + size, buffers);
+        for (let index = 0; index < count; index += 1) {
+          const position = buffers.docs[index]! - firstDoc;
+          if (termScore[position] === 0) touched[touchedCount++] = position;
+          termScore[position]! += weight + Math.min(buffers.counts[index]! - 1, MAX_REPEAT_BONUS);
+          if ((fieldMask[position]! & bit) === 0) {
+            fieldMask[position]! |= bit;
+            fieldOrder[position] = fieldOrder[position]! * 8 + fieldIndex + 1;
+          }
+        }
+      }
+      for (let index = 0; index < touchedCount; index += 1) {
+        const position = touched[index]!;
+        if (matchedTerms[position] === 0) found[foundCount++] = position;
+        matchedTerms[position]! += 1;
+        score[position]! += termScore[position]!;
+        termScore[position] = 0;
+      }
+    }
+    return { score, matchedTerms, fieldOrder, found, foundCount };
+  }
+
+  /**
+   * (맞춘 낱말 수 내림차순, 점수 내림차순, 데이터 순서 오름차순) 으로 정렬한다. 비교 정렬과 순서가 같다.
+   * 위치를 오름차순으로 모은 뒤, 두 값이 작은 정수라 안정 계수 정렬 한 번으로 끝낸다 (비교 정렬보다 훨씬 빠르다).
+   */
+  private static order(pool: readonly number[], size: number, matchedTerms: Int32Array, finalScore: Float64Array): Int32Array {
+    const inPool = new Uint8Array(size);
+    let maxTerms = 0;
+    let maxScore = 0;
+    for (const position of pool) {
+      inPool[position] = 1;
+      maxTerms = Math.max(maxTerms, matchedTerms[position]!);
+      maxScore = Math.max(maxScore, finalScore[position]!);
+    }
+    const ascending = new Int32Array(pool.length);
+    for (let position = 0, filled = 0; position < size; position += 1) if (inPool[position] === 1) ascending[filled++] = position;
+    const scoreRange = maxScore + 1;
+    const bucketCount = (maxTerms + 1) * scoreRange;
+    if (!Number.isInteger(maxScore) || bucketCount > MAX_SORT_BUCKETS) {
+      return ascending.sort((a, b) => matchedTerms[b]! - matchedTerms[a]! || finalScore[b]! - finalScore[a]! || a - b);
+    }
+    const bucketOf = (position: number): number => (maxTerms - matchedTerms[position]!) * scoreRange + (maxScore - finalScore[position]!);
+    const next = new Int32Array(bucketCount + 1);
+    for (const position of ascending) next[bucketOf(position) + 1]! += 1;
+    for (let bucket = 0; bucket < bucketCount; bucket += 1) next[bucket + 1]! += next[bucket]!;
+    const sorted = new Int32Array(ascending.length);
+    for (const position of ascending) sorted[next[bucketOf(position)]!++] = position;
+    return sorted;
   }
 
   /**
    * 낱말 검색. 낱말이 든 칸(코드, 문장, 영역, 과목, 해설)에 따라 점수를 주고,
    * 모든 낱말이 든 성취기준이 없으면 낱말 하나라도 든 것으로 넓힌다.
+   * 글자 위치 색인을 써서, 결과(순서·점수·matchedIn)는 모든 성취기준을 하나씩 훑던 예전 방식과 같다.
    */
   search(query: string, options: SearchOptions = {}): SearchResult {
     const terms = splitTerms(query);
     if (terms.length === 0) throw new CurriculumInputError('검색어가 비어 있습니다. 찾을 낱말을 넣어 주세요.');
+    if (terms.length > MAX_SEARCH_TERMS) {
+      throw new CurriculumInputError(`낱말이 너무 많습니다 (${terms.length}개, 최대 ${MAX_SEARCH_TERMS}개). 핵심 낱말만 남겨 다시 찾아 주세요.`);
+    }
     const limit = Math.min(Math.max(Math.trunc(options.limit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
     const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
     const subjectIds = options.subject ? new Set(this.findSubjects(options.subject, options).map((subject) => subject.id)) : null;
+    const subjectGroupKey = options.subjectGroup ? squash(options.subjectGroup) : null;
     const wholeQuery = squash(query);
     const codeQuery = normalizeCode(query);
+    const size = this.standards.length;
+    const buffers: CountBuffers = { docs: new Int32Array(size), counts: new Int32Array(size) };
 
-    const scored: Array<SearchHit & { position: number; matchedTerms: number }> = [];
-    for (const { standard, position, text } of this.standards) {
-      if (!this.passes(standard, options, subjectIds)) continue;
-      let score = 0;
-      let matchedTerms = 0;
-      const matchedIn = new Set<MatchField>();
-      for (const term of terms) {
-        let termScore = 0;
-        for (const field of Object.keys(FIELD_WEIGHTS) as MatchField[]) {
-          const needle = field === 'code' ? normalizeCode(term) : term;
-          const count = countOccurrences(text[field], needle);
-          if (count === 0) continue;
-          termScore += FIELD_WEIGHTS[field] + Math.min(count - 1, MAX_REPEAT_BONUS);
-          matchedIn.add(field);
-        }
-        if (termScore > 0) matchedTerms += 1;
-        score += termScore;
-      }
-      if (matchedTerms === 0) continue;
-      if (text.code === codeQuery) score += EXACT_CODE_BONUS;
-      if (terms.length > 1 && text.statement.includes(wholeQuery)) score += WHOLE_QUERY_BONUS;
-      scored.push({ standard, score, matchedIn: [...matchedIn], position, matchedTerms });
+    const { score, matchedTerms, fieldOrder, found, foundCount } = this.scoreTerms(terms, buffers);
+    const wholeQueryIn = new Uint8Array(size);
+    if (terms.length > 1) {
+      const count = this.countInField(FIELDS.indexOf('statement'), wholeQuery, buffers);
+      for (let index = 0; index < count; index += 1) wholeQueryIn[buffers.docs[index]!] = 1;
     }
 
-    const all = scored.filter((hit) => hit.matchedTerms === terms.length);
-    const pool = all.length > 0 ? all : scored;
-    pool.sort((a, b) => b.matchedTerms - a.matchedTerms || b.score - a.score || a.position - b.position);
+    const finalScore = new Float64Array(size);
+    const passing: number[] = [];
+    const complete: number[] = [];
+    for (let index = 0; index < foundCount; index += 1) {
+      const position = found[index]!;
+      const indexed = this.standards[position]!;
+      if (!this.passes(indexed, options, subjectGroupKey, subjectIds)) continue;
+      let total = score[position]!;
+      if (indexed.text.code === codeQuery) total += EXACT_CODE_BONUS;
+      if (wholeQueryIn[position] === 1) total += WHOLE_QUERY_BONUS;
+      finalScore[position] = total;
+      passing.push(position);
+      if (matchedTerms[position] === terms.length) complete.push(position);
+    }
+
+    const pool = Curriculum.order(complete.length > 0 ? complete : passing, size, matchedTerms, finalScore);
     return {
       query,
-      matchMode: all.length > 0 ? 'all' : 'any',
+      matchMode: complete.length > 0 ? 'all' : 'any',
       total: pool.length,
       offset,
-      hits: pool.slice(offset, offset + limit).map(({ standard, score, matchedIn }) => ({ standard, score, matchedIn })),
+      hits: [...pool.subarray(Math.min(offset, pool.length), Math.min(offset + limit, pool.length))].map((position): SearchHit => ({
+        standard: this.standards[position]!.standard,
+        score: finalScore[position]!,
+        matchedIn: decodeFields(fieldOrder[position]!),
+      })),
     };
   }
 
@@ -217,8 +348,7 @@ export class Curriculum {
     const subject = this.subjectById.get(subjectId);
     if (!subject) return undefined;
     const areas = new Map<string | null, Standard[]>(subject.areas.map((area) => [area.name, []]));
-    for (const { standard } of this.standards) {
-      if (standard.subjectId !== subjectId) continue;
+    for (const standard of this.standardsBySubject.get(subjectId) ?? []) {
       const list = areas.get(standard.area);
       if (list) list.push(standard);
       else areas.set(standard.area, [standard]);

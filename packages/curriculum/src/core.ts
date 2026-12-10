@@ -1,0 +1,19 @@
+/**
+ * 파일 시스템 없이 쓰는 진입점 (`@teachwright/curriculum/core`).
+ * node:fs·node:path 를 불러오지 않으므로 Cloudflare Workers, 브라우저 등에서 nodejs_compat 없이 쓸 수 있다.
+ * 데이터는 부르는 쪽이 JSON 값으로 넘긴다 (curriculumFromData). 디스크에서 읽으려면 기본 진입점의 loadCurriculum 을 쓴다.
+ */
+import { Curriculum } from './curriculum.js';
+import { packFromData, type DescribeLocation, type PackData } from './pack-data.js';
+
+export { Curriculum, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS } from './curriculum.js';
+export { CurriculumDataError, CurriculumInputError } from './errors.js';
+export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
+export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';
+export { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
+export type * from './types.js';
+
+/** 메모리에 있는 JSON 값으로 엔진을 만든다. 형식이 맞지 않으면 CurriculumDataError 를 낸다. */
+export function curriculumFromData(input: PackData, describe?: DescribeLocation): Curriculum {
+  return new Curriculum(packFromData(input, describe));
+}
