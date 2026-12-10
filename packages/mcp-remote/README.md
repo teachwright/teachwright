@@ -2,8 +2,8 @@
 
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
-- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 9개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준). 성취수준 데이터도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
-- `check_alignment`는 교사가 쓴 글(최대 2만 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
+- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 11개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준), `check_document`(문서 점검), `find_level_evidence`(성취수준 근거 찾기). 성취수준 데이터도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
+- `check_alignment`는 교사가 쓴 글(최대 2만 자), `check_document`는 문서(최대 6만 자), `find_level_evidence`는 학생 활동 기록(최대 5천 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교수⋅학습 및 평가(`teaching-assessment.json`, 과목별 고려 사항과 교수⋅학습·평가의 방향·방법)는 교육부 고시 원문이라 원격에도 묶는다. 묶은 뒤에도 크기와 시작 시간이 상한 안이다(아래 "크기와 시간").
@@ -22,7 +22,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 ## 남용 막기
 
-- 요청 본문 상한 **160 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 가장 큰 입력은 `check_alignment`의 글(최대 2만 자)과 코드 10개다. 한글을 UTF-8로 보내면 약 60 KB지만, `\uXXXX`로 적어 보내는 클라이언트(Python `json.dumps` 기본)는 글 120,000바이트 + 코드 12,000바이트로 약 133 KB가 되므로, 어떤 인코딩으로 와도 거절되지 않게 잡았다. 다른 도구의 입력 글자는 200자 이하다.
+- 요청 본문 상한 **400 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 가장 큰 입력은 `check_document`의 글(최대 6만 자)이고, 그다음이 `check_alignment`의 글(최대 2만 자)과 코드 10개다. 한글을 UTF-8로 보내면 약 180 KB지만, `\uXXXX`로 적어 보내는 클라이언트(Python `json.dumps` 기본)는 글 360,000바이트로 약 361 KB가 되므로, 어떤 인코딩으로 와도 거절되지 않게 잡았다. `find_level_evidence`의 기록은 최대 5천 자(UTF-8 약 15 KB, `\uXXXX`로 약 30 KB)이고, 나머지 도구의 입력 글자는 200자 이하다.
 - 예상하지 못한 오류는 내용을 싣지 않고 고정 문구로만 답한다 (HTTP 500, 도구 오류 모두).
 - 결과 개수 상한은 도구에 이미 있다: 검색 `limit` 최대 50(기본 10), 과목 후보 최대 20개, `offset` 최대 10000. 검색 낱말은 10개까지.
 - CORS는 브라우저용 MCP 클라이언트가 쓰는 만큼만 연다: `Access-Control-Allow-Origin: *`, 메서드 `POST, GET, OPTIONS`, 헤더 `Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID`. 쿠키·인증을 쓰지 않으므로 `Allow-Credentials`는 주지 않는다.

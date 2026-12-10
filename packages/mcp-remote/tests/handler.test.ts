@@ -102,6 +102,21 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     expect(data.summary.unknownCodes).toBe(10);
   });
 
+  it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 6만 자 문서(check_document)도 본문 상한 안에 든다', async () => {
+    const escape = (value: string): string => value.replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const text = '가'.repeat(60_000 - 16) + ' [10한사1-01-03]';
+    const body = `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check_document","arguments":{"text":"${escape(text)}","schoolLevel":"고등학교"}}}`;
+    expect(body.length).toBeGreaterThan(350_000);
+    expect(body.length).toBeLessThan(MAX_REQUEST_BODY_BYTES);
+    const response = await handle(new Request(`${BASE}${MCP_PATH}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body,
+    }));
+    expect(response.status).toBe(200);
+    const answer = await response.json() as any;
+    expect(answer.result.isError).toBeFalsy();
+    expect(JSON.parse(answer.result.content[0].text).summary.codesFound).toBe(1);
+  });
+
   it('예상하지 못한 오류는 내용을 싣지 않고 고정 문구로 답한다 (HTTP 500, 도구 오류)', async () => {
     // 무엇을 읽어도 예외를 내는 엔진: 서버를 만드는 데서 실패한다.
     const exploding = new Proxy({}, { get() { throw new Error('secret-internal-detail'); } }) as typeof curriculum;

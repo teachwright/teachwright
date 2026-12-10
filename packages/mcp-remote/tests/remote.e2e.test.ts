@@ -142,7 +142,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     const big = await fetch(`${base}/mcp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(200_000) } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping', params: { pad: 'x'.repeat(500_000) } }),
     });
     expect(big.status).toBe(413);
     expect((await fetch(`${base}/mcp`)).status).toBe(405);
