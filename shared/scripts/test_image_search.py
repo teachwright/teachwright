@@ -5,6 +5,7 @@
 
 import io
 import json
+import ssl
 import tempfile
 import unittest
 import unittest.mock
@@ -389,6 +390,11 @@ class PinnedConnectTest(unittest.TestCase):
             return Sock()
 
         class Ctx:
+            # Python 3.11의 HTTPSConnection은 만들 때 이 값들을 읽는다
+            verify_mode = ssl.CERT_REQUIRED
+            check_hostname = True
+            post_handshake_auth = None
+
             def wrap_socket(self, sock, server_hostname=None):
                 seen["sni"] = server_hostname
                 return sock
