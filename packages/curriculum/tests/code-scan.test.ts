@@ -52,3 +52,26 @@ describe('checkAlignment: 글 속 코드 추출도 같은 규칙', () => {
     expect(result.summary.unknownCodes).toBe(2);
   });
 });
+
+describe('괄호 종류·과목 약칭으로 오탐 막기', () => {
+  const FALSE_ALARMS = ['기간(12월 01-05)', '(2쪽 01-02)', '(9번01-01)', '<6학년 03-01>', '「4장 01-03」', '10과01-02쪽', '2단계01-02',
+    '4주차01-02', '2층01-01호', '12개01-12', '2세트01-03', '2분기01-02', '10대01-01'];
+
+  it('대괄호가 아닌 괄호 안 일정·번호와 약칭이 아닌 괄호 없는 꼴은 없는 코드로 잡지 않는다', () => {
+    for (const text of FALSE_ALARMS) {
+      expect(checkDocument(curriculum, { text }).summary.codesFound, text).toBe(0);
+      expect(() => checkAlignment(curriculum, { text }), text).toThrow('코드를 찾지 못했습니다');
+    }
+  });
+
+  it('여러 괄호·전각·문장 속·2015 약칭 코드는 잡는다', () => {
+    const cases: Array<[string, string]> = [['(10통사01-01)', '[10통사01-01]'], ['【9과01-01】', '[9과01-01]'],
+      ['［１０통사０１－０１］', '[10통사01-01]'], ['[ 9과 01-01 ]', '[9과01-01]'], ['관련 10통사01-01 을 다룸', '[10통사01-01]'],
+      ['[10통사01-01]', '[10통사01-01]'], ['[9국01-02]', '[9국01-02]'], ['12언매01-01 을 다룸', '[12언매01-01]'],
+      ['9역01-02 를 다룸', '[9역01-02]']];
+    for (const [text, code] of cases) {
+      expect(checkAlignment(curriculum, { text }).codes.used, text).toEqual([code]);
+      expect(checkDocument(curriculum, { text }).summary.codesFound, text).toBe(1);
+    }
+  });
+});

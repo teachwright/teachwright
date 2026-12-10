@@ -6,7 +6,7 @@
  */
 import { COGNITIVE_VERB_STEMS, VERB_LEVEL_LABELS, findVerbsInNormalized, highestLevel, isLowerLevel, statementVerbs, verbTableView, type FoundVerb, type VerbLevel } from './alignment-verbs.js';
 import { extractKeywords } from './alignment-keywords.js';
-import { acceptsUnknown, codeKey, codeMatches, foldWidth } from './code-scan.js';
+import { acceptsUnknown, codeKey, codeMatches, foldWidth, knownPrefixes } from './code-scan.js';
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
 import { PairFilter, normalizeCode, normalizeText, squash } from './text.js';
@@ -138,7 +138,7 @@ function codesInText(curriculum: Curriculum, text: string): TextCodes {
     const key = codeKey(match);
     if (found.has(key)) continue;
     const standards = curriculum.getStandard(match.raw);
-    if (standards.length === 0 && !acceptsUnknown(match)) continue;
+    if (standards.length === 0 && !acceptsUnknown(match, knownPrefixes(curriculum))) continue;
     if (found.size >= MAX_TEXT_CODES) return { codes: [...found.values()], stopped: true };
     found.set(key, { code: standards[0]?.code ?? `[${match.compact}]`, key, known: standards.length > 0 });
   }
