@@ -20,7 +20,7 @@ Teachwright의 스킬 10개는 여러 AI 에이전트에서 똑같이 씁니다.
 3. 설정의 **Skills** 메뉴에서 zip 파일을 하나씩 올립니다.
 4. 대화창에서 한 줄 써 보며 확인합니다.
 
-> claude.ai용 zip은 설명(description)을 200자 이하로 줄여 만듭니다. claude.ai 스킬 업로드가 설명을 200자까지만 받기 때문입니다([근거](https://support.claude.com/en/articles/12512198)). 짧은 설명은 `plugins/claude-ai/descriptions.json`에 있고, Claude Code·Codex·그 밖의 에이전트용 묶음은 원래의 긴 설명을 그대로 씁니다.
+> claude.ai용 zip은 설명(description)을 200자 이하로 줄여 만듭니다. claude.ai 스킬 업로드가 설명을 200자까지만 받기 때문입니다([근거](https://support.claude.com/en/articles/12512198)). 짧은 설명은 `plugins/claude-ai/descriptions.json`에 있고, Claude Code·Codex·그 밖의 에이전트용 묶음은 원래의 긴 설명을 그대로 씁니다. 2026-12-10 짧은 설명을 넣은 루브릭 zip(이름만 바꾼 시험본)을 claude.ai에 실제로 올려, 새 대화의 Claude가 그 스킬과 설명을 알아보는 것을 확인했습니다.
 
 ### 1-1. '클라우드에서 코드 실행' 켜기
 
