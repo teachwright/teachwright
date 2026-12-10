@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
 from skill_rules import (ALL_SKILLS, APPROVED, RECORD_SKILLS, ROOT, description, has_rule,  # noqa: E402
-                         missing_rules, read, rule_line, section, skill)
+                         missing_rules, read, rule_line, section, skill_full as skill)
 
 OLD_LABEL = "가정한 내용"
 NEW_LABEL = "기본값으로 정한 내용"

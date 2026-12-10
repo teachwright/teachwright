@@ -76,6 +76,25 @@ def skill(name: str) -> str:
     return read(f"skills/{name}/SKILL.md")
 
 
+# SKILL.md 본문 바이트 상한(test_skill_body_limit.py) 때문에 세부 규칙을 옮겨 둔 스킬 안 참고 문서.
+# 옮긴 규칙이 그대로 있는지 보는 시험은 skill_full()로 SKILL.md 와 이 문서를 함께 읽는다.
+MOVED_DETAIL_DOCS = {
+    "assessment-items": ("item-writing-rules.md", "exam-file-making.md", "exam-composition.md"),
+    "rubric": ("rubric-request-details.md", "rubric-form-json.md"),
+    "lesson-plan": ("lesson-plan-details.md", "lesson-plan-form-input.md"),
+    "subject-record": ("subject-record-details.md",),
+    "behavior-record": ("behavior-record-details.md",),
+    "class-slides": ("visual-design.md", "app-slides.md", "subject-flow.md", "image-sources.md"),
+}
+
+
+def skill_full(name: str) -> str:
+    """SKILL.md 뒤에 그 스킬이 세부 규칙을 옮겨 둔 참고 문서를 이어 붙인 글."""
+    parts = [skill(name)]
+    parts += [read(f"skills/{name}/references/{doc}") for doc in MOVED_DETAIL_DOCS.get(name, ())]
+    return "\n\n".join(parts)
+
+
 def description(name: str) -> str:
     return build.parse_frontmatter(skill(name))["description"]
 
