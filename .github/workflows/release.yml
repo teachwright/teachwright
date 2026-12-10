@@ -85,6 +85,9 @@ jobs:
           python -m zipfile -c release/teachwright-claude-plugin.zip dist/claude-plugin/teachwright
           python -m zipfile -c release/teachwright-codex-plugin.zip dist/codex-plugin/teachwright
           python -m zipfile -c release/teachwright-agent-skills.zip dist/agent-skills/*
+          python -m zipfile -c release/teachwright-antigravity.zip dist/antigravity/teachwright
+          cp dist/chatgpt/teachwright-plugin.zip release/teachwright-chatgpt-plugin.zip
+          python -m zipfile -c release/teachwright-gemini-web.zip dist/gemini-web
           ( cd release && sha256sum *.zip > SHA256SUMS.txt )
           ls -l release
           cat > release-notes.md <<EOF
@@ -97,6 +100,12 @@ jobs:
           **Codex**: \`codex plugin marketplace add teachwright/teachwright\` 뒤 \`/plugins\` 에서 설치
 
           **그 밖의 에이전트**: \`teachwright-agent-skills.zip\` 을 풀어 스킬 폴더를 \`.agents/skills/\` 등에 복사합니다.
+
+          **Antigravity (agy)**: \`teachwright-antigravity.zip\` 을 풀고 \`agy plugin install <풀린 teachwright 폴더>\` 를 실행합니다 (zip 째로는 설치되지 않습니다).
+
+          **ChatGPT**: \`teachwright-chatgpt-plugin.zip\` 을 ChatGPT 의 플러그인에 올립니다. 업로드는 시험 전이고, 큰 그림 묶음 일부는 용량 때문에 빠져 있습니다.
+
+          **Gemini 웹 앱**: \`teachwright-gemini-web.zip\` 을 풀면 스킬별 가벼운 zip 이 나옵니다. 하나씩 Gemini 의 스킬에 올립니다. 한글(hwpx) 파일은 만들지 못합니다.
 
           **교육과정 MCP**: \`npx -y teachwright-mcp\`
 
@@ -135,7 +144,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          # 다시 실행해도 되게: 릴리스가 있으면 파일만 바꿔 올린다. 첨부 파일: dist/claude-ai/*.zip, 플러그인 zip 2개, agent-skills zip
+          # 다시 실행해도 되게: 릴리스가 있으면 파일만 바꿔 올린다. 첨부 파일: dist/claude-ai/*.zip, 플러그인 zip 2개, agent-skills zip, Antigravity zip, ChatGPT zip, Gemini 웹 묶음 zip
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release/*.zip release/SHA256SUMS.txt --clobber
           else

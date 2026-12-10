@@ -571,7 +571,7 @@ def _write_zip(zip_path: Path, name: str, files: dict[str, Path],
     replaced = replaced or {}
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=ZIP_COMPRESS_LEVEL) as archive:
         for path_in_skill in sorted(files):
-            entry = f"{name}/{path_in_skill}"
+            entry = f"{name}/{path_in_skill}" if name else path_in_skill   # name 이 비면 폴더 없이 zip 맨 위에 둔다 (Gemini 웹)
             _checked_target(zip_path.parent, entry)
             info = zipfile.ZipInfo(entry, ZIP_DATE_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED

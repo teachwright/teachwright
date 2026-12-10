@@ -36,35 +36,87 @@ class AgentOutputsTest(unittest.TestCase):
             self.assertIn("kit/.codex-plugin/plugin.json", names)
             self.assertIn("kit/skills/sample-skill/SKILL.md", names)
 
-    def test_gemini_web_zip_renames_license(self):
+    def test_gemini_web_zip_has_skill_md_on_top_with_note_and_renamed_license(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(tmp, {"LICENSE": "MIT"})
             self.assertEqual(build(root), [])
             with zipfile.ZipFile(root / "dist/gemini-web/sample-skill.zip") as archive:
                 names = set(archive.namelist())
-            self.assertIn("sample-skill/SKILL.md", names)
-            self.assertIn("sample-skill/LICENSE.txt", names)
-            self.assertNotIn("sample-skill/LICENSE", names)
+                skill = archive.read("SKILL.md").decode("utf-8")
+            self.assertIn("SKILL.md", names)          # 폴더 없이 맨 위에
+            self.assertIn("LICENSE.txt", names)
+            self.assertNotIn("LICENSE", names)
+            self.assertTrue(skill.startswith("---\nname: sample-skill\n"))
+            self.assertIn("한글(hwpx) 파일을 만들 수 없다", skill)
+            original = (root / "skills/sample-skill/SKILL.md").read_text(encoding="utf-8")
+            self.assertNotIn("한글(hwpx)", original)   # 원본 SKILL.md 는 그대로
+            self.assertTrue(skill.endswith(original.split("---\n", 2)[2]))   # 본문 끝은 원본 그대로
 
-    def test_gemini_web_skips_skill_with_archive_file_and_says_why(self):
+    def test_gemini_web_lite_drops_archive_and_scripts_that_need_it_and_says_why(self):
+        script = "from pathlib import Path\nPath('assets/form.hwpx').read_bytes()\n"
         with tempfile.TemporaryDirectory() as tmp:
-            root = self.make_root(tmp, {"skills/sample-skill/assets/form.hwpx": "zip"})
+            root = self.make_root(tmp, {"skills/sample-skill/assets/form.hwpx": "zip",
+                                        "skills/sample-skill/scripts/make_form.py": script,
+                                        "skills/sample-skill/scripts/keep.py": "print(1)\n"})
             self.assertEqual(build(root), [])
             gemini = root / "dist/gemini-web"
-            self.assertFalse((gemini / "sample-skill.zip").exists())
+            with zipfile.ZipFile(gemini / "sample-skill.zip") as archive:
+                names = set(archive.namelist())
+            self.assertNotIn("assets/form.hwpx", names)
+            self.assertNotIn("scripts/make_form.py", names)   # hwpx 를 쓰는 스크립트도 뺀다
+            self.assertIn("scripts/keep.py", names)
             guide = (gemini / "README.md").read_text(encoding="utf-8")
             self.assertIn("`sample-skill`", guide)
-            self.assertIn("form.hwpx", guide)
+            self.assertIn("assets/form.hwpx", guide)
+            self.assertIn("scripts/make_form.py", guide)
 
-    def test_blockers_report_file_count_and_unsupported_types(self):
-        from build_agents import GEMINI_MAX_FILES, gemini_web_blockers
+    def test_lite_trims_to_under_100_files_by_tier_and_keeps_original_when_small(self):
+        from gemini_lite import LITE_MAX_FILES, make_lite
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "a.md"
             source.write_text("x", encoding="utf-8")
-            many = {f"f{i}.md": source for i in range(GEMINI_MAX_FILES + 1)}
-            self.assertTrue(any("파일" in reason for reason in gemini_web_blockers(many)))
-            self.assertTrue(any("형식" in reason for reason in gemini_web_blockers({"x.woff2": source})))
-            self.assertEqual(gemini_web_blockers({"SKILL.md": source}), [])
+            files = {"SKILL.md": source, **{f"references/r{i}.md": source for i in range(60)},
+                     **{f"scripts/slides/s{i}.md": source for i in range(60)}}
+            lite = make_lite(files)
+            self.assertLessEqual(len(lite.files), LITE_MAX_FILES)
+            self.assertIn("SKILL.md", lite.files)
+            self.assertEqual(len(lite.removed["슬라이드 엔진(Node 실행 환경이 필요함)"]), 60)
+            small = make_lite({"SKILL.md": source, "scripts/slides/a.md": source})
+            self.assertIn("scripts/slides/a.md", small.files)   # 한도 안이면 더 빼지 않는다
+
+    def test_lite_reports_error_when_it_cannot_fit(self):
+        from gemini_lite import lite_errors, make_lite
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "a.md"
+            source.write_text("x", encoding="utf-8")
+            lite = make_lite({"SKILL.md": source, **{f"references/r{i}.md": source for i in range(150)}})
+            self.assertTrue(any("한도" in e for e in lite_errors("big", lite)))
+
+    def test_lite_drops_raw_images_fonts_and_big_files(self):
+        from gemini_lite import LITE_MAX_FILE_BYTES, make_lite
+        with tempfile.TemporaryDirectory() as tmp:
+            small = Path(tmp) / "a.md"
+            small.write_text("x", encoding="utf-8")
+            big = Path(tmp) / "big.json"
+            big.write_bytes(b"0" * LITE_MAX_FILE_BYTES)
+            lite = make_lite({"SKILL.md": small, "a.png": small, "f.woff2": small, "big.json": big, "k.json": small})
+            self.assertEqual(set(lite.files), {"SKILL.md", "k.json"})
+
+    def test_chatgpt_zip_drops_plugin_only_files_but_codex_plugin_keeps_them(self):
+        from unittest import mock
+        import build
+        extra = ("assets/packs/art.zip", "extras/pack.zip")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp, {"extras/pack.zip": "big"})
+            with mock.patch.dict(build.PLUGIN_ONLY_FILES, {"sample-skill": (extra,)}):
+                self.assertEqual(build.build(root), [])
+            with zipfile.ZipFile(root / "dist/chatgpt/kit-plugin.zip") as archive:
+                names = set(archive.namelist())
+            readme = (root / "dist/chatgpt/README.md").read_text(encoding="utf-8")
+            self.assertIn("kit/skills/sample-skill/SKILL.md", names)
+            self.assertNotIn("kit/skills/sample-skill/assets/packs/art.zip", names)
+            self.assertIn("skills/sample-skill/assets/packs/art.zip", readme)
+            self.assertTrue((root / "dist/codex-plugin/kit/skills/sample-skill/assets/packs/art.zip").is_file())
 
 
 if __name__ == "__main__":

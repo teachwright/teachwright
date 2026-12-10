@@ -57,6 +57,7 @@ def write_plugin_meta(root: Path, name: str = "kit") -> None:
     write(root / "plugins/gemini-web/README.md", "# Gemini 웹 안내\n")
     write(root / "plugins/antigravity/mcp_config.json", '{"mcpServers": {}}')
     write(root / "plugins/chatgpt/mcp.json", '{"mcpServers": {}}')
+    write(root / "plugins/chatgpt/README.md", "# ChatGPT 안내\n")
 
 
 def link_or_skip(test: unittest.TestCase, link: Path, target: Path) -> None:
@@ -350,9 +351,11 @@ class BuildTest(unittest.TestCase):
         manifests, _ = check(self.root)
         for number in range(MAX_SKILL_FILES - len(manifests["sample-skill"])):
             write(self.root / f"skills/sample-skill/references/d{number:03d}.md", "x")
-        self.assertEqual(build(self.root), [])  # 라이선스 없이 딱 200개면 통과
-        write(self.root / "LICENSE", "라이선스 전문")
-        self.assertTrue(any("200" in e for e in build(self.root)))  # 라이선스까지 201개
+        # Gemini 가벼운 판의 100개 한도는 이 시험과 상관없으니 풀어 둔다 (그 한도는 test_build_agents 에서 본다)
+        with mock.patch("gemini_lite.LITE_MAX_FILES", 1000), mock.patch("build_agents.GEMINI_MAX_FILES", 1001):
+            self.assertEqual(build(self.root), [])  # 라이선스 없이 딱 200개면 통과
+            write(self.root / "LICENSE", "라이선스 전문")
+            self.assertTrue(any("200" in e for e in build(self.root)))  # 라이선스까지 201개
 
     def test_too_many_files_stops_build(self):
         # claude.ai 스킬 업로드가 "Zip contains too many files (maximum 200)"로 거부했다

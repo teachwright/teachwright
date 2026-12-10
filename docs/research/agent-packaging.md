@@ -3,15 +3,15 @@
 - 조사한 날: 2026-12-10
 - 질문: Teachwright 스킬 10개와 교육과정 MCP를 Gemini 웹 앱, Antigravity(agy CLI), ChatGPT에 어떻게 한 번에 붙이는가.
 - 표기: **확인됨** = 공식 문서 또는 직접 시험 / **확인 필요** = 문서에 없거나 시험하지 못함.
-- 빌드 출력: `dist/gemini-web/`, `dist/antigravity/`, `dist/chatgpt/` (만드는 코드는 `tools/build_agents.py`, 설정 원본은 `plugins/gemini-web/`, `plugins/antigravity/`, `plugins/chatgpt/`).
+- 빌드 출력: `dist/gemini-web/`, `dist/antigravity/`, `dist/chatgpt/` (만드는 코드는 `tools/build_agents.py`, Gemini 가벼운 판은 `tools/gemini_lite.py`, 설정 원본은 `plugins/gemini-web/`, `plugins/antigravity/`, `plugins/chatgpt/`).
 
 ## 한눈에 보기
 
 | 에이전트 | 스킬 | 교육과정 MCP | 스크립트 실행 | 상태 |
 |---|---|---|---|---|
 | Antigravity CLI (agy) | 플러그인 또는 `.agents/skills/` 로 됨 | 플러그인의 `mcp_config.json` 또는 `.agents/mcp_config.json` 으로 됨 | 됨 (python 실행됨) | **직접 시험함**(프로젝트 단위, 아래) |
-| Gemini 웹 앱 | 스킬 업로드(zip). 파일 100개·압축 파일 금지 때문에 스킬 3개만 | 사용자 지정 앱(MCP). 미국·개인 계정·영어만 | 문서상 인터넷 없는 스크립트만. 실제 실행은 확인 필요 | 문서로만 확인, **시험 못 함** |
-| ChatGPT 웹 | 스킬은 플러그인으로 올림 | 플러그인 안 이식형 `mcp.json`(`streamable-http`, 인증 없음) | 확인 필요 | zip 만듦, **업로드 시험 못 함** |
+| Gemini 웹 앱 | 스킬 업로드(zip). 파일 100개·압축 파일 금지 때문에 스킬마다 가벼운 판(`tools/gemini_lite.py`) | 사용자 지정 앱(MCP). 미국·개인 계정·영어만 | 문서상 인터넷 없는 스크립트만. 실제 실행은 확인 필요 | 문서로만 확인, **시험 못 함** |
+| ChatGPT 웹 | 스킬은 플러그인으로 올림 | 플러그인 안 이식형 `mcp.json`(`streamable-http`, 인증 없음) | 확인 필요 | zip 만듦(약 25MB, 큰 그림 묶음 일부 제외), **업로드 시험 못 함** |
 | Gemini CLI | 확장 `skills/` 지원 | `httpUrl` | - | 2026-06-18부터 Antigravity CLI가 대체. 확장 출력은 만들지 않음 |
 
 ## Antigravity (agy CLI)
@@ -41,6 +41,8 @@
 - `agy plugin install <폴더>` 로 전역 설치하는 것은 전역 설정을 바꾸므로 시험하지 않았다. **확인 필요**.
 - `agy plugin validate dist/antigravity/teachwright` 통과(스킬 10, MCP 서버 1). 경고는 SKILL.md 길이 7개뿐이고 로고 없음 안내 1개가 있다.
 - GitHub 주소로 설치(`agy plugin install https://github.com/…`)는 저장소에 올린 뒤에야 시험할 수 있다. **확인 필요**.
+- **zip 배포 (2026-12-10 확인)**: `agy plugin validate`는 zip(파일 또는 https 주소)과 저장소 주소(`.../tree/<가지>/<폴더>` 형식 포함)를 읽기만 하며 점검한다(`agy plugin validate --help`). 우리 플러그인 폴더를 `python -m zipfile -c`로 묶은 zip(맨 위 폴더 `teachwright/`, 약 35MB)도 같은 경고만 내고 통과했다. 반면 `agy plugin install`은 폴더만 받는다(zip 경로를 주면 "install target must be a directory" 오류. 설치는 하지 않고 없는 경로로만 확인). 그래서 릴리스에 `teachwright-antigravity.zip`을 올리되 "풀어서 폴더로 설치"로 안내한다.
+- **Antigravity 배포 가지는 만들지 않음**: 문서(antigravity.google/docs/cli/plugins, build-plugins)는 `agy plugin install https://github.com/<소유자>/<저장소>`만 적고, 플러그인이 저장소 루트에 있어야 하는지·가지나 하위 폴더를 고를 수 있는지는 적지 않았다(validate 도움말에만 `/tree/<가지>/<폴더>`가 있다). `plugin`·`codex-plugin` 가지처럼 `antigravity-plugin` 가지를 만들어도 설치 주소 형식을 보장할 수 없어 넣지 않았다. 저장소를 올린 뒤 `agy plugin install <주소>`와 `/tree/` 주소를 시험해 보고 되면 `tools/dist_branches.py`에 가지를 더한다(**확인 필요**).
 
 ## Gemini 웹 앱 (gemini.google.com)
 
@@ -55,7 +57,17 @@
 | 계정 | 만 18세 이상. 직장·학교 계정은 지금은 안 됨(Workspace 교육은 2027년 6월 예정) | 위 문서 (확인됨) |
 | 사용자 지정 앱(MCP) | 웹 → 설정 → Connected Apps → Add a custom app → MCP 주소. **미국 거주, 개인 계정, History 켬, 영어만**. DCR 미지원 서버는 자격 증명 입력. 인증 없는 서버 허용 여부, 전송 방식, 스킬과 함께 쓸 수 있는지는 문서에 없음 | https://support.google.com/gemini/answer/17209137 (확인됨 / 나머지 확인 필요) |
 
-결과: 파일 100개 이하이고 압축 파일이 없는 스킬은 `subject-record`(94개), `activity-record`(22개), `behavior-record`(21개) 셋뿐이다. 이 셋만 `dist/gemini-web/<스킬>.zip` 으로 만든다. 나머지 일곱 스킬은 파일 수(101~200개)와 한글 양식(.hwpx)·글꼴·.ps1 때문에 **올릴 수 없다**(빌드할 때마다 `dist/gemini-web/README.md` 아래에 이유가 적힌다). 이 일곱을 올리려면 `references/` 를 줄이는 별도 스킬 설계가 필요하다.
+### 가벼운 판 (2026-12-10 다시 확인)
+
+2026-12-10 도움말(https://support.google.com/gemini/answer/18977944)을 다시 읽어 확인한 것: 스킬은 **zip으로 올릴 수 있다**("Compress the cleaned folder into a .zip file"). 막히는 것은 zip **안에 든** 압축 파일(.zip, .hwpx 등)이다. `SKILL.md`는 "올리는 폴더·zip의 맨 위(root)"에 있어야 한다. 한도는 파일 100개 이하, 폴더 100MB 미만, SKILL.md 10MB 미만. 막힌 형식: 압축 파일, 구형 Office, 오디오·비디오, **그림 원본(raw image)**, `.ts .tsx .jsx .sql .cs .kt .php .r .rb .scala .swift`, Python 캐시, 확장자 없는 빌드 파일, `.skill`. `.py .sh .js`는 막히지 않으나 인터넷·외부 API가 필요하면 안 된다. 허용 형식 전체 목록은 다른 문서에 있어 **확인 필요**(`.json`은 막힌 목록에 없다).
+
+이전에는 한글 양식(.hwpx)·글꼴·파일 수 때문에 스킬 3개(`subject-record`, `activity-record`, `behavior-record`)만 올릴 수 있었다. 이제는 스킬 10개 모두 **가벼운 판**으로 만든다(`tools/gemini_lite.py`, 출력 `dist/gemini-web/<스킬>.zip`).
+
+- 모양: zip 맨 위에 `SKILL.md`(폴더 없음), `LICENSE`는 `LICENSE.txt`로. 원본 SKILL.md는 그대로 두고 zip 안 SKILL.md의 frontmatter 바로 뒤에 "Gemini 웹에서는 한글(hwpx) 파일을 만들 수 없어 내용을 표와 글로 내고 교사가 한글에 옮기게 안내한다"는 환경 안내를 붙인다.
+- 뺀 것(항상): 막힌 형식(.hwpx·.zip·.ps1·글꼴·그림 원본 등), 1MB 넘는 파일, 확장자 없는 파일. 뺀 파일을 쓰거나 뺀 스크립트를 가져다 쓰는 스크립트도 뺀다(파일 이름 글자·import로 판단. 못 도는 스크립트가 남지 않게).
+- 뺀 것(100개를 넘을 때만, 이 순서로 파일 수가 맞을 때까지): 슬라이드 엔진(`scripts/slides/`) → 스크립트 시험 자료 → 한글·엑셀 파일 만드는 스크립트 → 한글 점검 스크립트 → 교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문). 성취기준 자료(`references/curriculum/2022/`)는 끝까지 둔다. 그래도 100개 미만이 안 되면 빌드가 멈춘다.
+- 결과(파일 수): activity-record 22, assessment-items 94, behavior-record 21, class-slides 88, course-plan 85, lesson-plan 83, rubric 82, subject-record 94, unit-design 85, worksheet 98. 모두 2.5MB 이하. 스킬마다 뺀 파일과 이유는 `dist/gemini-web/README.md`에 빌드 때 자동으로 적는다.
+- 한계: SKILL.md가 언급하는 파일이 빠진 경우가 있어(예: 한글 양식, 일부 참고 문서) 안내 글에 "없으면 있는 자료로 진행하고 지어내지 않는다"를 넣었다. 올려 보지 못했고, zip 맨 위 SKILL.md 모양과 스크립트 실행은 **확인 필요**.
 
 한국 교사는 사용자 지정 앱 요건(미국 거주, 영어만)에 안 맞을 수 있다. 그래도 스킬 안에 성취기준 자료가 들어 있어 MCP 없이 돈다.
 
@@ -74,6 +86,6 @@
 | 플러그인 zip 제출 | 템플릿 ZIP은 원격 MCP 서버를 정확히 하나, 비밀 값 없이. ZIP 한도는 문서에 없음. ChatGPT 웹의 "플러그인 압축 파일 업로드"가 이 형식인지는 문서로 못 찾음 | 같은 문서 (**확인 필요**) |
 | 코드 실행 환경 | Python·Node 버전·인터넷은 공식 문서에 없음 (`agent-runtimes.md`) | **확인 필요** |
 
-만든 것: `dist/chatgpt/teachwright-plugin.zip` = Codex 플러그인 폴더 + 이식형 `mcp.json`. 안에는 `.codex-plugin/plugin.json`(호환), 루트 `plugin.json`(이식형), `.mcp.json`(호환), `mcp.json`(이식형), `skills/`가 모두 있다. 맨 위는 폴더 `teachwright/` 하나다(API 스킬 규칙을 따름, 플러그인에도 같은지 **확인 필요**). 크기 약 23MB, 파일 약 1,175개로, 한도를 모르는 상태다. `agy plugin validate` 는 이 zip 을 읽어 스킬 10개와 MCP 서버 1개를 확인했다(`extensions` 필드는 무시 경고).
+만든 것: `dist/chatgpt/teachwright-plugin.zip` = Codex 플러그인 폴더 + 이식형 `mcp.json`. 안에는 `.codex-plugin/plugin.json`(호환), 루트 `plugin.json`(이식형), `.mcp.json`(호환), `mcp.json`(이식형), `skills/`가 모두 있다. 맨 위는 폴더 `teachwright/` 하나다(API 스킬 규칙을 따름, 플러그인에도 같은지 **확인 필요**). 크기 약 25MB(원래 약 58MB였으나 플러그인 전용 큰 그림 묶음 3개와 학습지 장면 쪽 배경 `scenes.zip`을 빼서 30MB 아래로 줄임. 뺀 파일은 `dist/chatgpt/README.md`에 자동 기록), 파일 약 1,170개이며, ChatGPT 업로드 한도는 문서에 없어 모르는 상태다. `agy plugin validate` 는 이 zip 을 읽어 스킬 10개와 MCP 서버 1개를 확인했다(`extensions` 필드는 무시 경고).
 
 단독 스킬 zip 은 `dist/claude-ai/<스킬>.zip` 과 같은 모양(맨 위 폴더 하나, `SKILL.md`)이라 그대로 올려 볼 수 있다. 이 zip 은 description 이 200자로 줄어 있다.
