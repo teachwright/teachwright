@@ -328,7 +328,7 @@ function checkUpstream(curriculum: Curriculum, standard: Standard, ideas: Map<st
 
 function checkLevels(curriculum: Curriculum, standard: Standard, document: DocumentView, signals: AlignmentSignal[]): NonNullable<StandardAlignment['achievementLevels']> {
   const levels = curriculum.standardLevelsFor(standard);
-  if (!levels) return { available: false, note: '이 성취기준의 성취수준 데이터가 없습니다 (고등학교 2022 개정 일부 과목만 있음). 성취수준을 지어내지 마세요.' };
+  if (!levels) return { available: false, note: '이 성취기준의 성취수준 데이터가 없습니다 (2022 개정 초·중·고 가운데 일부 과목은 없음). 성취수준을 지어내지 마세요.' };
   const base = { available: true, levelScale: levels.levelScale, levelCount: levels.levels.length };
   if (document.kind !== 'rubric') return { ...base, note: '성취수준이 있습니다. 수준별 진술문은 get_achievement_levels 로 봅니다 (kind 가 rubric 일 때만 루브릭과 견줍니다).' };
   const result = overlap(keywordsOf(levels.levels.map((level) => level.statement).join(' ')), document.lookup);

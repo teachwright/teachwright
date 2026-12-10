@@ -118,8 +118,8 @@ describe('교수⋅학습 및 평가 선택 묶음 (data/kr/2022/teaching-assess
 describe('성취수준 선택 묶음 (data/kr/2022/achievement-levels)', () => {
   it('엔진이 읽은 개수가 파일의 counts 와 같고, 패키지 사본이 원본과 같다 (이용 조건 README 포함)', () => {
     const pack = loadPack({ country: 'kr', version: '2022', dataDir: repoData });
-    expect(pack.achievementLevels?.standardLevels).toHaveLength(3108);
-    expect(pack.achievementLevels?.areaLevels).toHaveLength(647);
+    expect(pack.achievementLevels?.standardLevels).toHaveLength(4445);
+    expect(pack.achievementLevels?.areaLevels).toHaveLength(927);
     const packaged = fileURLToPath(new URL('../data/kr/2022/achievement-levels', import.meta.url));
     for (const file of ['levels.json', 'schema.json', 'README.md']) {
       expect(readFileSync(join(packaged, file)).equals(readFileSync(join(repoData, 'kr', '2022', 'achievement-levels', file))), file).toBe(true);

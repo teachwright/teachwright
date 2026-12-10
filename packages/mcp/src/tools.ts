@@ -1,7 +1,9 @@
 import {
   DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, squash,
-  type CoreIdea, type Curriculum, type SearchFilters, type Standard, type Subject,
+  type CoreIdea, type Curriculum, type SearchFilters, type Standard, type StandardAchievementLevels, type Subject,
 } from '@teachwright/curriculum/core';
+
+import { levelsSource } from './levels-source.js';
 
 import { ToolInputError, type InputSchema, type PropertySpec, type ToolArguments } from './validate.js';
 
@@ -27,11 +29,11 @@ export const schema = (properties: Record<string, PropertySpec>, required: strin
 );
 
 export const SCHOOL_LEVEL = text('학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨)');
-const GRADE_GROUP = text('학년(군)', { enum: ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택'] });
+export const GRADE_GROUP = text('학년(군)', { enum: ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택'] });
 const CATEGORY = text('과목 구분', { enum: ['공통', '선택', '일반선택', '진로선택', '융합선택'] });
 const SUBJECT_GROUP = text('교과(군) 이름 (예: 국어, 과학, 제2외국어). 정확한 이름은 list_subjects 로 확인');
 
-function schoolLevelId(curriculum: Curriculum, value: ToolArguments[string]): string | undefined {
+export function schoolLevelId(curriculum: Curriculum, value: ToolArguments[string]): string | undefined {
   if (value === undefined) return undefined;
   const id = curriculum.resolveSchoolLevel(String(value));
   if (!id) {
@@ -52,7 +54,7 @@ function filtersFrom(curriculum: Curriculum, args: ToolArguments): SearchFilters
   return filters;
 }
 
-const levelLabel = (curriculum: Curriculum, id: string): string => (
+export const levelLabel = (curriculum: Curriculum, id: string): string => (
   curriculum.framework.schoolLevels.find((level) => level.id === id)?.label ?? id
 );
 
@@ -187,6 +189,21 @@ export function resolveSubject(curriculum: Curriculum, args: ToolArguments): Sub
   };
 }
 
+const LEVELS_HINT = '이 성취기준의 성취수준(수준별 진술문)은 get_achievement_levels 로 볼 수 있습니다.';
+
+/** get_standard 에 붙이는 성취수준: 성취기준 정보는 이미 위에 있으니 수준 부분만. 영역별 성취수준은 get_achievement_levels 로. */
+function levelsInStandard(levels: StandardAchievementLevels): Record<string, unknown> {
+  return {
+    sourceSubject: levels.sourceSubject,
+    levelScale: levels.levelScale,
+    levels: levels.levels,
+    sourceId: levels.source.id,
+    origin: levels.origin,
+    reviewed: levels.reviewed,
+    areaLevels: '영역별 성취수준은 get_achievement_levels (include_area_levels: true) 로 볼 수 있습니다.',
+  };
+}
+
 /** 교육과정 조회 기본 도구 다섯 개. 단원 맥락·정렬 점검·성취수준 도구는 따로 있고, 전체 목록은 server.ts 의 TOOLS. */
 export const BASE_TOOLS: ToolDefinition[] = [
   {
@@ -235,11 +252,13 @@ export const BASE_TOOLS: ToolDefinition[] = [
     description: [
       '성취기준 코드(예: [9과01-01], 대괄호는 없어도 됨)로 고시 원문 문장과 해설, 학교급, 과목, 영역, 이어진 핵심 아이디어를 가져온다.',
       '코드 하나가 두 과목에 쓰인 경우(11개)에는 둘 다 돌려준다. 없는 코드면 비슷한 코드를 알려 준다.',
+      '성취수준 데이터가 실린 서버에서는 그 성취기준의 성취수준(수준 체계와 수준별 진술문, 한국교육과정평가원 자료)도 함께 주고 achievementLevelsSource 에 출처를 붙인다. 보여 줄 때 이 출처를 함께 밝힌다. include_achievement_levels 를 끄면 한 줄 안내만 준다.',
       'Get one achievement standard of the Korean 2022 national curriculum by its code.',
     ].join('\n'),
     inputSchema: schema({
       code: text('성취기준 코드 (예: [9과01-01], 9과01-01). "코드|과목"으로 과목을 지정할 수 있음'),
       include_core_ideas: flag('이어진 핵심 아이디어도 함께 받을지', true),
+      include_achievement_levels: flag('성취수준(수준별 진술문)도 함께 받을지 (성취수준 데이터가 실린 서버에서만)', true),
     }, ['code']),
     run(curriculum, args) {
       const code = String(args.code);
@@ -251,14 +270,20 @@ export const BASE_TOOLS: ToolDefinition[] = [
           '이 데이터는 2022 개정 교육과정(초·중·고, 직업계 전문 교과 제외)만 담고 있습니다. 없는 성취기준을 지어내지 말고 search_curriculum 으로 찾아 주세요.',
         );
       }
+      const withLevels = args.include_achievement_levels !== false;
+      const used = found.flatMap((standard) => {
+        const levels = curriculum.standardLevelsFor(standard);
+        return levels ? [levels] : [];
+      });
       return {
         count: found.length,
         ...(found.length > 1 ? { notice: '이 코드는 두 과목에 함께 쓰입니다. 과목을 확인하고 맞는 것을 고르세요.' } : {}),
+        ...(withLevels && used.length > 0 ? { achievementLevelsSource: levelsSource(curriculum, used) } : {}),
         standards: found.map((standard) => {
+          const levels = curriculum.standardLevelsFor(standard);
           const view = {
             ...standardView(curriculum, standard, true),
-            ...(curriculum.standardLevelsFor(standard)
-              ? { achievementLevels: '이 성취기준의 성취수준(수준별 진술문)은 get_achievement_levels 로 볼 수 있습니다.' } : {}),
+            ...(levels ? { achievementLevels: withLevels ? levelsInStandard(levels) : LEVELS_HINT } : {}),
           };
           if (args.include_core_ideas !== true) return view;
           const linked = curriculum.coreIdeasForStandard(standard);

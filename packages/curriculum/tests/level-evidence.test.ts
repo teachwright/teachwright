@@ -51,7 +51,7 @@ describe('findLevelEvidence', () => {
   });
 
   it('성취수준이 없는 성취기준은 오류가 아니라 없다고 답한다', () => {
-    const result = findLevelEvidence(curriculum, { code: '[9과12-01]', evidence: '광합성 실험을 설계함.' });
+    const result = findLevelEvidence(curriculum, { code: '[9생독05-04]', evidence: '독일 문화 체험에 참여함.' });
     expect(result).toMatchObject({ status: 'no_levels', levels: [], closest: [] });
     expect(result.notice).toContain('이 성취기준은 성취수준 데이터가 없습니다');
   });
