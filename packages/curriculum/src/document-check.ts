@@ -3,7 +3,7 @@
  * 2022 개정 교육과정 데이터에 견주어 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 겹침, 빠진 성취기준을 줄 번호와 함께 알린다.
  * 규칙만 쓴다 (LLM·난수·시간 없음). 같은 입력은 늘 같은 결과.
  */
-import { acceptsUnknown, codeKey, codeMatches, foldWidth } from './code-scan.js';
+import { acceptsUnknown, codeKey, codeMatches, foldWidth, knownPrefixes } from './code-scan.js';
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
 import { diffWords, type WordDiff } from './text-diff.js';
@@ -183,7 +183,7 @@ function scanLine(curriculum: Curriculum, line: string, lineNumber: number, look
       lookups.set(match.raw, lookup);
     }
     const { key, standards } = lookup;
-    if (standards.length === 0 && !acceptsUnknown(match)) continue;
+    if (standards.length === 0 && !acceptsUnknown(match, knownPrefixes(curriculum))) continue;
     hits.push({
       line: lineNumber, start: match.start, end: match.end, code: standards[0]?.code ?? `[${match.compact}]`,
       key, standards, written: null,

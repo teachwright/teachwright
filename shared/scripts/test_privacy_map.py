@@ -93,6 +93,20 @@ class CommandLineTest(unittest.TestCase):
         self.assertNotIn("보람", out)
         self.assertEqual(back.read_text(encoding="utf-8"), self.source.read_text(encoding="utf-8"))
 
+    def test_hide_to_screen_refuses_when_unsure_names_remain(self):
+        self.source.write_text("이보람이 발표함.\n밤하늘색 하늘색 물감을 고름.", encoding="utf-8")
+        code, out = self.run_main("hide", "--roster", str(self.roster), str(self.source))
+        self.assertEqual(code, 1)
+        self.assertNotIn("물감", out)
+        self.assertNotIn("하늘", out)
+        self.assertIn("-o", out)
+
+    def test_hide_to_screen_prints_when_nothing_is_unsure(self):
+        code, out = self.run_main("hide", "--roster", str(self.roster), str(self.source))
+        self.assertEqual(code, 0)
+        self.assertIn("발표함", out)
+        self.assertNotIn("보람", out)
+
     def test_restore_refuses_to_print_names(self):
         code, out = self.run_main("restore", "--roster", str(self.roster), str(self.source))
         self.assertEqual(code, 2)
