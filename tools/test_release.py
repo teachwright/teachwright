@@ -17,6 +17,7 @@ RELEASE = ROOT / ".github" / "workflows" / "release.yml"
 NAME_RULE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REPO_URL = "https://github.com/teachwright/teachwright"
+PROJECT_EMAIL = "contact@teachwright.dev"
 CODEX_INSTALL_POLICIES = {"AVAILABLE", "INSTALLED_BY_DEFAULT", "NOT_AVAILABLE"}
 
 
@@ -54,10 +55,12 @@ class MarketplaceTest(unittest.TestCase):
 class PublicMetadataTest(unittest.TestCase):
     """공개 저장소에 개인 연락처가 남지 않고, 라이선스가 MIT로 맞는지 본다."""
 
-    def test_manifests_have_no_email_and_use_mit(self) -> None:
+    def test_manifests_have_only_project_email_and_use_mit(self) -> None:
+        # 개인 이메일은 싣지 않는다. 프로젝트 공식 주소(contact@teachwright.dev)만 허용한다.
         for path in (PLUGIN, CODEX_PLUGIN, CODEX_FALLBACK, MARKETPLACE, CODEX_MARKETPLACE):
             text = path.read_text(encoding="utf-8")
-            self.assertNotRegex(text, r"[\w.+-]+@[\w-]+\.[\w.]+", path)
+            emails = set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", text))
+            self.assertLessEqual(emails, {PROJECT_EMAIL}, path)
         for path in (PLUGIN, CODEX_PLUGIN, CODEX_FALLBACK):
             meta = load(path)
             self.assertEqual(meta["license"], "MIT", path)
