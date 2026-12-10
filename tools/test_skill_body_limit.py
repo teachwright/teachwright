@@ -18,7 +18,7 @@ from skill_rules import ALL_SKILLS, ROOT  # noqa: E402
 MAX_BODY_BYTES = 24_000
 
 # 다른 담당이 줄이는 중인 스킬. 본문이 지금 상한을 넘어도 허용한다. 줄이고 나면 이 목록에서 뺀다.
-ALLOWED_OVER_LIMIT = frozenset({"worksheet"})
+ALLOWED_OVER_LIMIT = frozenset()
 
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
 

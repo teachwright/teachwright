@@ -84,6 +84,7 @@ MOVED_DETAIL_DOCS = {
     "lesson-plan": ("lesson-plan-details.md", "lesson-plan-form-input.md"),
     "subject-record": ("subject-record-details.md",),
     "behavior-record": ("behavior-record-details.md",),
+    "worksheet": ("worksheet-design-rules.md",),
     "class-slides": ("visual-design.md", "app-slides.md", "subject-flow.md", "image-sources.md"),
 }
 

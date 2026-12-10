@@ -73,6 +73,7 @@ def tighten(frame_id: str, variant_id: str | None) -> dict | None:
 
     "틀|*" 는 어느 변주에나 걸리는 한도(한글 파일로 실제 재어 틀의 쪽 수에 맞춘 값)이고,
     "틀|변주" 는 그 변주만의 한도다. 둘 다 있으면 변주 쪽 값이 이긴다.
+    한도 경로가 "/"로 시작하면(예: "/goals") blocks 안이 아니라 머리 값(학습 목표·핵심 질문)에 거는 한도다.
     """
     table = catalog().get("tighten", {})
     found = [table[key] for key in (f"{frame_id}|*", f"{frame_id}|{variant_id or ''}") if key in table]
@@ -83,8 +84,9 @@ def tighten(frame_id: str, variant_id: str | None) -> dict | None:
 
 
 def _tight_node(schema: dict, at: str) -> dict | None:
-    node = schema.get("properties", {}).get("blocks")
-    for raw in at.split("."):
+    top = at.startswith("/")            # "/goals" 처럼 /로 시작하면 blocks 가 아니라 머리 값(목표·핵심 질문)
+    node = schema if top else schema.get("properties", {}).get("blocks")
+    for raw in at.lstrip("/").split("."):
         key = raw[:-2] if raw.endswith("[]") else raw
         node = node.get("properties", {}).get(key) if isinstance(node, dict) else None
         if raw.endswith("[]"):
