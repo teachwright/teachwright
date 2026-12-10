@@ -59,6 +59,8 @@ LITE_TIERS = (
     Tier("한글 파일을 점검하는 스크립트(점검할 파일이 없음)", re.compile(r"^scripts/(check_|worksheet_legacy)")),
     Tier("교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문)",
          re.compile(r"^references/curriculum/(core-ideas|content-elements|teaching-assessment)/")),
+    Tier("한글 학습지 생성기가 읽는 틀·디자인 데이터(생성기 스크립트가 빠져 쓸 곳이 없음)",
+         re.compile(r"^assets/templates/[^/]+\.json$")),
 )
 
 
@@ -152,7 +154,7 @@ def lite_errors(name: str, lite: LiteSkill) -> list[str]:
     """한도를 지키는지 본다 (못 지키면 빌드를 멈춘다)."""
     errors: list[str] = []
     if len(lite.files) > LITE_MAX_FILES:
-        errors.append(f"{name}: Gemini 웹 가벼운 판이 파일 {len(lite.files)}개 (한도 {GEMINI_MAX_FILES}개 이하). 줄일 단계(LITE_TIERS)를 더해야 함")
+        errors.append(f"{name}: Gemini 웹 가벼운 판이 파일 {len(lite.files)}개 (한도 {LITE_MAX_FILES}개 이하: Gemini 업로드 한도 {GEMINI_MAX_FILES}개에서 여유 1개). 줄일 단계(LITE_TIERS)를 더해야 함")
     if sum(p.stat().st_size for p in lite.files.values()) >= GEMINI_MAX_BYTES:
         errors.append(f"{name}: Gemini 웹 가벼운 판이 100MB 이상")
     return errors
