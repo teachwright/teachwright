@@ -56,6 +56,7 @@ PLUGIN_MANIFESTS = (
     f"{CLAUDE_PLUGIN_DIR}/.claude-plugin/plugin.json",
     f"{CODEX_PLUGIN_DIR}/plugin.json",
     f"{CODEX_PLUGIN_DIR}/.codex-plugin/plugin.json",
+    "plugins/antigravity/plugin.json",        # Antigravity 플러그인 (tools/build_agents.py)
 )
 # dist 아래 출력 폴더 이름
 OUT_CLAUDE_AI = "claude-ai"
@@ -613,6 +614,8 @@ def _write_outputs(root: Path, manifests: dict[str, dict[str, Path]], target: Pa
         _copy_files(target / OUT_AGENT_SKILLS / name, full)
         for plugin_dir in plugin_dirs:
             _copy_files(plugin_dir / "skills" / name, full)
+    import build_agents  # 순환 import 를 피하려고 여기서 읽는다 (Gemini·Antigravity·ChatGPT 출력)
+    build_agents.write_agent_outputs(root, manifests, target, plugin_name)
 
 
 def output_errors(dist: Path, manifests: dict[str, dict[str, Path]], plugin_name: str,
@@ -678,7 +681,8 @@ def build(root: Path) -> list[str]:
         shutil.rmtree(staging)
     _write_outputs(root, manifests, staging)
     plugin_name = json.loads((root / PLUGIN_MANIFESTS[0]).read_text(encoding="utf-8-sig"))["name"]
-    problems = output_errors(staging, manifests, plugin_name, root)
+    import build_agents
+    problems = output_errors(staging, manifests, plugin_name, root) + build_agents.agent_output_errors(staging, manifests, plugin_name)
     if problems:
         return problems  # 이전 dist 는 그대로 둔다 (staging 은 다음 빌드가 지운다)
     _swap_dist(dist, staging)

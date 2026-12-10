@@ -84,6 +84,8 @@ class PackageBuildTest(unittest.TestCase):
         for relative in build.PLUGIN_MANIFESTS:
             write(self.root / relative, '{"name": "kit", "version": "1.0.0"}')
         write(self.root / build.CLAUDE_AI_DESCRIPTIONS, '{"sample-skill": "짧은 예시 설명."}')
+        for relative in ("plugins/gemini-web/README.md", "plugins/antigravity/mcp_config.json", "plugins/chatgpt/mcp.json"):
+            write(self.root / relative, "{}")
         write(self.root / "skills/sample-skill/SKILL.md", SKILL_TEXT)
         write(self.root / "packages/pkg/package.json", '{"type": "module"}')
         write(self.root / "packages/pkg/bin/run.js", "console.log(1)")
