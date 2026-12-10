@@ -301,7 +301,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("file", nargs="?", help="글 파일 (없으면 표준입력)")
     parser.add_argument("--roster", required=True, help="명단 파일 (실명,가명)")
     parser.add_argument("-o", "--output", help="결과 파일. restore는 꼭 필요함")
-    args = parser.parse_args(argv)
+    # 'check --roster 명단 글.txt'처럼 옵션 뒤에 오는 file 도 받는다 (Python 3.11·3.12의 parse_args는 이를 거부함)
+    args = parser.parse_intermixed_args(argv)
 
     reconfigure = getattr(sys.stdout, "reconfigure", None)
     if reconfigure is not None:
