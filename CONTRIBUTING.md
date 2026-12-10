@@ -62,7 +62,12 @@ npm run build   # 모든 패키지 빌드
 4. **태그**: main에 커밋한 뒤 `git tag v0.2.0` → `git push origin v0.2.0`.
 5. **워크플로**(`.github/workflows/release.yml`)가 시험 → 버전 검사 → 빌드 → GitHub 릴리스(스킬 zip, 플러그인 zip, Agent Skills zip) → `plugin`·`codex-plugin` 가지 갱신 → npm 배포 순서로 진행합니다. 이미 있는 npm 버전은 건너뜁니다.
 
-- npm 배포에는 저장소 비밀값 `NPM_TOKEN`이 있어야 합니다. 없으면 그 단계만 경고하고 건너뜁니다.
+- npm 배포는 토큰을 쓰지 않고 **trusted publishing**으로 합니다. GitHub가 배포할 때마다 일회용 신분증을 받아 npm에 보여 주는 방식이라, 저장소에 npm 토큰을 넣지 않습니다. npm은 2단계 인증을 건너뛰는 토큰을 줄여 가고 있습니다.
+- **패키지마다 처음 한 번**은 관리자가 직접 합니다.
+  1. 2단계 인증이 켜진 계정으로 `npm run build -w packages/curriculum -w packages/mcp` 뒤 각 패키지 폴더에서 `npm publish --access public`을 실행합니다.
+  2. npmjs.com → 그 패키지 → Settings → **Trusted publisher**에서 GitHub Actions를 고르고 `Organization or user`: `teachwright`, `Repository`: `teachwright`, `Workflow filename`: `release.yml`을 넣습니다. **Allowed actions에서 `npm publish`를 꼭 켭니다**(2026-09-03 이후 만든 연결은 기본이 stage publish만 허용).
+  3. 같은 Settings의 Publishing access를 "Require two-factor authentication and disallow tokens"로 둡니다.
+- npm에 아직 없는 패키지는 워크플로가 경고만 남기고 건너뜁니다. 공개 저장소에서 trusted publishing으로 올리면 출처 증명(provenance)이 저절로 붙습니다.
 - `@teachwright/curriculum`에 성취수준 데이터(`achievement-levels`, 비상업 조건)가 들어 있으면 npm 배포는 **기본으로 멈춥니다**. 공개 배포를 정한 뒤에만 저장소 변수 `ALLOW_ACHIEVEMENT_LEVELS`를 `true`로 두거나 수동 실행의 `allow_achievement_levels`를 켭니다(`docs/research/achievement-levels-license.md`).
 
 ## 3. 꼭 지킬 규칙

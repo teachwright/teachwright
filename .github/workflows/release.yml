@@ -186,7 +186,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write   # npm --provenance
+      id-token: write   # npm trusted publishing(OIDC). 토큰 없이 배포하고 출처 증명도 이것으로 만든다
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -227,21 +227,22 @@ jobs:
           done
       - name: npm 배포
         if: needs.build.outputs.publish == 'true'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # 토큰을 쓰지 않는다. npmjs.com 패키지 설정의 Trusted publisher(이 저장소, release.yml, npm publish 허용)로 배포한다.
+        # trusted publishing 은 npm 11.5.1 이상이 필요하다
         run: |
-          if [ -z "$NPM_TOKEN" ]; then
-            echo "::warning::NPM_TOKEN 비밀값이 없어 npm 배포를 건너뜁니다."
-            exit 0
-          fi
+          npm install -g "npm@>=11.5.1"
+          npm --version
           for dir in $NPM_PACKAGES; do
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
+            if ! npm view "$name" name >/dev/null 2>&1; then
+              echo "::warning::$name 은(는) npm에 아직 없습니다. 첫 버전은 관리자가 직접 올리고 Trusted publisher를 연결해야 합니다(CONTRIBUTING.md). 건너뜁니다."
+              continue
+            fi
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "$name@$version 은(는) 이미 있어 건너뜁니다."
               continue
             fi
             echo "배포: $name@$version"
-            ( cd "$dir" && npm publish --provenance --access public )
+            ( cd "$dir" && npm publish --access public )
           done

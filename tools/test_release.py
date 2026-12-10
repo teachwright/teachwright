@@ -146,9 +146,13 @@ class ReleaseWorkflowTest(unittest.TestCase):
 
     def test_npm_publishes_public_packages_with_guards(self) -> None:
         npm = self.jobs["npm"]
-        self.assertIn("npm publish --provenance --access public", npm)
+        self.assertIn("npm publish --access public", npm)
         self.assertIn('npm view "$name@$version" version', npm)   # 이미 있으면 건너뛴다
-        self.assertIn('if [ -z "$NPM_TOKEN" ]', npm)
+        self.assertIn('npm view "$name" name', npm)   # npm에 없는 새 패키지는 건너뛴다(첫 배포는 사람이)
+        self.assertIn('npm@>=11.5.1', npm)   # trusted publishing 최소 버전
+        # 토큰 없이 trusted publishing(OIDC)으로만 배포한다
+        self.assertNotIn("NPM_TOKEN", self.text)
+        self.assertNotIn("NODE_AUTH_TOKEN", self.text)
         packages = self.text.split("NPM_PACKAGES:", 1)[1].splitlines()[0].split("#")[0]
         self.assertEqual(packages.strip(), '"packages/curriculum packages/mcp packages/slides"')
         # 성취수준 검사가 배포 단계보다 먼저, 기본은 멈춤
