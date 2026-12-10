@@ -26,7 +26,7 @@ Teachwright/
 ├─ skills/            스킬 10개 (Agent Skills 공개 표준 SKILL.md, 앱에 묶이지 않게)
 ├─ shared/            스킬들이 함께 쓰는 참고 문서와 Python 스크립트 (빌드 때 스킬마다 복사)
 ├─ tools/             build.py: 스킬 zip, Claude 플러그인, Codex 플러그인, 범용 스킬 폴더를 만든다
-├─ plugins/           앱별 얇은 포장 설정 (claude/, codex/)
+├─ plugins/           앱별 얇은 포장 설정 (claude/, codex/, claude-ai/: zip용 200자 이하 짧은 설명)
 ├─ evals/             스킬별 품질 평가 정의
 ├─ data/kr/           교육과정 데이터 (JSON, 출처 필드 포함)
 ├─ packages/

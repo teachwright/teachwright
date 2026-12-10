@@ -3,7 +3,8 @@
 skills/<name>/SKILL.md 가 언급하는 `references/...`, `scripts/...` 경로를 shared/ 에서 찾아
 스킬마다 복사한 뒤 다음 네 가지를 만든다.
 
-    dist/claude-ai/<name>.zip            claude.ai 스킬 업로드용 (zip 안에 <name>/ 폴더)
+    dist/claude-ai/<name>.zip            claude.ai 스킬 업로드용 (zip 안에 <name>/ 폴더. description은
+                                         plugins/claude-ai/descriptions.json 의 200자 이하 짧은 설명)
     dist/claude-plugin/<plugin-name>/    Claude Code 플러그인 폴더 (plugins/claude/ 설정)
     dist/codex-plugin/<plugin-name>/     Codex 플러그인 폴더 (plugins/codex/ 설정)
     dist/agent-skills/<name>/            Agent Skills 표준 스킬 폴더 (.agents/skills/ 등에 복사해 쓴다)
@@ -61,6 +62,14 @@ OUT_CLAUDE_AI = "claude-ai"
 OUT_CLAUDE_PLUGIN = "claude-plugin"
 OUT_CODEX_PLUGIN = "codex-plugin"
 OUT_AGENT_SKILLS = "agent-skills"
+# claude.ai 스킬 업로드는 description을 200자까지만 받는다 (support.claude.com/en/articles/12512198
+# "200 characters maximum". Agent Skills 표준은 1,024자). 그래서 claude.ai zip의 SKILL.md만
+# 이 파일의 짧은 설명으로 바꾼다. 다른 출력물은 SKILL.md 그대로(긴 설명)
+CLAUDE_AI_DESCRIPTIONS = "plugins/claude-ai/descriptions.json"
+MAX_CLAUDE_AI_DESCRIPTION_LENGTH = 200
+# claude.ai 업로드 도움말이 적은 frontmatter 키: name, description(필수), dependencies(선택). 그 밖의 키는 뺀다
+CLAUDE_AI_KEYS = ("name", "description", "dependencies")
+MAX_BMP_CODEPOINT = 0xFFFF  # 이 위 글자(이모지 등)는 UTF-16에서 2칸으로 세어질 수 있어 막는다
 ZIP_FILE_ATTR = 0o644 << 16
 ZIP_CREATE_SYSTEM_UNIX = 3
 REPARSE_POINT = 0x400  # Windows 정션·심볼릭 링크 표시
@@ -136,6 +145,9 @@ def plain_value_errors(text: str) -> list[str]:
         value = value.strip()
         if sep and value and not value.startswith(("'", '"', ">", "|")) and (": " in value or " #" in value):
             errors.append(f"{key.strip()} 값에 따옴표 없이 ': ' 또는 ' #'이 있어 YAML로 읽히지 않음. 값 전체를 작은따옴표로 감싸야 함")
+        # 따옴표로 시작한 값은 같은 따옴표로 끝나야 한다. 닫은 따옴표 뒤에 글이 붙으면 YAML이 읽지 못한다
+        if sep and value[:1] in ("'", '"') and (len(value) < 2 or not value.endswith(value[0])):
+            errors.append(f"{key.strip()} 값이 따옴표로 시작했지만 같은 따옴표로 끝나지 않아 YAML로 읽히지 않음. 닫는 따옴표 뒤에 글이 붙지 않았는지 확인")
     return errors
 
 
@@ -156,6 +168,55 @@ def validate_frontmatter(meta: dict, folder_name: str) -> list[str]:
     if "<" in description or ">" in description:
         errors.append("description에 꺾쇠(< >)를 쓸 수 없음")
     return errors
+
+
+def _short_description_errors(name: str, value: object) -> list[str]:
+    if not isinstance(value, str) or not value.strip():
+        return [f"{name}: claude.ai용 짧은 설명이 비어 있거나 글이 아님"]
+    errors = []
+    if len(value) > MAX_CLAUDE_AI_DESCRIPTION_LENGTH:
+        errors.append(f"{name}: claude.ai용 짧은 설명이 {len(value)}자로 {MAX_CLAUDE_AI_DESCRIPTION_LENGTH}자를 넘음")
+    if "<" in value or ">" in value or "\n" in value or "\r" in value:
+        errors.append(f"{name}: claude.ai용 짧은 설명에 꺾쇠(< >)나 줄바꿈을 쓸 수 없음")
+    if any(ord(char) > MAX_BMP_CODEPOINT for char in value):
+        errors.append(f"{name}: claude.ai용 짧은 설명에 이모지 같은 확장 글자를 쓸 수 없음 (글자 수가 달리 세어짐)")
+    return errors
+
+
+def load_claude_ai_descriptions(root: Path, skill_names: list[str]) -> tuple[dict[str, str], list[str]]:
+    """claude.ai용 짧은 설명 {스킬 이름: 설명}과 오류. 모든 스킬에 하나씩 있어야 한다."""
+    try:
+        data = json.loads((root / CLAUDE_AI_DESCRIPTIONS).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:  # JSONDecodeError, UnicodeDecodeError는 ValueError
+        return {}, [f"{CLAUDE_AI_DESCRIPTIONS}을(를) 읽을 수 없음: {error}"]
+    if not isinstance(data, dict):
+        return {}, [f"{CLAUDE_AI_DESCRIPTIONS}은(는) {{스킬 이름: 설명}} 형태여야 함"]
+    errors = [f"{name}: {CLAUDE_AI_DESCRIPTIONS}에 claude.ai용 짧은 설명이 없음"
+              for name in skill_names if name not in data]
+    errors += [f"{CLAUDE_AI_DESCRIPTIONS}: '{name}' 스킬이 없음" for name in sorted(set(data) - set(skill_names))]
+    for name in skill_names:
+        if name in data:
+            errors += _short_description_errors(name, data[name])
+    return ({name: data[name] for name in skill_names if isinstance(data.get(name), str)}, errors)
+
+
+def _yaml_single_quoted(value: str) -> str:
+    """YAML 작은따옴표 값. 안의 작은따옴표는 두 번 쓴다 (': '와 ' #'이 있어도 안전)."""
+    return "'" + value.replace("'", "''") + "'"
+
+
+def claude_ai_skill_md(text: str, short_description: str) -> str:
+    """claude.ai zip에 넣을 SKILL.md: frontmatter를 허용 키만으로 다시 쓰고 description을 짧은 설명으로 바꾼다.
+
+    본문(닫는 --- 뒤)은 한 글자도 바꾸지 않는다.
+    """
+    lines = text.lstrip("﻿").splitlines(keepends=True)
+    end = next(i for i, line in enumerate(lines[1:], 1) if line.strip() == "---")
+    meta = {**parse_frontmatter(text), "description": short_description}
+    # name은 validate_frontmatter가 영문 소문자·숫자·하이픈만 허용하므로 따옴표 없이 쓴다
+    head = [f"{key}: {meta[key] if key == 'name' else _yaml_single_quoted(meta[key])}\n"
+            for key in CLAUDE_AI_KEYS if meta.get(key)]
+    return "".join(["---\n", *head, *lines[end:]])
 
 
 def _excluded(parts) -> bool:
@@ -434,6 +495,7 @@ def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
         if size >= MAX_SKILL_BYTES:
             errors.append(f"{skill_dir.name}: 압축 전 {size / BYTES_PER_MB:.1f}MB "
                           f"(스킬 업로드는 {MAX_SKILL_BYTES // BYTES_PER_MB}MB 미만)")
+    errors += load_claude_ai_descriptions(root, list(manifests))[1]
     return manifests, errors + _check_plugin_meta(root)
 
 
@@ -473,8 +535,13 @@ def _checked_target(base: Path, relative: str) -> Path:
     return destination
 
 
-def _write_zip(zip_path: Path, name: str, files: dict[str, Path]) -> None:
-    """같은 입력이면 같은 바이트가 나오도록 시간·권한·순서를 고정해서 쓴다."""
+def _write_zip(zip_path: Path, name: str, files: dict[str, Path],
+               replaced: dict[str, bytes] | None = None) -> None:
+    """같은 입력이면 같은 바이트가 나오도록 시간·권한·순서를 고정해서 쓴다.
+
+    replaced 에 적은 스킬 안 경로는 원본 대신 그 내용을 넣는다 (claude.ai용 SKILL.md).
+    """
+    replaced = replaced or {}
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=ZIP_COMPRESS_LEVEL) as archive:
         for path_in_skill in sorted(files):
             entry = f"{name}/{path_in_skill}"
@@ -483,7 +550,10 @@ def _write_zip(zip_path: Path, name: str, files: dict[str, Path]) -> None:
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = ZIP_FILE_ATTR
             info.create_system = ZIP_CREATE_SYSTEM_UNIX
-            archive.writestr(info, files[path_in_skill].read_bytes(), compresslevel=ZIP_COMPRESS_LEVEL)
+            data = replaced.get(path_in_skill)
+            if data is None:
+                data = files[path_in_skill].read_bytes()
+            archive.writestr(info, data, compresslevel=ZIP_COMPRESS_LEVEL)
 
 
 def _copy_files(base: Path, files: dict[str, Path]) -> None:
@@ -507,8 +577,12 @@ def _write_outputs(root: Path, manifests: dict[str, dict[str, Path]], target: Pa
     plugin_dirs = [target / OUT_CLAUDE_PLUGIN / plugin_name, target / OUT_CODEX_PLUGIN / plugin_name]
     _plugin_shell(root, CLAUDE_PLUGIN_DIR, plugin_dirs[0])
     _plugin_shell(root, CODEX_PLUGIN_DIR, plugin_dirs[1])
+    short_descriptions, errors = load_claude_ai_descriptions(root, list(manifests))
+    if errors:  # check()가 이미 막지만, 짧은 설명 없이 긴 설명 zip이 나가지 않게 한 번 더 막는다
+        raise ValueError("; ".join(errors))
     for name, files in manifests.items():
-        _write_zip(zip_dir / f"{name}.zip", name, files)
+        skill_md = claude_ai_skill_md(files["SKILL.md"].read_text(encoding="utf-8"), short_descriptions[name])
+        _write_zip(zip_dir / f"{name}.zip", name, files, {"SKILL.md": skill_md.encode("utf-8")})
         _copy_files(target / OUT_AGENT_SKILLS / name, files)
         for plugin_dir in plugin_dirs:
             _copy_files(plugin_dir / "skills" / name, files)

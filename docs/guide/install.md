@@ -20,6 +20,8 @@ Teachwright의 스킬 10개는 여러 AI 에이전트에서 똑같이 씁니다.
 3. 설정의 **Skills** 메뉴에서 zip 파일을 하나씩 올립니다.
 4. 대화창에서 한 줄 써 보며 확인합니다.
 
+> claude.ai용 zip은 설명(description)을 200자 이하로 줄여 만듭니다. claude.ai 스킬 업로드가 설명을 200자까지만 받기 때문입니다([근거](https://support.claude.com/en/articles/12512198)). 짧은 설명은 `plugins/claude-ai/descriptions.json`에 있고, Claude Code·Codex·그 밖의 에이전트용 묶음은 원래의 긴 설명을 그대로 씁니다.
+
 ### 1-1. '클라우드에서 코드 실행' 켜기
 
 이 기능이 꺼져 있으면 한글, 엑셀, 파워포인트 파일을 만들 수 없습니다.

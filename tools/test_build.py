@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from build import (
+    CLAUDE_AI_DESCRIPTIONS,
     MAX_SKILL_FILES,
     PLUGIN_MANIFESTS,
     SKILL_EXCLUDES,
@@ -35,6 +37,7 @@ description: 예시 스킬. "예시"라고 할 때 사용.
 - `references/a.md`를 참고한다.
 - `scripts/tool.py`를 실행한다.
 """
+SAMPLE_SHORT = "짧은 예시: 설명 #1. '예시'라고 할 때 사용."  # ': ', ' #', 작은따옴표가 들어도 YAML로 읽혀야 한다
 
 
 def write(path: Path, text: str) -> None:
@@ -46,9 +49,10 @@ CLAUDE_MANIFEST = "plugins/claude/.claude-plugin/plugin.json"
 
 
 def write_plugin_meta(root: Path, name: str = "kit") -> None:
-    """Claude·Codex 플러그인 매니페스트 세 개를 같은 이름으로 쓴다."""
+    """Claude·Codex 플러그인 매니페스트 세 개를 같은 이름으로 쓰고, claude.ai용 짧은 설명도 둔다."""
     for relative in PLUGIN_MANIFESTS:
         write(root / relative, f'{{"name": "{name}", "version": "1.0.0"}}')
+    write(root / CLAUDE_AI_DESCRIPTIONS, json.dumps({"sample-skill": SAMPLE_SHORT}, ensure_ascii=False))
 
 
 def link_or_skip(test: unittest.TestCase, link: Path, target: Path) -> None:
@@ -755,6 +759,11 @@ class PlainValueTest(unittest.TestCase):
     def test_quoted_value_and_plain_value_pass(self):
         self.assertEqual(plain_value_errors(self.front("'세부 계획: 성취기준'")), [])
         self.assertEqual(plain_value_errors(self.front("콜론 없는 설명. 시각 9:30")), [])
+
+    def test_text_after_closing_quote_is_an_error(self):
+        errors = plain_value_errors(self.front("'루브릭을 만든다.' 덧붙인 문장."))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("같은 따옴표로 끝나지", errors[0])
 
     def test_every_skill_frontmatter_is_plain_safe(self):
         root = Path(__file__).resolve().parent.parent / "skills"
