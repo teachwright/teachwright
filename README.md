@@ -21,11 +21,13 @@
 |---|---|---|
 | Claude Code | 시험함 (2026-12-10) | Claude 플러그인 |
 | Codex CLI | 시험함 (2026-12-10) | Codex 플러그인 |
-| claude.ai, ChatGPT 등 웹 앱 | 원격 주소 `https://mcp.teachwright.dev/mcp` (Claude Code로 연결 확인, 웹 앱은 시험 전) | 스킬 zip 업로드 |
-| Antigravity CLI | 시험함 (2026-12-10) | Agent Skills 표준 폴더 (`.agents/skills/`, 시험함) |
-| 그 밖의 에이전트 (Cursor, Gemini CLI 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
+| claude.ai | 원격 주소 `https://mcp.teachwright.dev/mcp` | 스킬 zip 업로드 |
+| ChatGPT 웹·앱 | 원격 주소 연결 확인 (2026-12-10) | 플러그인 zip(`dist/chatgpt/`) 업로드. 업로드는 시험 전 |
+| Antigravity CLI (agy) | 시험함 (2026-12-10, 프로젝트 단위) | 플러그인(`dist/antigravity/`) 또는 프로젝트 `.agents/` 폴더. 시험함 |
+| Gemini 웹 앱 | 사용자 지정 앱(미국 거주·개인 계정·영어만), 시험 전 | 스킬 zip 업로드(학생부 스킬 3개만), 시험 전 |
+| 그 밖의 에이전트 (Cursor 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
 
-설치 방법은 [docs/guide/install.md](docs/guide/install.md), 교사용 안내는 [docs/guide/README.md](docs/guide/README.md), MCP 연결 설정은 [packages/mcp/README.md](packages/mcp/README.md)에 있습니다. 에이전트별 시험 결과는 [docs/research/agent-compat.md](docs/research/agent-compat.md)에 있습니다.
+설치 방법은 [docs/guide/install.md](docs/guide/install.md), 교사용 안내는 [docs/guide/README.md](docs/guide/README.md), MCP 연결 설정은 [packages/mcp/README.md](packages/mcp/README.md)에 있습니다. 에이전트별 시험 결과는 [docs/research/agent-compat.md](docs/research/agent-compat.md), 포장 조사는 [docs/research/agent-packaging.md](docs/research/agent-packaging.md)에 있습니다.
 
 ## 지키는 원칙
 
@@ -45,7 +47,7 @@ npm test
 # 스킬과 hwpx 스크립트 (Python 3.11 이상)
 pip install -r requirements-dev.txt
 python -m pytest -q
-python tools/build.py        # dist/ 아래에 claude.ai zip, Claude 플러그인, Codex 플러그인, Agent Skills 폴더를 만듭니다
+python tools/build.py        # dist/ 아래에 claude.ai zip, Claude·Codex·Antigravity 플러그인, ChatGPT 플러그인 zip, Gemini 웹 스킬 zip, Agent Skills 폴더를 만듭니다
 ```
 
 구조와 설계 결정은 [docs/design.md](docs/design.md)에, 기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있습니다.

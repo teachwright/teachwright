@@ -53,6 +53,10 @@ def write_plugin_meta(root: Path, name: str = "kit") -> None:
     for relative in PLUGIN_MANIFESTS:
         write(root / relative, f'{{"name": "{name}", "version": "1.0.0"}}')
     write(root / CLAUDE_AI_DESCRIPTIONS, json.dumps({"sample-skill": SAMPLE_SHORT}, ensure_ascii=False))
+    # Gemini 웹·Antigravity·ChatGPT 출력의 설정 원본 (tools/build_agents.py)
+    write(root / "plugins/gemini-web/README.md", "# Gemini 웹 안내\n")
+    write(root / "plugins/antigravity/mcp_config.json", '{"mcpServers": {}}')
+    write(root / "plugins/chatgpt/mcp.json", '{"mcpServers": {}}')
 
 
 def link_or_skip(test: unittest.TestCase, link: Path, target: Path) -> None:

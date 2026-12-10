@@ -6,6 +6,9 @@ Teachwright의 스킬 10개는 여러 AI 에이전트에서 똑같이 씁니다.
 - **Claude Code (플러그인)**: 명령 두 줄로 한 번에 설치합니다. 터미널을 쓰는 분께 맞습니다. → 2절
 - **Codex (플러그인 또는 스킬 폴더)**: OpenAI Codex CLI·앱에서 씁니다. → 3절
 - **그 밖의 에이전트 (Agent Skills 표준)**: `SKILL.md` 스킬 폴더를 읽는 에이전트라면 폴더를 복사해 씁니다. → 4절
+- **Antigravity (agy)**: 플러그인 폴더 하나로 스킬과 교육과정 도구가 함께 잡힙니다. → 7절
+- **Gemini 웹 앱**: 스킬 zip을 올립니다. 학생부 스킬 3개만 됩니다. → 8절
+- **ChatGPT**: 플러그인 zip을 올립니다. → 9절
 
 설치가 끝나면 [사용법](usage.md)으로 가세요. 막히면 [자주 묻는 질문](faq.md)을 보세요.
 
@@ -254,3 +257,63 @@ Teachwright의 스킬은 Agent Skills 공개 표준(`SKILL.md` + `references/`, 
 
 - 질문이 오지 않고 일반 답만 오면 [자주 묻는 질문](faq.md)의 "스킬이 불리지 않아요"를 보세요.
 - claude.ai에서 파일이 만들어지지 않으면 1-1의 기능이 켜져 있는지 확인하세요. 다른 에이전트에서는 파이썬이 설치되어 있는지 확인하세요.
+
+## 7. Antigravity (agy CLI)
+
+Antigravity CLI(`agy`)는 플러그인 폴더 하나에 스킬 10개와 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)를 함께 담아 읽습니다. `python tools/build.py`로 만든 `dist/antigravity/`를 씁니다(릴리스 파일에는 아직 들어 있지 않습니다).
+
+### 7-1. 한 프로젝트에서만 쓰기 (시험함)
+
+1. 쓸 프로젝트 폴더 안에 `.agents/plugins/` 폴더를 만듭니다.
+2. `dist/antigravity/teachwright/` 폴더를 통째로 `.agents/plugins/teachwright/`에 복사합니다.
+3. 그 프로젝트 폴더에서 `agy`를 실행하고 "지도안: 중2 과학 물질의 구성 1차시"처럼 말합니다.
+
+- 2026-12-10 agy 1.5.27(Windows)에서 이 방법으로 스킬이 읽히고 교육과정 도구가 불렸습니다. 컴퓨터 전체 설정은 바뀌지 않습니다.
+- 스킬만 쓰고 플러그인 없이 하려면 `dist/antigravity/project/.agents/` 폴더를 프로젝트에 복사합니다(`.agents/skills/`와 `.agents/mcp_config.json`이 들어 있습니다). 이것도 시험했습니다.
+- **비대화 모드(`agy -p`)**에서는 교육과정 도구마다 허용 규칙이 있어야 합니다. 없으면 도구가 거부되고 답이 비어 옵니다. 이번 실행에만 `--settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}'`를 붙입니다(`.agents/mcp_config.json` 방식은 `mcp(teachwright/*)`). 대화 모드에서는 쓸 때 물어보는 것으로 보이나 시험하지 않았습니다.
+
+### 7-2. 컴퓨터 전체에서 쓰기 (확인 필요)
+
+```
+agy plugin install dist/antigravity/teachwright
+agy plugin list
+```
+
+- 이 명령은 `~/.gemini/config/plugins/`에 설치합니다(전역). 공식 문서의 명령이며 이 저장소에서는 전역 설정을 바꾸지 않으려고 **시험하지 않았습니다**.
+- 설치 전에 `agy plugin validate dist/antigravity/teachwright`로 점검할 수 있습니다(읽기만 합니다).
+- 업데이트: 새 폴더로 같은 `install`을 다시 합니다(**확인 필요**). 지우기: `agy plugin uninstall teachwright`.
+- 저장소를 올린 뒤에는 `agy plugin install https://github.com/teachwright/teachwright`처럼 주소로 설치하는 방법도 문서에 있습니다(**확인 필요**).
+- 교육과정 도구만 전역으로 붙이려면 `agy mcp add teachwright https://mcp.teachwright.dev/mcp`를 쓸 수 있습니다. 지울 때는 `agy mcp remove teachwright` 뒤에 `~/.gemini/antigravity-cli/mcp/teachwright/` 폴더가 남을 수 있습니다.
+- `agy plugin import claude`로 Claude Code 플러그인을 변환해 가져오는 길도 있으나 시험하지 않았습니다.
+
+### 7-3. 알아 둘 점
+
+- `agy plugin validate`가 일곱 스킬에 "SKILL.md 본문이 24,000바이트를 넘어 앞부분만 읽힌다"고 경고합니다. 실제 시험에서는 에이전트가 파일을 직접 열어 문제가 없었으나, 긴 스킬의 끝부분 규칙이 빠질 수 있습니다(**확인 필요**).
+- agy는 작업 중간 파일을 `~/.gemini/antigravity-cli/` 아래 자기 작업 폴더에 쓸 수 있습니다. 학생 이름은 가명으로만 입력하세요.
+
+## 8. Gemini 웹 앱 (gemini.google.com)
+
+Gemini 앱의 **스킬**에 zip을 올립니다. 만 18세 이상 **개인 Google 계정**만 되고, 직장·학교 계정은 아직 지원되지 않습니다(학교 계정은 2027년 예정).
+
+1. `python tools/build.py`로 만든 `dist/gemini-web/`에서 zip을 고릅니다(릴리스 파일에는 아직 들어 있지 않습니다). **올릴 수 있는 것은 `subject-record.zip`, `activity-record.zip`, `behavior-record.zip` 세 개**입니다.
+2. gemini.google.com의 **스킬** 페이지에서 **만들기 → 업로드**를 누르고 zip 하나를 고릅니다(압축을 풀지 않습니다). 한 번에 하나씩 올립니다.
+3. 스킬이 켜져 있는지 확인하고, 새 대화에서 `/subject-record`처럼 불러 씁니다.
+4. 업데이트는 새 zip으로 스킬 전체를 다시 올립니다.
+
+- 나머지 일곱 스킬은 올릴 수 없습니다. Gemini 스킬은 파일 100개·100MB까지이고 압축 파일(한글 양식 `.hwpx` 포함)을 받지 않는데, 이 스킬들은 파일이 101~200개이고 한글 양식이 들어 있습니다.
+- 교육과정 도구는 설정 → **Connected Apps** → **사용자 지정 앱 추가**에 `https://mcp.teachwright.dev/mcp`를 넣어 연결합니다. 그러나 Google 안내는 미국 거주·영어만·개인 계정·기록 켜짐을 조건으로 적어 한국에서는 안 될 수 있습니다(**확인 필요**). 스킬 안에 성취기준 자료가 있어 연결하지 않아도 스킬은 돌아갑니다.
+- **(확인 필요)** 이 zip을 실제로 올려 본 적이 없고, 스킬의 `neis_bytes.py` 같은 스크립트가 Gemini 웹에서 도는지 확인하지 못했습니다. 안 돌면 글자 수를 직접 세지 못했다고 알려야 합니다.
+- Gemini CLI는 2026년 6월부터 Antigravity CLI(7절)가 대체했습니다.
+
+## 9. ChatGPT
+
+ChatGPT 웹·앱의 **플러그인**에 zip을 올립니다. 스킬 10개와 교육과정 도구가 한 묶음입니다. (사용자 지정 MCP 서버만 따로 붙이는 방법은 아래에 있습니다.)
+
+1. `python tools/build.py`로 만든 `dist/chatgpt/teachwright-plugin.zip`을 씁니다(릴리스 파일에는 아직 들어 있지 않습니다). 약 23MB입니다.
+2. ChatGPT 사이드바의 **플러그인**에서 **플러그인 압축 파일 업로드**를 골라 올립니다(메뉴 이름은 요금제와 화면에 따라 다릅니다).
+3. 새 대화에서 Teachwright를 고르고 "중학교 과학 광합성 성취기준 알려줘"처럼 말해 확인합니다.
+
+- **(확인 필요)** 이 zip이 ChatGPT의 업로드 형식과 같은지, 용량·파일 수(약 1,175개) 한도 안인지는 공식 문서에 없어 올려 보지 못했습니다. 올릴 때 오류가 나면 내용을 알려 주세요.
+- 스킬 하나씩만 올리려면 claude.ai용 zip(`dist/claude-ai/<스킬>.zip`)과 같은 모양이라 사이드바 플러그인 → **스킬** 탭 → **추가** → 컴퓨터에서 업로드로 올려 볼 수 있습니다(**확인 필요**, 요금제에 따라 스킬 메뉴가 없을 수 있습니다). 이 zip은 설명이 200자로 줄어 있습니다.
+- 교육과정 도구만 쓰려면 플러그인 → 추가 → **사용자 지정 MCP 서버 추가**에서 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음으로 등록합니다(2026-12-10 Plus 요금제 웹에서 등록하고 성취기준 답을 확인했습니다. [시험 기록](../research/agent-compat.md)).
+- 한글·엑셀·파워포인트 파일을 만드는 스크립트가 ChatGPT의 코드 실행 환경에서 도는지는 시험하지 못했습니다(**확인 필요**).
