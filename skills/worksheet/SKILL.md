@@ -25,7 +25,7 @@ description: 수업용 학습지·활동지를 만든다. 결과는 한글(hwpx)
 - `references/performance-levels.md`: 공용 용어, 수준을 가르는 일곱 축 (교사용 평가 칸을 요청받았을 때)
 - `scripts/make_worksheet.py`: **학습지 기본 생성기.** 같은 입력에서 학생용과 교사용을 낸다. 모든 교과 같은 파랑 계열 머리 띠, 번호 소제목, 칸 종류 12가지, 별점 평가가 있는 폼으로 만든다 (입력 형식은 스크립트 상단 설명). `topics`를 주면 앱 디자인 학습지와 같은 모양의 개념 정리 학습지(1쪽 개념 정리 + 2쪽 형성평가)로 만든다
 - `references/worksheet-hwpx-input.md`: `make_worksheet.py` 입력의 빈칸·답 칸·교사용 값 쓰는 법과 활동지 입력 예시
-- `references/frames.md`: 틀 25개와 변주 17개 목록, 틀로 만드는 순서 (`scripts/convert_frame.py`, `scripts/check_frame_content.py`)
+- `references/frames.md`: 틀 25개와 변주 17개 목록, 컬러 디자인 12개와 4세대 디자인(g0001~) 고르는 법, 틀로 만드는 순서 (`scripts/convert_frame.py`, `scripts/check_frame_content.py`)
 - `references/answer-review.md`: 교사용 정답을 한 번 더 검토하고 정답 칸에만 반영하는 법 (`scripts/apply_answer_review.py`)
 - `references/worksheet-check.md`: 만들기 전에 입력의 서식 값을 정리하는 `scripts/check_worksheet_json.py`
 - `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식 파일에 내용만 채운다. 용지, 문단, 글자 모양은 그대로다

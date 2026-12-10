@@ -9,8 +9,14 @@ AI 는 틀의 작성 안내와 규격대로 내용만 쓰고, 이 도구가 생�
     python convert_frame.py --frame f03 --content 내용.json [--variant v3] --out 입력.json
     python convert_frame.py --frame f24 --content 내용.json --design d001 [--no-deco] --out 입력.json
 
---design 은 컬러 디자인(d001~d012: 색·글꼴·부품 모양·쪽 배경 그림 한 벌)이다. --variant 와 함께 쓰지 않는다.
---no-deco 는 쪽 배경 그림과 마스코트를 끈다(흑백 인쇄). --art-dir 로 마스코트 그림 폴더를 줄 수 있다.
+    python convert_frame.py --designs [--frame f24]              # 4세대 디자인(g0001~) 목록
+    python convert_frame.py --pick-design --subject 과학 --topic "자석" --audience 초3 --frame f24
+    python convert_frame.py --frame f24 --content 내용.json --design g0027 --out 입력.json
+
+--design 은 컬러 디자인(d001~d012: 색·글꼴·부품 모양·쪽 배경 그림 한 벌)이나 4세대 디자인(g0001~: 부품 9개 조합)이다.
+--variant 와 함께 쓰지 않는다. 그림은 assets/packs 의 묶음(d4.zip · scenes.zip · mascot.zip 또는 art.zip)에서 꺼내 쓴다.
+4세대 디자인 묶음이 없는 배포물이면 그 디자인을 건너뛰고 기본 하우스 스타일로 만든다고 알린다.
+--no-deco 는 쪽 배경 그림과 마스코트를 끈다(흑백 인쇄). --art-dir 로 마스코트 그림 폴더를 줄 수 있다(d001~d012).
 
 바꾸기 전에 규격 검사를 먼저 한다. 어긋나면 바꾸지 않고 어긋난 곳을 알린다(종료 코드 1).
 옮기지 못한 모양은 표준 오류로 알리고 계속 간다. 사용법·자료 오류는 종료 코드 2.
@@ -26,6 +32,7 @@ import check_frame_content
 import convert_frame_core
 import frame_assets
 import frame_design
+import frame_design4
 
 KIND_NAMES = {"basic": "기본 학습지", "concept": "개념 정리", "activity": "활동·탐구", "check": "이해 확인",
               "review": "복습"}
@@ -44,6 +51,13 @@ def convert(frame_id: str, content: dict, variant_id: str | None = None, design_
         raise ValueError(f"{frame_id} 틀에는 {variant_id} 변주를 쓸 수 없습니다. 쓸 수 있는 변주: {', '.join(info['variants'])}")
     variant = frame_assets.variant(variant_id) if variant_id else None
     doc, losses = convert_frame_core.convert(info["layout"], content, variant)
+    if design_id and frame_design4.DESIGN_ID.match(design_id):
+        try:
+            theme, notes = frame_design4.design_theme(design_id, frame_id, deco)
+        except frame_design4.PackMissing:       # 묶음이 없는 배포물: 디자인을 건너뛰고 기본 하우스 스타일로
+            doc = {key: value for key, value in doc.items() if key != "theme"}
+            return doc, [*losses, f"{design_id} 디자인: 그림 묶음(assets/packs/d4.zip)이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"]
+        return {**doc, "theme": theme}, [*losses, *(f"{design_id} 디자인: {note}" for note in notes)]
     if design_id:
         doc = {**doc, "theme": frame_design.design_theme(design_id, frame_id, deco, art_dir)}
     return doc, losses
@@ -66,6 +80,27 @@ def list_text() -> str:
         levels = "·".join(frame_design.LEVEL_NAMES.get(level, level) for level in d["levels"])
         denied = f" · 못 쓰는 틀: {', '.join(d['deny_frames'])}" if d["deny_frames"] else ""
         lines.append(f"  {d['id']} {d['name']} — {levels}{denied}")
+    count = len(frame_design4.designs()) if frame_design4.available() else 0
+    lines.append(f"[4세대 디자인] g0001~ {count}개 — --designs 로 목록, --pick-design 으로 주제에 맞는 것 고르기"
+                 if count else "[4세대 디자인] 그림 묶음(assets/packs/d4.zip)이 없어 쓸 수 없음")
+    return "\n".join(lines) + "\n"
+
+
+MOOD_NAMES = {"cute": "귀여움", "pop": "선명함", "pretty": "예쁨", "cool": "시원함", "basic": "차분함"}
+
+
+def designs_text(frame_id: str | None = None) -> str:
+    """4세대 디자인 목록(한 줄에 하나). frame_id 를 주면 그 틀에 쓸 수 있는 것만."""
+    if not frame_design4.available():
+        return "4세대 디자인 그림 묶음(assets/packs/d4.zip)이 없습니다. d001~d012 나 변주(v1~v17)를 씁니다.\n"
+    lines = []
+    for d in frame_design4.designs():
+        if frame_id and frame_id in d["deny"]:
+            continue
+        levels = "·".join(frame_design.LEVEL_NAMES.get(level, level) for level in d["hint"])
+        tags = f" · {', '.join(d['tags'])}" if d["tags"] else ""
+        denied = f" · 못 쓰는 틀: {', '.join(d['deny'])}" if d["deny"] else ""
+        lines.append(f"{d['id']} {d['name']} — {MOOD_NAMES.get(d['mood'], d['mood'])} · {levels}{tags}{denied}")
     return "\n".join(lines) + "\n"
 
 
@@ -87,13 +122,19 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--frame", help="틀 번호(f01~f25)")
     parser.add_argument("--content", help="내용 JSON 파일")
     parser.add_argument("--variant", help="변주 번호(v1~v17)")
-    parser.add_argument("--design", help="컬러 디자인 번호(d001~d012). --variant 와 함께 쓰지 않음")
+    parser.add_argument("--design", help="디자인 번호(d001~d012 또는 4세대 g0001~). --variant 와 함께 쓰지 않음")
+    parser.add_argument("--designs", action="store_true", help="4세대 디자인 목록(--frame 을 주면 그 틀에 쓸 수 있는 것만)")
+    parser.add_argument("--pick-design", action="store_true",
+                        help="주제에 맞는 4세대 디자인 고르기(--subject --topic --audience --frame --count)")
+    parser.add_argument("--subject", help="--pick-design 에 쓰는 교과")
+    parser.add_argument("--count", type=int, default=frame_design4.RECOMMEND_N, help="--pick-design 이 고를 개수(기본 6)")
     parser.add_argument("--no-deco", action="store_true", help="쪽 배경 그림·마스코트 끄기")
     parser.add_argument("--art-dir", help="마스코트 그림 폴더(pack.json 과 PNG)")
     parser.add_argument("--out", help="생성기 입력 JSON 을 쓸 파일")
     args = parser.parse_args(argv)
-    if not (args.list or args.pick or args.guide) and not (args.frame and args.content and args.out):
-        parser.error("--list, --pick, --guide 틀 가운데 하나를 쓰거나 --frame·--content·--out 을 함께 줍니다.")
+    if not (args.list or args.pick or args.guide or args.designs or args.pick_design) \
+            and not (args.frame and args.content and args.out):
+        parser.error("--list, --pick, --guide 틀, --designs, --pick-design 가운데 하나를 쓰거나 --frame·--content·--out 을 함께 줍니다.")
     return args
 
 
@@ -106,6 +147,14 @@ def _run(args: argparse.Namespace) -> int:
         return 0
     if args.guide:
         sys.stdout.write(guide_text(args.guide, args.variant))
+        return 0
+    if args.designs:
+        sys.stdout.write(designs_text(args.frame))
+        return 0
+    if args.pick_design:
+        found = frame_design4.recommend(args.subject, args.topic, args.frame, args.audience, count=args.count) \
+            if frame_design4.available() else []
+        sys.stdout.write(json.dumps({"designs": found}, ensure_ascii=False) + "\n")
         return 0
     content = json.loads(Path(args.content).read_text(encoding="utf-8-sig"))
     try:

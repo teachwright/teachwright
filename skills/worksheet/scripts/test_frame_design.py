@@ -2,18 +2,19 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import zipfile
 
 import pytest
 
 import convert_frame
+import asset_packs
 import frame_assets
 import frame_design
 import make_worksheet
 from test_convert_frame import _write, content_of
 
 DESIGN_IDS = [d["id"] for d in frame_design.designs()]
-ART_DIR = frame_assets.ASSETS.parents[3] / "extras" / "worksheet-art"
 
 
 def test_twelve_designs_have_scene_pictures_and_parts():
@@ -22,7 +23,7 @@ def test_twelve_designs_have_scene_pictures_and_parts():
         info = frame_design.design_info(design_id)
         assert set(info["tokens"]) == set(frame_design.TOKEN_KEYS)
         assert set(info["part_values"]) == set(frame_design.PART_KINDS)
-        assert (frame_assets.ASSETS / "scenes" / info["scene"]["png"]).is_file()
+        assert info["scene"]["png"] in asset_packs.names("scenes")
         assert info["fonts"]["title"]["hwp"] and info["fonts"]["body"]["hwp"]
     with pytest.raises(frame_assets.AssetError):
         frame_design.design_info("d999")
@@ -44,7 +45,8 @@ def test_deco_switches_and_denied_frame():
     off = frame_design.design_theme("d001", "f01", {"scene": False, "mascot": False})
     assert on["deco"] == {"scene": True, "mascot": True, "sticker": True} and "png_file" in on["design"]["scene"]
     assert off["deco"]["scene"] is False and "png_file" not in off["design"]["scene"]
-    assert "art_dir" not in on["design"]
+    assert Path(on["design"]["scene"]["png_file"]).is_file()
+    assert Path(on["design"]["art_dir"], "pack.json").is_file() and "art_dir" not in off["design"]
     with pytest.raises(ValueError, match="쓸 수 없습니다"):
         frame_design.design_theme("d001", "f04")
     with pytest.raises(ValueError, match="함께 쓸 수 없습니다"):
@@ -66,20 +68,25 @@ def test_every_design_builds_a_file_with_its_scene_picture(design_id, tmp_path):
         out = tmp_path / f"{design_id}-{len(flags)}.hwpx"
         make_worksheet.main([str(source), str(out), *flags])
         assert any(name.endswith(".png") for name in pictures(out))
-    plain, _ = convert_frame.convert(frame_id, content_of(frame_id), design_id=design_id, deco={"scene": False})
+    plain, _ = convert_frame.convert(frame_id, content_of(frame_id), design_id=design_id, deco={"scene": False, "mascot": False})
     out = tmp_path / "plain.hwpx"
     make_worksheet.main([str(_write(tmp_path / "plain.json", plain)), str(out)])
     assert pictures(out) == []
 
 
-@pytest.mark.skipif(not ART_DIR.is_dir(), reason="선택 그림 묶음(extras/worksheet-art)이 없음")
-def test_optional_mascot_pack_is_used_only_when_given():
-    pack = json.loads((ART_DIR / "pack.json").read_text(encoding="utf-8"))
+def test_mascot_pack_covers_every_design_mascot_and_a_given_folder_wins(tmp_path):
+    pack = asset_packs.read_json("mascot", "pack.json")
     wanted = {m for design_id in DESIGN_IDS for m in frame_design.design_info(design_id)["mascots"]}
     assert wanted <= {item["id"] for item in pack["items"]}
-    assert all((ART_DIR / item["file"]).is_file() for item in pack["items"])
-    theme = frame_design.design_theme("d001", "f01", art_dir=ART_DIR)
-    assert theme["design"]["art_dir"] == str(ART_DIR.resolve())
+    assert all(item["file"] in asset_packs.names("mascot") for item in pack["items"])
+    theme = frame_design.design_theme("d001", "f01", art_dir=tmp_path)
+    assert theme["design"]["art_dir"] == str(tmp_path.resolve())
+
+
+def test_missing_packs_leave_the_pictures_out(monkeypatch, tmp_path):
+    monkeypatch.setattr(asset_packs, "PACKS", tmp_path)
+    theme = frame_design.design_theme("d001", "f01")
+    assert "png_file" not in theme["design"]["scene"] and "art_dir" not in theme["design"]
 
 
 def test_cli_design_option(tmp_path, capsys):

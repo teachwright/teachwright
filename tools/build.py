@@ -111,6 +111,15 @@ SKILL_PACKAGES: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     "class-slides": (("scripts/slides", "packages/slides", SLIDES_RUNTIME),),
 }
 
+# 빌드 두 갈래: 플러그인(Claude Code·Codex)과 agent-skills 출력에만 더 넣는 큰 그림 묶음.
+# 스킬 이름 -> ((스킬 안 경로, 저장소 안 원본), ...). claude.ai zip(파일 200개·30MB 상한)에는 넣지 않는다.
+# 학습지: claude.ai 에는 스킬 폴더의 핵심 묶음(d4·scenes·mascot)만, 플러그인에는 그림 전체·장면 원본·디자인 미리보기까지
+PLUGIN_ONLY_FILES: dict[str, tuple[tuple[str, str], ...]] = {
+    "worksheet": (("assets/packs/art.zip", "extras/worksheet-packs/art.zip"),
+                  ("assets/packs/scenes-svg.zip", "extras/worksheet-packs/scenes-svg.zip"),
+                  ("assets/packs/d4-thumbs.zip", "extras/worksheet-packs/d4-thumbs.zip")),
+}
+
 
 def _unquote(value: str) -> str:
     """'값' 이나 "값" 처럼 통째로 감싼 따옴표만 벗긴다 ("가" 할 때 "나" 는 그대로)."""
@@ -459,6 +468,19 @@ def package_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]]:
     return files, errors
 
 
+def plugin_only_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]]:
+    """PLUGIN_ONLY_FILES 에 적은 파일을 {스킬 안 경로: 원본}으로 돌려준다. 없거나 링크면 오류."""
+    files: dict[str, Path] = {}
+    errors: list[str] = []
+    for target, relative in PLUGIN_ONLY_FILES.get(name, ()):
+        source = root / relative
+        if not source.is_file() or _is_link(source) or not _is_inside(source, root):
+            errors.append(f"{name}: 플러그인용 파일 '{relative}'이(가) 없거나 링크라 넣을 수 없음")
+            continue
+        files[target] = source
+    return files, errors
+
+
 def skill_bytes(files: dict[str, Path]) -> int:
     """스킬 파일들의 압축 전 용량 합."""
     return sum(path.stat().st_size for path in files.values())
@@ -482,8 +504,11 @@ def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
         errors += [f"{skill_dir.name}: {e}" for e in plain_value_errors(skill_text)]
         packaged, package_errors = package_files(root, skill_dir.name)
         deps, dep_errors = collect_dependencies(root, skill_dir, frozenset(packaged))
-        errors += package_errors + dep_errors
+        extra, extra_errors = plugin_only_files(root, skill_dir.name)
+        errors += package_errors + dep_errors + extra_errors
         manifests[skill_dir.name] = {**deps, **_skill_files(skill_dir), **packaged, **_license_file(root)}
+        errors += [f"{skill_dir.name}: 플러그인용 파일 '{target}'이(가) 스킬 파일과 겹침"
+                   for target in extra if target in manifests[skill_dir.name]]
         errors += exclusion_findings(root, skill_dir.name, manifests[skill_dir.name])[0]
         errors += _check_imports(root, skill_dir.name, manifests[skill_dir.name])
         # claude.ai 업로드는 한글·괄호·+ 가 든 경로를 "invalid characters"로 거부한다
@@ -584,13 +609,18 @@ def _write_outputs(root: Path, manifests: dict[str, dict[str, Path]], target: Pa
     for name, files in manifests.items():
         skill_md = claude_ai_skill_md(files["SKILL.md"].read_text(encoding="utf-8"), short_descriptions[name])
         _write_zip(zip_dir / f"{name}.zip", name, files, {"SKILL.md": skill_md.encode("utf-8")})
-        _copy_files(target / OUT_AGENT_SKILLS / name, files)
+        full = {**files, **plugin_only_files(root, name)[0]}      # claude.ai zip 밖의 출력에는 큰 그림 묶음까지
+        _copy_files(target / OUT_AGENT_SKILLS / name, full)
         for plugin_dir in plugin_dirs:
-            _copy_files(plugin_dir / "skills" / name, files)
+            _copy_files(plugin_dir / "skills" / name, full)
 
 
-def output_errors(dist: Path, manifests: dict[str, dict[str, Path]], plugin_name: str) -> list[str]:
-    """만든 출력물에 스킬마다 모든 파일이 들어갔는지, 플러그인 매니페스트가 있는지 본다."""
+def output_errors(dist: Path, manifests: dict[str, dict[str, Path]], plugin_name: str,
+                  root: Path | None = None) -> list[str]:
+    """만든 출력물에 스킬마다 모든 파일이 들어갔는지, 플러그인 매니페스트가 있는지 본다.
+
+    root 를 주면 플러그인·agent-skills 출력에 플러그인용 파일(PLUGIN_ONLY_FILES)이 들어갔는지도 본다.
+    """
     errors: list[str] = []
     expected_manifests = {
         dist / OUT_CLAUDE_PLUGIN / plugin_name: (".claude-plugin/plugin.json",),
@@ -606,7 +636,8 @@ def output_errors(dist: Path, manifests: dict[str, dict[str, Path]], plugin_name
         if not (dist / OUT_CLAUDE_AI / f"{name}.zip").is_file():
             errors.append(f"{OUT_CLAUDE_AI}/{name}.zip 없음")
         for base in skill_bases:
-            missing = sorted(relative for relative in files if not (base / name / relative).is_file())
+            wanted_files = {**files, **(plugin_only_files(root, name)[0] if root else {})}
+            missing = sorted(relative for relative in wanted_files if not (base / name / relative).is_file())
             if missing:
                 errors.append(f"{(base / name).relative_to(dist).as_posix()}: 파일 {len(missing)}개 빠짐 ({missing[0]} 등)")
     return errors
@@ -647,7 +678,7 @@ def build(root: Path) -> list[str]:
         shutil.rmtree(staging)
     _write_outputs(root, manifests, staging)
     plugin_name = json.loads((root / PLUGIN_MANIFESTS[0]).read_text(encoding="utf-8-sig"))["name"]
-    problems = output_errors(staging, manifests, plugin_name)
+    problems = output_errors(staging, manifests, plugin_name, root)
     if problems:
         return problems  # 이전 dist 는 그대로 둔다 (staging 은 다음 빌드가 지운다)
     _swap_dist(dist, staging)
@@ -688,6 +719,11 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         sys.stdout.write("\n".join(["경고 (shared 문서가 이 스킬에 없는 파일을 언급함):", *lines]) + "\n")
     for name, files in manifests.items():
         sys.stdout.write(f"  {name}: {file_count_line(len(files))}, 압축 전 {skill_bytes(files) / BYTES_PER_MB:.1f}MB\n")
+        extra = plugin_only_files(root, name)[0]
+        if extra:
+            total = skill_bytes(files) + skill_bytes(extra)
+            sys.stdout.write(f"    플러그인·agent-skills 출력에는 파일 {len(extra)}개 더: 모두 {len(files) + len(extra)}개, "
+                             f"압축 전 {total / BYTES_PER_MB:.1f}MB\n")
     sys.stdout.write(f"완료: 스킬 {len(manifests)}개\n")
     return 0
 

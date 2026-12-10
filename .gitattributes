@@ -12,3 +12,5 @@
 *.zip binary
 *.pptx binary
 *.xlsx binary
+*.zip binary
+*.webp binary

@@ -2,7 +2,8 @@
 
 디자인은 색 8가지·글꼴·부품 모양·쪽 배경 장면을 한 벌로 묶은 것이다. 가까운 옛 변주 값 위에
 design(부품 값을 풀어 넣은 것)과 deco(장면·마스코트·스티커 켬·끔)를 얹어 생성기에 넘긴다.
-자료: assets/templates/designs.json(디자인·장면 값), parts.json(부품), scenes/*.png(쪽 배경 그림).
+자료: assets/templates/designs.json(디자인·장면 값), parts.json(부품), 그림 묶음 assets/packs/scenes.zip(쪽 배경 그림)
+      · art.zip 또는 mascot.zip(마스코트 그림). 묶음이 없으면 그 그림 없이 만든다.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+import asset_packs
 import convert_frame_core
 import frame_assets
 
@@ -119,8 +121,9 @@ def _dense(scene: dict) -> dict:
 def design_theme(design_id: str, frame_id: str | None = None, deco=None, art_dir: str | Path | None = None) -> dict:
     """생성기 입력의 theme: 가까운 옛 변주 값 + name + design + deco.
 
-    frame_id 가 빽빽한 틀이면 장면 여백을 줄인다. 장면 그림 파일이 스킬 안에 있고 장면을 켰으면 그 경로를 넣는다.
-    art_dir 는 마스코트 그림 폴더(pack.json 과 PNG). 주지 않으면 마스코트 그림 없이 만든다.
+    frame_id 가 빽빽한 틀이면 장면 여백을 줄인다. 장면을 켰고 장면 그림이 묶음(scenes.zip)에 있으면 꺼내 그 경로를 넣는다.
+    art_dir 는 마스코트 그림 폴더(pack.json 과 PNG). 주지 않으면 그림 묶음(art.zip · mascot.zip)에서 꺼내 쓰고,
+    묶음도 없으면 마스코트 그림 없이 만든다.
     """
     design = design_info(design_id)
     if frame_id and frame_id in design["deny_frames"]:
@@ -133,9 +136,10 @@ def design_theme(design_id: str, frame_id: str | None = None, deco=None, art_dir
         design["scene"] = _dense(design["scene"])
         if frame_id in NO_ROUND_BOX:
             design["hwp"] = {**design["hwp"], "round_box": False}
-    png = frame_assets.ASSETS / "scenes" / design["scene"]["png"]
-    if switches["scene"] and png.is_file():
+    png = asset_packs.extract("scenes", design["scene"]["png"]) if switches["scene"] else None
+    if png:
         design["scene"]["png_file"] = str(png)
-    if switches["mascot"] and art_dir and Path(art_dir).is_dir():
-        design["art_dir"] = str(Path(art_dir).resolve())
+    folder = Path(art_dir) if art_dir and Path(art_dir).is_dir() else asset_packs.art_folder() if switches["mascot"] else None
+    if switches["mascot"] and folder:
+        design["art_dir"] = str(folder.resolve())
     return {**base, "name": design["name"], "design": design, "deco": switches}
