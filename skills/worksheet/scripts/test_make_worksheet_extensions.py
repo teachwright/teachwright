@@ -223,7 +223,10 @@ def test_all_nine_header_shapes_generate_hwpx(mode, tmp_path):
 def test_section_modes_generate_distinct_editable_headers(mode, tmp_path):
     look = theme.Look.from_theme({"section": mode, "main": "#234567", "accent": "#F0C000"})
     block = worksheet._section(1, "소제목", look)
-    assert block["rows"][0][1]["text"] == "소제목"
+    if mode.startswith("s_"):       # 꾸밈 소제목: 번호 칸 없이 제목 칸 하나(글 조각)
+        assert [piece["run"] for piece in block["rows"][0][0]["content"]] == ["소제목"]
+    else:
+        assert block["rows"][0][1]["text"] == "소제목"
     if mode in ("band", "dark_band"):
         assert block["rows"][0][1]["fill"] == look.dark
     if mode == "tag":
@@ -265,16 +268,18 @@ def test_scale_and_line_height_are_independent_and_notebook_edges_are_colored():
     spec = worksheet.build_spec(document([{"kind": "text", "text": "설명"}, {"kind": "lines", "count": 2}],
                 theme={"scale": 1.35, "line_px": 34, "line": "#AABBCC", "margin_line": "#DD9999"}))
     line = spec["blocks"][-1]["rows"][0][0]
-    assert line["size"] == 13.5
+    assert "size" not in line           # 빈 쓰기 줄은 글자 크기를 키우지 않는다(키우면 한글이 줄을 늘려 쪽이 넘친다)
+    assert spec["blocks"][-2]["size"] == 13.5       # 글이 있는 곳만 scale 만큼 커진다
     assert line["lines"] == 0 and line["height_px"] == 34
     assert line["edges"]["bottom"][2] == "#AABBCC"
     assert line["edges"]["left"][2] == "#DD9999"
 
 
 def test_theme_colors_are_not_remapped_when_they_match_a_different_default_color():
+    # 주색을 기본 보조색(BLUE)으로, 옅은 색을 기본 주색(NAVY)으로 줘도 한 번만 바뀐다
     spec = worksheet.build_spec(document([{"kind": "lines", "count": 1}], theme={
-        "main": worksheet.TINT, "tint": worksheet.NAVY, "line": "#123456"}))
-    assert spec["blocks"][0]["rows"][0][0]["fill"] == worksheet.TINT
+        "main": worksheet.ACCENT, "tint": worksheet.NAVY, "line": "#123456"}))
+    assert spec["blocks"][0]["rows"][1][0]["edges"]["bottom"][2] == worksheet.ACCENT      # 테마 머리: 주색 밑줄
     assert spec["blocks"][2]["rows"][0][0]["fill"] == worksheet.NAVY
     assert spec["blocks"][-1]["rows"][0][0]["edge_color"] == "#123456"
 

@@ -17,7 +17,8 @@ def aligned(block, align):
     if block["type"] == "table":
         for row in block["rows"]:
             for cell in row:
-                cell["align"] = align
+                if not cell.get("align_fixed"):     # 학교급 칸(③): 칸 공책·그림 칸·O·X 네모는 가운데 그대로
+                    cell["align"] = align
     elif block["type"] == "paragraph":
         block["align"] = align
     return block
@@ -115,7 +116,10 @@ def columns(part, make_parts, scale=1, compact=False):
     sides = [_with_blanks(make_parts(col, width), x, width, scale, compact) for col, (x, width) in zip(cols, spans)]
     height = max(24, *(bottom for _, bottom in sides))
     rectangles = []
-    for (cells, bottom), (x, width) in zip(sides, spans):
+    for (cells, bottom), (x, width), col in zip(sides, spans, cols):
+        # 카드 짝(stretch): 짧은 쪽 카드가 쓰기 칸으로 끝나면 그 칸을 짝 높이까지 늘린다(화면 ws-level.css 의 .wb-pair 와 같은 모양)
+        if part.get("stretch") and bottom + 0.001 < height and col and col[-1].get("kind") in ("lines", "space"):
+            cells, bottom = [(c[0], c[1], c[2], height, c[4]) if abs(c[3] - bottom) < 0.01 else c for c in cells], height
         rectangles.extend(cells)
         if bottom + 0.001 < height:
             rectangles.append((x, x + width, bottom, height, {"text": "", "edges": "none"}))
@@ -141,25 +145,71 @@ def fit_question(block, width):
     return block
 
 
-def fill_pages(blocks, compact=True):
-    """명시적 쪽 끝의 쓰기 칸만 남는 높이로 늘린다. 어림 여유를 남긴다."""
-    for index, block in enumerate(blocks):
-        if block["type"] == "page_break":
+def fill_pages(blocks, compact=True, capacity=ACTIVITY_CAPACITY, side=4252):
+    """명시적 쪽 끝의 쓰기 칸만 남는 높이로 늘린다. 어림 여유를 남긴다(make_worksheet_pages.fill_writing 흐름).
+    capacity: 한 쪽 본문 높이(px). 새 디자인은 장면 여백만큼 작다(make_worksheet_design3.page_capacity).
+    side: 옆 여백(HWPUNIT)."""
+    from make_worksheet_pages import fill_writing
+
+    def grow(block, kind, extra):
+        cell = block["rows"][-1][-1]
+        if kind == "lines":
+            pitch = max(24, cell.get("height_px", 32))
+            for _ in range(min(int(extra // pitch), 500 - len(block["rows"]))):
+                blank = {**cell, "text": "", "lines": 0, "height_px": pitch}
+                block["rows"].append([blank])
+        else:
+            cell["height_px"] = max(cell.get("height_px", 0), cell.get("lines", 0) * 32) + extra
+            cell["lines"] = 0
+    return fill_writing(blocks, capacity, side, False, grow, compact)
+
+
+# ---------- 카드 격자 배치 (doc.layout == "cards", 2026-12-04 사용자 승인, 구성 f22·f23·f24) ----------
+# 같은 쪽에서 이어지는 '카드가 되는 칸' 둘을 두 단 표 한 줄(짝 표, 쪽에서 나뉘지 않음)로 나란히 둔다. 화면 public/js/ws-render.js 의 layPairs 와 같은 규칙.
+# 문항만 있는 칸을 두 단으로 나누는 것은 넣지 않는다(2026-12-04 실측: 초등 일치율 77.6 → 73.0, 한글에서 큰 합친 표가 되어 고치기 불편).
+CARD_KINDS = {"text", "card", "source", "lines", "labels", "grid", "frame", "steps", "space", "hint",
+              "choices", "pictures", "notebook", "check", "stars"}
+
+
+def card_head(block: dict, width) -> dict:
+    """카드 머리(sechead): 소제목 표에서 제목 칸(가장 넓은 칸) 말고 번호·꼬리 칸은 한 줄 폭(698px)일 때와 같은 실제 폭으로 둔다.
+    비율 그대로 반 폭에 넣으면 번호 칸이 좁아져 높이가 두 줄로 잡힌다(2026-12-04 실측 60px → 36px)."""
+    widths = block.get("widths")
+    if not width or block.get("type") != "table" or not isinstance(widths, list) or len(widths) < 2:
+        return block
+    total, wide = sum(widths), widths.index(max(widths))
+    fixed = [w / total * 698 / width * 100 for w in widths]
+    rest = 100 - sum(v for i, v in enumerate(fixed) if i != wide)
+    if rest < 40:
+        return block
+    return {**block, "widths": [rest if i == wide else v for i, v in enumerate(fixed)]}
+
+
+def card_ok(activity: dict) -> bool:
+    parts = activity.get("parts") or []
+    return bool(activity.get("title")) and bool(parts) and all(
+        isinstance(p, dict) and p.get("kind") in CARD_KINDS and not p.get("fill") for p in parts)
+
+
+def cards(doc: dict) -> list:
+    """활동마다 원래 번호 _n(소제목 번호)을 붙인 새 목록. doc.layout 이 "cards" 면 이웃한 카드 둘을
+    짝 활동({card_pair, _n, parts: [두 단 표]}) 하나로 묶는다. 카드 머리는 sechead 부품(원래 소제목 모양)."""
+    acts = doc.get("activities") or []
+    if doc.get("layout") != "cards":
+        return [{**a, "_n": i + 1} for i, a in enumerate(acts)]
+    out, i = [], 0
+    while i < len(acts):
+        a, b = acts[i], acts[i + 1] if i + 1 < len(acts) else None
+        if card_ok(a) and b is not None and card_ok(b) and not b.get("page_break_before"):
+            cols = [[{"kind": "sechead", "n": i + 1, "title": a["title"]}, *a["parts"]],
+                    [{"kind": "sechead", "n": i + 2, "title": b["title"]}, *b["parts"]]]
+            pair = {"title": "", "card_pair": True, "_n": i + 1,
+                    "parts": [{"kind": "columns", "widths": [50, 50], "cols": cols, "stretch": True}]}
+            if a.get("page_break_before"):
+                pair["page_break_before"] = True
+            out.append(pair)
+            i += 2
             continue
-        kind = block.pop("fill_to_page", None)
-        if kind:
-            if index + 1 < len(blocks) and blocks[index + 1]["type"] != "page_break":
-                raise ValueError("fill은 쪽의 마지막 lines/space 부품에만 쓸 수 있음(closing도 none으로 지정)")
-            # 누적 높이의 나머지 대신, 행·통째 이동·자동 넘김을 모두 반영한다.
-            _, used = activity_flow(blocks[:index + 1], compact=compact)
-            extra = max(0, ACTIVITY_CAPACITY - used - max(48, used * 0.08))
-            cell = block["rows"][-1][-1]
-            if kind == "lines":
-                pitch = max(24, cell.get("height_px", 32))
-                for _ in range(min(int(extra // pitch), 500 - len(block["rows"]))):
-                    blank = {**cell, "text": "", "lines": 0, "height_px": pitch}
-                    block["rows"].append([blank])
-            else:
-                cell["height_px"] = max(cell.get("height_px", 0), cell.get("lines", 0) * 32) + extra
-                cell["lines"] = 0
-    return blocks
+        out.append({**a, "_n": i + 1})
+        i += 1
+    return out

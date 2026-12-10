@@ -43,7 +43,9 @@ EDGES = {
     "bottom_thick": (NONE, NONE, NONE, BOLD_LINE), "top_bottom": (NONE, NONE, SOLID, SOLID),
     "all_dot": (DOT, DOT, DOT, DOT),
 }
-LINE_KINDS = ("SOLID", "DASH", "DOT", "DASH_DOT", "LONG_DASH")
+LINE_KINDS = ("SOLID", "DASH", "DOT", "DASH_DOT", "LONG_DASH", "DOUBLE_SLIM", "THICK_SLIM",
+              "SLIM_THICK", "SLIM_THICK_SLIM", "WAVE", "DOUBLE_WAVE")
+MULTI_LINES = ("DOUBLE_SLIM", "THICK_SLIM", "SLIM_THICK", "SLIM_THICK_SLIM", "DOUBLE_WAVE")
 # 한글이 받는 선 굵기(mm)
 LINE_WIDTHS = (0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0)
 MAX_SPACING = 300
@@ -61,6 +63,9 @@ class CharLook:
     ratio: int = 100
     spacing: int = 0
     font_space: bool = False
+    italic: bool = False                # 편집기 서식(make_hwpx_rich.py): 기울임 · 취소선 · 사용자 서식(밑줄·취소선 색 = 글자색)
+    strike: bool = False
+    user: bool = False
 
 
 def size_height(size) -> int:
@@ -78,12 +83,13 @@ def size_height(size) -> int:
 
 def look_key(size="normal", color: str = "#000000", bold: bool = False, mark: str | None = None,
              font: str | None = None, underline: bool = False, shade: str | None = None,
-             ratio: int | None = None, spacing: int | None = None, font_space: bool = False) -> str:
-    """글자 디자인 이름. 크기·색·굵기(·표시색) 뒤에 글꼴·밑줄·음영·장평이 `|`로 붙는다."""
+             ratio: int | None = None, spacing: int | None = None, font_space: bool = False,
+             italic: bool = False, strike: bool = False, user: bool = False) -> str:
+    """글자 디자인 이름. 크기·색·굵기(·표시색) 뒤에 글꼴·밑줄·음영·장평(·기울임·취소선·사용자 서식)이 `|`로 붙는다."""
     key = f"design:{size}:{color}:{int(bold)}" + (f":{mark}" if mark else "")
     extras = [f"font={font}" if font else "", "ul=1" if underline else "", f"shade={shade}" if shade else "",
               f"ratio={ratio}" if ratio and ratio != 100 else "", f"sp={spacing}" if spacing else "",
-              "fs=1" if font_space else ""]
+              "fs=1" if font_space else "", "it=1" if italic else "", "so=1" if strike else "", "tp=1" if user else ""]
     return key + "".join(f"|{extra}" for extra in extras if extra)
 
 
@@ -97,7 +103,8 @@ def char_look(key: str) -> CharLook:
     parts, extras = _split_key(key)
     return CharLook(size_height(parts[1]), parts[3] == "1", extras.get("ul") == "1", parts[2],
                     extras.get("shade"), extras.get("font"), int(extras.get("ratio", 100)),
-                    int(extras.get("sp", 0)), extras.get("fs") == "1")
+                    int(extras.get("sp", 0)), extras.get("fs") == "1",
+                    extras.get("it") == "1", extras.get("so") == "1", extras.get("tp") == "1")
 
 
 def char_style(key: str) -> tuple[tuple, str]:
@@ -116,7 +123,11 @@ def plain_dot_style(key: str) -> str:
     extras.pop("font", None)
     return look_key(parts[1], parts[2], parts[3] == "1", parts[4] if len(parts) == 5 else None, None,
                     extras.get("ul") == "1", extras.get("shade"), int(extras.get("ratio", 100)),
-                    int(extras.get("sp", 0)), extras.get("fs") == "1")
+                    int(extras.get("sp", 0)), extras.get("fs") == "1", **_rich(extras))
+
+
+def _rich(extras: dict) -> dict:
+    return {"italic": extras.get("it") == "1", "strike": extras.get("so") == "1", "user": extras.get("tp") == "1"}
 
 
 def _rebuild(parts: list[str], extras: dict, color=None, bold=None, mark=None, underline=None, shade=None) -> str:
@@ -128,7 +139,7 @@ def _rebuild(parts: list[str], extras: dict, color=None, bold=None, mark=None, u
         extras["shade"] = shade
     return look_key(parts[1], color or parts[2], parts[3] == "1" if bold is None else bold, mark, extras.get("font"),
                     extras.get("ul") == "1", extras.get("shade"), int(extras.get("ratio", 100)),
-                    int(extras.get("sp", 0)), extras.get("fs") == "1")
+                    int(extras.get("sp", 0)), extras.get("fs") == "1", **_rich(extras))
 
 
 def marked_style(key: str) -> str | None:
@@ -216,9 +227,16 @@ def _custom_edges(value: dict, name: str) -> tuple:
         kind, width, color = spec
         if kind not in LINE_KINDS or isinstance(width, bool) or not isinstance(width, (int, float)) or width <= 0:
             raise ValueError(f"{name}.{side}는 선 종류({'/'.join(LINE_KINDS)})와 0보다 큰 굵기(mm)가 필요함")
+        if kind in MULTI_LINES:
+            width = max(0.5, width)
         nearest = min(LINE_WIDTHS, key=lambda candidate: abs(candidate - width))
-        sides.append((kind, f"{nearest:g} mm", _color(color, f"{name}.{side}") or DEFAULT_EDGE_COLOR))
+        sides.append((kind, width_text(nearest), _color(color, f"{name}.{side}") or DEFAULT_EDGE_COLOR))
     return tuple(sides)
+
+
+def width_text(mm: float) -> str:
+    """한글 선 굵기 글: 0.12 mm, 0.5 mm, 1.0 mm (한글은 '1 mm' 을 모르고 가장 가는 선으로 그린다. 2026-12-04 PDF 로 확인)."""
+    return f"{mm:.1f} mm" if float(mm).is_integer() else f"{mm:g} mm"
 
 
 def _edges(value, name: str):

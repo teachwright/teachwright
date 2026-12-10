@@ -332,7 +332,7 @@ CHALLENGE = {"text": "물의 순환이 멈춘다면 어떤 일이 생길지 새 
 
 def challenge_tables(spec):
     """'도전 과제' 이름표 칸으로 시작하는 표."""
-    return [block for block in spec["blocks"] if block.get("type") == "table"
+    return [block for block in spec["blocks"] if block.get("type") == "table" and not block.get("ws_answer_sheet")
             and any(cell.get("text") == "도전 과제" for row in block["rows"] for cell in row)]
 
 
