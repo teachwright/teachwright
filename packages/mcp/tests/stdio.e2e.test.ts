@@ -93,9 +93,9 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(initialized.result.instructions).toContain('search_curriculum');
   });
 
-  it('tools/list 가 도구 아홉 개(성취수준 포함)를 입력 형식과 함께 준다', async () => {
+  it('tools/list 가 도구 열 개(성취수준 포함)를 입력 형식과 함께 준다', async () => {
     const { result } = await client.request('tools/list', {});
-    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels']);
+    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document']);
     expect(result.tools.every((tool: any) => tool.annotations.readOnlyHint === true)).toBe(true);
     expect(result.tools[8].inputSchema.properties.codes).toMatchObject({ type: 'array', maxItems: 10 });
     const search = result.tools[0];
@@ -182,13 +182,13 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 });
 
 describe('--no-achievement-levels (성취수준 없이)', () => {
-  it('성취수준 도구를 뺀 여덟 개만 내놓는다', async () => {
+  it('성취수준 도구를 뺀 아홉 개만 내놓는다', async () => {
     const client = new StdioClient(['--no-achievement-levels']);
     try {
       await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '0' } });
       client.notify('notifications/initialized');
       const { result } = await client.request('tools/list', {});
-      expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment']);
+      expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'check_document']);
       expect(client.stderr.join('')).toContain('(성취기준 4451개, 과목 264개)');
     } finally {
       await client.close();
