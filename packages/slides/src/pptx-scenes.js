@@ -5,6 +5,9 @@ import { SAFE, CONTENT_W, TYPE, plain, linesFor } from "./pptx-xml.js";
 
 const arr = (v) => (Array.isArray(v) ? v : []);
 const str = (v) => (v == null ? "" : String(v));
+/** 배열 항목을 객체로 맞춘다: 객체는 그대로, 글·숫자는 {[key]: 글}, null·배열·참거짓은 뺀다 (덱 JSON 이 틀려도 멈추지 않게) */
+export const objs = (v, key = "t") => arr(v).flatMap((x) => (x && typeof x === "object" && !Array.isArray(x) ? [x]
+  : typeof x === "string" || (typeof x === "number" && isFinite(x)) ? [{ [key]: String(x) }] : []));
 const NUM = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
 /** 여러 칸을 같은 너비로 나란히 */
 export function columns(area, n, gap = 40) {
@@ -69,7 +72,7 @@ function goals(sl) {
     sl.text(a.x, y, a.w, 80, "[" + str(s.standard.code) + "] " + str(s.standard.text), { fs: TYPE.label, c: pal.muted, fill: pal.soft, geom: "roundRect", adj: 12000, valign: "ctr" });
     y += 96;
   }
-  const flow = arr(s.flow).slice(0, 5);
+  const flow = objs(s.flow, "h").slice(0, 5);
   const itemsArea = { x: a.x, y, w: a.w, h: a.y + a.h - y - (flow.length ? 190 : 0) };
   rows(itemsArea, Math.max(1, arr(s.items).length), GAP, 120).forEach((r, i) => {
     const t = arr(s.items)[i]; if (!t) return;
@@ -86,7 +89,7 @@ function goals(sl) {
 function question(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   let y = a.y;
-  const nums = arr(s.nums).slice(0, 3);
+  const nums = objs(s.nums, "v").slice(0, 3);
   if (nums.length) {
     columns({ x: a.x, y, w: a.w, h: 190 }, nums.length).forEach((c, i) => sl.card(c.x, c.y, c.w, c.h,
       [{ text: nums[i].v, fs: TYPE.q + 10, b: true, c: pal.accentOnCard }, { text: nums[i].t, fs: TYPE.label }], { align: "ctr", valign: "ctr" }));
@@ -115,7 +118,7 @@ function content(sl) {
 function timeline(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   const split = sl.splitForImage(a, s.image, 0.34);
-  const t = split.text, list = arr(s.rows).slice(0, 6);
+  const t = split.text, list = objs(s.rows, "text").slice(0, 6);
   const qH = s.question && s.question.q ? 170 : 0;
   const lineY = t.y + 90;
   sl.line(t.x, lineY, t.x + t.w, lineY, { c: pal.accent, w: 6 });
@@ -135,7 +138,7 @@ function cards(sl) {
   const t = split.text;
   let y = t.y;
   if (s.lead) { sl.text(t.x, y, t.w, 64, s.lead, { fs: TYPE.body - 4, c: pal.muted }); y += 76; }
-  const list = arr(s.cards).slice(0, 4);
+  const list = objs(s.cards, "h").slice(0, 4);
   columns({ x: t.x, y, w: t.w, h: t.y + t.h - y }, Math.max(1, list.length), 32).forEach((c, i) => {
     const cd = list[i]; if (!cd) return;
     const backH = cd.back ? Math.round(c.h * 0.36) : 0;
@@ -169,7 +172,7 @@ function flow(sl) {
   const t = split.text;
   let y = t.y;
   if (s.lead) { sl.text(t.x, y, t.w, 64, s.lead, { fs: TYPE.body - 4, c: pal.muted }); y += 76; }
-  const list = arr(s.steps).slice(0, 5);
+  const list = objs(s.steps, "h").slice(0, 5);
   columns({ x: t.x, y, w: t.w, h: t.y + t.h - y }, Math.max(1, list.length), 8).forEach((c, i) => {
     const st = list[i]; if (!st) return;
     const an = revealAn(sl);
@@ -186,15 +189,15 @@ function image(sl) {
   const placed = sl.picture(pic, s.image);
   /* 사진 위 번호(spots): 그린 그림 자리 기준 % */
   const box = placed && placed.t === "pic" ? placed : null;
-  arr(s.spots).slice(0, 6).forEach((sp, i) => {
+  objs(s.spots, "h").slice(0, 6).forEach((sp, i) => {
     if (!box) return;
     sl.badge(box.x + box.w * (+sp.x || 0) / 100 - 26, box.y + box.h * (+sp.y || 0) / 100 - 26, 52, i + 1, { fill: pal.accent2, an: revealAn(sl) });
   });
   if (!side) return;
   const sx = a.x + a.w - side;
   let y = a.y;
-  const spotText = arr(s.spots).map((sp, i) => NUM[i] + " " + str(sp.h) + (sp.t ? ": " + sp.t : "")).join("\n");
-  const boxes = arr(s.boxes).slice(0, 2).map((b) => ({ text: (b.h ? "**" + b.h + "**\n" : "") + str(b.t) }));
+  const spotText = objs(s.spots, "h").slice(0, 6).map((sp, i) => NUM[i] + " " + str(sp.h) + (sp.t ? ": " + sp.t : "")).join("\n");
+  const boxes = objs(s.boxes).slice(0, 2).map((b) => ({ text: (b.h ? "**" + b.h + "**\n" : "") + str(b.t) }));
   if (spotText) boxes.unshift({ text: spotText });
   const qH = s.question && s.question.q ? 240 : 0;
   rows({ x: sx, y, w: side, h: a.h - (qH ? qH + GAP : 0) }, Math.max(1, boxes.length), GAP, 260).forEach((r, i) => {
@@ -217,7 +220,7 @@ function numbers(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   let y = a.y;
   if (s.lead) { sl.text(a.x, y, a.w, 64, s.lead, { fs: TYPE.body - 4, c: pal.muted }); y += 80; }
-  const list = arr(s.nums).slice(0, 4);
+  const list = objs(s.nums, "v").slice(0, 4);
   columns({ x: a.x, y, w: a.w, h: Math.min(420, a.y + a.h - y) }, Math.max(1, list.length), 32).forEach((c, i) => {
     const n = list[i]; if (!n) return;
     sl.card(c.x, c.y, c.w, c.h, [{ text: n.v, fs: TYPE.hero - 40, b: true, c: pal.accentOnCard }, { text: n.t, fs: TYPE.small, before: 16 }],
@@ -259,7 +262,7 @@ function table(sl) {
 }
 function options(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
-  const list = arr(s.columns).slice(0, 3);
+  const list = objs(s.columns, "h").slice(0, 3);
   columns(a, Math.max(1, list.length), 32).forEach((c, i) => {
     const o = list[i]; if (!o) return;
     const rec = !!o.rec;
@@ -274,7 +277,7 @@ function options(sl) {
 function source(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   const src = s.source || {};
-  const marks = arr(s.marks).slice(0, 3);
+  const marks = objs(s.marks, "phrase").slice(0, 3);
   /* 원문 속 구절을 형광펜으로: 구절이 원문에 그대로 있을 때만 */
   let text = str(src.text);
   marks.forEach((m) => { const p = str(m.phrase); if (p && text.includes(p) && !text.includes("==" + p)) text = text.replace(p, "==" + p + "=="); });
@@ -282,7 +285,7 @@ function source(sl) {
   sl.text(L.x, L.y, L.w, L.h, [{ text: src.kind ? "〈" + src.kind + "〉" : "", fs: TYPE.label, b: true, c: pal.accentOnCard }, { text, fs: TYPE.body - 2, before: 8 },
     { text: src.from ? "— " + src.from : "", fs: TYPE.label, c: pal.muted, before: 16, align: "r" }],
   { fill: pal.card, line: { c: pal.line, w: 2 }, geom: "roundRect", adj: 4000, lh: 1.5, c: pal.inkOnCard });
-  const qs = arr(s.questions).slice(0, 2);
+  const qs = objs(s.questions, "q").slice(0, 2);
   const parts = marks.length + qs.length;
   if (!parts) return;
   rows(R, parts, 16, 220).forEach((r, i) => {
@@ -299,7 +302,7 @@ function source(sl) {
 function vocab(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   const split = sl.splitForImage(a, s.image, 0.32);
-  const t = split.text, list = arr(s.words).slice(0, 5);
+  const t = split.text, list = objs(s.words, "w").slice(0, 5);
   rows(t, Math.max(1, list.length), GAP, 190).forEach((r, i) => {
     const w = list[i]; if (!w) return;
     sl.text(r.x, r.y, 300, r.h, w.w, { fill: pal.accent, c: pal.accentInk, b: true, fs: TYPE.lead, geom: "roundRect", adj: 12000, align: "ctr", valign: "ctr" });
@@ -346,7 +349,7 @@ function order(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   let y = a.y;
   if (s.lead) { sl.text(a.x, y, a.w, 60, s.lead, { fs: TYPE.body - 4, c: pal.muted }); y += 72; }
-  const items = arr(s.items).slice(0, 6).map((it, i) => ({ ...it, i }));
+  const items = objs(s.items).slice(0, 6).map((it, i) => ({ ...it, i }));
   /* 섞어서 보여 준다(같은 덱이면 늘 같은 순서): 한 칸씩 밀고 뒤집기 */
   const mixed = items.length > 1 ? items.slice(1).concat(items.slice(0, 1)).reverse() : items;
   const [L, R] = columns({ x: a.x, y, w: a.w, h: a.y + a.h - y }, 2, 60);
@@ -409,7 +412,7 @@ function solve(sl) {
   const prob = [s.problem, s.expr].filter((x) => plain(x).trim()).join("\n");
   if (prob) { sl.text(a.x, y, a.w, 120, prob, { fill: pal.card, line: { c: pal.line, w: 2 }, geom: "roundRect", adj: 10000, fs: TYPE.body - 2, valign: "ctr", c: pal.inkOnCard }); y += 140; }
   const ansH = plain(s.answer).trim() ? 84 : 0;
-  const steps = arr(s.steps).slice(0, 6);
+  const steps = objs(s.steps, "m").slice(0, 6);
   rows({ x: a.x + 40, y, w: a.w - 80, h: a.y + a.h - y - (ansH ? ansH + 16 : 0) }, Math.max(1, steps.length), 12, 96).forEach((r, i) => {
     const st = steps[i]; if (!st) return;
     const an = { s: sl.step(), fx: "rise" };
@@ -550,13 +553,13 @@ function diagram(sl, b, box) {
   const pal = sl.pal;
   switch (b.shape) {
     case "route": {
-      const stops = arr(b.stops).slice(0, 5);
-      across(box, Math.max(1, stops.length), 8).forEach((c, i) => sl.text(c.x, c.y, c.w, c.h, [{ text: stops[i].h, fs: TYPE.body - 6, b: true }, { text: stops[i].t, fs: TYPE.label },
+      const stops = objs(b.stops, "h").slice(0, 5);
+      across(box, Math.max(1, stops.length), 8).forEach((c, i) => stops[i] && sl.text(c.x, c.y, c.w, c.h, [{ text: stops[i].h, fs: TYPE.body - 6, b: true }, { text: stops[i].t, fs: TYPE.label },
         { text: stops[i].ex, fs: TYPE.label - 4, c: pal.muted }], { geom: i ? "chevron" : "homePlate", adj: 15000, fill: i % 2 ? pal.soft : pal.card, line: { c: pal.accent, w: 2 }, align: "ctr", valign: "ctr", pad: 36, an: sl.reveal ? { s: sl.step(), fx: "rise" } : undefined }));
       return;
     }
     case "hub": {
-      const around = arr(b.around).slice(0, 6), d = Math.min(box.w, box.h) * 0.42;
+      const around = objs(b.around, "h").slice(0, 6), d = Math.min(box.w, box.h) * 0.42;
       const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
       const pos = around.map((_, i) => { const t = -Math.PI / 2 + i * 2 * Math.PI / around.length; return { x: cx + Math.cos(t) * box.w * 0.34, y: cy + Math.sin(t) * box.h * 0.36 }; });
       pos.forEach((p) => sl.line(cx, cy, p.x, p.y, { c: pal.accent, w: 3 }));
@@ -567,8 +570,9 @@ function diagram(sl, b, box) {
     }
     case "tree": {
       sl.text(box.x, box.y, box.w, 70, b.root, { fill: pal.accent, c: pal.accentInk, b: true, fs: TYPE.body, geom: "roundRect", adj: 16000, align: "ctr", valign: "ctr" });
-      const br = arr(b.branches).slice(0, 4);
+      const br = objs(b.branches, "h").slice(0, 4);
       across({ x: box.x, y: box.y + 90, w: box.w, h: box.h - 90 }, Math.max(1, br.length)).forEach((c, i) => {
+        if (!br[i]) return;
         sl.line(box.x + box.w / 2, box.y + 70, c.x + c.w / 2, c.y, { c: pal.accent, w: 3 });
         sl.text(c.x, c.y, c.w, c.h, [{ text: br[i].h, fs: TYPE.body - 6, b: true, c: pal.accentOnCard }, ...arr(br[i].items).slice(0, 3).map((t) => ({ text: "· " + str(t), fs: TYPE.label }))],
           { fill: pal.card, line: { c: pal.line, w: 2 }, geom: "roundRect", adj: 8000, c: pal.inkOnCard });
@@ -603,7 +607,7 @@ function diagram(sl, b, box) {
       return;
     }
     case "pie": case "dial": {
-      const parts = arr(b.parts).slice(0, 6);
+      const parts = objs(b.parts, "label").slice(0, 6);
       const total = parts.reduce((s, p) => s + (+(p.value != null ? p.value : p.min) || 0), 0) || 1;
       const unit = b.shape === "dial" ? "분" : str(b.unit);
       const lines = parts.map((p) => { const v = +(p.value != null ? p.value : p.min) || 0; return str(p.label) + "  " + v + unit + " (" + Math.round(v * 100 / total) + "%)"; });
@@ -616,7 +620,7 @@ function diagram(sl, b, box) {
   }
 }
 function itemsGrid(sl, list, box, render) {
-  across(box, Math.max(1, list.length)).forEach((c, i) => render(list[i], c, i));
+  across(box, Math.max(1, list.length)).forEach((c, i) => { if (list[i]) render(list[i], c, i); });
 }
 
 function block(sl, b, box) {
@@ -629,25 +633,27 @@ function block(sl, b, box) {
     case "quiz": return quizBlock(sl, b, box);
     case "diagram": return diagram(sl, b, box);
     case "cards":
-      return itemsGrid(sl, arr(b.items).slice(0, 4), box, (it, c) => {
+      return itemsGrid(sl, objs(b.items, "h").slice(0, 4), box, (it, c) => {
         const ph = it.image && it.image.src ? c.h * 0.45 : 0;
         if (ph) sl.picture({ x: c.x, y: c.y, w: c.w, h: ph }, it.image);
         sl.text(c.x, c.y + ph, c.w, c.h - ph, [...hT(it.h, it.t, pal), { text: it.tip, fs: TYPE.label - 2, c: pal.muted, before: 6 }],
           { fill: pal.card, line: { c: pal.line, w: 2 }, geom: "roundRect", adj: 8000, align: "ctr", valign: "ctr", c: pal.inkOnCard, an });
       });
-    case "steps":
-      return down(box, Math.max(1, arr(b.items).slice(0, 5).length)).forEach((r, i) => {
-        const it = arr(b.items)[i];
+    case "steps": {
+      const items = objs(b.items).slice(0, 5);
+      return down(box, Math.max(1, items.length)).forEach((r, i) => {
+        const it = items[i]; if (!it) return;
         sl.badge(r.x, r.y + (r.h - 48) / 2, 48, i + 1, { fs: 22 });
         sl.text(r.x + 64, r.y, r.w - 64, r.h, [{ text: it.t, fs: TYPE.small }, { text: it.who, fs: TYPE.label - 2, c: pal.muted }], { valign: "ctr", an: b.each ? { s: sl.step(), fx: "rise" } : an });
       });
+    }
     case "strip":
-      return itemsGrid(sl, arr(b.items).slice(0, 3), box, (it, c) => sl.text(c.x, c.y, c.w, c.h, [{ text: it.label, fs: TYPE.label, b: true, c: pal.accentInk }, { text: it.t, fs: TYPE.small - 4, c: pal.accentInk }],
+      return itemsGrid(sl, objs(b.items).slice(0, 3), box, (it, c) => sl.text(c.x, c.y, c.w, c.h, [{ text: it.label, fs: TYPE.label, b: true, c: pal.accentInk }, { text: it.t, fs: TYPE.small - 4, c: pal.accentInk }],
         { fill: pal.accent, geom: "roundRect", adj: 12000, valign: "ctr", align: "ctr" }));
     case "gallery":
-      return itemsGrid(sl, arr(b.items).slice(0, 4), box, (it, c) => sl.picture(c, { ...(it.image || {}), caption: it.cap || (it.image && it.image.caption) }));
+      return itemsGrid(sl, objs(b.items, "cap").slice(0, 4), box, (it, c) => sl.picture(c, { ...(it.image || {}), caption: it.cap || (it.image && it.image.caption) }));
     case "choice": {
-      const opts = arr(b.options).slice(0, 3);
+      const opts = objs(b.options, "h").slice(0, 3);
       sl.text(box.x, box.y, box.w, 80, b.q, { fs: TYPE.body, b: true, valign: "ctr" });
       const actH = plain(b.actual).trim() ? 90 : 0;
       itemsGrid(sl, opts, { x: box.x, y: box.y + 96, w: box.w, h: box.h - 96 - (actH ? actH + 12 : 0) }, (o, c) => sl.text(c.x, c.y, c.w, c.h, hT(o.h, o.t, pal),
@@ -657,14 +663,14 @@ function block(sl, b, box) {
     }
     case "sources": {
       const qh = plain(b.q).trim() ? 140 : 0;
-      itemsGrid(sl, [b.left || {}, b.right || {}], { ...box, h: box.h - (qh ? qh + 12 : 0) }, (it, c) => sl.text(c.x, c.y, c.w, c.h,
+      itemsGrid(sl, [b.left, b.right].map((x) => objs([x])[0] || {}), { ...box, h: box.h - (qh ? qh + 12 : 0) }, (it, c) => sl.text(c.x, c.y, c.w, c.h,
         [{ text: it.label, fs: TYPE.label, b: true, c: pal.accentOnCard }, { text: it.t, fs: TYPE.small - 2, before: 6 }, { text: it.from ? "— " + it.from : "", fs: TYPE.label - 4, c: pal.muted, align: "r" }],
         { fill: pal.card, line: { c: pal.line, w: 2 }, geom: "roundRect", adj: 6000, c: pal.inkOnCard }));
       if (qh) sl.question(box.x, box.y + box.h - qh, box.w, qh, { q: b.q, a: b.a });
       return;
     }
     case "lanes": {
-      const cols = arr(b.cols).slice(0, 5);
+      const cols = objs(b.cols, "when").slice(0, 5);
       const lab = 150;
       sl.text(box.x, box.y + 70, lab - 12, (box.h - 70) / 2 - 6, b.top, { fill: pal.accent, c: pal.accentInk, b: true, fs: TYPE.label, align: "ctr", valign: "ctr", geom: "roundRect", adj: 12000 });
       sl.text(box.x, box.y + 70 + (box.h - 70) / 2, lab - 12, (box.h - 70) / 2 - 6, b.bottom, { fill: pal.accent2, c: pal.accentInk, b: true, fs: TYPE.label, align: "ctr", valign: "ctr", geom: "roundRect", adj: 12000 });
@@ -677,9 +683,9 @@ function block(sl, b, box) {
       return;
     }
     case "quiz2":
-      return itemsGrid(sl, arr(b.items).slice(0, 2), box, (q, c) => quizBlock(sl, q, c));
+      return itemsGrid(sl, objs(b.items, "q").slice(0, 2), box, (q, c) => quizBlock(sl, q, c));
     case "people":
-      return itemsGrid(sl, arr(b.items).slice(0, 3), box, (p, c) => {
+      return itemsGrid(sl, objs(b.items, "name").slice(0, 3), box, (p, c) => {
         const ph = p.image && p.image.src ? c.h * 0.5 : 0;
         if (ph) sl.picture({ x: c.x, y: c.y, w: c.w, h: ph }, p.image);
         sl.text(c.x, c.y + ph, c.w, c.h - ph, [{ text: p.name, fs: TYPE.body - 2, b: true, c: pal.accentOnCard }, { text: p.years, fs: TYPE.label - 2, c: pal.muted }, { text: p.feat, fs: TYPE.small - 4, before: 8 }],

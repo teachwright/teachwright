@@ -19,17 +19,22 @@
 search 는 후보를 JSON으로 출력한다. 항목마다 title(제목), image_url(그림 주소), license(라이선스),
 author(만든 이), page(출처 페이지), credit(그림 아래·출처 장면에 적을 표기 문구), source, kind, share_alike 등.
 get 은 그림 주소를 검사(https·출처별 누리집·내부망 아님·넘어가기 단계마다 다시 검사)한 뒤 받아,
-내용이 실제 그림(jpg·png·gif·webp)일 때만 저장한다. 끝 코드: 0 성공, 1 실패, 2 잘못 씀.
+내용이 실제 그림(jpg·png·gif·webp)일 때만 저장한다. 이름을 푼 IP를 검사한 뒤 그 IP로 바로 접속한다
+(인증서·SNI·Host 는 원래 이름으로). PPTX 에 넣을 그림은 --formats jpg,png 로 webp 를 뺀다.
+끝 코드: 0 성공, 1 실패, 2 잘못 씀.
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import ipaddress
 import json
 import re
 import socket
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,6 +47,10 @@ TIMEOUT = 15
 MIN_WIDTH = 500                      # 이보다 작은 그림은 화면에서 흐릿하다
 MAX_DOWNLOAD = 12 * 1024 * 1024
 MAX_REDIRECTS = 3
+GET_TIMEOUT = 30                     # 받기: 접속·읽기 한 번마다 기다리는 초
+DEADLINE = 60                        # 받기 전체(넘어가기 포함) 마감 초. 아주 느린 응답이 붙잡아 두지 않게
+CHUNK = 64 * 1024
+FORMATS = ("jpg", "png", "gif", "webp")
 HERITAGE_ITEMS, MET_OBJECTS = 3, 8   # 두 번 묻는 출처는 앞쪽 몇 개만 자세히 묻는다
 MET_OBJECT = "https://collectionapi.metmuseum.org/public/collection/v1/objects/"   # 검색은 v1.1, 작품 정보는 v1
 
@@ -124,22 +133,36 @@ def make_credit(author: str, label: str, where: str) -> str:
     return "사진: " + cut(tidy_author(author), 60) + " · " + label + " · " + where
 
 
+def format_of(url: str, hint: str = "") -> str:
+    """그림 형식(jpg|png|gif|webp): 주소 끝 확장자, 없으면 mime·filetype 힌트. 모르면 ""."""
+    for raw in (urllib.parse.urlsplit(str(url or "")).path, str(hint or "")):
+        m = re.search(r"(?:\.|/|^)(jpe?g|png|gif|webp)$", raw.strip().lower())
+        if m:
+            return "jpg" if m[1].startswith("jp") else m[1]
+    return ""
+
+
 def item(source, ident, title, image_url, page, lic, author, credit, **extra) -> dict:
+    fmt = format_of(image_url, extra.pop("format_hint", ""))
     base = {"source": source, "id": str(ident), "title": tidy_title(title) if source == "commons" else cut(title, 120),
             "image_url": image_url, "thumb": extra.pop("thumb", image_url), "w": extra.pop("w", 0), "h": extra.pop("h", 0),
             "page": page or "", "license": lic["label"], "license_url": extra.pop("license_url", ""), "kind": lic["kind"],
-            "share_alike": lic["share_alike"], "author": cut(tidy_author(author), 80), "credit": credit}
+            "share_alike": lic["share_alike"], "author": cut(tidy_author(author), 80), "credit": credit,
+            "format": fmt}
     base.update(extra)
     return base
 
 
 # ---------- 출처별 응답 → 후보 (네트워크 없이 시험한다) ----------
 def from_commons(data: dict, drawings: bool = False) -> list[dict]:
-    pages = sorted(((data or {}).get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    pages = sorted((p for p in ((data or {}).get("query") or {}).get("pages", {}).values() if isinstance(p, dict)),
+                   key=lambda p: p.get("index", 0))
     mime_ok = r"^image/(jpeg|png|webp)$" if not drawings else r"^image/(jpeg|png|webp|svg\+xml|tiff)$"
     out = []
     for p in pages:
         ii = (p.get("imageinfo") or [None])[0]
+        if not isinstance(ii, dict):
+            continue
         if not ii or not re.match(mime_ok, ii.get("mime", "")) or (ii.get("width") or 0) < MIN_WIDTH:
             continue
         url = ii.get("thumburl") or ii.get("url")
@@ -152,7 +175,7 @@ def from_commons(data: dict, drawings: bool = False) -> list[dict]:
         author = strip((md.get("Artist") or {}).get("value"))
         out.append(item("commons", p.get("pageid") or p.get("title"), p.get("title", ""), url, ii.get("descriptionurl"), lic, author,
                         make_credit(author, lic["label"], SOURCES["commons"]["name"]),
-                        w=ii.get("thumbwidth") or ii.get("width") or 0, h=ii.get("thumbheight") or ii.get("height") or 0,
+                        format_hint=ii.get("mime", ""), w=ii.get("thumbwidth") or ii.get("width") or 0, h=ii.get("thumbheight") or ii.get("height") or 0,
                         license_url=strip((md.get("LicenseUrl") or {}).get("value")),
                         desc=cut((md.get("ImageDescription") or {}).get("value"), 160)))
     return out
@@ -164,7 +187,7 @@ OV_PROVIDER = {"wikimedia": "위키미디어 공용", "flickr": "Flickr", "nasa"
 def from_openverse(data: dict) -> list[dict]:
     out = []
     for r in (data or {}).get("results") or []:
-        if not r or r.get("mature") or (r.get("width") and r["width"] < MIN_WIDTH):
+        if not isinstance(r, dict) or r.get("mature") or (r.get("width") and r["width"] < MIN_WIDTH):
             continue
         if r.get("filetype") and not re.match(r"^(jpe?g|png|webp)$", r["filetype"], re.I):
             continue
@@ -174,7 +197,7 @@ def from_openverse(data: dict) -> list[dict]:
         where = OV_PROVIDER.get(r.get("provider"), r.get("provider") or "Openverse")
         out.append(item("openverse", r.get("id") or r.get("url"), r.get("title", ""), r.get("url"), r.get("foreign_landing_url"), lic,
                         r.get("creator"), make_credit(r.get("creator"), lic["label"], where + " (Openverse)"),
-                        thumb=r.get("thumbnail") or r.get("url"), w=r.get("width") or 0, h=r.get("height") or 0,
+                        format_hint=r.get("filetype") or "", thumb=r.get("thumbnail") or r.get("url"), w=r.get("width") or 0, h=r.get("height") or 0,
                         license_url=r.get("license_url") or "", attribution=cut(r.get("attribution"), 400)))
     return out
 
@@ -187,15 +210,16 @@ PD = {"ok": True, "kind": "pd", "share_alike": False}
 def from_nasa(data: dict) -> list[dict]:
     out = []
     for it in ((data or {}).get("collection") or {}).get("items") or []:
-        d = (it.get("data") or [None])[0]
-        if not d or d.get("media_type") != "image":
+        d = (it.get("data") or [None])[0] if isinstance(it, dict) else None
+        if not isinstance(d, dict) or d.get("media_type") != "image":
             continue
         who = " ".join(x for x in (d.get("photographer"), d.get("secondary_creator")) if x)
         if NASA_THIRD_PARTY.search(who + " " + (d.get("description") or "")):
             continue
         links = it.get("links") or []
-        small = next((l for l in links if l.get("rel") in ("alternate", "preview")), links[0] if links else None)
-        orig = next((l for l in links if l.get("rel") == "canonical"), None)
+        links = [x for x in links if isinstance(x, dict) and x.get("href")]
+        small = next((x for x in links if x.get("rel") in ("alternate", "preview")), links[0] if links else None)
+        orig = next((x for x in links if x.get("rel") == "canonical"), None)
         if not small:
             continue
         author = "NASA" + ("/" + d["center"] if d.get("center") else "") + (" · " + d["photographer"] if d.get("photographer") else "")
@@ -211,7 +235,7 @@ def from_met(objects: list) -> list[dict]:
     """메트로폴리탄 미술관 공개 자료: isPublicDomain 인 것만 CC0 로 쓸 수 있다. objects = 작품 응답 목록."""
     out = []
     for o in objects or []:
-        if not o or o.get("isPublicDomain") is not True or not o.get("primaryImageSmall"):
+        if not isinstance(o, dict) or o.get("isPublicDomain") is not True or not o.get("primaryImageSmall"):
             continue
         author = o.get("artistDisplayName") or ", ".join(x for x in (o.get("culture"), o.get("objectDate")) if x)
         out.append(item("met", o.get("objectID"), ", ".join(x for x in (o.get("title"), o.get("objectDate")) if x), o["primaryImageSmall"],
@@ -296,7 +320,7 @@ def run_source(src: str, q: str, limit: int, fetch=get_text, drawings: bool = Fa
             qs = urllib.parse.urlencode({"ccbaKdcd": h["kd"], "ccbaAsno": h["asno"], "ccbaCtcd": h["ctcd"]})
             try:
                 out += from_heritage(fetch(api + "SearchImageOpenapi.do?" + qs, "text/xml"), h)
-            except (OSError, ValueError):
+            except (OSError, ValueError, http.client.HTTPException):
                 continue
         return out[: limit * 2]
     found = json.loads(fetch(api + "search?" + urllib.parse.urlencode({"q": q, "hasImages": "true"}), "application/json"))
@@ -305,7 +329,7 @@ def run_source(src: str, q: str, limit: int, fetch=get_text, drawings: bool = Fa
     for oid in ids:
         try:
             objs.append(json.loads(fetch(MET_OBJECT + str(oid), "application/json")))
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             continue
     return from_met(objs)
 
@@ -327,8 +351,17 @@ def dedupe(items: list[dict]) -> list[dict]:
     return out
 
 
-def search(query: str, sources=DEFAULT_SOURCES, limit: int = 12, query_en: str = "", fetch=get_text, drawings: bool = False) -> dict:
-    """검색어 하나 → {items, errors}. 출처 하나가 실패해도 나머지 결과는 돌려준다. 출처를 번갈아 섞는다."""
+def usable(it: dict, formats=None) -> bool:
+    """받을 수 있는 후보만: get 이 받아 줄 주소(https·출처별 누리집)이고, formats 를 주면 그 형식(모르는 형식은 get 이 다시 본다)."""
+    if not safe_image_url(it.get("image_url"), it.get("source", "")):
+        return False
+    return not formats or not it.get("format") or it["format"] in formats
+
+
+def search(query: str, sources=DEFAULT_SOURCES, limit: int = 12, query_en: str = "", fetch=get_text, drawings: bool = False,
+           formats=None) -> dict:
+    """검색어 하나 → {items, errors}. 출처 하나가 실패해도 나머지 결과는 돌려준다. 출처를 번갈아 섞는다.
+    formats: 받을 그림 형식(예: ("jpg", "png") 이면 PPTX 가 못 넣는 webp 를 뺀다). 없으면 모두."""
     q = str(query or "").strip()[:120]
     if not q:
         return {"items": [], "errors": []}
@@ -340,15 +373,16 @@ def search(query: str, sources=DEFAULT_SOURCES, limit: int = 12, query_en: str =
     def one(src):
         try:
             return run_source(src, q_en if SOURCES[src]["lang"] == "en" else q, limit, fetch, drawings)
-        except (OSError, ValueError, KeyError, TypeError) as e:
-            errors.append({"source": src, "message": "시간 초과" if isinstance(e, TimeoutError) else str(e)[:200]})
+        except Exception as e:  # noqa: BLE001 - 출처 하나의 이상한 응답(모양이 다른 JSON, 끊긴 응답 등)은 그 출처 오류로만 남긴다
+            msg = "시간 초과" if isinstance(e, TimeoutError) else (type(e).__name__ + ": " + str(e))[:200]
+            errors.append({"source": src, "message": msg})
             return []
 
     with ThreadPoolExecutor(max_workers=max(1, len(srcs))) as pool:
         parts = list(pool.map(one, srcs))
     mixed, i = [], 0
     while len(mixed) < limit * 3 and any(len(p) > i for p in parts):
-        mixed += [p[i] for p in parts if len(p) > i]
+        mixed += [p[i] for p in parts if len(p) > i and usable(p[i], formats)]
         i += 1
     return {"items": dedupe(mixed)[:limit], "errors": errors}
 
@@ -411,10 +445,21 @@ def safe_image_url(raw: str, source: str = "") -> urllib.parse.SplitResult | Non
 
 def host_is_public(host: str, lookup=socket.getaddrinfo) -> bool:
     try:
-        ips = {a[4][0] for a in lookup(host.rstrip("."), 443)}
-    except OSError:
+        public_ip(host, lookup)
+    except ValueError:
         return False
-    return bool(ips) and not any(private_ip(ip) for ip in ips)
+    return True
+
+
+def public_ip(host: str, lookup=socket.getaddrinfo) -> str:
+    """이름을 한 번 풀어 모든 IP가 공개 주소일 때 첫 IP를 돌려준다(이 IP로 접속한다). 아니면 ValueError."""
+    try:
+        ips = [a[4][0] for a in lookup(str(host or "").rstrip("."), 443)]
+    except (OSError, UnicodeError):
+        ips = []
+    if not ips or any(private_ip(ip) for ip in ips):
+        raise ValueError("받을 수 없는 그림 주소입니다 (내부망 주소이거나 이름을 찾지 못함).")
+    return ips[0]
 
 
 def sniff_image(buf: bytes) -> str:
@@ -437,39 +482,112 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None  # 넘어가기는 직접 검사하며 따라간다
 
 
-def fetch_safe(raw: str, source: str = "", opener=None, lookup=socket.getaddrinfo, max_bytes: int = MAX_DOWNLOAD) -> bytes:
-    """검사하며 받는다. 넘어가기(리다이렉트)는 단계마다 주소를 다시 검사하고, 정해진 누리집이 없는 출처는 이름이 풀린 IP도 본다."""
-    opener = opener or urllib.request.build_opener(_NoRedirect)
-    check_dns = not SOURCES.get(source, {}).get("hosts")
+class PinnedHTTPS(http.client.HTTPSConnection):
+    """검사한 IP로 바로 접속하는 HTTPS 연결. SNI·Host 머리글·인증서 이름 검사는 원래 이름(host)으로 한다.
+    접속 뒤 상대 주소를 한 번 더 본다(DNS 재바인딩으로 검사와 접속 사이에 주소가 바뀌는 것을 막는다)."""
+
+    def __init__(self, host: str, ip: str, timeout: float, context=None):
+        super().__init__(host, 443, timeout=timeout, context=context or ssl.create_default_context())
+        self.pinned_ip = ip
+
+    def connect(self):
+        sock = socket.create_connection((self.pinned_ip, 443), self.timeout)
+        try:
+            if private_ip(sock.getpeername()[0]):
+                raise ValueError("받을 수 없는 그림 주소입니다 (내부망 주소).")
+            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+        except BaseException:
+            sock.close()
+            raise
+
+
+def _hop_opener(u, source, opener, lookup):
+    """바꿔 끼운 opener(시험용)로 한 단계 받기 → (넘어갈 주소 또는 None, 응답, 닫을 것)."""
+    if not SOURCES.get(source, {}).get("hosts"):
+        public_ip(u.hostname, lookup)
+    req = urllib.request.Request(u.geturl(), headers={"User-Agent": UA})
+    try:
+        r = opener.open(req, timeout=GET_TIMEOUT)
+    except urllib.error.HTTPError as e:
+        if 300 <= e.code < 400:
+            return e.headers.get("Location") or "", None, None
+        raise ValueError("그림을 받지 못했습니다 (" + str(e.code) + ")") from e
+    return None, r, r
+
+
+def _hop_pinned(u, lookup, connect):
+    """한 단계 받기: 이름을 한 번 풀어 검사하고 그 IP로 접속 → (넘어갈 주소 또는 None, 응답, 닫을 것)."""
+    ip = public_ip(u.hostname, lookup)
+    conn = connect(u.hostname, ip, GET_TIMEOUT)
+    try:
+        conn.request("GET", (u.path or "/") + ("?" + u.query if u.query else ""), headers={"User-Agent": UA, "Accept": "image/*"})
+        r = conn.getresponse()
+        if 300 <= r.status < 400:
+            loc = r.headers.get("Location") or ""
+            conn.close()
+            return loc, None, None
+        if r.status != 200:
+            raise ValueError("그림을 받지 못했습니다 (" + str(r.status) + ")")
+    except BaseException:
+        conn.close()
+        raise
+    return None, r, conn
+
+
+def _read_limited(r, max_bytes: int, clock, end: float, chunk: int) -> bytes:
+    try:
+        declared = int(r.headers.get("Content-Length") or 0)
+    except ValueError:
+        declared = 0
+    if declared > max_bytes:
+        raise ValueError("그림이 너무 큽니다.")
+    buf = bytearray()
+    while True:
+        if clock() > end:
+            raise ValueError("그림을 받는 데 시간이 너무 걸립니다 (" + str(DEADLINE) + "초 넘음).")
+        part = r.read(chunk)
+        if not part:
+            return bytes(buf)
+        buf += part
+        if len(buf) > max_bytes:
+            raise ValueError("그림이 너무 큽니다.")
+
+
+def fetch_safe(raw: str, source: str = "", opener=None, lookup=socket.getaddrinfo, max_bytes: int = MAX_DOWNLOAD,
+               connect=None, clock=time.monotonic, deadline: float = DEADLINE, chunk: int = CHUNK) -> bytes:
+    """검사하며 받는다. 넘어가기(리다이렉트)는 단계마다 주소를 다시 검사한다.
+    기본: 단계마다 이름을 한 번 풀어 공개 IP인지 보고 그 IP로 바로 접속한다(connect, 기본 PinnedHTTPS).
+    opener 를 주면(시험용) urllib 로 받고, 정해진 누리집이 없는 출처만 이름이 풀린 IP를 본다. 전체 마감은 deadline 초."""
+    end = clock() + deadline
     u = safe_image_url(raw, source)
     for hop in range(MAX_REDIRECTS + 1):
         if not u:
             raise ValueError("받을 수 없는 그림 주소입니다.")
-        if check_dns and not host_is_public(u.hostname, lookup):
-            raise ValueError("받을 수 없는 그림 주소입니다 (내부망 주소).")
-        req = urllib.request.Request(u.geturl(), headers={"User-Agent": UA})
+        if opener is not None:
+            loc, r, closer = _hop_opener(u, source, opener, lookup)
+        else:
+            loc, r, closer = _hop_pinned(u, lookup, connect or PinnedHTTPS)
+        if r is None:
+            if hop >= MAX_REDIRECTS:
+                break
+            u = safe_image_url(urllib.parse.urljoin(u.geturl(), loc), source)
+            continue
         try:
-            r = opener.open(req, timeout=30)
-        except urllib.error.HTTPError as e:
-            if 300 <= e.code < 400 and hop < MAX_REDIRECTS:
-                u = safe_image_url(urllib.parse.urljoin(u.geturl(), e.headers.get("Location") or ""), source)
-                continue
-            raise ValueError("그림을 받지 못했습니다 (" + str(e.code) + ")") from e
-        with r:
-            declared = int(r.headers.get("Content-Length") or 0)
-            body = r.read(max_bytes + 1)
-        if declared > max_bytes or len(body) > max_bytes:
-            raise ValueError("그림이 너무 큽니다.")
-        return body
+            return _read_limited(r, max_bytes, clock, end, chunk)
+        finally:
+            closer.close()
     raise ValueError("그림 주소가 너무 여러 번 넘어갑니다.")
 
 
-def download(image_url: str, out: Path, source: str = "", **kw) -> str:
-    """받아서 실제 그림일 때만 저장한다 → 그림 종류(mime)."""
+def download(image_url: str, out: Path, source: str = "", formats=None, **kw) -> str:
+    """받아서 실제 그림일 때만 저장한다 → 그림 종류(mime). formats 를 주면 그 형식만 저장한다."""
     body = fetch_safe(image_url, source, **kw)
     kind = sniff_image(body)
     if not kind:
         raise ValueError("그림 파일이 아닙니다 (내용이 그림이 아님).")
+    fmt = format_of("", kind)
+    if formats and fmt not in formats:
+        raise ValueError(fmt + " 그림은 받지 않습니다 (--formats " + ",".join(formats) + "). 다른 후보를 고르세요.")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(body)
     return kind
@@ -485,22 +603,28 @@ def main(argv=None) -> int:
     s.add_argument("--sources", default=",".join(DEFAULT_SOURCES), help="commons,heritage,openverse,nasa,met 중 쉼표로")
     s.add_argument("--limit", type=int, default=12)
     s.add_argument("--drawings", action="store_true", help="지도·도면(svg 등)도 png 미리 보기로 찾는다(위키미디어)")
+    s.add_argument("--formats", default="", help="받을 그림 형식(jpg,png,gif,webp 중 쉼표로). PPTX 에 넣을 그림은 jpg,png")
     g = sub.add_parser("get", help="그림 하나를 검사하며 받아 저장")
     g.add_argument("image_url")
     g.add_argument("--source", default="", choices=["", *SOURCES])
     g.add_argument("-o", "--out", required=True)
+    g.add_argument("--formats", default="", help="이 형식일 때만 저장(jpg,png,gif,webp 중 쉼표로)")
     a = ap.parse_args(argv)
+    formats = tuple(x for x in a.formats.split(",") if x)
+    if any(x not in FORMATS for x in formats):
+        print("모르는 형식: " + a.formats + " (" + ",".join(FORMATS) + " 가운데)", file=sys.stderr)
+        return 2
     if a.cmd == "search":
         bad = [x for x in a.sources.split(",") if x and x not in SOURCES]
         if bad:
             print("모르는 출처: " + ", ".join(bad), file=sys.stderr)
             return 2
-        res = search(a.query, [x for x in a.sources.split(",") if x], a.limit, a.en, drawings=a.drawings)
+        res = search(a.query, [x for x in a.sources.split(",") if x], a.limit, a.en, drawings=a.drawings, formats=formats or None)
         print(json.dumps(res, ensure_ascii=False, indent=1))
         return 0 if res["items"] or not res["errors"] else 1
     try:
-        kind = download(a.image_url, Path(a.out), a.source)
-    except (OSError, ValueError) as e:
+        kind = download(a.image_url, Path(a.out), a.source, formats=formats or None)
+    except (OSError, ValueError, http.client.HTTPException) as e:
         print("받지 못했습니다: " + str(e), file=sys.stderr)
         return 1
     print(json.dumps({"saved": a.out, "type": kind}, ensure_ascii=False))

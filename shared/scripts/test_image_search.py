@@ -265,6 +265,153 @@ class DownloadTest(unittest.TestCase):
                          lookup=lambda h, p: [(0, 0, 0, "", ("192.168.0.10", 443))])
 
 
+class RobustSearchTest(unittest.TestCase):
+    """출처 하나의 이상한 응답이 전체 검색을 멈추지 않는다."""
+
+    def test_odd_responses_are_recorded_per_source(self):
+        import http.client
+        odd = {
+            "list item is text": lambda: json.dumps({"results": ["x"]}),
+            "incomplete read": lambda: (_ for _ in ()).throw(http.client.IncompleteRead(b"ab", 10)),
+            "bad status line": lambda: (_ for _ in ()).throw(http.client.BadStatusLine("x")),
+            "attribute": lambda: (_ for _ in ()).throw(AttributeError("x")),
+        }
+        for name, bad in odd.items():
+            def fetch(url, accept, bad=bad):
+                return bad() if "openverse" in url else json.dumps(COMMONS)
+            res = m.search("달", ["commons", "openverse"], fetch=fetch)
+            self.assertEqual(len(res["items"]), 2, name)
+            self.assertEqual([e["source"] for e in res["errors"]], [] if name == "list item is text" else ["openverse"], name)
+
+    def test_openverse_http_urls_are_dropped_in_search(self):
+        data = {"results": [dict(OPENVERSE["results"][0], id="h", url="http://live.staticflickr.com/1/plain.jpg",
+                                 foreign_landing_url="https://flickr.com/p/h")]}
+        res = m.search("moon", ["openverse"], fetch=lambda url, accept: json.dumps(data))
+        self.assertEqual(res["items"], [])
+
+    def test_formats_option_drops_webp(self):
+        data = {"results": [dict(OPENVERSE["results"][0], id="w", url="https://live.staticflickr.com/1/w.webp", filetype="webp",
+                                 foreign_landing_url="https://flickr.com/p/w"), OPENVERSE["results"][0]]}
+        fetch = lambda url, accept: json.dumps(data)  # noqa: E731
+        both = m.search("moon", ["openverse"], fetch=fetch)
+        self.assertEqual(sorted(i["format"] for i in both["items"]), ["jpg", "webp"])
+        only = m.search("moon", ["openverse"], fetch=fetch, formats=("jpg", "png"))
+        self.assertEqual([i["format"] for i in only["items"]], ["jpg"])
+
+    def test_main_reports_http_exception_on_get(self):
+        import http.client
+        with unittest.mock.patch.object(m, "download", side_effect=http.client.IncompleteRead(b"", 5)), \
+                unittest.mock.patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(m.main(["get", "https://upload.wikimedia.org/a.png", "-o", "x.png"]), 1)
+
+    def test_get_refuses_format_outside_formats(self):
+        webp = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 8
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, "webp"):
+                m.download("https://upload.wikimedia.org/a.webp", Path(d) / "a.webp", "commons",
+                           opener=FakeOpener([FakeResponse(webp)]), formats=("jpg", "png"))
+
+
+class FakeConn:
+    """가짜 HTTPS 연결: 누가 어느 IP로 붙었는지 적고, 정해 둔 응답을 돌려준다."""
+
+    def __init__(self, log, answers):
+        self.log, self.answers = log, answers
+
+    def __call__(self, host, ip, timeout):
+        self.log.append((host, ip))
+        self.host = host
+        return self
+
+    def request(self, method, path, headers=None):
+        self.path = path
+
+    def getresponse(self):
+        status, body, loc = self.answers.pop(0)
+        r = FakeResponse(body)
+        r.status = status
+        if loc:
+            r.headers["Location"] = loc
+        return r
+
+    def close(self):
+        pass
+
+
+class PinnedConnectTest(unittest.TestCase):
+    """DNS 재바인딩: 검사한 IP로만 접속한다 (가짜 resolver·가짜 연결, 네트워크 없음)."""
+
+    def test_connects_to_the_checked_ip_once_per_hop(self):
+        calls = []
+
+        def rebinding(host, port):           # 처음엔 공개 주소, 다음부터는 내부 주소를 돌려주는 이름 서버
+            calls.append(host)
+            return [(0, 0, 0, "", ("93.184.216.34" if len(calls) == 1 else "127.0.0.1", 443))]
+        log = []
+        body = m.fetch_safe("https://cdn.example.org/a.png", "openverse", lookup=rebinding, connect=FakeConn(log, [(200, PNG, None)]))
+        self.assertEqual(body, PNG)
+        self.assertEqual(log, [("cdn.example.org", "93.184.216.34")], "검사한 IP로, 이름은 원래 이름으로")
+        self.assertEqual(calls, ["cdn.example.org"], "한 단계에 한 번만 이름을 푼다")
+
+    def test_each_redirect_hop_is_resolved_checked_and_pinned(self):
+        ips = {"a.example.org": "93.184.216.34", "b.example.org": "10.0.0.7"}
+        lookup = lambda h, p: [(0, 0, 0, "", (ips[h], 443))]  # noqa: E731
+        log = []
+        conn = FakeConn(log, [(302, b"", "https://b.example.org/x.png")])
+        with self.assertRaisesRegex(ValueError, "내부망"):
+            m.fetch_safe("https://a.example.org/a.png", "openverse", lookup=lookup, connect=conn)
+        self.assertEqual(log, [("a.example.org", "93.184.216.34")], "내부 주소로 넘어가는 단계는 접속하지 않는다")
+        ips["b.example.org"] = "93.184.216.35"
+        log.clear()
+        conn = FakeConn(log, [(301, b"", "/next.png"), (302, b"", "https://b.example.org/x.png"), (200, PNG, None)])
+        self.assertEqual(m.fetch_safe("https://a.example.org/a.png", "openverse", lookup=lookup, connect=conn), PNG)
+        self.assertEqual(log, [("a.example.org", "93.184.216.34")] * 2 + [("b.example.org", "93.184.216.35")])
+
+    def test_allowlisted_hosts_are_pinned_too(self):
+        log = []
+        with self.assertRaisesRegex(ValueError, "내부망"):
+            m.fetch_safe("https://upload.wikimedia.org/a.png", "commons", lookup=lambda h, p: [(0, 0, 0, "", ("192.168.0.2", 443))],
+                         connect=FakeConn(log, [(200, PNG, None)]))
+        self.assertEqual(log, [])
+
+    def test_pinned_https_uses_ip_for_socket_and_name_for_tls(self):
+        seen = {}
+
+        class Sock:
+            def getpeername(self):
+                return (seen["peer"], 443)
+
+            def close(self):
+                seen["closed"] = True
+
+        def create_connection(addr, timeout=None):
+            seen["addr"] = addr
+            return Sock()
+
+        class Ctx:
+            def wrap_socket(self, sock, server_hostname=None):
+                seen["sni"] = server_hostname
+                return sock
+        for peer, ok in (("93.184.216.34", True), ("127.0.0.1", False)):
+            seen["peer"] = peer
+            conn = m.PinnedHTTPS("upload.wikimedia.org", "93.184.216.34", 5, context=Ctx())
+            with unittest.mock.patch.object(m.socket, "create_connection", create_connection):
+                if ok:
+                    conn.connect()
+                else:
+                    with self.assertRaisesRegex(ValueError, "내부망"):
+                        conn.connect()
+            self.assertEqual(seen["addr"], ("93.184.216.34", 443))
+            self.assertEqual(seen["sni"], "upload.wikimedia.org")
+            self.assertEqual(conn.host, "upload.wikimedia.org", "Host 머리글·인증서 검사는 원래 이름")
+
+    def test_total_deadline(self):
+        t = iter(range(0, 1000, 40))
+        slow = FakeResponse(PNG * 50)
+        with self.assertRaisesRegex(ValueError, "시간"):
+            m.fetch_safe("https://upload.wikimedia.org/a.png", "commons", opener=FakeOpener([slow]), clock=lambda: next(t), chunk=8)
+
+
 class CliTest(unittest.TestCase):
     def test_unknown_source_is_usage_error(self):
         with unittest.mock.patch("sys.stderr", new_callable=io.StringIO):
