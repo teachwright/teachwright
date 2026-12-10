@@ -398,6 +398,7 @@ claude plugin update teachwright@teachwright
 ## 문의와 오류 제보
 
 > 사용 문의, 버그나 오류 제보: **https://github.com/teachwright/teachwright/issues**
+> 공개하기 어려운 문의(협업, 저작권, 보안 문제 등): **contact@teachwright.dev**
 
 어떤 스킬에서 어떤 요청을 했는지, 어떤 결과가 나왔는지 적어 주시면 빨리 고칠 수 있습니다. 이슈는 누구나 볼 수 있으니 학생 개인정보가 든 자료나 화면은 올리지 마세요.
 

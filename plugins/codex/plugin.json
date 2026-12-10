@@ -5,12 +5,19 @@
   "description": "초·중·고 교사를 위한 수업·평가·학교생활기록부 도우미 스킬 모음",
   "author": {
     "name": "AkazHoon and Teachwright contributors",
+    "email": "contact@teachwright.dev",
     "url": "https://github.com/teachwright/teachwright"
   },
   "homepage": "https://github.com/teachwright/teachwright",
   "repository": "https://github.com/teachwright/teachwright",
   "license": "MIT",
-  "keywords": ["education", "teacher", "korea", "lesson-plan", "student-record"],
+  "keywords": [
+    "education",
+    "teacher",
+    "korea",
+    "lesson-plan",
+    "student-record"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
