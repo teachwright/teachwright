@@ -41,6 +41,7 @@ description: 학교생활기록부 교과 세부능력 및 특기사항(교과�
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터. 평가 과제와 학생의 수준을 이해하는 참고 자료로만 쓴다
 - `references/curriculum-transition.md`: 적용 교육과정 판별
 - `scripts/neis_bytes.py`: NEIS 글자 수·바이트 계산
+- `scripts/record_lint.py`, `scripts/record_overlap.py`, `scripts/privacy_map.py`: 문장 점검, 학생 사이 겹침, 명단으로 가명 바꾸기. 쓰는 법은 `references/record-check-scripts.md`
 
 ## 1. 자료 요청
 
@@ -180,7 +181,7 @@ python scripts/neis_bytes.py --limit 500 --split 기록.txt
 
 ## 5. 점검과 출력
 
-1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 고등학교는 `references/record-subject-admission.md` 5장의 A1~A5도 점검한다.
+1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 실행할 수 있으면 그 전에 저장한 초안으로 `python scripts/record_lint.py --split 파일`을 돌리고, 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다. 고등학교는 `references/record-subject-admission.md` 5장의 A1~A5도 점검한다.
 2. 출력 순서는 공통 규칙 10장을 따른다. **문장을 맨 먼저 낸다.** 첫 응답의 책임 안내 바로 다음이 문장이다. 문장 뒤에 기본값으로 정한 내용(있을 때만), 학생별 근거 표, 뺀 내용(있을 때만), 문장을 쓰지 못한 학생(있을 때만), 확인 필요(번호 목록 3개 이내, 목록 뒤에 "그 외 통과" 한 줄) 순으로 쓰고, 마지막 한 줄은 아래 3번대로 맨 끝에 둔다. 참고한 성취기준은 코드와 내용을 한 줄로만 쓴다. 장기결석으로 올린 학생이 있으면 확인 필요 목록 아래에 이 문구를 그대로 쓴다: "장기 결석 등으로 참여하지 못한 학생은 기재요령에 따라 해당 칸에 사유를 입력해야 합니다. 사유 문구는 학교에서 정한 문구로 직접 입력해 주세요."
 
    ```

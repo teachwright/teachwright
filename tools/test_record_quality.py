@@ -1,6 +1,7 @@
-"""학생부 예문 품질 시험: 세 스킬과 학생부 자료의 예문에 부정 서술·어색한 말이 없는지 본다.
+"""학생부 예문 품질 시험: 세 스킬과 학생부 자료의 예문에 부정 서술·어색한 말·속마음 맺음이 없는지 본다.
 
-tools/test_skill_wiring.py의 NEGATIVE에 이번 재평가에서 찾은 유형을 더한 확장 목록으로 검사한다.
+금지 목록은 shared/scripts/record_lint.py 한 곳에 둔다 (교사가 실행하는 점검기와 같은 목록).
+tools/test_skill_wiring.py의 NEGATIVE는 그 일부여야 한다.
 정상 내용("잔반 줄이기", "청년 인구가 줄어든 지역")은 걸리지 않게 낱말을 골랐다.
 """
 
@@ -12,30 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "shared" / "scripts")]
 
-from test_skill_wiring import NEGATIVE, RECORD_SKILLS  # noqa: E402
+from record_lint import INNER, NEGATIVE, STYLE, lint  # noqa: E402
+from test_skill_wiring import NEGATIVE as WIRING_NEGATIVE, RECORD_SKILLS  # noqa: E402
 
-# 이전의 부족을 짐작하게 하는 변화의 말
-CHANGE_WORDS = r"좋아짐|좋아졌|정확해짐|정확해졌|향상됨|향상되었|향상시|신장됨|늘어 ?감|늘려 감|줄어들었|줄어 ?감"
-# 실패→수정 서사, 고치기 전의 잘못
-FAILURE_WORDS = (r"처음에는|처음엔|처음 설계한|첫 실험에서|예상과 달|실패|서툴|서툰|치우친 것을 발견|"
-                 r"달라지는 점을 발견|지 않자|두 번 다시|도움을 받|질문을 받은 뒤|하게 됨|게 되었")
-# 부정문으로 쓴 성실함 ("한 번도 ~하지 않음")
-NEGATIVE_FORM = r"빠뜨리지 않|한 번도|미루지 않|넘기지 않|늦지 않|거르지 않|어기지 않"
-# 사건 짐작, 다른 학생을 알아볼 단서
-EVENT_WORDS = r"갈등|전학 온|사과하|화해|막힌 친구|소외된|이 낮은 (?:팀원|친구|모둠원)"
-# 교사 기록 928문장에 드문 말과 의도로 맺는 말 (record-korean-style.md 1장·3장)
-STYLE_WORDS = (r"해냄|해내[는고며면]|해 냄|따짐|[가-힣] 감[.,]|[가-힣] 가는 학생|씀[.,]|씀$|"
-               r"하려 함|하려고 함|려고 함\.|려 함\.")
-# 3차 평가에서 찾은 유형: 근거 없는 평가어, 어색한 보조 동사, 성과 단정, 고치기 전 빈틈을 짐작하게 하는 말,
-# 계산기가 바이트를 확인하지 못하는 가운뎃점(예문 본문에서는 쉼표나 '와/과'를 쓴다)
-THIRD_WORDS = (r"신뢰를 얻|읽어 ?내|풀어 ?내|다듬|해 나가|해 가며|나가며|늘림|높임|떠받치|완성도를 높|"
-               r"보완해|빠진 핵심|·")
-EXTRA = "|".join((CHANGE_WORDS, FAILURE_WORDS, NEGATIVE_FORM, EVENT_WORDS, STYLE_WORDS, THIRD_WORDS))
-RECORD_BANNED = re.compile(f"{NEGATIVE}|{EXTRA}")
-
-# 시점 표현은 새로 맡은 역할이나 넓힌 활동에만 쓴다 (예: "2학기에는 ~ 역할까지 맡음")
-TIME_WORD = re.compile(r"(?:[12]학기|학기 (?:말|후반)|활동 후반|\d+월)(?:에는|부터)")
-NEW_ROLE = re.compile(r"맡|까지 확장|범위를 확대|새로")  # 시점 뒤에 새 역할이 오거나, 1학기에 한 일을 2학기에 넓힌 활동
+RECORD_BANNED = re.compile(f"{NEGATIVE}|{STYLE}")
+EXAMPLE_CODES = ("negative", "style", "inner", "time")   # 예문 검사에 쓰는 점검기 항목
 
 # 예문 줄: `> ` 인용, `- 고친 예:/쓸 말:/쌓은 문장:`, 수준별 예문(`- 상:/중:/하:/노력형:`), 권장 동사 목록
 EXAMPLE_LINE = re.compile(r"\s*(?:> |- (?:고친 예|쓸 말|쌓은 문장|상|중|하|노력형|동사): |"
@@ -59,12 +41,11 @@ def skill_examples(text: str) -> list[str]:
 
 
 def problems(sentence: str) -> list[str]:
-    """예문 하나에서 찾은 금지 유형."""
-    found = [match[0] for match in RECORD_BANNED.finditer(sentence)]
-    for part in re.split(r"(?<=[.])\s", sentence):
-        time = TIME_WORD.search(part)
-        if time and not NEW_ROLE.search(part[time.end():]) and "1학기에" not in part:
-            found.append(f"시점: {time[0]}")
+    """예문 하나에서 찾은 금지 유형 (record_lint 의 부정 서술, 어색한 말, 속마음 맺음, 시점 표현)."""
+    found = []
+    for issue in lint(sentence):
+        if issue["code"] in EXAMPLE_CODES:
+            found.append(issue["word"] if issue["code"] != "time" else f"시점: {issue['word']}")
     return found
 
 
@@ -112,6 +93,18 @@ class BannedPatternTest(unittest.TestCase):
                          "주간 점검표를 만들어 과제 기한을 스스로 관리하는 습관을 들임."):
             with self.subTest(sentence=sentence):
                 self.assertEqual(problems(sentence), [])
+
+
+    def test_wiring_list_is_part_of_the_lint_list(self):
+        for word in WIRING_NEGATIVE.split("|"):
+            with self.subTest(word=word):
+                self.assertTrue(RECORD_BANNED.search(word.replace("\\", "")))
+
+    def test_inner_endings_are_banned_in_examples(self):
+        for sentence in ("협력의 중요성을 느낌.", "끝까지 하겠다고 다짐함.", "자료 해석 방법을 알게 됨."):
+            with self.subTest(sentence=sentence):
+                self.assertTrue(problems(sentence))
+        self.assertFalse(INNER.search("변화의 느낌을 살려 색을 배치함."))
 
 
 class RecordExampleQualityTest(unittest.TestCase):

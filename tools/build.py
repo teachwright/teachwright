@@ -79,7 +79,8 @@ SHARED_SUBDIR = {"references": "", "scripts": "scripts"}
 # 문서가 언급만 해도 따라 들어가는 파일 가운데, 그 스킬이 실제로 쓰지 않는 것을 적는다 (스킬 이름 -> 스킬 안 경로).
 # 끝이 "/" 이면 폴더 전체다. 제외한 파일을 스킬 자기 문서(SKILL.md, 스킬 폴더의 문서)가 언급하면 빌드 오류,
 # 여러 스킬이 함께 쓰는 shared 문서가 언급하면 경고다 (shared 문서는 스킬마다 고칠 수 없으므로).
-_RECORD_ONLY = ("references/record-guide.md", "scripts/neis_bytes.py")  # 학생부 세 스킬만 쓴다
+_RECORD_ONLY = ("references/record-guide.md", "references/record-check-scripts.md", "scripts/neis_bytes.py",
+                "scripts/record_lint.py", "scripts/record_overlap.py", "scripts/privacy_map.py")  # 학생부 세 스킬만 쓴다
 _EXAM_FORM_ONLY = ("scripts/fill_exam.py", "scripts/fill_exam_parse.py", "scripts/fill_exam_spec.py")  # 시험지 양식 채우기: 문항 스킬만
 # 엑셀 양식 채우기(fill_xlsx)는 양식을 받는 네 스킬 모두에 넣는다 (test_skill_wiring 이 요구하는 정책)
 _NO_CURRICULUM = ("references/curriculum/",)  # 성취기준 데이터를 쓰지 않는 스킬
