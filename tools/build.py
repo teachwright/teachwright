@@ -114,10 +114,9 @@ SKILL_PACKAGES: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
 
 # 빌드 두 갈래: 플러그인(Claude Code·Codex)과 agent-skills 출력에만 더 넣는 큰 그림 묶음.
 # 스킬 이름 -> ((스킬 안 경로, 저장소 안 원본), ...). claude.ai zip(파일 200개·30MB 상한)에는 넣지 않는다.
-# 학습지: claude.ai 에는 스킬 폴더의 핵심 묶음(d4·scenes·mascot)만, 플러그인에는 그림 전체·장면 원본·디자인 미리보기까지
+# 학습지: claude.ai 에는 스킬 폴더의 핵심 묶음(d4·scenes·mascot)만, 플러그인에는 그림 전체·디자인 미리보기까지
 PLUGIN_ONLY_FILES: dict[str, tuple[tuple[str, str], ...]] = {
     "worksheet": (("assets/packs/art.zip", "extras/worksheet-packs/art.zip"),
-                  ("assets/packs/scenes-svg.zip", "extras/worksheet-packs/scenes-svg.zip"),
                   ("assets/packs/d4-thumbs.zip", "extras/worksheet-packs/d4-thumbs.zip")),
 }
 

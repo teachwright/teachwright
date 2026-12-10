@@ -185,9 +185,12 @@ class SkillDocumentTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.text = SKILL.read_text(encoding="utf-8")
-        start = cls.text.index("### HTML 발표 자료")
-        cls.section = cls.text[start:cls.text.index("\n## 5.", start)]
+        # SKILL.md 본문 상한(test_skill_body_limit.py) 때문에 엔진 절차는 references/app-slides.md 8절로 옮겼다.
+        engine_doc = SKILL.parent / "references" / "app-slides.md"
+        cls.text = SKILL.read_text(encoding="utf-8") + "\n\n" + engine_doc.read_text(encoding="utf-8")
+        doc = engine_doc.read_text(encoding="utf-8")
+        start = doc.index("### HTML 발표 자료 (teachwright-slides)")
+        cls.section = doc[start:]
 
     def test_steps_are_in_order(self):
         order = ["node --version", "schema --all", "validate deck.json", "render deck.json"]

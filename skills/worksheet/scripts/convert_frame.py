@@ -5,7 +5,7 @@ AI 는 틀의 작성 안내와 규격대로 내용만 쓰고, 이 도구가 생�
 
     python convert_frame.py --list                               # 틀·변주 목록
     python convert_frame.py --pick --kind basic --audience 중2    # 틀·변주 골라 주기
-    python convert_frame.py --guide f03 [--variant v9]           # 작성 안내 + 규격
+    python convert_frame.py --guide f03 [--variant v9 | --design g0027]   # 작성 안내 + 규격(그 변주·디자인의 분량 한도 포함)
     python convert_frame.py --frame f03 --content 내용.json [--variant v3] --out 입력.json
     python convert_frame.py --frame f24 --content 내용.json --design d001 [--no-deco] --out 입력.json
 
@@ -28,6 +28,7 @@ import json
 import sys
 from pathlib import Path
 
+import asset_packs
 import check_frame_content
 import convert_frame_core
 import frame_assets
@@ -38,12 +39,17 @@ KIND_NAMES = {"basic": "기본 학습지", "concept": "개념 정리", "activity
               "review": "복습"}
 
 
+def limit_key(design_id: str | None) -> str | None:
+    """분량 한도를 찾는 열쇠: 4세대 디자인이면 그 디자인들에 걸리는 한도("틀|g"), 아니면 없음."""
+    return frame_design4.TIGHTEN_KEY if design_id and frame_design4.DESIGN_ID.match(design_id) else None
+
+
 def convert(frame_id: str, content: dict, variant_id: str | None = None, design_id: str | None = None,
             deco: dict | None = None, art_dir: str | None = None) -> tuple[dict, list[str]]:
     """(생성기 입력, 옮기지 못한 것 목록). 규격에 어긋나거나 쓸 수 없는 조합이면 ValueError."""
     if variant_id and design_id:
         raise ValueError("변주(--variant)와 디자인(--design)은 함께 쓸 수 없습니다. 하나만 고릅니다.")
-    errors = check_frame_content.check_frame(frame_id, content, variant_id)
+    errors = check_frame_content.check_frame(frame_id, content, variant_id or limit_key(design_id))
     if errors:
         raise ValueError("내용이 틀 규격에 어긋납니다:\n" + "\n".join(f"- {line}" for line in errors))
     info = frame_assets.frame(frame_id)
@@ -100,7 +106,8 @@ def designs_text(frame_id: str | None = None) -> str:
         levels = "·".join(frame_design.LEVEL_NAMES.get(level, level) for level in d["hint"])
         tags = f" · {', '.join(d['tags'])}" if d["tags"] else ""
         denied = f" · 못 쓰는 틀: {', '.join(d['deny'])}" if d["deny"] else ""
-        lines.append(f"{d['id']} {d['name']} — {MOOD_NAMES.get(d['mood'], d['mood'])} · {levels}{tags}{denied}")
+        over = " · 이 틀에서는 쪽이 넘침" if frame_id and not frame_design4.fits(d["id"], frame_id) else ""
+        lines.append(f"{d['id']} {d['name']} — {MOOD_NAMES.get(d['mood'], d['mood'])} · {levels}{tags}{denied}{over}")
     return "\n".join(lines) + "\n"
 
 
@@ -146,7 +153,7 @@ def _run(args: argparse.Namespace) -> int:
         sys.stdout.write(json.dumps(frame_assets.pick(args.kind, args.topic, args.audience), ensure_ascii=False) + "\n")
         return 0
     if args.guide:
-        sys.stdout.write(guide_text(args.guide, args.variant))
+        sys.stdout.write(guide_text(args.guide, args.variant or limit_key(args.design)))
         return 0
     if args.designs:
         sys.stdout.write(designs_text(args.frame))
@@ -154,7 +161,13 @@ def _run(args: argparse.Namespace) -> int:
     if args.pick_design:
         found = frame_design4.recommend(args.subject, args.topic, args.frame, args.audience, count=args.count) \
             if frame_design4.available() else []
-        sys.stdout.write(json.dumps({"designs": found}, ensure_ascii=False) + "\n")
+        names = {d["id"]: d["name"] for d in frame_design4.designs()} if found else {}
+        picked = {"designs": found, "names": {design_id: names[design_id] for design_id in found}}
+        previews = {design_id: str(path) for design_id in found
+                    if (path := asset_packs.extract("d4-thumbs", f"{design_id}.webp"))}
+        if previews:            # 미리보기 묶음(d4-thumbs.zip)이 있는 배포물에서만: 꺼낸 그림 파일 경로
+            picked["previews"] = previews
+        sys.stdout.write(json.dumps(picked, ensure_ascii=False) + "\n")
         return 0
     content = json.loads(Path(args.content).read_text(encoding="utf-8-sig"))
     try:

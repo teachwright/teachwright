@@ -69,6 +69,7 @@ npm run build   # 모든 패키지 빌드
   3. 같은 Settings의 Publishing access를 "Require two-factor authentication and disallow tokens"로 둡니다.
 - npm에 아직 없는 패키지는 워크플로가 경고만 남기고 건너뜁니다. 공개 저장소에서 trusted publishing으로 올리면 출처 증명(provenance)이 저절로 붙습니다.
 - `@teachwright/curriiculum`에는 성취수준 데이터(`achievement-levels`)도 함께 실립니다. 출처(attribution)는 데이터와 도구 답에 그대로 둡니다.
+- 학습지 그림 묶음(`skills/worksheet/assets/packs/*.zip`, `extras/worksheet-packs/*.zip`)은 그림 원본 폴더에서 `python tools/make_worksheet_packs.py <그림 원본 폴더>`로 다시 만들고, 이어서 `python tools/make_d4_frame_table.py`로 디자인 × 틀 맞춤 표를 다시 만듭니다. 묶음 안 그림을 손으로 바꾸지 않습니다.
 
 ## 3. 꼭 지킬 규칙
 

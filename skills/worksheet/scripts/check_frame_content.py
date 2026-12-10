@@ -178,7 +178,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("content", help="내용 JSON 파일")
     parser.add_argument("--frame", required=True, help="틀 번호(f01~f25)")
     parser.add_argument("--variant", help="변주 번호(v1~v17). 큰 글씨처럼 분량 한도가 있는 변주면 그 한도로 검사")
+    parser.add_argument("--design", help="디자인 번호. 4세대 디자인(g0001~)이면 그 디자인들의 분량 한도로 검사")
     args = parser.parse_args(argv)
+    if not args.variant and re.fullmatch(r"g\d{4}", args.design or ""):
+        args.variant = "g"          # frames.json tighten 의 "틀|g"
     try:
         content = json.loads(Path(args.content).read_text(encoding="utf-8-sig"))
         errors = check_frame(args.frame, content, args.variant)

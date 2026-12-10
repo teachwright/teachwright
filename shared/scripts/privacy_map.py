@@ -13,8 +13,10 @@
 처리 방식:
     - 긴 이름부터 바꾼다. 성을 뺀 이름(길동)도 바꾼다. 네 글자 이름이 두 글자 성(남궁·제갈·선우·황보 등)으로
       시작하면 두 글자를 성으로 뗀다. 세 글자 이름은 한 글자 성으로 본다 (다르면 셋째 칸에 부르는 이름을 적는다).
-    - 이름 뒤 글자가 조사(이·가·은·는·을·를·의·와·과·에·도·만 등)이거나 한글이 아닐 때만 바꾼다.
-      이름 뒤에 다른 한글이 이어지면(하늘색, 전진함, 학점을 이수함) 낱말의 일부일 수 있어 바꾸지 않고 '확인 필요'로 알린다.
+    - 세 글자 이상 실명 전체(성+이름)는 앞뒤에 무엇이 오든 늘 바꾼다. 두 글자 실명(이수)은 낱말과 겹치기 쉬워
+      성을 뺀 이름과 같은 경계 규칙을 쓴다. 성과 이름 사이에 빈칸이 있는 꼴(홍 길동은)도 낱말 경계이면 실명으로 바꾼다.
+    - 성을 뺀 이름·부르는 이름은 뒤 글자가 조사·'이다'의 꼴(이·가·은·는·을·를·로·라·예요·였·다·네 등)이거나
+      한글이 아닐 때만 바꾼다. 이름 뒤에 다른 한글이 이어지면(하늘색, 전진함, 학점을 이수함) 낱말의 일부일 수 있어 바꾸지 않고 '확인 필요'로 알린다.
       성을 뺀 이름 앞 글자가 한글이면(밤하늘) 낱말의 일부로 보고 알리지도 않는다.
     - 흔한 낱말과 겹치는 이름(보람, 하늘 등)은 바꾸되 check 에서 '흔한 낱말과 겹침'으로 따로 알린다.
     - 성을 뺀 이름으로 바꾼 가명 뒤에는 보이지 않는 표시(U+2060 WORD JOINER)를 붙인다. 되돌릴 때 이 표시가 있으면
@@ -25,6 +27,7 @@
 사용법:
     python privacy_map.py check --roster 명단.csv 글.txt                     # 남은 실명·번호의 종류와 자리만
     python privacy_map.py hide --roster 명단.csv 글.txt -o 가명글.txt
+    # -o 없이 hide 하면 가명 글을 화면에 내되, '확인 필요' 이름이 남아 있으면 화면에 내지 않고 종료 코드 1
     python privacy_map.py restore --roster 명단.csv 가명글.txt -o 실명글.txt  # -o 필수, 화면에 실명을 찍지 않음
 종료 코드: 0 성공(check는 찾은 것 없음), 1 check에서 찾음·hide 뒤에도 남음·restore 에서 못 되돌린 가명, 2 입력 오류.
 """
@@ -44,6 +47,7 @@ PSEUDO = re.compile(r"^학생[A-Z]+$")
 PSEUDO_IN_TEXT = re.compile(r"학생[A-Z]+" + WJ + "?")
 HANGUL = re.compile(r"[가-힣]")
 MIN_SHORT_NAME = 2                # 성을 뺀 이름이 이보다 짧으면(한 글자) 바꾸지 않음
+MIN_ALWAYS_NAME = 3               # 이 길이 이상의 실명 전체는 앞뒤 글자와 상관없이 늘 바꿈 (두 글자 실명 '이수'는 '이수함'과 겹침)
 AMBIGUOUS = "[이름 확인 필요]"
 MASKS = {"phone": "[전화번호 가림]", "stuno": "[학번 가림]", "rrn": "[주민번호 가림]", "ambiguous": AMBIGUOUS}
 KIND_LABELS = {"name": "실명", "short": "성을 뺀 이름", "ambiguous": "여러 학생과 같은 이름",
@@ -59,9 +63,11 @@ STUNO_CONTEXT = re.compile(r"학번|학생\s*번호|반|번")
 STUNO_BEFORE, STUNO_AFTER = 18, 12   # 학번 앞뒤로 이만큼의 글자에서 '학번·반·번'을 찾는다
 HEADER_WORDS = {"이름", "실명", "name", "성명"}
 COMPOUND_SURNAMES = {"남궁", "제갈", "선우", "황보", "독고", "사공", "서문", "동방", "을지", "어금", "망절", "소봉", "장곡"}
-# 이름 뒤에 오면 이름으로 보는 말 (조사와 부르는 말). 앞부분이 맞으면 된다 (이 → 이가·이는·이의…).
+# 성을 뺀 이름 뒤에 오면 이름으로 보는 말 (조사, 서술격 '이다'의 꼴, 부르는 말). 앞부분이 맞으면 된다
+# (이 → 이가·이는·이에요·이었다·이다, 로 → 로서·로써, 라 → 라는·라고, 께 → 께서, 입 → 입니다).
 PARTICLES = ("이", "가", "은", "는", "을", "를", "의", "와", "과", "에", "도", "만", "랑", "하고", "아", "야", "께",
-             "한테", "처럼", "보다", "부터", "까지", "나", "님", "씨", "군", "양")
+             "한테", "더러", "처럼", "같이", "보다", "마저", "조차", "부터", "까지", "나", "님", "씨", "군", "양",
+             "로", "으로", "라", "예요", "였", "네", "다", "입")
 # 흔한 낱말과 겹쳐 바꾼 곳을 확인해야 하는 이름 (성을 뺀 꼴 또는 부르는 이름)
 COMMON_WORD_NAMES = {"하늘", "보람", "전진", "이수", "사랑", "소망", "기쁨", "나라", "바다", "가람", "마루", "슬기", "한결",
                      "한별", "아름", "다운", "은혜", "지혜", "진실", "우주", "미래", "희망", "평화", "정의", "수정", "소리",
@@ -135,6 +141,17 @@ def _name_table(roster: list[tuple]) -> list[tuple[str, str, str]]:
     return sorted(((k, v, kind) for k, (v, kind) in table.items()), key=lambda row: -len(row[0]))
 
 
+def _spaced_names(roster: list[tuple]) -> list[tuple[re.Pattern, str]]:
+    """성과 이름 사이에 빈칸이 있는 실명 꼴(홍 길동, 남궁 민수)과 바꿀 가명."""
+    rows = []
+    for entry in roster:
+        given = short_name(entry[0])
+        surname = entry[0][:len(entry[0]) - len(given)]
+        if surname and len(given) >= MIN_SHORT_NAME:
+            rows.append((re.compile(re.escape(surname) + r"[ \t]{1,3}" + re.escape(given)), entry[1]))
+    return rows
+
+
 def _ends_word(text: str, end: int) -> bool:
     """이름 뒤가 낱말의 끝인지: 글 끝, 한글이 아닌 글자, 조사·부르는 말."""
     if end >= len(text) or not HANGUL.match(text[end]):
@@ -153,11 +170,17 @@ def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
         hits.append({"type": kind, "index": index, "length": length, "replace": replace})
         taken.append((index, index + length))
 
+    for pattern, replace in _spaced_names(roster):
+        for match in pattern.finditer(text):   # 빈칸 꼴은 낱말 경계일 때만 ('이 수정함'처럼 띄어 쓴 낱말 제외)
+            before = text[match.start() - 1] if match.start() else ""
+            if not HANGUL.match(before) and _ends_word(text, match.end()):
+                add("name", match.start(), len(match.group()), replace)
     for word, replace, kind in _name_table(roster):
         at = text.find(word)
         while at != -1:
             starts_word = not HANGUL.match(text[at - 1] if at else "")
-            if starts_word and _ends_word(text, at + len(word)):
+            always = kind == "name" and len(word) >= MIN_ALWAYS_NAME   # 세 글자 이상 실명 전체는 늘 바꾼다
+            if always or (starts_word and _ends_word(text, at + len(word))):
                 add(kind, at, len(word), replace)
             elif starts_word or kind == "name":
                 add("unsure", at, len(word), text[at:at + len(word)])   # 바꾸지 않고 알리기만 한다
@@ -248,6 +271,10 @@ def run(args: argparse.Namespace) -> int:
         if args.output:
             _write(args.output, hidden)
             sys.stdout.write(f"가명 글을 저장함: {_counts(hits)}\n")
+        elif any(hit["type"] == "unsure" for hit in left):
+            sys.stdout.write("'확인 필요' 이름이 남아 있어 가명 글을 화면에 내지 않음. "
+                             "-o 가명글.txt 로 저장한 뒤 교사가 남은 곳을 고쳐 주세요:\n" + report(hidden, left) + "\n")
+            return 1
         else:
             sys.stdout.write(hidden)
         if left:

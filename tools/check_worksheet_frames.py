@@ -80,9 +80,10 @@ def sample(schema: dict, long: bool, seed: int = 0, key: str = ""):
     return schema.get("minimum", 1) if kind in ("integer", "number") else True
 
 
-def content_of(frame_id: str, long: bool) -> dict:
-    content = sample(frame_assets.schema(frame_id), long)
-    unused = {line.split(":")[0] for line in convert_frame.check_frame_content.check_frame(frame_id, content)}
+def content_of(frame_id: str, long: bool, limit_key: str | None = None) -> dict:
+    """규격에서 만든 견본 내용. limit_key 는 분량 한도 열쇠(변주 번호, 4세대 디자인이면 "g")."""
+    content = sample(frame_assets.schema(frame_id, limit_key), long)
+    unused = {line.split(":")[0] for line in convert_frame.check_frame_content.check_frame(frame_id, content, limit_key)}
     return {key: value for key, value in content.items() if key not in unused & {"goals", "core_question", "info"}}
 
 
@@ -100,7 +101,8 @@ def check_one(frame_id: str, variant: str | None, design: str | None, long: bool
               manifest: dict | None = None) -> tuple[list[str], list[str]]:
     """(실패, 알림). manifest 를 주면 한글 실측 도구(verify_worksheet_hwp.ps1)가 읽을 항목을 더한다."""
     name = f"{frame_id}-{variant or design}-{'long' if long else 'mid'}"
-    doc, _ = convert_frame.convert(frame_id, content_of(frame_id, long), variant, design)
+    doc, _ = convert_frame.convert(frame_id, content_of(frame_id, long, variant or convert_frame.limit_key(design)),
+                                   variant, design)
     source = folder / f"{name}.json"
     source.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     failures, notes = [], []

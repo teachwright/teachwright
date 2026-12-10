@@ -8,6 +8,7 @@ index.json(디자인 줄) · parts/A~I.json(부품) · packs.json(색 묶음) ·
 from __future__ import annotations
 
 import copy
+import json
 import re
 from functools import lru_cache
 
@@ -29,6 +30,9 @@ FAMILIES = {"A": ("scene", "note", "band", "frame", "pattern"), "G": ("center", 
             "H": ("mascot", "none", "prop")}
 LEVELS = ("e1", "e2", "m", "h")
 FIT_NAME = {"0": "", "1": "dense", "2": "dense2"}
+NO_FIT = "x"            # 틀 맞춤 표: 빽빽 여백으로도 보통 분량이 틀 쪽 수를 넘는 조합
+TIGHTEN_KEY = "g"       # frames.json tighten 의 "틀|g": 4세대 디자인을 쓸 때만 걸리는 분량 한도(쪽 테두리만큼 본문이 좁다)
+FRAME_TABLE = "d4_frames.json"      # 디자인 사전이 재지 않은 틀의 맞춤 표(tools/make_d4_frame_table.py 가 만든다)
 FIT_OLD = {"f22": "dense2", "f23": "dense", "f24": "dense", "f25": "dense"}    # fit.json 에 없는 틀: 옛 빽빽 맞춤 규칙
 SAFE_DEFAULT, SAFE_MAX, PAD_MAX, NAME_MAX, TAG_MAX, ART_MAX = 48, 200, 40, 40, 12, 3
 RECOMMEND_N, RECOMMEND_MAX, TOPIC_MAX = 6, 24, 600
@@ -144,12 +148,42 @@ def design_info(design_id: str) -> dict | None:
             "deny": _deny(data["fit"], row["id"]), "big": "".join(row["parts"][axis] for axis in BIG_AXES), "items": items}
 
 
-def fit_of(design_id: str, frame_id: str | None) -> str:
-    """그 틀에서의 빽빽 등급: "" 넉넉 · dense · dense2. fit.json 에 없으면 옛 규칙."""
+@lru_cache(maxsize=1)
+def _frame_table() -> dict:
+    """디자인 사전이 재지 않은 틀의 맞춤 표 {frames, rows}. 없거나 못 읽으면 빈 표."""
+    try:
+        table = json.loads((frame_assets.ASSETS / FRAME_TABLE).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return table if isinstance(table, dict) else {}
+
+
+def dictionary_frames() -> list[str]:
+    """디자인 사전(fit.json)이 등급을 재어 둔 틀."""
     fit = _index()["fit"]
-    frames = fit.get("frames") if fit and isinstance(fit.get("frames"), list) else []
-    letter = _code(fit, "rows", design_id)[frames.index(frame_id):][:1] if frame_id in frames else ""
+    return list(fit["frames"]) if fit and isinstance(fit.get("frames"), list) else []
+
+
+def _letter(design_id: str, frame_id: str | None) -> str:
+    """그 틀의 등급 글자(0·1·2·x). 사전에 있으면 사전, 없으면 틀 맞춤 표, 둘 다 없으면 빈 글."""
+    for table in (_index()["fit"], _frame_table()):
+        frames = table.get("frames") if table and isinstance(table.get("frames"), list) else []
+        if frame_id in frames:
+            return _code(table, "rows", design_id)[frames.index(frame_id):][:1]
+    return ""
+
+
+def fit_of(design_id: str, frame_id: str | None) -> str:
+    """그 틀에서의 빽빽 등급: "" 넉넉 · dense · dense2. 넘치는 조합은 가장 좁은 여백(dense), 잰 값이 없으면 옛 규칙."""
+    letter = _letter(design_id, frame_id)
+    if letter == NO_FIT:
+        return "dense"
     return FIT_NAME[letter] if letter in FIT_NAME else FIT_OLD.get(str(frame_id or ""), "")
+
+
+def fits(design_id: str, frame_id: str | None) -> bool:
+    """그 틀의 보통 분량이 틀 쪽 수 안에 들어가는 디자인인지(잰 값이 없으면 들어간다고 본다)."""
+    return _letter(design_id, frame_id) != NO_FIT
 
 
 def _art_step(design_id: str, frame_id: str | None, items: dict) -> int:
@@ -205,8 +239,11 @@ def _files(info: dict, switches: dict, art: int, notes: list[str]) -> dict:
     return out
 
 
-def design_theme(design_id: str, frame_id: str | None = None, deco=None) -> tuple[dict, list[str]]:
-    """(생성기 입력의 theme, 알림). 없는 디자인이거나 그 틀에 못 쓰면 ValueError, 묶음이 없으면 PackMissing."""
+def design_theme(design_id: str, frame_id: str | None = None, deco=None, fit: str | None = None) -> tuple[dict, list[str]]:
+    """(생성기 입력의 theme, 알림). 없는 디자인이거나 그 틀에 못 쓰면 ValueError, 묶음이 없으면 PackMissing.
+
+    fit 을 주면 빽빽 등급을 그 값으로 쓴다(틀 맞춤 표를 만들 때). 보통은 주지 않는다.
+    """
     info = design_info(design_id)
     if not info:
         raise ValueError(f"없는 디자인입니다: {design_id} (--designs 로 쓸 수 있는 디자인을 봅니다)")
@@ -215,7 +252,11 @@ def design_theme(design_id: str, frame_id: str | None = None, deco=None) -> tupl
         raise ValueError(f"{design_id} 디자인은 {frame_id} 틀에 쓸 수 없습니다.")
     base = convert_frame_core.variant_theme(frame_assets.variant(info["variant"]))
     switches, notes = clean_deco(deco), []
-    fit, art = fit_of(info["id"], frame_id), _art_step(info["id"], frame_id, info["items"])
+    if fit is None and not fits(info["id"], frame_id):
+        notes.append(f"{frame_id} 틀에서는 쪽 테두리 그림 때문에 보통 분량도 틀 쪽 수를 넘깁니다. 분량을 줄이거나 "
+                     "--pick-design 으로 이 틀에 맞는 디자인을 고르세요.")
+    fit = fit if fit in FIT_NAME.values() else fit_of(info["id"], frame_id)
+    art = _art_step(info["id"], frame_id, info["items"])
     design = {"gen": 4, "id": info["id"], "mood": info["mood"], "tokens": dict(info["tokens"]), "parts": dict(info["parts"]),
               "safe": _safe(info["items"], fit, art), "fit": fit, **({"art": art} if art else {}),
               **_files(info, switches, art, notes)}
@@ -238,6 +279,7 @@ def recommend(subject: str | None = None, topic: str | None = None, frame_id: st
     """주제에 맞는 디자인 번호(규칙으로 고름): 교과·주제 낱말이 꼬리표와 맞음 × 3 + 학교급 힌트 × 2 + 그 틀에서 넉넉함 × 1.
 
     같은 쪽 테두리(A 부품)는 한 번만 고른다. 점수가 같으면 섞음 차례.
+    틀을 주면 그 틀에 못 쓰는 디자인과 보통 분량이 틀 쪽 수를 넘기는 디자인은 고르지 않는다.
     """
     frame_id = frame_id if frame_assets.FRAME_ID.match(str(frame_id or "")) else ""
     frame_level = {f: lv for lv, f in frame_assets.catalog()["level_frames"].items()}
@@ -245,7 +287,7 @@ def recommend(subject: str | None = None, topic: str | None = None, frame_id: st
     text = re.sub(r"\s+", " ", f"{subject or ''} {topic or ''}")[:TOPIC_MAX]
     scored = []
     for rank, d in enumerate(designs()):
-        if frame_id and frame_id in d["deny"]:
+        if frame_id and (frame_id in d["deny"] or not fits(d["id"], frame_id)):
             continue
         score = 3 * sum(1 for tag in d["tags"] if tag in text) + (2 if level and level in d["hint"] else 0) \
             + (1 if frame_id and fit_of(d["id"], frame_id) == "" else 0)

@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skill_rules import (APPROVED, RECORD_SKILLS, RESPONSIBILITY_SKILLS, ROOT, has_rule,  # noqa: E402
-                         missing_rules, read, rule_line, skill)
+                         missing_rules, read, rule_line, skill_full as skill)
 
 SHARED_SCRIPTS = ROOT / "shared" / "scripts"
 sys.path.insert(0, str(SHARED_SCRIPTS))

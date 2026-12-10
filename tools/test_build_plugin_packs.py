@@ -66,7 +66,6 @@ def test_worksheet_keeps_core_packs_in_the_skill_and_big_packs_for_plugins_only(
     files = manifests["worksheet"]
     assert {"assets/packs/d4.zip", "assets/packs/scenes.zip", "assets/packs/mascot.zip"} <= set(files)
     extra, extra_errors = builder.plugin_only_files(REPO, "worksheet")
-    assert extra_errors == [] and set(extra) == {"assets/packs/art.zip", "assets/packs/scenes-svg.zip",
-                                                  "assets/packs/d4-thumbs.zip"}
+    assert extra_errors == [] and set(extra) == {"assets/packs/art.zip", "assets/packs/d4-thumbs.zip"}
     assert not set(extra) & set(files)
     assert len(files) <= builder.MAX_SKILL_FILES and builder.skill_bytes(files) < builder.MAX_SKILL_BYTES

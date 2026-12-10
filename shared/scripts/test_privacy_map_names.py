@@ -62,6 +62,31 @@ class BoundaryTest(unittest.TestCase):
         self.assertNotIn("보람", str(caught.exception))
 
 
+class FullNameAndEndingTest(unittest.TestCase):
+    """실명 전체는 앞뒤에 무엇이 오든 바꾼다. 성을 뺀 이름은 조사·서술격·부르는 말 뒤에서 바꾼다."""
+    ROSTER = [("홍길동", "학생A"), ("김철수", "학생B"), ("남궁민수", "학생C")]
+
+    def test_full_name_is_always_replaced(self):
+        for text, expected in (("홍길동입니다", "학생A입니다"), ("홍길동으로", "학생A으로"),
+                               ("반장홍길동", "반장학생A"), ("홍길동군", "학생A군")):
+            with self.subTest(text=text):
+                self.assertEqual(pseudonymize(text, self.ROSTER), expected)
+                self.assertNotIn("unsure", kinds(text, self.ROSTER))
+
+    def test_short_name_before_endings_is_replaced(self):
+        for text in ("철수로 정함", "철수예요", "철수였다", "철수라는", "철수네 집", "철수다.", "철수더러",
+                     "철수마저", "철수조차", "철수같이", "철수까지", "철수부터", "철수보다", "철수께", "철수한테"):
+            with self.subTest(text=text):
+                hidden = pseudonymize(text, self.ROSTER)
+                self.assertNotIn("철수", hidden)
+                self.assertEqual(restore(hidden, self.ROSTER), text)
+
+    def test_spaced_full_name_is_replaced_whole(self):
+        self.assertEqual(pseudonymize("홍 길동은 발표함.", self.ROSTER), "학생A은 발표함.")
+        self.assertEqual(pseudonymize("남궁 민수가 정리함.", self.ROSTER), "학생C가 정리함.")
+        self.assertEqual(kinds("홍 길동은", self.ROSTER), ["name"])
+
+
 class RestoreCountTest(unittest.TestCase):
     ROSTER = [("김하늘", "학생A"), ("이보람", "학생B")]
 

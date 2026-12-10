@@ -204,6 +204,35 @@ describe('HTTP 경로', () => {
     expect(body.result).toEqual(callTool(curriculum, 'get_standard', { code: '[9과01-01]' }));
   });
 
+  it('길이 정보 없이 조금씩 흘려 보내는 본문(chunked)도 상한을 넘으면 413 으로 멈춘다', async () => {
+    const chunk = new TextEncoder().encode('a'.repeat(64 * 1024));
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += chunk.byteLength;
+        if (sent > MAX_REQUEST_BODY_BYTES * 4) controller.close(); else controller.enqueue(chunk);
+      },
+    });
+    const response = await handle(new Request(`${BASE}${MCP_PATH}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: stream, duplex: 'half',
+    } as RequestInit));
+    expect(response.status).toBe(413);
+    expect(sent).toBeLessThan(MAX_REQUEST_BODY_BYTES * 2); // 끝까지 읽지 않고 상한 근처에서 멈춘다
+  });
+
+  it('여러 요청을 묶은 배치는 받지 않는다', async () => {
+    const response = await handle(rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { jsonrpc: '2.0', id: 2, method: 'tools/list' }]));
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as any).error.code).toBe(-32600);
+  });
+
+  it('id 없는 알림으로 온 너무 긴 check_document 에는 답 본문을 주지 않는다', async () => {
+    const response = await handle(rpc({ jsonrpc: '2.0', method: 'tools/call', params: { name: 'check_document', arguments: { text: '가'.repeat(REMOTE_DOCUMENT_MAX_CHARS + 1) } } }));
+    expect(response.status).toBe(202);
+    expect(await response.text()).toBe('');
+  });
+
   it('JSON 이 아닌 본문은 JSON-RPC 오류', async () => {
     const response = await handle(new Request(`${BASE}${MCP_PATH}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: '{not json',

@@ -29,10 +29,11 @@ class AssessmentItemsConsistencyTest(unittest.TestCase):
         self.assertNotIn("정기시험은 3개, 형성평가는 문항정보표를 뺀 2개", self.text)
 
     def test_answer_distribution_rule_is_written_once(self):
-        lines = self.text.splitlines()
+        # 세부 규칙은 SKILL.md 가 아니라 스킬 참고 문서(item-writing-rules.md)에 둔다 (SKILL.md 본문 상한 때문)
+        lines = (self.text + "\n" + read("skills/assessment-items/references/item-writing-rules.md")).splitlines()
         self.assertEqual(sum("번호별 개수 차이" in line and "1을 넘지" in line for line in lines), 1)
         self.assertEqual(sum("2015 개정 수능 실측" in line for line in lines), 1)
-        self.assertIn("학교 학년도", self.text)
+        self.assertIn("학교 학년도", "\n".join(lines))
 
 
 class WorksheetConsistencyTest(unittest.TestCase):
