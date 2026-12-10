@@ -26,7 +26,7 @@ export const schema = (properties: Record<string, PropertySpec>, required: strin
   { type: 'object', properties, required, additionalProperties: false }
 );
 
-const SCHOOL_LEVEL = text('학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨)');
+export const SCHOOL_LEVEL = text('학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨)');
 const GRADE_GROUP = text('학년(군)', { enum: ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택'] });
 const CATEGORY = text('과목 구분', { enum: ['공통', '선택', '일반선택', '진로선택', '융합선택'] });
 const SUBJECT_GROUP = text('교과(군) 이름 (예: 국어, 과학, 제2외국어). 정확한 이름은 list_subjects 로 확인');
@@ -87,24 +87,47 @@ export function subjectView(curriculum: Curriculum, subject: Subject): Record<st
   };
 }
 
-function coreIdeaView(idea: CoreIdea): Record<string, unknown> {
+export function coreIdeaView(idea: CoreIdea): Record<string, unknown> {
   return { id: idea.id, statement: idea.statement, origin: idea.origin, reviewed: idea.reviewed };
 }
 
-const coreIdeaSource = (idea: CoreIdea): string => (
+export const coreIdeaSource = (idea: CoreIdea): string => (
   `교육부 고시 제2022-33호 [${idea.source.book}]${idea.source.page ? ` 원문 ${idea.source.page}쪽` : ''}`
 );
 
-const SUBJECT_NAME = (example: string): PropertySpec => text(`과목 이름 (예: ${example}). subject 나 subject_id 중 하나는 꼭 준다`);
+/**
+ * 내용을 다 만든 뒤 글자 수(JSON)가 상한을 넘으면 내용 대신 나눠 부르라는 안내로 바꾼다.
+ * advice 는 어떻게 나눠 부를지, extra 는 안내와 함께 남길 값(과목, 영역 목록 등)이다.
+ */
+export function capResponse(payload: Record<string, unknown>, limit: number, advice: string, extra: Record<string, unknown>): Record<string, unknown> {
+  const size = JSON.stringify(payload).length;
+  if (size <= limit) return payload;
+  return {
+    tooLarge: true,
+    responseChars: size,
+    limit,
+    notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${limit.toLocaleString('ko-KR')}자). ${advice}`,
+    ...extra,
+  };
+}
+
+/** 성취기준과 핵심 아이디어를 이은 방식(link)마다 붙이는 설명. 연결은 고시가 정한 것이 아니라 이름으로 이은 것이다. */
+export const CORE_IDEA_LINK_NOTES: Readonly<Record<'area' | 'subject' | 'none', string>> = {
+  area: '과목과 영역 이름이 같아 기계적으로 이은 것입니다. 고시가 성취기준마다 정한 연결은 아닙니다.',
+  subject: '이 과목은 영역별 핵심 아이디어가 따로 없어 과목 전체의 핵심 아이디어를 보여 줍니다.',
+  none: '이 성취기준의 영역과 이름이 같은 핵심 아이디어 영역이 없습니다. get_core_ideas 로 과목 전체를 확인하세요.',
+};
+
+export const SUBJECT_NAME = (example: string): PropertySpec => text(`과목 이름 (예: ${example}). subject 나 subject_id 중 하나는 꼭 준다`);
 export const SUBJECT_ID = text('과목 id (예: middle:과학:과학). list_subjects 나 후보 목록에서 확인한 값. 주면 subject 보다 먼저 쓴다');
 
-type SubjectChoice = { subject: Subject } | { candidates: Record<string, unknown> };
+export type SubjectChoice = { subject: Subject } | { candidates: Record<string, unknown> };
 
 /**
  * 과목 하나를 고른다. 이름이 여러 과목과 맞으면 오류를 내지 않고 후보들의 요약을 돌려준다
  * (통합사회1·통합사회2처럼 학교급으로도 가를 수 없는 경우가 있다).
  */
-function resolveSubject(curriculum: Curriculum, args: ToolArguments): SubjectChoice {
+export function resolveSubject(curriculum: Curriculum, args: ToolArguments): SubjectChoice {
   if (args.subject_id !== undefined) {
     const id = String(args.subject_id);
     const detail = curriculum.getSubject(id);
@@ -132,7 +155,7 @@ function resolveSubject(curriculum: Curriculum, args: ToolArguments): SubjectCho
   };
 }
 
-/** 성취수준 같은 선택 묶음이 없어도 쓰는 기본 도구 다섯 개. 전체 목록은 server.ts 의 TOOLS. */
+/** 교육과정 조회 기본 도구 다섯 개. 단원 맥락·정렬 점검·성취수준 도구는 따로 있고, 전체 목록은 server.ts 의 TOOLS. */
 export const BASE_TOOLS: ToolDefinition[] = [
   {
     name: 'search_curriculum',
@@ -211,11 +234,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
             ...view,
             coreIdeas: {
               link: linked.link,
-              linkNote: {
-                area: '과목과 영역 이름이 같아 기계적으로 이은 것입니다. 고시가 성취기준마다 정한 연결은 아닙니다.',
-                subject: '이 과목은 영역별 핵심 아이디어가 따로 없어 과목 전체의 핵심 아이디어를 보여 줍니다.',
-                none: '이 성취기준의 영역과 이름이 같은 핵심 아이디어 영역이 없습니다. get_core_ideas 로 과목 전체를 확인하세요.',
-              }[linked.link],
+              linkNote: CORE_IDEA_LINK_NOTES[linked.link],
               linkOrigin: 'interpretation',
               items: linked.coreIdeas.map((idea) => ({ ...coreIdeaView(idea), domain: idea.domain, source: coreIdeaSource(idea) })),
             },

@@ -7,10 +7,10 @@ export const MCP_PATH = '/mcp';
 /** 상태 확인 경로. */
 export const HEALTH_PATHS: readonly string[] = ['/', '/health'];
 /**
- * 요청 본문 상한 (바이트). 도구 입력은 글자 200자 이하라 한 요청이 몇 KB 를 넘을 일이 없다.
- * SDK 기본값(4 MiB)보다 훨씬 작게 잡아 남용을 막는다.
+ * 요청 본문 상한 (바이트). 가장 큰 입력은 check_alignment 의 글(2만 자, 한글이면 UTF-8 로 약 60 KB)이다.
+ * 그 글이 들어갈 만큼만 잡고, SDK 기본값(4 MiB)보다 훨씬 작게 두어 남용을 막는다.
  */
-export const MAX_REQUEST_BODY_BYTES = 64 * 1024;
+export const MAX_REQUEST_BODY_BYTES = 96 * 1024;
 
 /**
  * CORS: 브라우저에서 도는 MCP 클라이언트(예: MCP Inspector)가 부를 수 있을 만큼만 연다.

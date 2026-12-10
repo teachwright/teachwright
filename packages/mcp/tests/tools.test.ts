@@ -15,8 +15,8 @@ function run(name: string, input?: unknown, engine = curriculum): { isError: boo
 }
 
 describe('도구 목록', () => {
-  it('기본 도구 다섯 개와 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
-    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_achievement_levels']);
+  it('기본 도구 다섯 개, 단원 맥락·정렬 점검 도구, 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
+    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'check_alignment', 'get_achievement_levels']);
     expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
@@ -313,8 +313,8 @@ describe('get_achievement_levels', () => {
 });
 
 describe('성취수준 데이터가 없는 엔진 (원격 Worker 와 같은 조건)', () => {
-  it('기본 도구 다섯 개만 내놓고 그대로 동작한다', () => {
-    expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+  it('성취수준 도구만 빠지고 나머지 일곱 개는 그대로 동작한다', () => {
+    expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'check_alignment']);
     expect(run('search_curriculum', { query: '광합성' }, withoutLevels).data).toEqual(run('search_curriculum', { query: '광합성' }).data);
     expect(run('get_subject', { subject: '한국사1' }, withoutLevels).data).toEqual(run('get_subject', { subject: '한국사1' }).data);
   });

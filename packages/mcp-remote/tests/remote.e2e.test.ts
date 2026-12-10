@@ -101,7 +101,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
 
   it('tools/list: 원격에는 get_achievement_levels 가 없고, 나머지 도구는 로컬과 같다', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(5);
+    expect(remoteTools.tools).toHaveLength(7);
     expect(remoteTools.tools.map((tool) => tool.name)).not.toContain('get_achievement_levels');
     expect(localTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
     expect(remoteTools.tools).toEqual(localTools.tools.filter((tool) => !LOCAL_ONLY_TOOLS.includes(tool.name)));

@@ -2,7 +2,8 @@
 
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
-- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 5개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`. 로컬의 성취수준 도구 `get_achievement_levels`는 이용 조건(비상업, 평가원 확인 전) 때문에 원격에 넣지 않았다.
+- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 7개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `check_alignment`(정렬 점검). 로컬의 성취수준 도구 `get_achievement_levels`는 이용 조건(비상업, 평가원 확인 전) 때문에 원격에 넣지 않았다. 그래서 `check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요도 원격에서는 저절로 빠지고, 답에 "이 서버에는 성취수준 데이터가 없다"고 적힌다.
+- `check_alignment`는 교사가 쓴 글(최대 2만 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. KV·R2·데이터베이스를 쓰지 않는다. 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
@@ -20,7 +21,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 ## 남용 막기
 
-- 요청 본문 상한 **64 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 도구 입력 글자는 200자 이하라 정상 요청은 몇 KB를 넘지 않는다.
+- 요청 본문 상한 **96 KiB** (`MAX_REQUEST_BODY_BYTES`). `Content-Length`가 크면 읽기 전에 413, 스트림으로 들어와도 SDK가 같은 상한으로 413을 낸다. 가장 큰 입력은 `check_alignment`의 글(최대 2만 자, 한글이면 UTF-8로 약 60 KB)이고, 다른 도구의 입력 글자는 200자 이하다. (`check_alignment`를 넣으면서 64 KiB에서 올렸다.)
 - 결과 개수 상한은 도구에 이미 있다: 검색 `limit` 최대 50(기본 10), 과목 후보 최대 20개, `offset` 최대 10000. 검색 낱말은 10개까지.
 - CORS는 브라우저용 MCP 클라이언트가 쓰는 만큼만 연다: `Access-Control-Allow-Origin: *`, 메서드 `POST, GET, OPTIONS`, 헤더 `Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID`. 쿠키·인증을 쓰지 않으므로 `Allow-Credentials`는 주지 않는다.
 - 요청 수 제한은 코드에 넣지 않았다. 필요하면 배포 뒤 Cloudflare 대시보드의 요청 수 제한 규칙(WAF)이나 Workers Rate Limiting 바인딩을 쓴다 (설정법은 **확인 필요**).
@@ -44,8 +45,8 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 | 항목 | 값 | 상한 (Cloudflare 문서) |
 |---|---|---|
-| 번들 (압축 전, `Total Upload`) | **7,183 KiB** (약 7.0 MiB) | 64 MiB (무료·유료 같음) |
-| 번들 (gzip) | 740 KiB | "압축 크기 상한 없음" (참고값) |
+| 번들 (압축 전, `Total Upload`) | **7,265 KiB** (약 7.1 MiB) | 64 MiB (무료·유료 같음) |
+| 번들 (gzip) | 758 KiB | "압축 크기 상한 없음" (참고값) |
 | 시작 시간 (`wrangler check startup`, 이 PC, 3번) | 170~235 ms (그중 검색 색인 만들기 36~47 ms) | 1초 |
 | 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
 
@@ -75,6 +76,13 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 | get_subject | 중학교 과학, 해설 포함 | 0.16 / 0.19 / 0.26 | 1.00 / 1.12 / 4.67 |
 | get_core_ideas | 수학, 중학교 | 0.06 / 0.08 / 0.13 | 0.50 / 0.64 / 0.80 |
 | get_core_ideas | "과" (후보 많음) | 0.06 / 0.09 / 0.11 | 0.55 / 0.80 / 3.91 |
+| get_unit_context | 한국사1, 영역 하나 | 0.08 / 0.16 / 0.22 | 재지 않음 |
+| get_unit_context | 중학교 역사, 여러 영역 (가장 큰 답) | 0.47 / 0.96 / 1.06 | 재지 않음 |
+| check_alignment | 짧은 지도안, 코드 1개 | 0.34 / 0.55 / 3.62 | 재지 않음 |
+| check_alignment | 3,000자, 코드 3개 | 0.85 / 1.24 / 3.51 | 재지 않음 |
+| check_alignment | **최악**: 2만 자, 코드 10개 | 1.94 / 3.10 / 4.95 | 재지 않음 |
+
+`get_unit_context`·`check_alignment` 줄은 번들이 아니라 `packages/mcp/dist`의 `callTool`을 성취수준 없는 엔진으로 부른 값이다(JSON 만들기 포함, HTTP 처리 제외).
 
 Cloudflare 서버의 CPU는 이 PC와 다르므로, 배포 뒤 대시보드의 CPU 시간 지표로 다시 확인한다 (**확인 필요**).
 
@@ -135,7 +143,7 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 
 - 개발자 문서 기준: **Plugins에서 + → "Add custom MCP server"** → 이름 입력 → Connection에 Server URL 입력 → 인증 **No authentication** → 위험 안내 확인 → **Create as a plugin** → 대화에서 쓰기 전에 설치.
 - 지원 전송: "SSE and streaming HTTP". 인증: OAuth, 인증 없음 등.
-- 도구에 `readOnlyHint`가 없으면 쓰기 동작으로 보고 매번 확인을 묻는다. 이 서버의 도구 5개는 모두 `readOnlyHint: true`다.
+- 도구에 `readOnlyHint`가 없으면 쓰기 동작으로 보고 매번 확인을 묻는다. 이 서버의 도구 7개는 모두 `readOnlyHint: true`다.
 - **확인 필요**: 개발자 모드를 켜는 메뉴 위치와 쓸 수 있는 요금제. 문서마다 다르다 (개발자 문서·검색 요약은 Plus·Pro·Business·Enterprise·Edu, 도움말 문서는 Business·Enterprise·Edu에 쓰기 동작 포함 기능을 베타로 배포한다고 적음). Business에서는 관리자만 켤 수 있다는 설명이 있다.
 - 도구 설명이 바뀌면 커넥터 설정에서 새로고침(Refresh)해야 한다는 안내가 있다 (**확인 필요**, 공식 문서 아닌 출처).
 

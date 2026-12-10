@@ -8,6 +8,11 @@ import { packFromData, type DescribeLocation, type PackData } from './pack-data.
 
 export { Curriculum, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS } from './curriculum.js';
 export { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
+export { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment } from './alignment.js';
+export type { AlignmentInput, AlignmentKind, AlignmentResult, AlignmentSignal, KeywordOverlap, StandardAlignment } from './alignment.js';
+export { extractKeywords } from './alignment-keywords.js';
+export { findVerbs, statementVerbs, verbTableView } from './alignment-verbs.js';
+export type { FoundVerb, StatementVerbs, VerbLevel } from './alignment-verbs.js';
 export { CurriculumDataError, CurriculumInputError } from './errors.js';
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
 export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';

@@ -29,3 +29,34 @@ export function countOccurrences(haystack: string, needle: string): number {
   }
   return count;
 }
+
+const PAIR_FILTER_BITS = 1 << 20;
+
+/**
+ * 글에 어떤 말이 "없음"을 빠르게 아는 거름망. 글의 글자 2-gram 을 비트맵에 적어 두고,
+ * 찾을 말의 2-gram 이 하나라도 적혀 있지 않으면 글을 훑지 않고 없다고 답한다.
+ * mayContain 이 true 여도 실제로 있다는 뜻은 아니다 (해시가 겹칠 수 있다). 그때는 includes·indexOf 로 확인한다.
+ */
+export class PairFilter {
+  private readonly bits = new Uint8Array(PAIR_FILTER_BITS >> 3);
+
+  constructor(text: string) {
+    for (let at = 0; at + 1 < text.length; at += 1) {
+      const slot = PairFilter.slot(text.charCodeAt(at), text.charCodeAt(at + 1));
+      this.bits[slot >> 3]! |= 1 << (slot & 7);
+    }
+  }
+
+  private static slot(first: number, second: number): number {
+    return (Math.imul(first, 40503) ^ second) & (PAIR_FILTER_BITS - 1);
+  }
+
+  /** 두 글자 이상인 말이 글에 있을 수 있는지. 한 글자 말은 거를 수 없어 늘 true 다. */
+  mayContain(needle: string): boolean {
+    for (let at = 0; at + 1 < needle.length; at += 1) {
+      const slot = PairFilter.slot(needle.charCodeAt(at), needle.charCodeAt(at + 1));
+      if ((this.bits[slot >> 3]! & (1 << (slot & 7))) === 0) return false;
+    }
+    return true;
+  }
+}

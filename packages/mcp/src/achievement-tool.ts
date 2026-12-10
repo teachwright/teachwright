@@ -7,7 +7,7 @@ import {
   type AreaAchievementLevels, type Curriculum, type Standard, type StandardAchievementLevels, type Subject,
 } from '@teachwright/curriculum/core';
 
-import { MAX_CANDIDATES, SUBJECT_ID, flag, schema, subjectView, text, type ToolDefinition } from './tools.js';
+import { MAX_CANDIDATES, SUBJECT_ID, capResponse, flag, schema, subjectView, text, type ToolDefinition } from './tools.js';
 import { ToolInputError, type ToolArguments } from './validate.js';
 
 /** 한 번에 물을 수 있는 성취기준 코드 수. */
@@ -90,16 +90,7 @@ function areaView(area: AreaAchievementLevels): Record<string, unknown> {
 
 /** 내용을 다 만든 뒤 글자 수가 상한을 넘으면 내용 대신 나눠 부르라는 안내로 바꾼다. */
 function capped(payload: Record<string, unknown>, advice: string, extra: Record<string, unknown>): Record<string, unknown> {
-  const size = JSON.stringify(payload).length;
-  if (size <= MAX_LEVELS_RESPONSE_CHARS) return payload;
-  return {
-    mode: payload.mode,
-    tooLarge: true,
-    responseChars: size,
-    limit: MAX_LEVELS_RESPONSE_CHARS,
-    notice: `답이 너무 큽니다 (약 ${size.toLocaleString('ko-KR')}자, 상한 ${MAX_LEVELS_RESPONSE_CHARS.toLocaleString('ko-KR')}자). ${advice}`,
-    ...extra,
-  };
+  return capResponse(payload, MAX_LEVELS_RESPONSE_CHARS, advice, { mode: payload.mode, ...extra });
 }
 
 function requestedCodes(args: ToolArguments): string[] {

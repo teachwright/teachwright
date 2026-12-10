@@ -3,16 +3,19 @@ import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } fr
 import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum/core';
 
 import { ACHIEVEMENT_LEVELS_TOOL } from './achievement-tool.js';
+import { ALIGNMENT_TOOL } from './alignment-tool.js';
 import { BASE_TOOLS, type ToolDefinition } from './tools.js';
+import { UNIT_CONTEXT_TOOL } from './unit-context-tool.js';
 import { ToolInputError, validateArguments } from './validate.js';
 
 export const SERVER_NAME = 'teachwright-mcp';
 export const SERVER_VERSION = '0.1.0';
 
 /** 모든 도구. 실제로 내놓는 도구는 엔진에 실린 데이터에 따라 다르다 (availableTools). */
-export const TOOLS: readonly ToolDefinition[] = [...BASE_TOOLS, ACHIEVEMENT_LEVELS_TOOL];
+export const TOOLS: readonly ToolDefinition[] = [...BASE_TOOLS, UNIT_CONTEXT_TOOL, ALIGNMENT_TOOL, ACHIEVEMENT_LEVELS_TOOL];
 export type { ToolDefinition } from './tools.js';
 export { MAX_LEVEL_CODES, MAX_LEVELS_RESPONSE_CHARS } from './achievement-tool.js';
+export { MAX_UNIT_CODES, MAX_UNIT_RESPONSE_CHARS } from './unit-context-tool.js';
 
 /**
  * 이 엔진으로 쓸 수 있는 도구. 선택 묶음(성취수준)이 필요한 도구는 그 묶음이 실렸을 때만 준다.
@@ -67,6 +70,7 @@ export function createServer(curriculum: Curriculum): Server {
         `${curriculum.framework.title}의 성취기준과 핵심 아이디어를 조회하는 서버입니다.`,
         '성취기준을 인용할 때는 기억에 의존하지 말고 반드시 search_curriculum 또는 get_standard 로 코드와 문장을 확인하세요.',
         '답에는 도구 결과의 source(고시 번호, 데이터 출처)를 함께 밝히고, 데이터에 없는 것은 지어내지 말고 "확인 필요"로 표시하세요.',
+        '단원을 설계할 때는 get_unit_context 로 맥락을 한 번에 받고, 초안을 쓴 뒤 check_alignment 로 성취기준과의 정렬을 점검할 수 있습니다 (참고용 신호이며 판단은 교사가 합니다).',
       ].join(' '),
     },
   );

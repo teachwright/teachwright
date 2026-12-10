@@ -93,11 +93,11 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(initialized.result.instructions).toContain('search_curriculum');
   });
 
-  it('tools/list 가 도구 여섯 개(성취수준 포함)를 입력 형식과 함께 준다', async () => {
+  it('tools/list 가 도구 여덟 개(성취수준 포함)를 입력 형식과 함께 준다', async () => {
     const { result } = await client.request('tools/list', {});
-    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_achievement_levels']);
+    expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'check_alignment', 'get_achievement_levels']);
     expect(result.tools.every((tool: any) => tool.annotations.readOnlyHint === true)).toBe(true);
-    expect(result.tools[5].inputSchema.properties.codes).toMatchObject({ type: 'array', maxItems: 10 });
+    expect(result.tools[7].inputSchema.properties.codes).toMatchObject({ type: 'array', maxItems: 10 });
     const search = result.tools[0];
     expect(search.inputSchema).toMatchObject({ type: 'object', required: ['query'] });
     expect(search.inputSchema.properties.limit).toMatchObject({ type: 'integer', minimum: 1, maximum: 50 });
@@ -129,6 +129,22 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect((await call('list_subjects', { school_level: '초등학교' })).count).toBe(14);
   });
 
+  it('tools/call get_unit_context 와 check_alignment 가 단원 맥락과 정렬 신호를 준다', async () => {
+    const call = async (name: string, args: unknown): Promise<any> => {
+      const { result } = await client.request('tools/call', { name, arguments: args });
+      expect(result.isError, name).toBeFalsy();
+      return JSON.parse(result.content[0].text);
+    };
+    const unit = await call('get_unit_context', { subject: '한국사1', area: '근대 이전 한국사의 이해' });
+    expect(unit.areas[0].standards.map((standard: any) => standard.code)).toContain('[10한사1-01-03]');
+    expect(unit.achievementLevels.available).toBe(true);
+    const text = '[10한사1-01-03] 조선의 성립과 유교적 통치 체제, 정치 운영의 변화를 연표로 정리하고 설명한다.';
+    const checked = await call('check_alignment', { text, kind: 'lesson' });
+    expect(checked.summary).toMatchObject({ standardsChecked: 1, signalCount: 0 });
+    expect(checked.notice).toContain('참고용 신호');
+    expect(checked.source.notices).toContain('교육부 고시 제2022-33호');
+  });
+
   it('tools/call get_achievement_levels 가 수준별 진술문과 출처·이용 조건을 준다', async () => {
     const { result } = await client.request('tools/call', { name: 'get_achievement_levels', arguments: { code: '[10한사1-01-03]' } });
     expect(result.isError).toBeFalsy();
@@ -152,13 +168,13 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 });
 
 describe('--no-achievement-levels (성취수준 없이)', () => {
-  it('기본 도구 다섯 개만 내놓는다', async () => {
+  it('성취수준 도구를 뺀 일곱 개만 내놓는다', async () => {
     const client = new StdioClient(['--no-achievement-levels']);
     try {
       await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '0' } });
       client.notify('notifications/initialized');
       const { result } = await client.request('tools/list', {});
-      expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas']);
+      expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'check_alignment']);
       expect(client.stderr.join('')).toContain('(성취기준 4451개, 과목 264개)');
     } finally {
       await client.close();
