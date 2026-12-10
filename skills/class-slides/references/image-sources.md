@@ -21,14 +21,14 @@ SKILL.md 3절 "자료와 그림"의 그림 규칙을 자세히 푼 문서다. **
 파이썬 표준 라이브러리만 쓴다(설치할 것 없음). 인터넷이 막힌 환경에서는 쓸 수 없으니 `[그림: …]` 자리만 남기고 알린다.
 
 ```
-python scripts/image_search.py search "고려청자" --en "Goryeo celadon" --sources commons,heritage,openverse,nasa,met --limit 10
-python scripts/image_search.py get "<image_url>" --source commons -o 그림/청자.jpg
+python scripts/image_search.py search "고려청자" --en "Goryeo celadon" --sources commons,heritage,openverse,nasa,met --limit 10 --formats jpg,png
+python scripts/image_search.py get "<image_url>" --source commons --formats jpg,png -o 그림/청자.jpg
 ```
 
 - `search` 결과(JSON)의 항목마다 `title`(제목), `image_url`(그림 주소), `license`(라이선스), `author`(만든 이), `page`(출처 페이지), `credit`(표기 문구, 예: "사진: 홍길동 · CC BY-SA 4.0 · 위키미디어 공용")가 있다. 출처 하나가 실패해도 나머지는 `errors`와 함께 나온다.
 - 우리말 출처(위키미디어·국가유산청)에는 우리말 검색어를, 영어 출처에는 `--en` 검색어를 보낸다. 지도·도면은 `--drawings`를 붙인다.
-- `get`은 https 주소만, 출처마다 정해진 누리집만 받고, 내부망 주소와 넘어가기(리다이렉트)를 단계마다 검사하며, 받은 내용이 실제 그림(jpg·png·gif·webp)일 때만 저장한다. 12MB를 넘으면 받지 않는다.
-- 덱에 넣는 그림은 png·jpg로 둔다(PPTX 내보내기는 webp를 넣지 못한다).
+- `get`은 https 주소만, 출처마다 정해진 누리집만 받고, 내부망 주소와 넘어가기(리다이렉트)를 단계마다 검사하며, 받은 내용이 실제 그림(jpg·png·gif·webp)일 때만 저장한다. 12MB를 넘거나 60초 안에 다 받지 못하면 저장하지 않는다. https가 아닌 후보는 `search` 결과에서 미리 빠진다.
+- 덱에 넣는 그림은 png·jpg로 둔다(PPTX 내보내기는 webp를 넣지 못한다: PowerPoint 2016·2019 등 webp를 못 여는 판이 있다). 그래서 PPTX로 내보낼 덱은 `search`와 `get`에 `--formats jpg,png`를 붙인다. 결과 항목의 `format`(jpg·png·gif·webp)으로도 형식을 볼 수 있다.
 
 ## 3. AI는 번호만 고르고, 실제 그림은 결과에서 가져온다
 

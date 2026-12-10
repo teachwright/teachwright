@@ -9,6 +9,9 @@
   function NAMES() { return g.TeachwrightMapNames || { VIEWS: {}, VIEW_ALIAS: {}, ALIAS: {}, GROUP: {}, SEAS: {}, CONTEXT: {} }; }
   function DATA() { return g.TeachwrightMapData || {}; }
   function r1(v) { return Math.round(v * 10) / 10; }
+  /* 이름표 찾기는 자기 칸만: 'constructor'·'toString' 같은 객체 기본 속성 이름을 지명·보기로 잡지 않는다 */
+  var HAS = Object.prototype.hasOwnProperty;
+  function own(o, k) { return o && typeof k === "string" && HAS.call(o, k) ? o[k] : undefined; }
 
   /* ---------- 바탕 자료 풀기 ---------- */
   var AB = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", ABI = {};
@@ -35,7 +38,7 @@
     var b = { id: id, q: raw.q, box: raw.box, detail: raw.detail || null, src: raw.src || "" };
     b.arcs = raw.arcs.split(";").map(decodeInts);
     b.use = b.arcs.map(function () { return []; });
-    b.byName = {};
+    b.byName = Object.create(null);
     b.feats = raw.feats.map(function (f, i) {
       var o = { i: i, id: f[0], name: f[1], group: f[2], c: f[3] ? [f[3][0] / raw.q, f[3][1] / raw.q] : null, rings: f[4] };
       o.rings.forEach(function (r) { r.forEach(function (x) { var u = b.use[x < 0 ? ~x : x]; if (u.indexOf(i) < 0) u.push(i); }); });
@@ -79,7 +82,7 @@
   /* 보기 풀기: 이름·범위·자동 → { base, proj, lon, lat, center, name } */
   function resolveView(view, hint) {
     var N = NAMES(), v = null, name = "";
-    if (typeof view === "string" && view) { name = N.VIEW_ALIAS[view.trim()] || view.trim(); v = N.VIEWS[name] || null; }
+    if (typeof view === "string" && view) { name = own(N.VIEW_ALIAS, view.trim()) || view.trim(); v = own(N.VIEWS, name) || null; }
     else if (view && typeof view === "object" && Array.isArray(view.lon) && Array.isArray(view.lat)) {
       var lo = [+view.lon[0], +view.lon[1]], la = [+view.lat[0], +view.lat[1]];
       if (lo.concat(la).every(isFinite) && lo[1] > lo[0] && la[1] > la[0] && la[0] >= -85 && la[1] <= 85) v = { base: view.base === "korea" || view.base === "world" ? view.base : (hint && hint.base) || "world", lon: lo, lat: la };
@@ -283,16 +286,16 @@
   function places() {
     if (placeIdx) return placeIdx;
     var list = DATA().places; if (!list) return {};
-    placeIdx = {};
+    placeIdx = Object.create(null);
     list.forEach(function (r) { String(r[3]).split("|").forEach(function (n) { if (!(n in placeIdx)) placeIdx[n] = r; }); });
     return placeIdx;
   }
   function clean(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   /* 지역 이름 → 그 이름에 드는 땅 목록과 이름표 자리. 없으면 null */
   function findRegion(b, name) {
-    var N = NAMES(), n = clean(name), al = (N.ALIAS[b.id] || {})[n], grp = (N.GROUP[b.id] || {})[n], f, list, at;
+    var N = NAMES(), n = clean(name), al = own(own(N.ALIAS, b.id), n), grp = own(own(N.GROUP, b.id), n), f, list, at;
     if (!n) return null;
-    f = b.byName[al || n];
+    f = own(b.byName, al || n);
     if (f) return { name: f.name, feats: [f], c: f.c };
     if (grp) {
       list = b.feats.filter(function (x) {
@@ -306,7 +309,7 @@
   }
   /* 지명 → [경도, 위도]. 표에 없으면 null (지어내지 않는다) */
   function findPlace(name) {
-    var n = clean(name), P = places(), r = P[n] || P[n.replace(/(특별자치시|특별자치도|광역시|특별시|직할시)$/, "")] || (n.length > 2 ? P[n.replace(/[시군]$/, "")] : null);
+    var n = clean(name), P = places(), r = own(P, n) || own(P, n.replace(/(특별자치시|특별자치도|광역시|특별시|직할시)$/, "")) || (n.length > 2 ? own(P, n.replace(/[시군]$/, "")) : null);
     return r ? [r[0], r[1]] : null;
   }
   /* 경도·위도가 어느 땅 위인가(확인용): 그 땅의 이름, 없으면 "" */

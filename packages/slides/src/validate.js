@@ -31,8 +31,8 @@ const len = (s) => [...String(s || "")].length;
 /* 장면 종류마다: 꼭 있어야 할 칸 검사(errors)와 한도 알림(warnings) */
 const RULES = {
   cover: (s, e) => { need(s, "title", e); },
-  goals: (s, e, w) => { need(s, "title", e); list(s, "items", e, { min: 1, str: true }); if (Array.isArray(s.items) && s.items.length > 2) w("학습 목표는 2개 이내를 권합니다."); },
-  question: (s, e) => { need(s, "title", e); },
+  goals: (s, e, w) => { need(s, "title", e); list(s, "items", e, { min: 1, str: true }); if (Array.isArray(s.items) && s.items.length > 2) w("학습 목표는 2개 이내를 권합니다."); sub(s.flow, "flow", "h", e, w); },
+  question: (s, e, w) => { need(s, "title", e); sub(s.nums, "nums", "v", e, w); },
   section: (s, e) => { need(s, "title", e); },
   content: (s, e) => { need(s, "title", e); if (s.items != null) list(s, "items", e, { str: true }); },
   timeline: (s, e) => { need(s, "title", e); list(s, "rows", e, { min: 1, max: 6, fields: ["date", "text"] }); },
@@ -42,7 +42,7 @@ const RULES = {
     ["left", "right"].forEach((k) => { if (!isObj(s[k])) e(k + "{h, items[]}가 필요합니다."); else if (!Array.isArray(s[k].items)) e(k + ".items는 배열이어야 합니다."); });
   },
   flow: (s, e) => { need(s, "title", e); list(s, "steps", e, { min: 2, max: 6, fields: ["h"] }); },
-  image: (s, e) => { need(s, "title", e); if (!isObj(s.image)) e("image{src 또는 sim, alt, caption}가 필요합니다."); },
+  image: (s, e, w) => { need(s, "title", e); if (!isObj(s.image)) e("image{src 또는 sim, alt, caption}가 필요합니다."); sub(s.spots, "spots", "h", e, w); sub(s.boxes, "boxes", "t", e, w); },
   embed: (s, e, w) => { need(s, "title", e); if (s.url != null && s.url !== "" && !/^https?:\/\//.test(String(s.url))) e("url은 http:// 또는 https:// 로 시작해야 합니다."); },
   numbers: (s, e) => { need(s, "title", e); list(s, "nums", e, { min: 1, max: 4, fields: ["v"] }); },
   quiz: (s, e) => {
@@ -64,11 +64,12 @@ const RULES = {
     if (s.chartType != null && !["bar", "line", "stack"].includes(s.chartType)) e("chartType은 \"bar\"|\"line\"|\"stack\" 가운데 하나여야 합니다.");
     if (Array.isArray(s.data)) s.data.forEach((d, i) => { if (isObj(d) && !Number.isFinite(Number(d.value))) e("data[" + i + "].value는 숫자여야 합니다."); });
   },
-  source: (s, e) => {
+  source: (s, e, w) => {
     need(s, "title", e);
     if (!isObj(s.source) || !nonEmpty(s.source.text)) e("source{text, from, kind}가 필요합니다(text는 원문).");
     else if (s.source.kind != null && !SOURCE_KINDS.includes(s.source.kind)) e("source.kind는 " + SOURCE_KINDS.join("|") + " 가운데 하나여야 합니다.");
     if (s.marks != null) list(s, "marks", e, { max: 5, fields: ["phrase"] });
+    sub(s.questions, "questions", "q", e, w);
     if (isObj(s.source) && Array.isArray(s.marks)) s.marks.forEach((m, i) => { if (isObj(m) && nonEmpty(m.phrase) && !String(s.source.text).includes(m.phrase)) e("marks[" + i + "].phrase \"" + m.phrase + "\"가 원문에 없습니다(원문 글자 그대로 써야 밑줄이 그어집니다)."); });
   },
   vocab: (s, e) => { need(s, "title", e); list(s, "words", e, { min: 1, max: 5, fields: ["w", "mean"] }); },
@@ -96,6 +97,7 @@ const RULES = {
       }
       if (b.kind === "quiz" && (!Array.isArray(b.options) || !Number.isInteger(b.answer) || b.answer < 0 || b.answer >= b.options.length)) e(p + "(quiz): options[2~5]와 그 안의 정답 번호 answer(0부터)가 필요합니다.");
       if (b.kind === "sim") simCheck(b.sim, p + ".sim", e);
+      blockParts(b, p, e, w);
     });
   }
 };
@@ -113,6 +115,33 @@ function list(s, k, e, o = {}) {
       else o.fields.forEach((f) => { if (x[f] == null || x[f] === "") e(k + "[" + i + "]." + f + " 칸이 비었습니다."); });
     }
   });
+}
+/* 하위 배열(있으면): 항목은 객체여야 한다. 글·숫자는 {key: 글}로 받아 그리므로 알림, null·참거짓·배열은 그릴 수 없어 오류 */
+function sub(v, p, key, e, w) {
+  if (v == null) return;
+  if (!Array.isArray(v)) { e(p + "는 배열이어야 합니다."); return; }
+  v.forEach((x, i) => {
+    if (isObj(x)) return;
+    if (isStr(x) || (typeof x === "number" && Number.isFinite(x))) w(p + "[" + i + "]가 글이라 {" + key + ": 글}로 받아 그립니다. 객체로 적으세요.");
+    else e(p + "[" + i + "]는 객체여야 합니다(지금 " + (x === null ? "null" : Array.isArray(x) ? "배열" : typeof x) + ").");
+  });
+}
+/* free 요소의 하위 배열 꼴 (요소 종류·도식 모양마다 항목의 대표 칸) */
+const BLOCK_PARTS = { cards: [["items", "h"]], steps: [["items", "t"]], strip: [["items", "t"]], gallery: [["items", "cap"]], choice: [["options", "h"]],
+  lanes: [["cols", "when"]], quiz2: [["items", "q"]], people: [["items", "name"]] };
+const SHAPE_PARTS = { route: [["stops", "h"]], hub: [["around", "h"]], tree: [["branches", "h"]], pie: [["parts", "label"]], dial: [["parts", "label"]] };
+function blockParts(b, p, e, w) {
+  const parts = b.kind === "diagram" ? SHAPE_PARTS[b.shape] || [] : BLOCK_PARTS[b.kind] || [];
+  parts.forEach(([k, key]) => sub(b[k], p + "." + k, key, e, w));
+  if (b.kind === "sources") ["left", "right"].forEach((k) => { if (b[k] != null && !isObj(b[k])) e(p + "." + k + "는 {label, t, from} 꼴의 객체여야 합니다."); });
+  if (b.kind === "diagram" && b.shape === "matrix") {
+    const cols = Array.isArray(b.cols) ? b.cols.length : 0;
+    if (b.rows != null && !Array.isArray(b.rows)) e(p + "(matrix).rows는 줄 배열이어야 합니다.");
+    const rowsList = Array.isArray(b.rows) ? b.rows : [];
+    rowsList.forEach((r, i) => { if (!Array.isArray(r)) e(p + "(matrix).rows[" + i + "]는 칸 배열이어야 합니다."); });
+    const widest = Math.max(0, ...rowsList.map((r) => (Array.isArray(r) ? r.length : 0)));
+    if (!cols && !widest) e(p + "(matrix): 열이 없습니다. cols[열 이름]이나 칸이 있는 rows[[…]]가 필요합니다.");
+  }
 }
 function simCheck(sim, p, e) {
   if (!isObj(sim)) { e(p + "는 {kind, cfg} 꼴이어야 합니다."); return; }

@@ -71,7 +71,9 @@ export class SlideBuilder {
   }
   /** 표. rows[0] 이 머리 줄. o: { hl(강조할 줄 번호, 머리 줄 제외 0부터), fs } */
   table(x, y, w, rows, o = {}) {
-    const pal = this.pal, nCols = Math.max(...rows.map((r) => r.length));
+    const pal = this.pal, nCols = Math.max(0, ...rows.map((r) => r.length));
+    /* 열이 하나도 없으면 PowerPoint 가 열지 못하는 표가 되므로 그리지 않는다 */
+    if (!nCols) { this.warn("열이 없는 표라 뺐습니다(cols 나 칸이 있는 rows 가 필요합니다)."); return null; }
     const longest = Math.max(...rows.flat().map((c) => plain(c).length), 1);
     const fs = o.fs || (nCols >= 5 || longest > 18 ? TYPE.small - 4 : TYPE.small);
     const rowH = o.rowH || Math.max(56, Math.min(110, Math.round((o.maxH || 480) / rows.length)));
@@ -81,7 +83,7 @@ export class SlideBuilder {
       const head = ri === 0, hl = !head && o.hl === ri - 1, empty = !head && !raw.trim();
       const fill = head ? pal.accent : hl ? pal.mark : empty ? pal.soft : ri % 2 ? pal.card : pal.sheet;
       const c = head ? pal.accentInk : hl ? pal.markText : pal.ink;
-      const runs = parseMarkup(raw, this.links).flat().map((x) => ({ t: x.t, b: x.b || head, hl: x.mark ? pal.mark : undefined }));
+      const runs = parseMarkup(raw, this.links).flat().map((x) => ({ t: x.t, b: x.b || head, link: x.link, hl: x.mark ? pal.mark : undefined }));
       return { fill, paras: [{ runs, fs, c, b: head, align: "ctr", lh: 1.15 }] };
     }));
     return this.add({ t: "table", x, y, w, colW, rowH, rows: cells, border: pal.line });
@@ -323,7 +325,9 @@ export function mapPictures(map, w, h, pal) {
   }
   const svg = inlineMapStyles(r.svg, pal);
   const { rest, layers } = splitSteps(svg);
-  const head = /^<svg[^>]*>/.exec(svg)[0];
+  const headMatch = /^<svg[^>]*>/.exec(svg);
+  if (!headMatch) return { missing: "지도를 그리지 못했습니다(그림 머리가 없습니다)", notes };
+  const head = headMatch[0];
   return {
     base: Buffer.from(rest, "utf8"),
     layers: [...layers.keys()].sort((a, b) => a - b).map((step) => ({ step, buf: Buffer.from(head + layers.get(step) + "</svg>", "utf8") })),
