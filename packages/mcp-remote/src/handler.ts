@@ -16,6 +16,38 @@ export const HEALTH_PATHS: readonly string[] = ['/', '/health'];
 export const MAX_REQUEST_BODY_BYTES = 400 * 1024;
 
 /**
+ * 원격 서버에서만 쓰는 check_document 글 상한 (글자). 무료 요금제의 요청당 CPU 10ms 안에 들도록
+ * 로컬(6만 자)보다 낮춘다. 2026-12-10 측정: 없는 코드만 든 2만 자 글이 데운 상태에서 약 6~10ms, 6만 자 최악은 10ms 를 넘었다.
+ */
+export const REMOTE_DOCUMENT_MAX_CHARS = 20_000;
+
+type RpcMessage = { id?: unknown; method?: unknown; params?: { name?: unknown; arguments?: { text?: unknown } } };
+
+/** check_document 호출 가운데 원격 상한을 넘는 글이 있으면 그 요청 id 를 돌려준다. */
+function oversizedDocumentCall(body: unknown): RpcMessage | undefined {
+  const messages = Array.isArray(body) ? body : [body];
+  return messages.find((message): message is RpcMessage => {
+    if (typeof message !== 'object' || message === null) return false;
+    const { method, params } = message as RpcMessage;
+    const text = params?.arguments?.text;
+    return method === 'tools/call' && params?.name === 'check_document'
+      && typeof text === 'string' && text.length > REMOTE_DOCUMENT_MAX_CHARS;
+  });
+}
+
+function documentTooLong(id: unknown): Response {
+  const limit = REMOTE_DOCUMENT_MAX_CHARS.toLocaleString('ko-KR');
+  return json({
+    jsonrpc: '2.0',
+    id: id ?? null,
+    result: {
+      isError: true,
+      content: [{ type: 'text', text: `오류: 원격 서버에서는 check_document 글을 ${limit}자까지 받습니다. 문서를 ${limit}자 이하로 나눠 여러 번 불러 주세요. (로컬 MCP 는 6만 자까지 받습니다.)` }],
+    },
+  });
+}
+
+/**
  * CORS: 브라우저에서 도는 MCP 클라이언트(예: MCP Inspector)가 부를 수 있을 만큼만 연다.
  * 인증·쿠키를 쓰지 않으므로 credentials 는 허용하지 않는다.
  */
@@ -64,6 +96,14 @@ async function handleMcpPost(curriculum: Curriculum, request: Request): Promise<
   if (Number.isFinite(declared) && declared > MAX_REQUEST_BODY_BYTES) {
     return rpcError(413, -32600, `요청 본문이 너무 큽니다 (최대 ${MAX_REQUEST_BODY_BYTES} 바이트).`);
   }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await request.clone().text());
+  } catch {
+    parsed = undefined; // 잘못된 JSON 은 SDK 가 규격대로 오류를 낸다
+  }
+  const oversized = oversizedDocumentCall(parsed);
+  if (oversized) return documentTooLong(oversized.id);
   const server = createServer(curriculum);
   const transport = new WebStandardStreamableHTTPServerTransport({
     // sessionIdGenerator 를 주지 않으면 세션 없는(stateless) 방식이 된다.

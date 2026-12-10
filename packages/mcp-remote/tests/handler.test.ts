@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { curriculumFromData } from '@teachwright/curriculum/core';
 
 import { BUNDLED_PACK } from '../src/data.js';
-import { MAX_REQUEST_BODY_BYTES, MCP_PATH, createRemoteHandler } from '../src/handler.js';
+import { MAX_REQUEST_BODY_BYTES, MCP_PATH, REMOTE_DOCUMENT_MAX_CHARS, createRemoteHandler } from '../src/handler.js';
 
 const BASE = 'http://remote.test';
 const curriculum = curriculumFromData(BUNDLED_PACK);
@@ -102,7 +102,7 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     expect(data.summary.unknownCodes).toBe(10);
   });
 
-  it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 6만 자 문서(check_document)도 본문 상한 안에 든다', async () => {
+  it('한글을 \\uXXXX 로 적어 보내는 6만 자 문서(check_document)도 본문 상한 안에 들고, 원격 글 상한 안내로 답한다', async () => {
     const escape = (value: string): string => value.replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
     const text = '가'.repeat(60_000 - 16) + ' [10한사1-01-03]';
     const body = `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check_document","arguments":{"text":"${escape(text)}","school_level":"고등학교"}}}`;
@@ -113,8 +113,19 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
     }));
     expect(response.status).toBe(200);
     const answer = await response.json() as any;
-    expect(answer.result.isError).toBeFalsy();
-    expect(JSON.parse(answer.result.content[0].text).summary.codesFound).toBe(1);
+    expect(answer.id).toBe(5);
+    expect(answer.result.isError).toBe(true);
+    expect(answer.result.content[0].text).toContain('20,000자까지');
+  });
+
+  it(`원격 check_document 는 ${REMOTE_DOCUMENT_MAX_CHARS}자까지 처리하고, 넘으면 나눠 부르라고 안내한다`, async () => {
+    const call = (text: string) => handle(rpc({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'check_document', arguments: { text } } }));
+    const ok = await (await call('가'.repeat(REMOTE_DOCUMENT_MAX_CHARS - 12) + ' [9과12-01]')).json() as any;
+    expect(ok.result.isError).toBeFalsy();
+    expect(JSON.parse(ok.result.content[0].text).summary.codesFound).toBe(1);
+    const over = await (await call('가'.repeat(REMOTE_DOCUMENT_MAX_CHARS + 1))).json() as any;
+    expect(over.result.isError).toBe(true);
+    expect(over.result.content[0].text).toContain('나눠');
   });
 
   it('예상하지 못한 오류는 내용을 싣지 않고 고정 문구로 답한다 (HTTP 500, 도구 오류)', async () => {

@@ -3,7 +3,7 @@
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
 - 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 11개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준), `check_document`(문서 점검), `find_level_evidence`(성취수준 근거 찾기). 성취수준 데이터도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
-- `check_alignment`는 교사가 쓴 글(최대 2만 자), `check_document`는 문서(최대 6만 자), `find_level_evidence`는 학생 활동 기록(최대 5천 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
+- `check_alignment`는 교사가 쓴 글(최대 2만 자), `check_document`는 문서(원격은 최대 2만 자, 로컬은 6만 자. 무료 요금제 CPU 한도 때문이며 넘으면 나눠 부르라고 안내한다), `find_level_evidence`는 학생 활동 기록(최대 5천 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교수⋅학습 및 평가(`teaching-assessment.json`, 과목별 고려 사항과 교수⋅학습·평가의 방향·방법)는 교육부 고시 원문이라 원격에도 묶는다. 묶은 뒤에도 크기와 시작 시간이 상한 안이다(아래 "크기와 시간").
