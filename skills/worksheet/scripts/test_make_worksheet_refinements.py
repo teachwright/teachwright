@@ -35,7 +35,8 @@ def test_themed_body_is_a_real_paragraph_with_bold_underline_and_equation(teache
     doc = document([{"kind": "text", "text": "보통 **강조** __밑줄__ [[비밀답]] {{2/3}}"}],
                    theme={"body_font": "돋움", "ink": "#123456", "scale": 1.2})
     spec = worksheet.build_spec(doc, teacher)
-    assert spec["blocks"][-1]["type"] == "paragraph"
+    body_blocks = [block for block in spec["blocks"] if not block.get("ws_answer_sheet")]     # 교사용은 뒤에 정답지가 붙는다
+    assert body_blocks[-1]["type"] == "paragraph"
     entries = package(spec, tmp_path)
     root = ET.fromstring(entries["Contents/section0.xml"])
     header = ET.fromstring(entries["Contents/header.xml"])

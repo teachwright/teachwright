@@ -58,6 +58,23 @@ def cells(spec):
     return [cell for block in spec["blocks"] if block["type"] == "table" for row in block["rows"] for cell in row]
 
 
+def worksheet_blocks(spec):
+    """학습지 쪽 블록. 교사용은 그 뒤 새 쪽에 정답지(ws_answer_sheet)가 붙는다."""
+    return [block for block in spec["blocks"] if not block.get("ws_answer_sheet")]
+
+
+def answer_sheet(spec, part=None):
+    """정답지 블록. part 를 주면 그 조각(break, title, info, answers)만."""
+    return [block for block in spec["blocks"] if block.get("ws_answer_sheet")
+            and (part is None or block["ws_answer_sheet"] == part)]
+
+
+def answer_rows(spec):
+    """정답지 표의 줄: {번호: (정답, 해설, 채점 기준)}. 머리 줄과 묶음 띠 줄은 뺀다."""
+    (table,) = answer_sheet(spec, "answers")
+    return {row[0]["text"]: tuple(cell["text"] for cell in row[1:]) for row in table["rows"][1:] if len(row) == 4}
+
+
 def one_part(part, teacher=False):
     doc = {**DOC, "closing": "none", "activities": [{"title": "활동", "parts": [part]}]}
     return make_worksheet.build_spec(doc, teacher=teacher)
@@ -73,7 +90,7 @@ def shape(spec):
     """글을 뺀 칸 구성: 블록 종류, 열 비율, 행마다 칸의 줄 수와 합친 칸 수."""
     return [(block["type"], block.get("widths"),
              [[(cell.get("lines", 0), cell.get("colspan", 1)) for cell in row] for row in block.get("rows", [])])
-            for block in spec["blocks"] if not block.get("teacher_only")]
+            for block in worksheet_blocks(spec) if not block.get("teacher_only")]
 
 
 @pytest.mark.parametrize("subject", ["국어", "영어", "수학", "사회", "과학", "음악"])
@@ -125,9 +142,9 @@ def test_table_text_and_paragraphs_are_centered_by_default():
 
 @pytest.mark.parametrize("teacher", [False, True])
 def test_every_new_cell_kind_is_centered_in_both_versions(teacher):
-    spec = make_worksheet.build_spec(FULL, teacher=teacher)
-    assert all(cell["align"] == "center" for cell in cells(spec))
-    assert all(block["align"] == "center" for block in spec["blocks"] if block["type"] == "paragraph")
+    blocks = worksheet_blocks(make_worksheet.build_spec(FULL, teacher=teacher))
+    assert all(cell["align"] == "center" for cell in cells({"blocks": blocks}))
+    assert all(block["align"] == "center" for block in blocks if block["type"] == "paragraph")
 
 
 def test_grid_number_cell_is_printed_as_text():
@@ -175,11 +192,6 @@ def test_teacher_has_same_cells_as_student():
     assert shape(make_worksheet.build_spec(FULL, teacher=True)) == shape(make_worksheet.build_spec(FULL))
 
 
-def test_teacher_only_blocks_appear_only_in_teacher_version():
-    assert [b for b in make_worksheet.build_spec(FULL, teacher=True)["blocks"] if b.get("teacher_only")]
-    assert not [b for b in make_worksheet.build_spec(FULL)["blocks"] if b.get("teacher_only")]
-
-
 def test_teacher_shows_every_answer():
     text = "\n".join(strings(make_worksheet.build_spec(FULL, teacher=True)))
     assert [secret for secret in SECRETS if secret not in text] == []
@@ -220,16 +232,6 @@ def test_sentence_with_blank_has_same_shape_in_both_versions():
     assert shape(one_part(part)) == shape(one_part(part, teacher=True))
 
 
-def test_long_answer_goes_to_model_answer_cell_right_after_activity():
-    doc = {**DOC, "activities": [{"title": "활동", "model": "길게 쓴 예시", "parts": [{"kind": "space"}]},
-                                 {"title": "다음", "parts": [{"kind": "lines", "count": 1}]}]}
-    blocks = make_worksheet.build_spec(doc, teacher=True)["blocks"]
-    note = next(index for index, block in enumerate(blocks) if block.get("teacher_only"))
-    assert blocks[note]["rows"][0][0]["text"] == "예시 답안"
-    assert blocks[note]["rows"][0][1]["color"] == BLUE
-    assert blocks[note + 1]["rows"][0][1]["text"] == "다음"
-
-
 @pytest.mark.parametrize("part", [{"kind": "space", "answer": 0}, {"kind": "frame", "starter": "값은", "answer": 0}])
 def test_zero_is_a_real_answer(part):
     assert any("0" in str(cell["text"]) for cell in part_cells(part, teacher=True))
@@ -239,12 +241,6 @@ def test_zero_is_a_real_answer(part):
 def test_multi_line_answer_stays_in_given_rows():
     part = {"kind": "lines", "count": 2, "answer": "첫 줄\n둘째 줄\n셋째 줄"}
     assert [cell["text"] for cell in part_cells(part, teacher=True)] == ["첫 줄", "둘째 줄\n셋째 줄"]
-
-
-def test_teacher_head_has_curriculum_and_standards():
-    doc = {**DOC, "curriculum": "2022 개정", "standards": ["[9수01-01] 문장", "[9수01-02] 문장"]}
-    head = next(block for block in make_worksheet.build_spec(doc, teacher=True)["blocks"] if block.get("teacher_only"))
-    assert [row[1]["text"] for row in head["rows"]] == ["2022 개정", "[9수01-01] 문장\n[9수01-02] 문장"]
 
 
 def test_unanswered_counts_open_cells_per_activity():
@@ -451,7 +447,7 @@ def equations_in(tmp_path, teacher):
 def test_teacher_equation_answers_are_blue_and_bold(tmp_path):
     found = equations_in(tmp_path, teacher=True)
     assert ("bold {x=2}", BLUE) in found                      # 답 칸 (grid)
-    assert found.count(("bold {x=2}", BLUE)) == 2             # 답 칸과 보기의 정답
+    assert found.count(("bold {x=2}", BLUE)) == 4             # 답 칸과 보기의 정답 + 정답지에 한 번씩 더
     assert ("bold {x=3}", BLUE) in found                      # 문장 속 [[ ]] 답
     assert ("x=1", "#000000") in found                        # 정답이 아닌 보기는 그대로
 
@@ -627,7 +623,9 @@ def test_concept_student_blank_is_a_shaded_underlined_run_of_spaces():
 def test_concept_teacher_shows_answers_explanations_and_standards():
     text = "\n".join(strings(concept(True)))
     assert [secret for secret in CONCEPT_SECRETS if secret not in text] == []
-    assert "해설: 비밀해설" in text and "채점: 비밀채점기준" in text and "← 정답" in text
+    assert "← 정답" in text
+    notes = [row for row in answer_rows(concept(True)).values() if "비밀해설" in row[1] or "비밀채점기준" in row[2]]
+    assert notes        # 해설과 채점 기준은 정답지의 해설·채점 기준 칸에 든다
 
 
 def test_concept_teacher_blank_has_the_answer_inside_blue_mark_color():
@@ -660,7 +658,7 @@ def test_concept_essay_keeps_line_count_with_answer_and_scoring_on_the_lines():
                     and block["rows"][0][1].get("color") == "#767676")
     student, teacher = essay(False), essay(True)
     assert len(student["rows"]) == len(teacher["rows"]) == 5        # 첫 문장 + 줄 3 + 아래 여백 칸
-    assert [row[1]["text"] for row in teacher["rows"]][1:3] == ["비밀서술", "채점: 비밀채점기준"]
+    assert [row[1]["text"] for row in teacher["rows"]][1:3] == ["비밀서술", ""]      # 채점 기준은 정답지로 간다
     assert [row[1]["text"] for row in student["rows"]][1:] == ["", "", "", ""]
     assert student["rows"][3][1]["edges"]["bottom"][2] == make_worksheet.ROW_LINE    # 마지막 쓰기 줄도 밑줄
     assert student["rows"][4][1]["edges"]["bottom"][2] != make_worksheet.ROW_LINE    # 여백 칸은 상자 테두리

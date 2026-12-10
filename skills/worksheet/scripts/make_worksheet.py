@@ -1,6 +1,7 @@
 """학습지 폼 생성기. 간단한 JSON을 파랑 한 계열 머리 띠와 활동 블록이 있는 한글(hwpx) 학습지로 만든다.
 
-같은 JSON에서 학생용과 교사용을 낸다. 교사용은 칸 구성이 학생용과 같고 답이 그 칸에 파랑·굵게로 들어간다.
+같은 JSON에서 학생용과 교사용을 낸다. 교사용은 칸 구성이 학생용과 같고 답이 그 칸에 파랑·굵게로 들어가며,
+그 뒤 새 쪽에 "정답과 해설"(번호 · 정답 · 해설 · 채점 기준) 쪽이 붙는다(make_worksheet_answers.py).
 기본 색은 모든 교과가 같다(앱 디자인 학습지 판 3: 남색·파랑·하늘색). 모든 칸·문단은 한글에서 고칠 수 있다.
 
 입력 JSON (활동지):
@@ -8,7 +9,7 @@
   "subject": "수학",
   "unit": "일차방정식", "title": "이항을 이용해 방정식 풀기", "lesson": "3/8차시",
   "goal": "학습 목표", "question": "핵심 질문 (선택)",
-  "curriculum": "2022 개정", "standards": ["[9수01-01] ..."],   # 교사용 머리에만 (선택)
+  "curriculum": "2022 개정", "standards": ["[9수01-01] ..."],   # 교사용 정답지 머리에만 (선택)
   "activities": [{"title": "활동 제목", "parts": [
     {"kind": "text", "text": "지시문"},
     {"kind": "card", "label": "개념", "text": "강조 상자"},
@@ -28,7 +29,7 @@
     {"kind": "challenge", "label": "도전 과제", "text": "과제", "lines": 3, "answer": "답"}
   ],
    "time": "10분", "model": "칸보다 긴 예시 답안", "accept": "인정 답안", "point": "채점 포인트", "tip": "지도 메모"
-                                                           # 활동 뒤 교사용 칸에만 나옴 (모두 선택)
+                                                           # 교사용 정답지의 "활동 N" 줄에만 나옴 (모두 선택)
   }],
   "check": ["나는 ~할 수 있다."],          # 스스로 평가 문장 (선택)
   "closing": "auto"                       # auto(별점 평가 + 배움 성찰) / check(별점) / reach(예·아니요) / reflect / none
@@ -40,7 +41,7 @@
   "meta": "고1 한국사2 · 대한민국의 발전 · 주제 19",        # 머리 띠 윗줄 (없으면 subject·unit·lesson으로)
   "title": "5·16 군사 정변으로 민주주의가 후퇴하다", "sub": "교과서 92~95쪽",
   "goal": ["① …", "② …"], "question": "핵심 질문 (선택)",
-  "curriculum": "2022 개정", "standards": ["[10한사2-02-03] …"],     # 교사용 머리에만 (선택)
+  "curriculum": "2022 개정", "standards": ["[10한사2-02-03] …"],     # 교사용 정답지 머리에만 (선택)
   "topics": [{"title": "주제 이름", "tag": "1961~1963 (선택)", "rows": [
     {"label": "이름표", "lines": ["한 줄에 하나씩", "[[빈칸]]이 있는 줄"]}]}],
   "terms": [["용어", "풀이"]],                                      # 오른쪽 '용어 풀이' 칸 (선택)
@@ -71,6 +72,9 @@ theme: main/sub/tint/line/accent/ink 색, title_font/body_font 글꼴,
 head/section/table_head/number 모양, scale 배율, line_px 쓰기 줄 높이, line_width(mm),
 margin_line 색. font_title/font_body와 변주 JSON의 colors/fonts/shape/special도 받는다.
 선택 글꼴 문서를 직접 저장할 때는 render_hwpx(build_spec(입력), 경로)를 사용한다.
+글 서식 꼬리표 {[c=#C62828;u]}글{[/]}, 글 덩어리 fmt, 쪽 설정 page, 표 칸 꾸밈(cs·rs·bg·bd), 칸 부품 cell,
+그림 image, 칸 공책 notebook, 그림 칸 pictures, 문항 boxes·cells·view·pictures·tag 는
+references/worksheet-hwpx-input.md 7절을 따른다.
 
 사용법:
     python make_worksheet.py 입력.json 학습지_학생용.hwpx
@@ -91,16 +95,22 @@ if not (SCRIPT_DIR / "make_hwpx.py").exists():      # 저장소에서 직접 실
 import make_hwpx  # noqa: E402
 import make_worksheet_concept  # noqa: E402
 import make_worksheet_quiz  # noqa: E402
-from make_worksheet_base import activity_page_warnings  # noqa: E402
+import make_worksheet_image  # noqa: E402
+import make_worksheet_table  # noqa: E402
+from make_worksheet_fmt import apply_fmt, with_fmt  # noqa: E402  (편집기 서식·쪽 번호: 계약 1·2·5절)
+from make_worksheet_page import fill_shrink_px, page_doc, page_options, with_page, install as install_page  # noqa: E402  (2차 쪽 여백·머리말·꼬리말)
+from make_worksheet_base import ACTIVITY_CAPACITY, activity_page_warnings  # noqa: E402
 from make_worksheet_theme import Look, apply_theme, head_style, render_hwpx, section, question_number, recolor_question  # noqa: E402
-from make_worksheet_layout import aligned, columns, fill_pages, fit_question  # noqa: E402
-from make_worksheet_parts import thin_header, paste_box, graph_paper  # noqa: E402
+from make_worksheet_layout import aligned, card_head, cards, columns, fill_pages, fit_question  # noqa: E402
+from make_worksheet_parts import thin_header, paste_box, graph_paper, notebook, pictures  # noqa: E402
+from make_worksheet_open import open_cells  # noqa: E402
 # 색과 [[답]] 표기는 개념 정리 모듈 한 곳에 둔다 (앱 디자인 학습지 판 3: 모든 교과가 같은 파랑 한 계열)
 from make_worksheet_concept import (  # noqa: E402
     BLANK_MARK, GRAY, NAVY, SKY_LINE, TINT, TYPED_BLANK, WHITE, has_answer, text_list)
 from make_worksheet_concept import ANS as ANSWER_COLOR, BLUE as ACCENT  # noqa: E402,F401
 from make_worksheet_concept import CREAM, GOLD, PALE, ROW_LINE, SKY  # noqa: E402,F401  (시험이 확인하는 하우스 스타일 값)
 
+install_page()      # make_hwpx.build_section 을 한 번 감쌈: 명세에 ws_page 가 있을 때만 쪽 여백·머리말·꼬리말을 바꾼다
 LINE = SKY_LINE
 STARS = "☆  ☆  ☆  ☆  ☆"
 BLANK = "(            )"
@@ -120,14 +130,8 @@ def _head_row(label: str, text: str, look: Look, bold: bool = False) -> list[dic
 
 
 def _teacher_head(doc: dict, look: Look) -> list[dict]:
-    if not look.teacher:
-        return []
-    rows = []
-    if doc.get("curriculum"):
-        rows.append(_head_row("교육과정", doc["curriculum"], look))
-    if doc.get("standards"):
-        rows.append(_head_row("성취기준", "\n".join(text_list(doc["standards"], "standards")), look))
-    return [{"type": "table", "widths": [14, 86], "teacher_only": True, "rows": rows}] if rows else []
+    """2026-12-04 교사용 정답지 분리: 교육과정·성취기준은 학습지 쪽이 아니라 정답지 머리에 둔다(make_worksheet_answers)."""
+    return []
 
 
 def _head(doc: dict, look: Look) -> list[dict]:
@@ -150,6 +154,9 @@ def _head(doc: dict, look: Look) -> list[dict]:
         *_teacher_head(doc, look),
     ]
     blocks[0] = head_style(blocks[0], doc, look)
+    if doc.get("cellmap"):     # 이름·날짜 · 학습 목표 · 정보 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_head
+        blocks = apply_head(blocks, doc, bool(rows))
     return blocks
 
 
@@ -188,6 +195,8 @@ def _box(text, lines: int = 0, *, look: Look | None = None, **options) -> dict:
 
 def _slot(answer, lines: int, look: Look, **options) -> dict:
     """학생이 쓰는 칸. 학생용은 비워 두고 교사용은 같은 칸에 답을 파랑·굵게 넣는다."""
+    if look.design:
+        options["design3_answer"] = True
     if look.line_px and lines:
         options = {"height_px": lines * look.line_px, **options}
         lines = 0
@@ -235,10 +244,16 @@ def _grid(part: dict, look: Look) -> dict:
         head = {"fill": look.tint, "color": look.dark}
     elif look.table_head == "lines":
         head = {"color": look.dark, "edges": {"bottom": ["SOLID", 0.5, look.dark]}}
+    if make_worksheet_table.is_rich(part):      # 합친 칸·셀 꾸밈·머리 행 등 새 표 키(계약 3절)
+        return make_worksheet_table.rich_grid(part, look, head, _box, _grid_cell, _row_height)
     return {"type": "table", "widths": part.get("widths"), "rows": [
         [_box(text, **head, bold=True, align="center", valign="center", look=look)
          for text in part["header"]],
         *[[_grid_cell(value, lines, look) for value in row] for row in part["rows"]]]}
+
+
+def _row_height(lines: int, look: Look) -> dict:
+    return {"height_px": lines * look.line_px} if look.line_px else {"lines": lines}
 
 
 def _lines(part: dict, look: Look) -> dict:
@@ -320,9 +335,10 @@ def _labels(part: dict, look: Look) -> dict:
 
 PART_MAKERS = {"text": _text_part, "card": _card, "source": _source, "lines": _lines, "labels": _labels, "grid": _grid,
                "thin_header": thin_header, "paste_box": paste_box, "graph_paper": graph_paper,
+               "notebook": notebook, "pictures": pictures,
                "frame": _frame, "steps": _steps, "space": _space, "hint": _hint, "choices": _choices,
-               "challenge": _challenge,
-               "page_break": lambda part, look: {"type": "page_break"},
+               "challenge": _challenge, "image": make_worksheet_image.image_blocks,
+               "page_break": lambda part, look: {"type": "page_break"}, "sechead": lambda part, look: card_head(_section(part["n"], part["title"], look), look.column_width),
                "check": lambda part, look: _body_check(part, look),
                "stars": lambda part, look: _body_stars(part, look),
                "question": lambda part, look: _question_parts(part, look),
@@ -334,13 +350,25 @@ def _part(part: dict, look: Look) -> dict | list[dict]:
     if kind not in PART_MAKERS:
         raise ValueError(f"kind '{kind}'은 쓸 수 없음 ({'/'.join(PART_MAKERS)})")
     blocks = PART_MAKERS[kind](part, look)
+    if look.design.get("gen") == 4 and kind != "sechead":
+        from make_worksheet_design4 import style_part4
+        blocks = style_part4(blocks, kind, look)
+    elif look.design and kind != "sechead":
+        from make_worksheet_design3 import style_part
+        blocks = style_part(blocks, kind, look)
+    if part.get("cell"):       # 칸 부품 셀 꾸밈(make_worksheet_cellfmt.py): 바탕·테두리·정렬·쓰기 줄
+        from make_worksheet_cellfmt import apply_part
+        blocks = apply_part(blocks, kind, part)
+    if part.get("cellmap"):    # 칸 여럿 부품의 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_partmap
+        blocks = apply_partmap(blocks, kind, part)
     if "fill" in part:
         if not isinstance(part["fill"], bool) or kind not in ("lines", "space"):
             raise ValueError("fill은 lines/space 부품에서 true/false로 지정해야 함")
         if part["fill"]:
             blocks["fill_to_page"] = kind
     align = part.get("align", look.align)
-    if align is not None:
+    if align is not None and kind != "image":       # 그림은 제 정렬(al)을 그림·출처에 쓴다
         if isinstance(blocks, list):
             return [aligned(block, align) for block in blocks]
         # 두 단 안의 부품은 각자 지정한 정렬을 유지한다.
@@ -387,27 +415,29 @@ def _question_parts(part, look):
     if look.themed:
         # 문항 글은 읽기 쉬운 크기를 유지하고 보기의 줄 간격과 최소 높이만 줄인다.
         for block, _, _ in made[1:]:
+            if block.pop("keep_size", False):     # 학교급 칸(큰 O·X·칸 답·보기·그림 칸)은 높이를 그대로 둔다
+                continue
             for row in block["rows"]:
                 for cell in row:
                     if item["kind"] == "선택형":
-                        cell["height_px"] = 22
+                        # 2026-12-04 일치율: 22px 는 10.5pt·145% 글(약 20px)+칸 여백보다 낮아 글이 선에 걸렸다 → 26px·가운데(디자인 4 와 같은 값)
+                        cell["height_px"] = 26
+                        cell["valign"] = "center"
                         cell["spacing"] = 145
                         for piece in cell.get("content", []):
                             if isinstance(piece, dict) and "run" in piece:
                                 piece["size"] = 10.5
     question_number(made[0][0], number, look)
+    for block, _, _ in made:
+        block.pop("keep_size", None)
     made = [(fit_question(block, look.column_width), height, gap) for block, height, gap in made]
     return [{**block, "gap_px": [min(gap, 4) if look.themed else gap, 0]} for block, _, gap in made]
 
 
 def _teacher_notes(activity: dict, look: Look) -> list[dict]:
-    """활동 바로 뒤에 놓는 교사용 칸. 칸보다 긴 답, 채점 포인트, 지도 메모가 여기에 든다."""
-    if not look.teacher:
-        return []
-    answer_look = {"color": ANSWER_COLOR, "bold": True}
-    rows = [[_label_cell(label, look), _box(activity[key], **(answer_look if is_answer else {}), look=look)]
-            for key, label, is_answer in NOTE_FIELDS if activity.get(key)]
-    return [{"type": "table", "widths": LABEL_WIDTHS, "teacher_only": True, "rows": rows}] if rows else []
+    """2026-12-04 교사용 정답지 분리: 예시 답안·인정 답안·채점 포인트·지도 메모·예상 시간은 활동 뒤 칸이 아니라
+    정답지의 "활동 N" 줄에 든다(make_worksheet_answers). 학습지 쪽 수를 학생용과 같게 지킨다."""
+    return []
 
 
 def _closing(doc: dict, look: Look) -> list[dict]:
@@ -431,6 +461,9 @@ def _closing(doc: dict, look: Look) -> list[dict]:
         blocks.append({"type": "table", "widths": [50, 50], "rows": [
             [_box("오늘 새롭게 알게 된 점", **title, look=look), _box("더 알고 싶은 점", **title, look=look)],
             [_box("", 2, look=look), _box("", 2, look=look)]]})
+    if doc.get("cellmap"):     # 스스로 평가 · 도달 점검 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_closing
+        blocks = apply_closing(blocks, doc)
     return blocks
 
 
@@ -616,6 +649,25 @@ def _checked_part(part, look: Look, number: int, index: int) -> dict | list[dict
 
 
 def build_spec(doc: dict, teacher: bool = False) -> dict:
+    """문서 명세. 교사용은 학습지 쪽 + 새 쪽의 정답지(make_worksheet_answers, 2026-12-04 교사용 정답지 분리)."""
+    if isinstance(doc, dict) and teacher:
+        from make_worksheet_answers import teacher_spec
+        return teacher_spec(doc, _one_spec)
+    if isinstance(doc, dict) and "teacher_sheet" in doc:      # 학생용은 정답지 줄을 보지 않는다
+        doc = {key: value for key, value in doc.items() if key != "teacher_sheet"}
+    return _one_spec(doc, teacher)
+
+
+def _one_spec(doc: dict, teacher: bool = False) -> dict:
+    """학습지 쪽 명세 한 벌. 편집기 서식(꼬리표·fmt·page)과 그림 값은 표지로 바꿔 명세의 ws_fmt 에 붙인다."""
+    page = page_options(doc)
+    doc, found = apply_fmt(page_doc(doc, page))
+    with make_worksheet_image.collecting() as images:
+        spec = _build_spec(doc, teacher)
+    return with_page(with_fmt(spec, {**(found or {}), "images": images} if images else found), doc, page)
+
+
+def _build_spec(doc: dict, teacher: bool = False) -> dict:
     if not isinstance(doc, dict):
         raise ValueError("입력은 { } 모양의 객체여야 함")
     if "topics" in doc:
@@ -628,15 +680,18 @@ def build_spec(doc: dict, teacher: bool = False) -> dict:
     aligned({"type": "paragraph"}, doc.get("align"))
     look = replace(Look.from_theme(doc.get("theme"), teacher), align=doc.get("align"))
     blocks = [aligned(block, look.align) for block in _head(doc, look)]
-    for number, activity in enumerate(doc["activities"], 1):
+    for number, activity in ((a["_n"], a) for a in cards(doc)):     # 카드 격자(doc.layout "cards")면 짝 칸이 든 목록
         if activity.get("page_break_before"):
             blocks.append({"type": "page_break"})
-        blocks.append(aligned(_section(number, activity["title"], look), look.align))
+        blocks.extend([] if activity.get("card_pair") else [aligned(_section(number, activity["title"], look), look.align)])
         for index, part in enumerate(activity.get("parts", []), 1):
             made = _checked_part(part, look, number, index)
             blocks.extend(made if isinstance(made, list) else [made])
         blocks.extend(aligned(block, look.align) for block in _teacher_notes(activity, look))
-    blocks.extend(aligned(block, look.align) for block in _closing(doc, look))
+    closing = _closing(doc, look)
+    if look.design.get("gen") == 4:     # 부품 조합 디자인: 마무리 표는 활동 날개·줄기에 붙이지 않는다
+        closing = [{**block, "design4_closing": True} for block in closing]
+    blocks.extend(aligned(block, look.align) for block in closing)
     return _finish(doc, blocks, look)
 
 
@@ -648,39 +703,31 @@ def _finish(doc: dict, blocks: list[dict], look: Look) -> dict:
               for block in blocks]
     spec = apply_theme({"doc_title": _student_text(doc["title"]), "margins": "narrow", "page": "compact",
                         "page_numbers": "center", "blocks": blocks}, look)
+    from make_worksheet_pages import page_frame, squeeze
+    _, side, _ = page_frame({"design": look.design, "deco": look.deco})
+    from make_worksheet_cellfmt import reapply
+    spec = reapply(spec)       # 디자인이 칸 모양을 다시 만든 뒤에도 칸 꾸밈을 다시 입힌다
+    capacity = ACTIVITY_CAPACITY
+    shrink = fill_shrink_px(page_options(doc))     # 쪽 여백 단계(좁게·넓게)만큼 본문 높이가 바뀐다
+    if look.design.get("gen") == 4:
+        from make_worksheet_design4 import page_capacity4
+        capacity = page_capacity4(look.design, look.deco)
+    elif look.design:   # 새 디자인은 장면 여백만큼 쪽이 작다 → 쪽 끝 쓰기 칸도 그만큼만 늘린다(2026-12-03 3쪽 넘김 고침)
+        from make_worksheet_design3 import page_capacity
+        capacity = page_capacity(look.design, look.deco)
+    capacity -= shrink
     if any(block.get("fill_to_page") for block in spec["blocks"]):
-        spec["blocks"] = fill_pages(spec["blocks"], compact=look.themed)
+        if look.design.get("gen") == 4:
+            from make_worksheet_design4 import fill_pages4
+            spec["blocks"] = fill_pages4(spec["blocks"], capacity, side)
+        else:
+            spec["blocks"] = fill_pages(spec["blocks"], compact=look.themed, capacity=capacity, side=side)
+    # 쪽 나눔 수 + 1 보다 넘칠 학습지만 두 단 표의 문항 사이 틈을 좁힌다(글자 크기는 그대로, 2026-12-04 2쪽 맞추기)
+    squeeze(spec["blocks"], capacity, side, look.design.get("gen") == 4)
     notes = activity_page_warnings(spec["blocks"], doc.get("pages"), compact=look.themed)
     if notes:
         spec["notes"] = [*spec.get("notes", []), *notes]
     return spec
-
-
-def _open_cells(part: dict) -> int:
-    """답이 적히지 않은 칸 수. 인쇄된 글이나 [[답]]이 있는 칸은 세지 않는다."""
-    kind = part.get("kind")
-    if kind == "columns":
-        return sum(_open_cells(child) for col in part["cols"] for child in col)
-    if kind == "question":
-        return int(not has_answer(part.get("item", {}).get("answer")))
-    if kind in ("lines", "space", "challenge"):
-        return 0 if has_answer(part.get("answer")) else 1
-    if kind == "frame":
-        return 0 if has_answer(part.get("answer")) or BLANK_MARK.search(part.get("text", "")) else 1
-    if kind == "text":
-        return len(TYPED_BLANK.findall(part["text"]))
-    if kind == "labels":
-        return sum(_is_open(value) or isinstance(value, int) for _, value in part["rows"])
-    if kind == "grid":
-        return sum(_is_open(value) for row in part["rows"] for value in row)
-    if kind == "steps":
-        return sum(isinstance(item, dict) and "lines" in item and not has_answer(item.get("answer"))
-                   for item in part["items"])
-    return 0
-
-
-def _is_open(value) -> bool:
-    return value == "" or (isinstance(value, dict) and not has_answer(value.get("answer")))
 
 
 def unanswered(doc: dict) -> list[str]:
@@ -691,7 +738,7 @@ def unanswered(doc: dict) -> list[str]:
     for number, activity in enumerate(doc["activities"], 1):
         if any(activity.get(key) for key in ("model", "accept", "point")):
             continue
-        count = sum(_open_cells(part) for part in activity.get("parts", []))
+        count = sum(open_cells(part) for part in activity.get("parts", []))
         if count:
             messages.append(f"활동 {number}: 답이 없는 칸 {count}곳")
     return messages

@@ -66,11 +66,7 @@ def _goal_rows(doc: dict, teacher: bool) -> list[tuple]:
     rows = [("학습 목표", BLUE, "\n".join(text_list(doc["goal"], "goal")), 10.5, INK)]
     if doc.get("question"):
         rows.append(("핵심 질문", NAVY, doc["question"], 10.5, INK))
-    lines = text_list(doc.get("standards"), "standards")
-    if lines and doc.get("curriculum"):
-        lines[0] = f"{doc['curriculum']} · {lines[0]}"
-    if teacher and lines:
-        rows.append(("교육과정", ANS, "\n".join(lines), 9, ANS))
+    # 2026-12-04 교육과정·성취기준은 학습 목표 상자가 아니라 정답지 머리에 둔다(make_worksheet_answers)
     return rows
 
 
@@ -106,7 +102,11 @@ def goal_block(doc: dict, teacher: bool) -> tuple[dict, float]:
                          edges=text_sides)
         out.append([chip_cell, text_cell])
         height += row_h
-    return table([111, 587], out), height
+    block = table([111, 587], out)
+    if doc.get("cellmap"):          # 학습 목표 · 핵심 질문 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_goal
+        block = apply_goal(block, doc, [bool(v[0]) for v in visual])
+    return block, height
 
 
 def strip_block(mark: str, title: str, right=None) -> tuple[dict, float]:
@@ -251,6 +251,10 @@ def side_blocks(doc: dict, top: float, bottom: float) -> tuple[list, float]:
         parts.append(gloss_table(_pairs(doc["terms"], "terms"), bottom - top - below))
     if timeline:
         parts.append(timeline)
+    if doc.get("cellmap"):          # 용어 풀이 · 연표 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_terms
+        slots = (["terms"] if doc.get("terms") else []) + (["side"] if timeline else [])
+        parts = [(apply_terms(built, doc, slot), h) for (built, h), slot in zip(parts, slots)]
     blocks, y = [], top
     for built, height in parts:
         blocks.append({**built, "paper": {"x": SIDE_X, "y": round(y), "width": SIDE_W, "wrap": "front"}})
@@ -304,6 +308,9 @@ def concept_page(doc: dict, teacher: bool, notes: list) -> tuple[list, float]:
     flow.add(strip, strip_h, above=19)
     top = flow.y + FIRST_TOPIC_GAP
     topics = [topic_rows(topic, teacher, number, notes) for number, topic in enumerate(doc["topics"], 1)]
+    if doc.get("cellmap"):          # 주제 줄 칸마다 꾸밈
+        from make_worksheet_cellfmt import apply_topic
+        topics = [(apply_topic(table_, doc, index, topic), h) for index, ((table_, h), topic) in enumerate(zip(topics, doc["topics"]))]
     used = sum(TOPIC_HEAD_H + 4 + rows_h for _, rows_h in topics)
     count = len(topics)
     gap = (min(MAX_GAP, max(MIN_TOPIC_GAP, (BODY_BOTTOM - top - used) / (count - 1)))
@@ -339,6 +346,9 @@ def quiz_page(doc: dict, teacher: bool, notes: list) -> list:
     strip, strip_h = strip_block("Ⅱ", "형성평가", score_pill(len(questions)))
     check = text_list(doc.get("check"), "check") if doc.get("closing", "auto") != "none" else None
     reach, reach_h = reach_table(check) if check else (None, 0.0)
+    if reach and doc.get("cellmap"):     # 도달 점검 칸마다 꾸밈(화면 점검 표와 같은 줄·칸)
+        from make_worksheet_cellfmt import apply_cells, _same
+        reach = apply_cells(reach, doc["cellmap"], "check", _same)
     challenge, challenge_h = challenge_table(doc["challenge"], teacher) if doc.get("challenge") else (None, 0.0)
     measured = [question_blocks(number, item, teacher) for number, item in enumerate(questions, 1)]     # 높이만 잰다
     content = sum(sum(height + (gap if index else 0) for index, (_, height, gap) in enumerate(part)) for part in measured)
@@ -396,7 +406,8 @@ def build_concept_spec(doc: dict, teacher: bool = False) -> dict:
     left = _unresolved(spec)
     if left is not None:       # 안전장치: 답이 학생용에 남을 수 있는 짝 안 맞는 표시는 만들지 않는다
         raise ValueError(f"[[ ]] 표시의 짝이 맞지 않음 (…{left[:20]}…): 모든 [[답]]은 닫혀야 함")
-    return {**spec, "notes": notes}
+    from make_worksheet_cellfmt import reapply
+    return {**reapply(spec, redo=False), "notes": notes}      # 칸 꾸밈 기억(cf_over)을 거둔다
 
 
 # ---------------------------------------------------------------- 답이 빠진 곳 알림
