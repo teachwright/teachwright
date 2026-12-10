@@ -45,3 +45,8 @@ def test_one_page_frames_fit_one_page_at_usual_length_and_manifest_is_written(tm
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["f04-v1-mid-student"] == {"파일": "f04-v1-mid-student.hwpx", "예상쪽수": 1, "명세해시": "", "틀쪽수": 1}
     assert (tmp_path / "f14-v1-mid-teacher.hwpx").exists()
+
+
+def test_fullest_samples_of_the_frames_that_used_to_overflow_now_fit(tmp_path):
+    count, failures, notes = tool.run(["f02", "f04", "f13", "f14", "f16", "f17"], False, False, tmp_path, (True,))
+    assert (count, failures, notes) == (6, [], [])

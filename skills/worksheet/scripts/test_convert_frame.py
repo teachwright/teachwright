@@ -273,5 +273,7 @@ def test_measured_limits_apply_to_every_variant_and_merge_with_variant_limits():
     for variant in (None, "v1", "v2"):
         found = frame_assets.tighten("f04", variant)
         assert found["limits"]["choice.items"] == {"maxItems": 3} and "한 쪽" in found["note"]
-    assert frame_assets.tighten("f14", "v1")["limits"]["reading.paragraphs"] == {"maxItems": 5}
+    assert frame_assets.tighten("f14", "v1")["limits"]["reading.paragraphs"] == {"maxItems": 4}
+    recommended = frame_assets.schema("f04")["properties"]["blocks"]["properties"]["choice"]["properties"]["items"]
+    assert recommended["items"]["properties"]["options"]["items"]["description"].startswith("권장 1~14자")
     assert frame_assets.tighten("f01", "v1") is None

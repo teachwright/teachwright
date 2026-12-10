@@ -102,7 +102,7 @@ def test_missing_pack_skips_the_design_and_says_house_style(monkeypatch, tmp_pat
         make_worksheet.main([str(_write(tmp_path / "in.json", doc)), str(tmp_path / "out.hwpx")])
         assert convert_frame.main(["--designs"]) == 0 and "없습니다" in capsys.readouterr().out
         assert convert_frame.main(["--pick-design", "--topic", "자석"]) == 0
-        assert json.loads(capsys.readouterr().out) == {"designs": []}
+        assert json.loads(capsys.readouterr().out) == {"designs": [], "names": {}}
     finally:
         frame_design4._index.cache_clear()
 
@@ -118,3 +118,98 @@ def test_cli_lists_and_picks_designs(tmp_path, capsys):
     good = _write(tmp_path / "good.json", content_of("f24"))
     assert convert_frame.main(["--frame", "f24", "--content", str(good), "--design", picked[0], "--out", str(out)]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["theme"]["design"]["gen"] == 4
+
+
+FRAME_IDS = [f["id"] for f in frame_design4.frame_assets.catalog()["frames"]]
+
+
+def test_frame_table_covers_every_frame_the_dictionary_did_not_measure():
+    table = frame_design4._frame_table()
+    measured = frame_design4.dictionary_frames()
+    assert sorted(table["frames"] + measured) == FRAME_IDS and set(table["rows"]) == set(IDS)
+    assert all(len(row) == len(table["frames"]) and set(row) <= set("01x-") for row in table["rows"].values())
+    letters = "".join(table["rows"].values())
+    assert letters.count("x") < len(letters) * 0.03          # 넘치는 조합은 드물어야 한다
+
+
+def _by_letter(frame_id: str, letter: str) -> list[str]:
+    return [i for i in IDS if frame_design4._letter(i, frame_id) == letter]
+
+
+def test_narrow_margin_grade_and_overflow_notice_follow_the_frame_table():
+    tight, over = _by_letter("f10", "1"), _by_letter("f10", "x")
+    assert tight and over
+    theme, notes = frame_design4.design_theme(tight[0], "f10")
+    assert theme["design"]["fit"] == "dense" and notes == [] and frame_design4.fits(tight[0], "f10")
+    theme, notes = frame_design4.design_theme(over[0], "f10")
+    assert theme["design"]["fit"] == "dense" and "틀 쪽 수를 넘깁니다" in notes[0] and not frame_design4.fits(over[0], "f10")
+    _, notes = convert_frame.convert("f10", content_of_g("f10"), design_id=over[0])
+    assert any("틀 쪽 수를 넘깁니다" in note for note in notes)
+    assert not set(frame_design4.recommend(frame_id="f10", count=24)) & set(over)
+    assert "이 틀에서는 쪽이 넘침" in convert_frame.designs_text("f10")
+
+
+def content_of_g(frame_id: str) -> dict:
+    """4세대 디자인용 분량 한도("틀|g")에 맞춘 견본 내용."""
+    import frame_assets
+    from test_convert_frame import sample
+    content = sample(frame_assets.schema(frame_id, frame_design4.TIGHTEN_KEY), True)
+    unused = {line.split(":")[0] for line in convert_frame.check_frame_content.check_frame(frame_id, content, "g")}
+    return {key: value for key, value in content.items() if key not in unused & {"goals", "core_question", "info"}}
+
+
+def test_design_limits_apply_only_with_a_fourth_generation_design(capsys):
+    import frame_assets
+    plain = frame_assets.schema("f10")["properties"]["blocks"]["properties"]["friends"]["properties"]["rows"]
+    tight = frame_assets.schema("f10", "g")["properties"]["blocks"]["properties"]["friends"]["properties"]["rows"]
+    assert plain["maxItems"] == 4 and tight["maxItems"] == 2
+    assert convert_frame.limit_key("g0027") == "g" and convert_frame.limit_key("d001") is None
+    content = content_of("f10")
+    content["blocks"]["friends"]["rows"] = [["", "", ""]] * 3
+    convert_frame.convert("f10", content, "v1")
+    with pytest.raises(ValueError, match="규격에 어긋납니다"):
+        convert_frame.convert("f10", content, design_id=_by_letter("f10", "0")[0])
+    assert convert_frame.main(["--guide", "f10", "--design", "g0027"]) == 0
+    assert "쪽 테두리 그림이 있는 디자인" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("frame_id", ["f17", "f18", "f21"])
+def test_writing_cells_of_several_lines_split_into_rows_without_error(frame_id):
+    by_kind = {}
+    for design_id in IDS:
+        kind = frame_design4.design_info(design_id)["items"]["F"]["hwp"].get("kind")
+        by_kind.setdefault(kind, design_id)
+    for design_id in by_kind.values():
+        doc, _ = convert_frame.convert(frame_id, content_of_g(frame_id), design_id=design_id)
+        spec = make_worksheet.build_spec(doc)
+        assert all(row for block in spec["blocks"] if block["type"] == "table" for row in block["rows"])
+
+
+def test_pick_design_gives_names_and_preview_pictures_when_the_preview_pack_is_there(monkeypatch, tmp_path, capsys):
+    import shutil
+    repo = Path(__file__).resolve().parents[3]
+    thumbs = repo / "extras" / "worksheet-packs" / "d4-thumbs.zip"
+    args = ["--pick-design", "--subject", "과학", "--topic", "자석", "--frame", "f24", "--count", "2"]
+    assert convert_frame.main(args) == 0
+    plain = json.loads(capsys.readouterr().out)
+    assert len(plain["names"]) == 2 and "previews" not in plain
+    if not thumbs.is_file():
+        pytest.skip("미리보기 묶음(extras/worksheet-packs/d4-thumbs.zip)이 없음")
+    for name in ("d4.zip", "scenes.zip", "mascot.zip"):
+        shutil.copy2(asset_packs.PACKS / name, tmp_path / name)
+    shutil.copy2(thumbs, tmp_path / "d4-thumbs.zip")
+    monkeypatch.setattr(asset_packs, "PACKS", tmp_path)
+    assert convert_frame.main(args) == 0
+    picked = json.loads(capsys.readouterr().out)
+    assert picked["designs"] == plain["designs"] and set(picked["previews"]) == set(picked["designs"])
+    assert all(Path(path).is_file() and path.endswith(".webp") for path in picked["previews"].values())
+
+
+def test_page_estimate_gives_fourth_generation_designs_one_percent_of_slack():
+    from make_worksheet_pages import GEN4_SLACK, flow
+    block = {"type": "paragraph", "text": "가"}
+    from make_worksheet_pages import block_units
+    height = sum(block_units(block, 4252, False))
+    assert GEN4_SLACK == 1.01
+    assert flow([block] * 100, height * 100 / 1.005, 4252, True)[0] == 1
+    assert flow([block] * 100, height * 100 / 1.005, 4252, False)[0] == 2

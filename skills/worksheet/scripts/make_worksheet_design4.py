@@ -622,10 +622,10 @@ def _line_rows(block, look, F, lines_part):
         else:
             span = start[pos.row + pos.rowspan] - first
             placed.append((first, pos.col, {**cell, 'rowspan': span} if span > 1 else cell))
-    new_rows = [[] for _ in range(at)]
+    new_rows = [[] for _ in range(start[-1])]     # start[-1] = 나눈 뒤 행 수(at 은 끝 표시까지 하나 더 센 값이라 쓰지 않는다)
     for r, _, cell in sorted(placed, key=lambda x: (x[0], x[1])):
         new_rows[r].append(cell)
-    block['rows'] = [row for row in new_rows if row] if all(new_rows) else new_rows
+    block['rows'] = new_rows
     if any(not row for row in block['rows']):
         raise ValueError('쓰기 줄을 나누다 빈 행이 생김')
 

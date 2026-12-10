@@ -186,9 +186,17 @@ def block_units(block: dict, side: int, gen4: bool) -> list:
     return [u[0] + gap_extra(block, width, gen4), *u[1:]] if len(u) == 1 else u
 
 
+# 한글 실측 보정(2026-12-10, 1쪽 끝에 줄 칸을 한 줄씩 더해 넘어가는 자리를 잰 27벌):
+# 옛 변주·컬러 디자인은 어림이 쪽 높이의 0.995~1.0배에서 실제로 넘어가 그대로 둔다.
+# 부품 조합(gen 4)은 잰 4벌 모두 어림 1.005~1.045배까지 한 쪽에 들어가(어림이 실제보다 크다) 1% 만 풀어 준다
+GEN4_SLACK = 1.01
+
+
 def flow(blocks: list, capacity: float, side: int, gen4: bool = False) -> tuple[int, float]:
     """(쪽 수, 마지막 쪽 사용 높이 px). make_worksheet_base.activity_flow 와 같은 넘김 규칙"""
     count, used = 1, 0.0
+    if gen4:
+        capacity *= GEN4_SLACK
     for i, block in enumerate(blocks):
         if block["type"] == "page_break":
             count, used = count + 1, 0.0
