@@ -272,14 +272,16 @@ Antigravity CLI(`agy`)는 플러그인 폴더 하나에 스킬 10개와 교육�
 - 스킬만 쓰고 플러그인 없이 하려면 `dist/antigravity/project/.agents/` 폴더를 프로젝트에 복사합니다(`.agents/skills/`와 `.agents/mcp_config.json`이 들어 있습니다). 이것도 시험했습니다.
 - **비대화 모드(`agy -p`)**에서는 교육과정 도구마다 허용 규칙이 있어야 합니다. 없으면 도구가 거부되고 답이 비어 옵니다. 이번 실행에만 `--settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}'`를 붙입니다(`.agents/mcp_config.json` 방식은 `mcp(teachwright/*)`). 대화 모드에서는 쓸 때 물어보는 것으로 보이나 시험하지 않았습니다.
 
-### 7-2. 컴퓨터 전체에서 쓰기 (확인 필요)
+### 7-2. 컴퓨터 전체에서 쓰기 (시험함)
 
 ```
 agy plugin install dist/antigravity/teachwright
 agy plugin list
 ```
 
-- 이 명령은 `~/.gemini/config/plugins/`에 설치합니다(전역). 공식 문서의 명령이며 이 저장소에서는 전역 설정을 바꾸지 않으려고 **시험하지 않았습니다**.
+- 이 명령은 `~/.gemini/config/plugins/`에 설치합니다(전역). 설치하면 스킬 10개와 교육과정 도구(MCP 서버 1개)가 함께 들어갑니다.
+- 2026-12-10 agy 1.5.27에서 시험했습니다. 프로젝트 설정이 없는 빈 폴더에서 성취기준 질문에 교육과정 도구로 답했고, 세특 요청에 스킬과 `neis_bytes.py`·`record_lint.py`를 실행했습니다. 시험 뒤 `agy plugin uninstall teachwright`로 지웠고 `mcp_config.json`·`settings.json`은 설치 전과 같았습니다.
+- 대화 모드에서는 교육과정 도구를 처음 쓸 때 허락을 묻습니다. 비대화 모드(`agy -p`)에서는 묻지 못해 도구가 거부되므로 `--settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}'`처럼 허용 규칙을 붙입니다.
 - 설치 전에 `agy plugin validate dist/antigravity/teachwright`로 점검할 수 있습니다(읽기만 합니다).
 - 업데이트: 새 폴더로 같은 `install`을 다시 합니다(**확인 필요**). 지우기: `agy plugin uninstall teachwright`.
 - 저장소를 올린 뒤에는 `agy plugin install https://github.com/teachwright/teachwright`처럼 주소로 설치하는 방법도 문서에 있습니다(**확인 필요**).
