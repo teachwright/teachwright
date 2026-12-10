@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Curriculum engine for Teachwright: load, look up and search national curriculum standards (first pack: Korea 2022)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teachwright/teachwright.git",
+    "directory": "packages/curriculum"
+  },
+  "homepage": "https://github.com/teachwright/teachwright/tree/main/packages/curriculum",
+  "bugs": {
+    "url": "https://github.com/teachwright/teachwright/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,7 +29,8 @@
   "files": [
     "dist",
     "data",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"

@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "MCP server (stdio) that gives any AI agent grounded access to national curriculum standards (first pack: Korea 2022)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teachwright/teachwright.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/teachwright/teachwright/tree/main/packages/mcp",
+  "bugs": {
+    "url": "https://github.com/teachwright/teachwright/issues"
+  },
   "type": "module",
   "bin": {
     "teachwright-mcp": "dist/cli.js"
@@ -18,7 +27,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
