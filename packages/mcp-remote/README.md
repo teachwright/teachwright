@@ -7,6 +7,8 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. KV·R2·데이터베이스를 쓰지 않는다. 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
 
+**공식 주소: `https://mcp.teachwright.dev/mcp`** (상태 확인: `https://mcp.teachwright.dev/health`)
+
 ## 주소
 
 | 경로 | 방법 | 하는 일 |
@@ -116,7 +118,7 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 
 ## 앱에서 연결하기 (배포 뒤)
 
-아래 `https://<주소>/mcp`는 배포해서 받은 주소로 바꾼다. 각 앱의 공식 문서를 2026-12-10에 열어 확인했다. 실제 앱에서 연결해 보는 시험은 배포 전이라 **아직 하지 않았다.**
+공식 주소는 `https://mcp.teachwright.dev/mcp`다(2026-12-10 배포). 직접 배포했다면 받은 주소로 바꾼다. 각 앱의 공식 문서를 2026-12-10에 열어 확인했다. 2026-12-10 Claude Code(`--mcp-config`의 `type: http`)로 이 주소에 연결해 검색이 되는 것을 확인했다. 다른 앱은 아직 시험하지 않았다.
 
 ### claude.ai (사용자 지정 커넥터)
 
@@ -142,14 +144,14 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 문서: <https://code.claude.com/docs/en/mcp>
 
 ```bash
-claude mcp add --transport http teachwright https://<주소>/mcp
+claude mcp add --transport http teachwright https://mcp.teachwright.dev/mcp
 # 모든 프로젝트에서: --scope user,  저장소에 함께 두려면: --scope project (.mcp.json 에 기록)
 ```
 
 `.mcp.json` 형식 (`type`을 빼면 stdio로 잘못 읽고 건너뛴다):
 
 ```json
-{ "mcpServers": { "teachwright": { "type": "http", "url": "https://<주소>/mcp" } } }
+{ "mcpServers": { "teachwright": { "type": "http", "url": "https://mcp.teachwright.dev/mcp" } } }
 ```
 
 ### Codex (CLI·IDE 확장)
@@ -160,10 +162,10 @@ claude mcp add --transport http teachwright https://<주소>/mcp
 
 ```toml
 [mcp_servers.teachwright]
-url = "https://<주소>/mcp"
+url = "https://mcp.teachwright.dev/mcp"
 ```
 
-또는 `codex mcp add teachwright --url https://<주소>/mcp`. `codex mcp list`, TUI의 `/mcp`로 확인한다. `auth` 기본값이 `oauth`로 적혀 있어, 인증 없는 서버에서 로그인을 요구하는지는 **확인 필요** (실제 연결 시험 필요).
+또는 `codex mcp add teachwright --url https://mcp.teachwright.dev/mcp`. `codex mcp list`, TUI의 `/mcp`로 확인한다. `auth` 기본값이 `oauth`로 적혀 있어, 인증 없는 서버에서 로그인을 요구하는지는 **확인 필요** (실제 연결 시험 필요).
 
 ## 출처와 라이선스
 

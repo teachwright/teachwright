@@ -21,8 +21,9 @@
 |---|---|---|
 | Claude Code | 시험함 (2026-12-10) | Claude 플러그인 |
 | Codex CLI | 시험함 (2026-12-10) | Codex 플러그인 |
-| claude.ai | 원격 MCP 준비 중 | 스킬 zip 업로드 |
-| 그 밖의 에이전트 (Cursor, Gemini CLI, Antigravity 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
+| claude.ai, ChatGPT 등 웹 앱 | 원격 주소 `https://mcp.teachwright.dev/mcp` (Claude Code로 연결 확인, 웹 앱은 시험 전) | 스킬 zip 업로드 |
+| Antigravity CLI | 시험함 (2026-12-10) | Agent Skills 표준 폴더 (`.agents/skills/`, 시험함) |
+| 그 밖의 에이전트 (Cursor, Gemini CLI 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
 
 설치 방법은 [docs/guide/install.md](docs/guide/install.md), 교사용 안내는 [docs/guide/README.md](docs/guide/README.md), MCP 연결 설정은 [packages/mcp/README.md](packages/mcp/README.md)에 있습니다. 에이전트별 시험 결과는 [docs/research/agent-compat.md](docs/research/agent-compat.md)에 있습니다.
 

@@ -8,6 +8,8 @@
   "compatibility_date": "2026-12-01",
   // nodejs_compat 은 쓰지 않는다. 엔진은 파일 시스템 없는 @teachwright/curriculum/core 로 불러온다.
   "workers_dev": true,
+  // 공식 주소. 이 영역(teachwright.dev)이 배포하는 계정에 있어야 한다. 다른 계정에서 시험 배포하려면 이 줄을 빼고 workers.dev 주소를 쓴다.
+  "routes": [{ "pattern": "mcp.teachwright.dev", "custom_domain": true }],
   "observability": { "enabled": true },
   "dev": { "port": 8787, "ip": "127.0.0.1" }
 }
