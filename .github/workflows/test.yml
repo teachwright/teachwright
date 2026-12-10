@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["20", "lts/*"]
+        node-version: ["22", "lts/*"]   # wrangler(원격 서버 번들)는 Node 22.12 이상
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
