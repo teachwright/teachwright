@@ -243,3 +243,9 @@ python -c "import zipfile; zipfile.ZipFile('<파일>.hwpx').testzip()"   # 그�
 | (b) 학습지 hwpx | Python이 막히자 **파일을 손으로 만들지 않고 멈춤**. 원인(`py` 프로세스 생성 실패)과 해결책(Python 설치·실행 허용)을 알리고 입력 JSON만 남김 — **규칙대로** |
 
 남은 문제: Codex 기본 샌드박스(`workspace-write`)에서 사용자 폴더의 Python이 실행되지 않아, Windows Codex에서는 스크립트가 필요한 스킬이 끝까지 돌지 못한다. 세특의 책임 안내 문구를 그대로 쓰지 않는 점도 남아 있다.
+
+### Python 실행 해결 (2026-12-10)
+
+- 원인: 샌드박스 계정(`CodexSandboxOffline`/`CodexSandboxOnline`, 그룹 `CodexSandboxUsers`)이 `%LOCALAPPDATA%\Programs\Python\Python314`에 접근 권한이 없음(`icacls`로 확인: SYSTEM, Administrators, 사용자 계정만). 같은 Python을 작업 폴더로 복사하면 `codex sandbox`에서 실행됨.
+- 조치: `icacls <Python 폴더> /grant "CodexSandboxUsers:(OI)(CI)(RX)"`.
+- 결과: `codex sandbox -- py -c ...` 성공. 학습지 재시험에서 `make_worksheet.py`로 학생용·교사용 hwpx 생성(zip 정상, 11개 파일, 글 조각 15/31개). Codex가 학생용에 정답 용어가 보이는 칸을 스스로 찾아 고쳐 다시 만듦.

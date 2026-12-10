@@ -162,9 +162,15 @@ Codex는 아래 폴더의 스킬을 스스로 찾습니다.
 Windows에서 Codex의 기본 샌드박스(`workspace-write`)는 Python 실행을 막을 수 있습니다. 이 경우 한글·엑셀·파워포인트 파일을 만드는 스킬은 파일을 만들지 못하고, 오류와 해결 방법을 알린 뒤 멈춥니다. 다른 방법으로 비슷한 파일을 대신 만들지 않도록 스킬에 정해 두었습니다. 학생부 스킬은 이때 글자 수와 바이트를 세지 못했다고 알립니다.
 
 - **확인된 범위**: 2026-12-10, Windows 11의 Codex CLI 0.175.0에서 `-s workspace-write`로 실행했을 때, 사용자 폴더(`%LOCALAPPDATA%\Programs\Python`)에 설치한 Python이 "Unable to create process"로 실행되지 않았습니다. 다른 Python 설치 위치, 다른 Codex 버전, macOS·Linux는 시험하지 않았습니다. (근거: [에이전트 호환 조사](../research/agent-compat.md)의 "스킬 시험")
-- **알아낸 원인**: 이 PC의 Codex 샌드박스(`elevated` 방식)는 명령을 따로 만든 권한 낮은 계정으로 돌립니다. 그 계정은 선생님 사용자 폴더 안의 Python 폴더를 읽지 못했습니다(`codex sandbox`로 `dir`도 실패). Program Files에 설치된 Node.js는 같은 샌드박스에서 실행됐습니다.
-- **시험했지만 안 된 방법**: 문서의 권한 프로필(`[permissions.<이름>.filesystem]`에 Python 폴더를 `read`로 허용)을 이번 실행에만 `-c`로 주는 방법은 효과가 없었습니다. `config.toml`에 직접 적는 방법은 전역 설정을 바꾸는 일이라 시험하지 않았습니다.
-- **해결 방법**: **확인 필요**. 후보는 Python을 "모든 사용자용"(Program Files)으로 설치하는 것입니다. 아직 시험하지 않았습니다. 샌드박스를 끄는 방법(`danger-full-access`)은 권하지 않습니다.
+- **원인**: Codex 샌드박스는 명령을 별도 Windows 계정(그룹 `CodexSandboxUsers`)으로 돌립니다. 사용자 폴더에 설치한 Python 폴더는 선생님 계정·관리자·SYSTEM만 접근할 수 있어 그 계정이 Python을 실행하지 못합니다. 같은 Python을 작업 폴더로 복사하면 샌드박스에서 실행됩니다(2026-12-10 확인).
+- **해결 방법 (확인됨)**: Python 폴더에 샌드박스 그룹의 읽기·실행 권한만 줍니다. PowerShell에서 한 번 실행합니다(관리자 권한 불필요, Python 버전 폴더 이름은 설치에 맞게 바꿉니다).
+
+  ```powershell
+  icacls "$env:LOCALAPPDATA\Programs\Python\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"
+  ```
+
+  2026-12-10 이 설정 뒤 Codex CLI 0.175.0(`-s workspace-write`)이 학습지 스킬 스크립트로 학생용·교사용 hwpx를 끝까지 만들었습니다. 샌드박스는 켠 그대로이고, 다른 폴더에는 권한을 주지 않습니다. 되돌릴 때는 `/grant` 대신 `/remove "CodexSandboxUsers"`를 씁니다. Python을 새 버전으로 설치하면 새 폴더에 다시 해야 합니다. `CodexSandboxUsers` 그룹은 Codex 샌드박스를 한 번 설정해야 생깁니다.
+- **다른 방법**: Python을 "모든 사용자용"(Program Files)으로 설치하는 방법도 있으나 시험하지 않았습니다(**확인 필요**). 샌드박스를 끄는 방법(`danger-full-access`)은 권하지 않습니다.
 - **Codex의 한글 깨짐**: Windows의 Codex는 PowerShell 5.1로 파일을 읽어, 인코딩을 지정하지 않으면 UTF-8 한글이 깨집니다. 그래서 Teachwright 스킬 설명에 "UTF-8로 읽으라"는 안내를 넣어 두었습니다(2026-12-10 시험에서 효과 확인).
 
 ## 4. 그 밖의 에이전트 (Agent Skills 표준)
