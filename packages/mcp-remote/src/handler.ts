@@ -23,28 +23,50 @@ export const REMOTE_DOCUMENT_MAX_CHARS = 20_000;
 
 type RpcMessage = { id?: unknown; method?: unknown; params?: { name?: unknown; arguments?: { text?: unknown } } };
 
-/** check_document 호출 가운데 원격 상한을 넘는 글이 있으면 그 요청 id 를 돌려준다. */
-function oversizedDocumentCall(body: unknown): RpcMessage | undefined {
-  const messages = Array.isArray(body) ? body : [body];
-  return messages.find((message): message is RpcMessage => {
-    if (typeof message !== 'object' || message === null) return false;
-    const { method, params } = message as RpcMessage;
-    const text = params?.arguments?.text;
-    return method === 'tools/call' && params?.name === 'check_document'
-      && typeof text === 'string' && text.length > REMOTE_DOCUMENT_MAX_CHARS;
-  });
+const isRecord = (value: unknown): value is RpcMessage => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** check_document 호출인데 글이 원격 상한을 넘는가. */
+function isOversizedDocumentCall(message: RpcMessage): boolean {
+  const text = message.params?.arguments?.text;
+  return message.method === 'tools/call' && message.params?.name === 'check_document'
+    && typeof text === 'string' && text.length > REMOTE_DOCUMENT_MAX_CHARS;
 }
 
 function documentTooLong(id: unknown): Response {
   const limit = REMOTE_DOCUMENT_MAX_CHARS.toLocaleString('ko-KR');
   return json({
     jsonrpc: '2.0',
-    id: id ?? null,
+    id,
     result: {
       isError: true,
       content: [{ type: 'text', text: `오류: 원격 서버에서는 check_document 글을 ${limit}자까지 받습니다. 문서를 ${limit}자 이하로 나눠 여러 번 불러 주세요. (로컬 MCP 는 6만 자까지 받습니다.)` }],
     },
   });
+}
+
+class BodyTooLarge extends Error {}
+
+/**
+ * 본문을 바이트 수를 세며 읽는다. Content-Length 가 없는 스트림(chunked)도 상한을 넘는 순간 멈춘다.
+ * SDK 에는 읽어서 파싱한 값(parsedBody)을 넘기므로 본문을 한 번만 읽고 한 번만 파싱한다.
+ */
+async function readBodyText(request: Request, limit: number): Promise<string> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      throw new BodyTooLarge();
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
 }
 
 /**
@@ -96,14 +118,26 @@ async function handleMcpPost(curriculum: Curriculum, request: Request): Promise<
   if (Number.isFinite(declared) && declared > MAX_REQUEST_BODY_BYTES) {
     return rpcError(413, -32600, `요청 본문이 너무 큽니다 (최대 ${MAX_REQUEST_BODY_BYTES} 바이트).`);
   }
+  let raw: string;
+  try {
+    raw = await readBodyText(request, MAX_REQUEST_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof BodyTooLarge) return rpcError(413, -32600, `요청 본문이 너무 큽니다 (최대 ${MAX_REQUEST_BODY_BYTES} 바이트).`);
+    throw error;
+  }
   let parsed: unknown;
   try {
-    parsed = JSON.parse(await request.clone().text());
+    parsed = JSON.parse(raw);
   } catch {
-    parsed = undefined; // 잘못된 JSON 은 SDK 가 규격대로 오류를 낸다
+    return rpcError(400, -32700, 'JSON 을 읽을 수 없습니다.');
   }
-  const oversized = oversizedDocumentCall(parsed);
-  if (oversized) return documentTooLong(oversized.id);
+  // MCP 최신 규격은 여러 요청을 한 번에 묶는 배치를 쓰지 않는다. 남용 판단을 단순하게 하려고 받지 않는다.
+  if (Array.isArray(parsed)) return rpcError(400, -32600, '여러 요청을 한 번에 묶어 보내는 방식(배치)은 받지 않습니다. 하나씩 보내 주세요.');
+  if (isRecord(parsed) && isOversizedDocumentCall(parsed)) {
+    // id 가 없는 알림에는 답하지 않는다 (규격). 도구 호출은 원래 id 가 있다.
+    if (!('id' in parsed)) return withCors(new Response(null, { status: 202 }));
+    return documentTooLong(parsed.id);
+  }
   const server = createServer(curriculum);
   const transport = new WebStandardStreamableHTTPServerTransport({
     // sessionIdGenerator 를 주지 않으면 세션 없는(stateless) 방식이 된다.
@@ -113,7 +147,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request): Promise<
   try {
     await server.connect(transport);
     // enableJsonResponse 이므로 응답 본문이 다 만들어진 뒤에 돌아온다. 그래서 바로 닫아도 된다.
-    return withCors(await transport.handleRequest(request));
+    return withCors(await transport.handleRequest(request, { parsedBody: parsed }));
   } finally {
     await server.close();
   }
