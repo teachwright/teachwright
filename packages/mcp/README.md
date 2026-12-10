@@ -22,7 +22,7 @@
 | `get_course_plan_context` | 교과진도평가계획에 쓸 과목 전체 맥락을 한 번에: 영역별 성취기준, 핵심 아이디어, 영역별 '성취기준 적용 시 고려 사항', 교수⋅학습의 방향·방법, 평가의 방향·방법(고시 원문 그대로), 성취수준 개요 | `subject` 또는 `subject_id` 중 하나, `school_level`, `sections`(`standards`·`considerations`·`teaching`·`assessment`·`levels` 중 골라서, 없으면 전부), `include_explanation`(기본 끔) |
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
 | `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
-| `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `schoolLevel`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
+| `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `school_level`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
 | `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 고등학교 2022 개정만 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
@@ -154,14 +154,14 @@
 - `unknown_code`(error): 2022 개정에 없는 코드. 앞부분이 같은 코드 중 비슷한 것을 `suggestions`로 주고, 2022 에 없는 과목 약칭이면 "2015 개정 코드일 수 있습니다"라고 덧붙인다.
 - `statement_changed`(warn): 코드 옆 문장(같은 줄, 없으면 다음 줄. 한 줄에 코드가 여럿이거나 표(`|`)여도 코드마다 짝짓는다)이 성취기준 원문과 비슷하지만(글자 2-gram 유사도 0.6 이상) 같지 않을 때 `diff`(같은 말·빠진 말·더한 말)를 준다. 띄어쓰기·마침표·줄바꿈만 다르면 알리지 않는다.
 - `statement_mismatch`(warn): 같은 코드인데 문장이 전혀 다를 때(유사도 0.3 미만, 15자 이상). 다른 개정판 문장이거나 다른 성취기준 문장일 수 있다.
-- `subject_mismatch`·`school_level_mismatch`(warn): `subject`·`schoolLevel` 을 준 경우 다른 과목·학교급 코드.
+- `subject_mismatch`·`school_level_mismatch`(warn): `subject`·`school_level` 을 준 경우 다른 과목·학교급 코드.
 - `duplicate_code`(info): 같은 코드가 여러 번 나올 때의 줄 번호 목록.
 - `coverage: true` 이고 `subject` 가 한 과목으로 정해지면 그 과목의 성취기준 중 문서에 없는 것을 영역별로 준다.
 - 두 과목이 같은 코드를 쓰면(예: 심화 영어 독해와 작문, 심화 독일어) 없는 코드로 알리지 않고, `subject` 를 주면 그 과목 문장과 견준다.
 - 답(실제로 내보내는 글자 수)이 40,000자를 넘으면 `tooLarge: true`, `summary`, 앞쪽 `findings` 일부만 주고 문서를 나눠 부르라고 안내한다. 받은 글은 저장하지 않는다. `notice`: "표시된 곳이 반드시 틀린 것은 아니며, 고칠지는 교사가 정합니다."
 
 ```json
-{ "name": "check_document", "arguments": { "text": "[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]", "subject": "과학", "schoolLevel": "중학교", "coverage": true } }
+{ "name": "check_document", "arguments": { "text": "[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]", "subject": "과학", "school_level": "중학교", "coverage": true } }
 ```
 
 ### 성취수준 근거 찾기 (`find_level_evidence`)

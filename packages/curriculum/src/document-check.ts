@@ -47,7 +47,7 @@ const MISMATCH_SIMILARITY = 0.3;
 const MISMATCH_MIN_CHARS = 15;
 const MAX_WRITTEN_CHARS = 400;
 const MAX_SUGGESTIONS = 3;
-const COVERAGE_NEEDS_SUBJECT = 'coverage 에는 과목 하나가 필요합니다. subject 에 과목 이름(예: 과학)을 주고, 초·중·고에 같은 이름이 있으면 schoolLevel 도 주세요.';
+const COVERAGE_NEEDS_SUBJECT = 'coverage 에는 과목 하나가 필요합니다. subject 에 과목 이름(예: 과학)을 주고, 초·중·고에 같은 이름이 있으면 school_level 도 주세요.';
 
 interface CodeHit {
   line: number;

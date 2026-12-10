@@ -105,7 +105,7 @@ describe('check_alignment 와 get_unit_context (교육과정 데이터만 쓴다
   it('한글을 \\uXXXX 로 적어 보내는 클라이언트의 6만 자 문서(check_document)도 본문 상한 안에 든다', async () => {
     const escape = (value: string): string => value.replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
     const text = '가'.repeat(60_000 - 16) + ' [10한사1-01-03]';
-    const body = `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check_document","arguments":{"text":"${escape(text)}","schoolLevel":"고등학교"}}}`;
+    const body = `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"check_document","arguments":{"text":"${escape(text)}","school_level":"고등학교"}}}`;
     expect(body.length).toBeGreaterThan(350_000);
     expect(body.length).toBeLessThan(MAX_REQUEST_BODY_BYTES);
     const response = await handle(new Request(`${BASE}${MCP_PATH}`, {

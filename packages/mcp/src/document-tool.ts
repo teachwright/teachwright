@@ -17,7 +17,7 @@ export const DOCUMENT_TOOL: ToolDefinition = {
   description: [
     '교사가 쓴 문서(평가계획서, 지도안, 학습지·시험 문항, 루브릭, 세특 초안 등)에 적힌 성취기준 코드와 문장을 2022 개정 교육과정에 견주어 규칙으로 점검한다 (LLM 없이, 같은 입력에는 같은 결과).',
     '찾는 것(모두 줄 번호와 함께): 2022 개정에 없는 코드(비슷한 코드 후보, 2015 개정 코드일 가능성), 코드 옆 문장이 성취기준 원문과 비슷하지만 다른 곳(빠진 말·더한 말·바뀐 말), ' +
-      '같은 코드인데 문장이 전혀 다른 곳, subject·schoolLevel 을 준 경우 다른 과목·학교급 코드, 같은 코드가 여러 번 나오는 곳(중복 배정 확인용), coverage 를 켜면 과목에서 문서에 빠진 성취기준.',
+      '같은 코드인데 문장이 전혀 다른 곳, subject·school_level 을 준 경우 다른 과목·학교급 코드, 같은 코드가 여러 번 나오는 곳(중복 배정 확인용), coverage 를 켜면 과목에서 문서에 빠진 성취기준.',
     '결과는 규칙으로 찾은 참고 자료다. 표시된 곳이 반드시 틀린 것은 아니며 고칠지는 교사가 정한다. 문서를 고쳐 쓰지는 않고 어디가 다른지만 보인다. 답의 notice 를 교사에게 함께 전한다. 문서를 다 쓴 뒤에 한 번 부른다.',
     `글은 ${MAX_DOCUMENT_TEXT_CHARS.toLocaleString('ko-KR')}자까지. 학생 이름 등 개인정보는 넣지 않는다. 세특 초안처럼 학생이 드러나는 글은 이름을 가명(학생A)으로 바꿔 보낸다. 서버는 받은 글을 저장하지 않는다.`,
     'Check (deterministically, as advisory findings) the standard codes and statements in a teacher-written document against Korean 2022 curriculum standards.',
@@ -25,14 +25,14 @@ export const DOCUMENT_TOOL: ToolDefinition = {
   inputSchema: schema({
     text: text(`점검할 문서 (최대 ${MAX_DOCUMENT_TEXT_CHARS.toLocaleString('ko-KR')}자). 학생 이름은 가명으로 바꿔서 넣는다`, { maxLength: MAX_DOCUMENT_TEXT_CHARS }),
     subject: text('문서가 다루는 과목 이름 (예: 과학, 한국사1). 주면 다른 과목 코드를 알리고, 두 과목이 같은 코드를 쓸 때 이 과목 문장과 견준다'),
-    schoolLevel: text('문서의 학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨). 주면 다른 학교급 코드를 알린다'),
-    coverage: flag('true 면 subject 의 성취기준 가운데 문서에 없는 것을 영역별로 준다 (subject 가 한 과목으로 정해져야 함. 초·중·고에 같은 이름이 있으면 schoolLevel 도)', false),
+    school_level: text('문서의 학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨). 주면 다른 학교급 코드를 알린다'),
+    coverage: flag('true 면 subject 의 성취기준 가운데 문서에 없는 것을 영역별로 준다 (subject 가 한 과목으로 정해져야 함. 초·중·고에 같은 이름이 있으면 school_level 도)', false),
   }, ['text']),
   run(curriculum, args) {
     const result = checkDocument(curriculum, {
       text: String(args.text),
       ...(args.subject === undefined ? {} : { subject: String(args.subject) }),
-      ...(args.schoolLevel === undefined ? {} : { schoolLevel: String(args.schoolLevel) }),
+      ...(args.school_level === undefined ? {} : { schoolLevel: String(args.school_level) }),
       coverage: args.coverage === true,
     });
     const payload = { ...result };

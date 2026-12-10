@@ -25,7 +25,7 @@
 | 단원 설계 맥락 한 번에 | `get_unit_context` (`subject` 또는 `subject_id`, `area`. `area` 없이 부르면 영역 목록) | 과목 파일의 그 영역 표와 해설, 핵심 아이디어 파일을 차례로 읽는다 |
 | 교과진도평가계획 맥락 한 번에 (과목 전체 성취기준, 영역별 고려 사항, 교수⋅학습·평가의 방향과 방법) | `get_course_plan_context` (`subject` 또는 `subject_id`, `school_level`. 답이 크다고 하면 `sections`로 나눠 부른다) | 과목 파일 전체와 `references/curriculum/teaching-assessment/`의 그 과목 (이 스킬에 있을 때) |
 | 초안과 성취기준의 정렬 점검 | `check_alignment` (`text`, `codes`, `kind`) | 없음. 건너뛰고, 성취기준 문장과 초안을 눈으로 견준다 |
-| 다 쓴 문서(평가계획서·지도안·세특 초안 등)의 코드·문장 점검 | `check_document` (`text`, 선택 `subject`·`schoolLevel`·`coverage`) | 없음. 건너뛰고, 코드와 성취기준 문장을 눈으로 견준다 |
+| 다 쓴 문서(평가계획서·지도안·세특 초안 등)의 코드·문장 점검 | `check_document` (`text`, 선택 `subject`·`school_level`·`coverage`) | 없음. 건너뛰고, 코드와 성취기준 문장을 눈으로 견준다 |
 | 학생 기록에서 성취수준(A~E) 근거 찾기 (고등학교 2022 개정만) | `find_level_evidence` (`code`, `evidence`) | 없음. 건너뛰고, 성취수준 문장은 `get_achievement_levels`나 데이터 파일로 확인한다 |
 | 성취수준 (고등학교 2022 개정만) | `get_achievement_levels` (`code`·`codes`, 또는 `subject`·`subject_id`와 `area`) | 저장소의 `data/kr/2022/achievement-levels/levels.json` (있을 때). 둘 다 없으면 지어내지 않고 `[확인 필요]` |
 

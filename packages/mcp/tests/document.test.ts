@@ -46,8 +46,8 @@ describe('check_document', () => {
     expect(text).toContain('coverage 에는 과목 하나가 필요합니다');
   });
 
-  it('subject·schoolLevel·coverage 를 함께 주면 빠진 성취기준을 준다', () => {
-    const { data } = run({ text: PLAN, subject: '과학', schoolLevel: '중학교', coverage: true });
+  it('subject·school_level·coverage 를 함께 주면 빠진 성취기준을 준다', () => {
+    const { data } = run({ text: PLAN, subject: '과학', school_level: '중학교', coverage: true });
     expect(data.coverage).toMatchObject({ subjectId: 'middle:과학:과학', covered: 1, total: 87 });
   });
 
@@ -57,7 +57,7 @@ describe('check_document', () => {
     expect(long.text).toBe("오류: 'text' 값이 너무 깁니다 (최대 60000자).");
     expect(run({ text: '가'.repeat(60_000) }).isError).toBe(false);
     expect(run({}).text).toContain("'text' 값이 필요합니다");
-  });
+  }, 30_000); // 6만 자 두 번 점검: 다른 작업과 겹치면 기본 5초를 넘는다
 
   it('답이 상한을 넘으면 요약과 앞쪽 발견만 남기고 나눠 부르라고 안내한다', () => {
     const lines = Array.from({ length: 1500 }, (_, index) => `[${10 + (index % 90)}과99-${String(Math.floor(index / 90) + 1).padStart(2, "0")}] 줄${index}`);
@@ -69,5 +69,5 @@ describe('check_document', () => {
     expect(data.notice).toContain('문서를 나눠 다시 불러 주세요');
     expect(data.summary.errors).toBeGreaterThan(0);
     expect(Array.isArray(data.findings)).toBe(true);
-  });
+  }, 30_000);
 });
