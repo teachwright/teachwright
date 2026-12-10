@@ -24,19 +24,18 @@ export function packFiles() {
     .map((n) => "families/" + n);
 }
 
-/* 시네마틱 장면 효과 묶음 (engine/cine/fx-<묶음>.js · .css) */
-export const CINE_FX = ["text", "number", "space", "time", "photo", "mood", "class"];
-/** 시네마틱 스크립트 (HTML에 넣는 차례: 모델 → 그리기 도우미 → 효과 → 발표 움직임) */
-export const CINE_JS = ["cine/cine-model.js", "cine/cine-render.js", ...CINE_FX.map((g) => "cine/fx-" + g + ".js"), "cine/cine-run.js"];
-export const CINE_CSS = ["cine/cine.css", "cine/cine-mood.css", ...CINE_FX.map((g) => "cine/fx-" + g + ".css")];
+/** 시네마틱 스크립트·모양. Teachpod 의 cine/ 파일 19개를 차례대로 이어 붙인 두 파일이다(스킬 zip 파일 수 상한 200 때문).
+    cine.js 안의 차례: 모델(CineModel) → 그리기 도우미(CineRender) → 효과(CineFX) → 발표 움직임(CineRun, 불러올 때 DOM 을 쓰지 않는다) */
+export const CINE_JS = ["cine.js"];
+export const CINE_CSS = ["cine.css"];
 /** 지도 스크립트. 한반도 지도만 쓰면 세계 바탕 자료(world.js)는 넣지 않는다 */
 export function mapFiles(koreaOnly) {
   return ["map-data/korea.js", "map-data/places.js"].concat(koreaOnly ? [] : ["map-data/world.js"], ["maps-names.js", "maps.js", "maps-draw.js"]);
 }
 
-/* Node 안에서 실을 차례. 시네마틱 발표 움직임(cine-run.js)은 DOM 이 필요해 싣지 않는다. 지도는 loadMaps() 로 필요할 때만 */
+/* Node 안에서 실을 차례. 지도는 loadMaps() 로 필요할 때만 */
 const NODE_ORDER = () => ["families/kit.js", ...packFiles(), "themes.js", "catalog.js", "design-rules.js", "compose.js",
-  "layout.js", "sims.js", ...CINE_JS.filter((f) => f !== "cine/cine-run.js"), "free-lesson.js", "free-model.js", "free-parts.js", "free.js", "render.js"];
+  "layout.js", "sims.js", ...CINE_JS, "free-lesson.js", "free-model.js", "free-parts.js", "free.js", "render.js"];
 
 let shared = null;
 /** 엔진을 실은 vm 전역 (DeckThemes, DeckCatalog, DeckRender, DeckRules, CineModel …). 한 번만 싣고 다시 쓴다 */

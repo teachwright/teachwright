@@ -1,4 +1,4 @@
-/* 시네마틱 연출 검사. 값 규칙의 원본은 engine/cine/cine-model.js(CineModel)이고, 여기서는 그 함수로 덱을 재 보고 알린다.
+/* 시네마틱 연출 검사. 값 규칙의 원본은 engine/cine.js 의 CineModel이고, 여기서는 그 함수로 덱을 재 보고 알린다.
    Teachpod 는 앱 화면의 "연출: 시네마틱" 선택(req.cinema)으로 deck.cine 을 켰다. Teachwright 는 덱 JSON 의 cine 칸으로 켠다(기본 꺼짐).
    설명: docs/schema.md "시네마틱 연출". */
 import { loadEngine } from "./engine.js";
