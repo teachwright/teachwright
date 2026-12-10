@@ -154,6 +154,13 @@ Codex는 아래 폴더의 스킬을 스스로 찾습니다.
 
 릴리스에서 Agent Skills 묶음을 내려받아 풀거나, 저장소에서 `python tools/build.py`로 만든 `dist/agent-skills/` 안의 스킬 폴더(예: `lesson-plan/`)를 위 폴더에 **폴더째** 복사합니다. 복사한 뒤 Codex를 다시 시작합니다. (릴리스 묶음 이름은 **확인 필요**)
 
+### 3-3. Windows에서 파일이 만들어지지 않을 때
+
+Windows에서 Codex의 기본 샌드박스(`workspace-write`)는 Python 실행을 막을 수 있습니다. 이 경우 한글·엑셀·파워포인트 파일을 만드는 스킬은 파일을 만들지 못하고, 오류와 해결 방법을 알린 뒤 멈춥니다. 다른 방법으로 비슷한 파일을 대신 만들지 않도록 스킬에 정해 두었습니다. 학생부 스킬은 이때 글자 수와 바이트를 세지 못했다고 알립니다.
+
+- **확인된 범위**: 2026-12-10, Windows 11의 Codex CLI 0.175.0에서 `-s workspace-write`로 실행했을 때, 사용자 폴더(`%LOCALAPPDATA%\Programs\Python`)에 설치한 Python이 "Unable to create process"로 실행되지 않았습니다. 다른 Python 설치 위치, 다른 Codex 버전, macOS·Linux는 시험하지 않았습니다. (근거: [에이전트 호환 조사](../research/agent-compat.md)의 "스킬 시험")
+- **해결 방법**: **확인 필요**. 샌드박스 안에서 Python 실행만 허용하는 설정이 있는지 Codex 문서로 확인하고 있습니다. 확인되면 이곳에 적겠습니다.
+
 ## 4. 그 밖의 에이전트 (Agent Skills 표준)
 
 Teachwright의 스킬은 Agent Skills 공개 표준(`SKILL.md` + `references/`, `scripts/` 폴더) 형식입니다. 이 표준을 읽는 에이전트라면 같은 스킬 폴더를 씁니다.

@@ -24,6 +24,10 @@ LESSON_SKILLS = ("lesson-plan", "worksheet", "class-slides")
 YEAR_QUESTION_SKILLS = (*LESSON_SKILLS, "assessment-items", "rubric", "unit-design", "course-plan")  # 첫 질문에 학년도 질문을 넣는 스킬
 ASSESSMENT_SKILLS = ("rubric", "assessment-items")
 RESPONSIBILITY_SKILLS = (*ASSESSMENT_SKILLS, *RECORD_SKILLS, "course-plan")  # 첫 응답에 책임 안내를 쓰는 스킬
+FILE_SKILLS = TEACHING_SKILLS  # 스크립트로 hwpx·xlsx·pptx·html 파일을 만드는 스킬
+# 참고 문서를 다 읽지 않는 에이전트도 보도록, 핵심 규칙은 frontmatter 뒤 이 줄 수 안에 둔다
+OPENING_LINES = 12
+APP_NAMES = ("Claude", "claude.ai", "Codex", "Antigravity", "Gemini", "Bash", "PowerShell")  # 스킬 규칙에 쓰지 않는 앱·도구 이름
 # 출력 절 제목: 번호 목록의 마지막 항목이 "확인 필요"여야 한다
 OUTPUT_HEADINGS = {"lesson-plan": "## 10. 출력 순서", "worksheet": "## 7. 출력", "class-slides": "## 5. 출력",
                    "rubric": "## 7. 출력 순서", "assessment-items": "## 7. 출력 순서", "unit-design": "## 9. 출력 순서",
@@ -104,3 +108,10 @@ def numbered_items(part: str) -> list[str]:
         if head.isdigit() and rest:
             items.append(rest)
     return items
+
+
+def opening(name: str, lines: int = OPENING_LINES) -> str:
+    """SKILL.md에서 frontmatter 바로 뒤 lines 줄."""
+    text_lines = skill(name).splitlines()
+    end = text_lines.index("---", 1)
+    return "\n".join(text_lines[end + 1:end + 1 + lines])

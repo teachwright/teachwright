@@ -11,9 +11,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
-from skill_rules import (ALL_SKILLS, APPROVED, LESSON_SKILLS, OUTPUT_HEADINGS, RECORD_SKILLS, ROOT,  # noqa: E402
-                         YEAR_QUESTION_SKILLS, description, has_rule, missing_rules, numbered_items, read,
-                         rule_line, section, skill)
+from skill_rules import (ALL_SKILLS, APP_NAMES, APPROVED, FILE_SKILLS, LESSON_SKILLS, OUTPUT_HEADINGS,  # noqa: E402
+                         RECORD_SKILLS, ROOT, YEAR_QUESTION_SKILLS, description, has_rule, missing_rules,
+                         numbered_items, opening, read, rule_line, section, skill)
 
 
 class AssessmentItemsConsistencyTest(unittest.TestCase):
@@ -234,6 +234,65 @@ class AlignmentChecklistTest(unittest.TestCase):
         self.assertGreaterEqual(len(users), 4)
         for name in users:
             self.assertRegex(skill(name), r"C(1~)?8|C\d~C8|, C8", name)
+
+
+
+class OpeningRulesTest(unittest.TestCase):
+    """스킬 호환 시험(2026-12-10)에서 참고 문서를 다 읽지 않은 에이전트가 지어내기, 책임 안내, 바이트 셈,
+    스크립트 실패 규칙을 놓쳤다. 이 규칙들은 SKILL.md 맨 앞(frontmatter 뒤 OPENING_LINES 줄 안)에 둔다."""
+
+    RECORD_RULES = {"지어내지 않음": ("메모에 없는 내용", "지어내지 않는다", "한 단어도 보태지 않는다"),
+                    "평가어는 근거가 있을 때만": ("평가어", "~을 드러냄", "근거 문장이 있을 때만"),
+                    "책임 안내 맨 위": ("첫 응답 맨 위", "책임 안내 문구", "그대로 쓴다"),
+                    "바이트는 스크립트로": ("반드시 `scripts/neis_bytes.py`로 센다", "직접 세지 않는다", "실행 방법")}
+    FAILURE_LINE = ("실행되지 않거나 실패하면", "다른 방법으로 파일을 만들지 않는다", "`references/script-failure.md`")
+
+    def test_record_skills_put_the_three_rules_first(self):
+        for name in RECORD_SKILLS:
+            head = opening(name)
+            with self.subTest(skill=name):
+                self.assertEqual(missing_rules(head, self.RECORD_RULES), [])
+                self.assertIn(APPROVED["책임 안내"], head)
+
+    def test_record_rules_are_written_once(self):
+        for name in RECORD_SKILLS:
+            text = skill(name)
+            with self.subTest(skill=name):
+                self.assertEqual(text.count("직접 세지 않는다"), 1)
+                self.assertEqual(text.count("지어내지 않는다.**"), 1)
+                self.assertEqual(text.count(APPROVED["책임 안내"]), 1)
+                self.assertNotIn("코드 실행이 가능하면", text)
+
+    def test_common_rules_never_tell_to_count_by_hand(self):
+        common = read("shared/record-common-rules.md")
+        self.assertNotIn("직접 센다", common)
+        self.assertTrue(has_rule(common, "`scripts/neis_bytes.py`로만 센다", "직접 세지 않는다"))
+
+    def test_file_skills_point_to_the_failure_rule_first(self):
+        manifests, _ = build.check(ROOT)
+        for name in ALL_SKILLS:
+            with self.subTest(skill=name):
+                has_line = has_rule(opening(name), *self.FAILURE_LINE)
+                self.assertEqual(has_line, name in FILE_SKILLS)
+                self.assertEqual("references/script-failure.md" in manifests[name], name in FILE_SKILLS)
+
+    def test_failure_rule_stops_instead_of_imitating(self):
+        rules = read("shared/script-failure.md")
+        self.assertEqual(missing_rules(rules, {
+            "대신 만들지 않음": ("실행되지 않거나 실패하면", "다른 방법으로 파일을 만들지 않는다"),
+            "흉내 금지": ("XML을 직접 쓰거나", "다른 언어로 스크립트를 흉내"),
+            "오류 그대로": ("오류를 그대로 알린다",),
+            "해결책 뒤 멈춤": ("해결책을 안내한 뒤 멈춘다",),
+            "입력 오류는 다시 돌림": ("입력 검사 오류", "같은 스크립트를 다시 돌린다"),
+        }), [])
+
+    def test_opening_rules_name_no_app(self):
+        texts = {"shared/script-failure.md": read("shared/script-failure.md")}
+        texts.update({name: opening(name) for name in ALL_SKILLS})
+        for where, text in texts.items():
+            for word in APP_NAMES:
+                with self.subTest(where=where, word=word):
+                    self.assertNotIn(word, text)
 
 
 if __name__ == "__main__":
