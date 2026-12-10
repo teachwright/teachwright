@@ -13,6 +13,8 @@ scripts/ws-hwpx-pages.py(예상 쪽 수 도구)와 생성기(make_worksheet._fin
 - 쪽 끝 쓰기 칸 채우기(fill_writing): 늘린 줄이 쪽을 더 만들면 남는 자리까지만 늘리거나 줄인다
 - squeeze: 두 단 표의 빈 틈 칸을 간격 열 칸과 같은 작은 칸(1pt · 여백 0)으로, 그래도 넘치면 그 쪽 끝 빈 쓰기 칸을 낮춘다
 """
+from contextlib import contextmanager
+
 from make_worksheet_base import (ACTIVITY_CAPACITY, PX_PER_PT, activity_height, activity_row_heights, activity_units,
                                  wrapped_lines, _without_fonts)
 
@@ -207,9 +209,23 @@ def flow(blocks: list, capacity: float, side: int, gen4: bool = False) -> tuple[
     return count, used
 
 
+_TARGET: list = [None]                  # 입력이 정한 쪽 수(doc.pages). target_pages() 안에서만 값이 있다
+
+
+@contextmanager
+def target_pages(pages):
+    """입력이 쪽 수를 정했으면(틀의 1쪽·2쪽) 그 쪽 수를 넘는 것을 넘침으로 본다. 정하지 않았으면 예전과 같다."""
+    previous = _TARGET[0]
+    _TARGET[0] = pages if isinstance(pages, int) and not isinstance(pages, bool) and pages >= 1 else None
+    try:
+        yield
+    finally:
+        _TARGET[0] = previous
+
+
 def page_limit(blocks: list) -> int:
-    """넘쳤다고 볼 쪽 수 한도: 쪽 나눔 수 + 1, 적어도 2쪽(1쪽 틀이 2쪽이 되는 것은 예전처럼 둔다)"""
-    return max(2, 1 + sum(1 for b in blocks if b["type"] == "page_break"))
+    """넘쳤다고 볼 쪽 수 한도: 쪽 나눔 수 + 1, 적어도 입력이 정한 쪽 수(정하지 않았으면 2쪽 — 예전처럼)"""
+    return max(_TARGET[0] or 2, 1 + sum(1 for b in blocks if b["type"] == "page_break"))
 
 
 def overflows(blocks: list, capacity: float, side: int, gen4: bool) -> bool:

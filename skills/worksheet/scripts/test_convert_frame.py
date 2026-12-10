@@ -267,3 +267,11 @@ def test_check_cli_exit_codes(tmp_path, capsys):
     assert check_frame_content.main([str(bad), "--frame", "f03"]) == 1
     assert "규격에 없는 칸" in capsys.readouterr().out
     assert check_frame_content.main([str(tmp_path / "none.json"), "--frame", "f03"]) == 2
+
+
+def test_measured_limits_apply_to_every_variant_and_merge_with_variant_limits():
+    for variant in (None, "v1", "v2"):
+        found = frame_assets.tighten("f04", variant)
+        assert found["limits"]["choice.items"] == {"maxItems": 3} and "한 쪽" in found["note"]
+    assert frame_assets.tighten("f14", "v1")["limits"]["reading.paragraphs"] == {"maxItems": 5}
+    assert frame_assets.tighten("f01", "v1") is None

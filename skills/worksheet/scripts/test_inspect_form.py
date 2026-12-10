@@ -286,3 +286,32 @@ def test_no_hwp_binary_accepted(tmp_path):
     fake.write_bytes(b"\xd0\xcf\x11\xe0" + b"0" * 20)
     assert inf.main([str(fake)]) == 1
     assert re.search(r"hwpx", fh.HWP_GUIDE)
+
+
+@pytest.mark.parametrize("text", ["답은 [[a]b]] 이다.", "답은 [[" + "가" * 300 + "]] 이다.", "답은 [[열린 정답", "[[줄\n넘김]] 뒤"])
+def test_student_text_never_leaks_odd_blanks(text):
+    from inspect_form_fill import text_for
+    student = text_for({"text": text, "answer": "교사만"}, "student")
+    for leaked in ("a", "b", "가가", "열린", "정답", "넘김", "교사만", "[[", "]]"):
+        assert leaked not in student
+    assert "(" in student
+
+
+def test_blank_keeps_label_row_and_clears_values_below(tmp_path):
+    rows = [["이름", "번호"], ["비밀이름", "7"]]
+    grade = [["학년", "3학년", "반", "2반"], ["확인", "남길 글", "비고", "남길 글 둘"]]
+    source = make_form(tmp_path, para("○○ 학습지"), table(rows), table(grade))
+    out = tmp_path / "틀.hwpx"
+    assert inf.main([str(source), "--blank", "--out", str(out)]) == 0
+    xml = section_text(out)
+    for gone in ("비밀이름", "<hp:t>7</hp:t>", "3학년", "2반"):
+        assert gone not in xml
+    for kept in ("이름", "번호", "학년", "<hp:t>반</hp:t>", "남길 글", "남길 글 둘"):
+        assert kept in xml
+
+
+def test_runs_from_the_repo_scripts_folder_without_shared_on_path(tmp_path):
+    import subprocess
+    script = Path(inf.__file__)
+    done = subprocess.run([sys.executable, str(script), str(tmp_path / "없음.hwpx")], capture_output=True, cwd=tmp_path)
+    assert done.returncode == 1 and b"ModuleNotFoundError" not in done.stderr

@@ -97,11 +97,15 @@ def clean(doc: dict, level: str | None = None) -> tuple[dict, list[str]]:
     notes: list[str] = []
     if not isinstance(doc, dict):
         return doc, notes
+    if level is not None and level not in cells.LEVELS:
+        raise ValueError(f"학교급은 {', '.join(cells.LEVELS)} 가운데 하나여야 해요: {level}")
     result = _walk(copy.deepcopy(doc), "", True, notes)
     if level is not None:
-        if level not in cells.LEVELS:
-            raise ValueError(f"학교급은 {', '.join(cells.LEVELS)} 가운데 하나여야 해요: {level}")
         result = cells.apply_level(result, level, notes)
+    theme = result.get("theme")
+    result = cells.fit_notebooks({key: value for key, value in result.items() if key != "theme"}, "", notes)
+    if theme is not None:
+        result["theme"] = theme
     return result, notes
 
 

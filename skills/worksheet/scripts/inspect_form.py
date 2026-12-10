@@ -26,9 +26,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import fill_hwpx as fh
-from inspect_form_fill import blank_fills, build_fills
-from inspect_form_regions import ALLOWED, USE_NAME, Region, find_regions, rule_use, table_dicts, where_of, with_rules
+SCRIPT_DIR = Path(__file__).resolve().parent
+if not (SCRIPT_DIR / "fill_hwpx.py").exists():      # 저장소에서 직접 실행할 때
+    sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
+
+import fill_hwpx as fh  # noqa: E402
+from inspect_form_fill import blank_fills, build_fills  # noqa: E402
+from inspect_form_regions import (  # noqa: E402
+    ALLOWED, USE_NAME, Region, find_regions, rule_use, table_dicts, where_of, with_rules)
 
 USAGE = "사용법:" + (__doc__ or "").split("사용법:")[1].split("\n\n내용.json")[0]
 WHO_CHOICES = ("student", "teacher")

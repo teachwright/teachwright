@@ -258,7 +258,8 @@ def clean_grid(grid: dict) -> dict:
     if not grid_is_new(grid) or not isinstance(grid.get("rows"), list):
         return grid
     head = grid["header"] if isinstance(grid.get("header"), list) and grid["header"] else None
-    ncols = len(head) if head else len(grid["rows"][0]) if grid["rows"] and isinstance(grid["rows"][0], list) else 0
+    first = next((row for row in grid["rows"] if isinstance(row, list)), [])     # 목록이 아닌 줄은 건너뛰고 칸 수를 읽는다
+    ncols = len(head) if head else len(first)
     if not ncols:
         return _lone_imgs(grid)
     out = dict(grid)

@@ -10,7 +10,7 @@ from typing import Any, Callable
 
 import fill_hwpx as fh
 from fill_hwpx import Form
-from inspect_form_regions import INFO_RE, KEEP_RE, PERSONAL_RE, Region, clip
+from inspect_form_regions import INFO_RE, KEEP_RE, PERSONAL_RE, Region, clip, is_name_cell
 
 CHARS_PER_LINE = 40
 TEXT_EXTRA = 120
@@ -21,6 +21,8 @@ INFO_MAX = 40
 BLANK_MIN, BLANK_MAX = 8, 24
 BLANK_RE = re.compile(r"\[\[([^\[\]]{1,200})\]\]")
 BROKEN_BLANK_RE = re.compile(r"\[\[[^\]]*(\]\])?")
+ANY_BLANK_RE = re.compile(r"\[\[.*?\]\]", re.S)       # 학생용: 안에 무엇이 들었든 짝이 맞는 빈칸 전체
+OPEN_BLANK_RE = re.compile(r"\[\[[^\n]*")              # 학생용: 짝 없이 열린 빈칸은 그 줄 끝까지 정답으로 본다
 SENTENCE_END = ".!?。！？"
 CLOSERS = SENTENCE_END + "\"'”’)"
 
@@ -96,10 +98,12 @@ def _blank_box(answer: str) -> str:
 
 def text_for(entry: dict[str, str], who: str) -> str:
     """학생용·교사용 글. 학생용에는 정답(answer)과 빈칸 속 글을 넣지 않는다."""
-    teacher = who == "teacher"
-    body = BLANK_RE.sub(lambda m: f"( {m.group(1).strip()} )" if teacher else _blank_box(m.group(1)), entry["text"])
-    body = BROKEN_BLANK_RE.sub(lambda m: re.sub(r"^\[\[|\]\]$", "", m.group(0)) if teacher else _blank_box(""), body)
-    return f"{body}\n[정답] {entry['answer']}" if teacher and entry["answer"] else body
+    if who != "teacher":
+        body = ANY_BLANK_RE.sub(lambda m: _blank_box(m.group(0)[2:-2]), entry["text"])
+        return OPEN_BLANK_RE.sub(_blank_box(""), body)
+    body = BLANK_RE.sub(lambda m: f"( {m.group(1).strip()} )", entry["text"])
+    body = BROKEN_BLANK_RE.sub(lambda m: re.sub(r"^\[\[|\]\]$", "", m.group(0)), body)
+    return f"{body}\n[정답] {entry['answer']}" if entry["answer"] else body
 
 
 def _entry(content: dict, region: Region) -> dict[str, str] | None:
@@ -234,20 +238,31 @@ def _blank_students(builder: FillBuilder, region: Region) -> None:
         _blank_region(builder, region)
 
 
+def _is_name_only(box: dict) -> bool:
+    """칸 이름만 든 칸. 숫자가 섞인 글("3학년")은 값이다."""
+    return is_name_cell(box) and not any(letter.isdigit() for letter in box["text"])
+
+
 def _blank_personal(builder: FillBuilder, tables: list[dict]) -> None:
-    """이름·번호·학년 반 같은 개인 정보 칸의 오른쪽 값 칸을 비운다. 3줄 넘는 표의 맨 윗줄은 표 머리로 보고 건드리지 않는다."""
+    """이름·번호·학년 반 같은 개인 정보 칸의 값 칸을 비운다. 3줄 넘는 표의 맨 윗줄은 표 머리로 보고 건드리지 않는다.
+
+    값 칸은 오른쪽 칸, 오른쪽이 또 다른 칸 이름이면(이름 | 번호 처럼 이름이 한 줄에 늘어선 표) 바로 아래 칸이다.
+    칸 이름 칸은 비우지 않는다. 숫자가 든 글("3학년")은 값으로 보고 칸 이름으로 치지 않는다.
+    """
     for table in tables:
         at = {(c["r"], c["c"]): c for c in table["cells"]}
         for label in table["cells"]:
             text = clip(label["text"], 99)
-            if label["obj"] or not text or len(text) > 14:
+            if label["obj"] or not text or len(text) > 14 or any(letter.isdigit() for letter in text):
                 continue
             if not (INFO_RE.search(text) or PERSONAL_RE.search(text)):
                 continue
             if label["r"] == 0 and table["rows"] >= 3:
                 continue
             box = at.get((label["r"], label["c"] + label["cs"]))
-            if box and not box["obj"] and clip(box["text"], 99):
+            if box is None or _is_name_only(box):
+                box = at.get((label["r"] + label["rs"], label["c"]))
+            if box and not box["obj"] and clip(box["text"], 99) and not _is_name_only(box):
                 builder.cell(table["n"], box["r"] + 1, box["c"] + 1, "")
 
 
@@ -271,8 +286,9 @@ def _has_text_to_blank(form: Form, fill: Fill) -> bool:
     """이미 빈 자리는 지시에서 뺀다(지시가 없을 때 fill_hwpx 가 거부하지 않게)."""
     if "find" in fill:
         return fill["find"].strip() != fill["replace"].strip()
-    table = form.tables[fill["table"] - 1]
-    cell = next((c for c in table.cells if (c.row, c.col) == (fill["row"] - 1, fill["col"] - 1)), None)
+    table = next((t for t in form.tables if t.number == fill["table"]), None)
+    cells = table.cells if table else ()
+    cell = next((c for c in cells if (c.row, c.col) == (fill["row"] - 1, fill["col"] - 1)), None)
     return cell is not None and bool(cell.text.replace(fh.OBJECT, "").strip())
 
 

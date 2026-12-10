@@ -80,6 +80,11 @@ def _name_hit(cell: Cell, whole: bool) -> bool:
     return bool(core) and any(pattern.fullmatch(core) for pattern in _patterns())
 
 
+def is_name_cell(cell: Cell) -> bool:
+    """글 전체가 칸 이름 낱말인 칸(값이 아니라 이름표)."""
+    return not cell["obj"] and _name_hit(cell, True)
+
+
 def _is_box(label: Cell, box: Cell, table: dict) -> bool:
     """칸 이름 옆 값 칸인가. 빈 칸이거나, 지난 학습지·예시 글이 든 칸(칸 이름 낱말에 맞는 이름 옆, 표 머리 줄이 아닌 칸)."""
     if box["obj"]:

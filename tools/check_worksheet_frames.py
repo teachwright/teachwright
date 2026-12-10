@@ -8,8 +8,9 @@
 - 학생용 파일에 교사용 정답 낱말이 들어가지 않았는지
 - 예상 쪽 수(생성기와 같은 어림)가 틀의 쪽 수를 넘지 않는지 — 넘으면 "쪽 넘침"으로 알린다(실패는 아님)
 
---out 을 주면 만든 파일을 남긴다. 실제 쪽 수는 그 폴더를
-skills/worksheet/scripts/verify_worksheet_hwp.ps1(한글 프로그램 필요)로 재서 확인한다.
+--out 을 주면 만든 파일과 manifest.json 을 남긴다. 실제 쪽 수는 그 폴더를
+skills/worksheet/scripts/verify_worksheet_hwp.ps1 -InDir 폴더 (한글 프로그램 필요)로 재서 확인한다.
+--mid-only 는 보통 분량 견본만 만든다.
 끝 코드: 실패가 있으면 1. 배포물에는 들어가지 않는다.
 """
 from __future__ import annotations
@@ -37,6 +38,7 @@ MARKS = re.compile("[\U000F0000-\U000FFFFD]")
 ANSWER_WORD = "교사용정답"
 WORDS = "가나다라마바사아자차카타파하"
 DENSE_FRAMES = ("f23", "f24", "f22", "f25")
+RECOMMENDED = re.compile(r"권장 (\d+)~(\d+)자")       # 규격 설명에 적힌 권장 글자 수
 
 
 def words(count: int, seed: int = 0) -> str:
@@ -48,7 +50,7 @@ def words(count: int, seed: int = 0) -> str:
 
 
 def sample(schema: dict, long: bool, seed: int = 0, key: str = ""):
-    """규격에서 만든 견본. long 이면 목록은 최대 개수, 글은 권장 길이의 위쪽(40자)까지."""
+    """규격에서 만든 견본. 보통 분량은 권장 글자 수의 가운데·목록 개수의 가운데, long 이면 권장 글자 수의 위 끝·최대 개수."""
     choices = schema.get("oneOf") or schema.get("anyOf") or []
     banned = {name for other in choices[1:] for name in other.get("required", [])}
     for part in [*schema.get("allOf", []), *choices[:1]]:
@@ -64,7 +66,7 @@ def sample(schema: dict, long: bool, seed: int = 0, key: str = ""):
         return {name: sample(props[name], long, seed + i, name) for i, name in enumerate(keys)}
     if kind == "array":
         low, high = schema.get("minItems", 0), schema.get("maxItems", schema.get("minItems", 0) + 1)
-        count, items = (high if long else min(high, max(low, 2))), schema.get("items", {})
+        count, items = (high if long else max(low, min(high, (low + high + 1) // 2))), schema.get("items", {})
         if isinstance(items, list):
             return [sample(items[i], long, seed + i, key) for i in range(min(max(count, low), len(items)))]
         return [sample(items, long, seed + i, key) for i in range(count)]
@@ -72,7 +74,9 @@ def sample(schema: dict, long: bool, seed: int = 0, key: str = ""):
         low, high = schema.get("minLength", 0), schema.get("maxLength", 20)
         if key in ("answers", "model", "point", "points", "explains", "answer", "explain"):
             return ANSWER_WORD[:max(low, min(high, len(ANSWER_WORD)))]
-        return words(min(high, max(low, 40 if long else 12)), seed)
+        found = RECOMMENDED.search(schema.get("description", ""))
+        short, upper = (int(found.group(1)), int(found.group(2))) if found else (12, 40)
+        return words(min(high, max(low, upper if long else (short + upper) // 2)), seed)
     return schema.get("minimum", 1) if kind in ("integer", "number") else True
 
 
@@ -92,8 +96,9 @@ def combos(frame_ids: list[str], all_variants: bool, designs: bool) -> list[tupl
     return result
 
 
-def check_one(frame_id: str, variant: str | None, design: str | None, long: bool, folder: Path) -> tuple[list[str], list[str]]:
-    """(실패, 알림)."""
+def check_one(frame_id: str, variant: str | None, design: str | None, long: bool, folder: Path,
+              manifest: dict | None = None) -> tuple[list[str], list[str]]:
+    """(실패, 알림). manifest 를 주면 한글 실측 도구(verify_worksheet_hwp.ps1)가 읽을 항목을 더한다."""
     name = f"{frame_id}-{variant or design}-{'long' if long else 'mid'}"
     doc, _ = convert_frame.convert(frame_id, content_of(frame_id, long), variant, design)
     source = folder / f"{name}.json"
@@ -112,22 +117,28 @@ def check_one(frame_id: str, variant: str | None, design: str | None, long: bool
     capacity, side, gen4 = page_frame(doc.get("theme") or {})
     pages, _ = flow(make_worksheet.build_spec(doc)["blocks"], capacity, side, gen4)
     wanted = frame_assets.frame(frame_id)["pages"]
+    if manifest is not None:
+        manifest[f"{name}-student"] = {"파일": f"{name}-student.hwpx", "예상쪽수": pages, "명세해시": "", "틀쪽수": wanted}
+        manifest[f"{name}-teacher"] = {"파일": f"{name}-teacher.hwpx", "예상쪽수": pages, "명세해시": "", "틀쪽수": wanted}
     if pages > wanted:
         notes.append(f"{name}: 쪽 넘침 어림 {pages}쪽(틀은 {wanted}쪽)")
     return failures, notes
 
 
-def run(frame_ids: list[str], all_variants: bool, designs: bool, folder: Path) -> tuple[int, list[str], list[str]]:
+def run(frame_ids: list[str], all_variants: bool, designs: bool, folder: Path,
+        sizes: tuple[bool, ...] = (False, True)) -> tuple[int, list[str], list[str]]:
     failures, notes, count = [], [], 0
+    manifest: dict = {}
     for frame_id, variant, design in combos(frame_ids, all_variants, designs):
-        for long in (False, True):
+        for long in sizes:
             try:
-                failed, noted = check_one(frame_id, variant, design, long, folder)
+                failed, noted = check_one(frame_id, variant, design, long, folder, manifest)
             except (ValueError, OSError, KeyError) as error:
                 failed, noted = [f"{frame_id}-{variant or design}: 만들지 못했습니다 — {error}"], []
             failures += failed
             notes += noted
             count += 1
+    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     return count, failures, notes
 
 
@@ -137,12 +148,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--frames", help="쉼표로 이은 틀 번호(기본: 전부)")
     parser.add_argument("--all-variants", action="store_true", help="틀마다 쓸 수 있는 변주를 모두 검사")
     parser.add_argument("--no-designs", action="store_true", help="컬러 디자인 조합은 건너뜀")
+    parser.add_argument("--mid-only", action="store_true", help="보통 분량 견본만(한글 실측용)")
     args = parser.parse_args(argv)
     frame_ids = args.frames.split(",") if args.frames else [f["id"] for f in frame_assets.catalog()["frames"]]
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(args.out) if args.out else Path(temp)
         folder.mkdir(parents=True, exist_ok=True)
-        count, failures, notes = run(frame_ids, args.all_variants, not args.no_designs, folder)
+        sizes = (False,) if args.mid_only else (False, True)
+        count, failures, notes = run(frame_ids, args.all_variants, not args.no_designs, folder, sizes)
     for line in notes:
         sys.stdout.write(f"알림: {line}\n")
     for line in failures:

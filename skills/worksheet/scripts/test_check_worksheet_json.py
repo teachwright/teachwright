@@ -296,3 +296,35 @@ def test_명령_줄_학교급을_주면_적용한다(tmp_path, capsys):
     content = json.dumps(doc_with(NOTEBOOK, subject="사회"), ensure_ascii=False)
     assert run_cli(tmp_path, content, "--level", "중") == 0
     assert "칸 공책" in capsys.readouterr().err
+
+
+def _notebook_doc(words):
+    return {"subject": "국어", "unit": "낱말 쓰기", "title": "낱말", "activities": [{"title": "쓰기", "parts": [
+        {"kind": "notebook", "label": "낱말을 따라 써요.", "words": words}]}]}
+
+
+def test_notebook_over_generator_limit_is_fixed_without_level():
+    import make_worksheet
+    long_words = ["무궁화꽃", "개나리꽃", "진달래꽃", "민들레"]
+    with pytest.raises(ValueError):
+        make_worksheet.build_spec(_notebook_doc(long_words))
+    fixed, notes = chk.clean(_notebook_doc(long_words))
+    part = fixed["activities"][0]["parts"][0]
+    assert part["words"] == ["무궁화꽃", "개나리꽃", "진달래꽃"] and "칸 공책" in notes[0]
+    assert make_worksheet.build_spec(fixed)["blocks"]
+    lines, notes = chk.clean(_notebook_doc(["가" * 13, 3, ""]))
+    kinds = [p["kind"] for p in lines["activities"][0]["parts"]]
+    assert kinds == ["text", "lines"] and "줄 칸" in notes[0]
+    assert make_worksheet.build_spec(lines)["blocks"]
+
+
+def test_notebook_within_limit_is_untouched():
+    doc = _notebook_doc(["씨앗", "떡잎"])
+    fixed, notes = chk.clean(doc)
+    assert fixed == doc and notes == []
+
+
+def test_grid_column_count_skips_rows_that_are_not_lists():
+    grid = {"kind": "grid", "rows": ["x", [{"cs": 5, "text": "a"}, "b"]]}
+    fixed, notes = chk.clean({"subject": "국어", "activities": [{"parts": [grid]}]})
+    assert fixed["activities"][0]["parts"][0]["rows"][1][0] == {"text": "a", "cs": 2} and notes

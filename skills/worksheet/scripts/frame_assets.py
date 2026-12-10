@@ -69,8 +69,17 @@ def load_ref(name: str) -> dict | None:
 
 
 def tighten(frame_id: str, variant_id: str | None) -> dict | None:
-    """틀 + 변주에 맞춘 분량 한도 {note, limits}. 없으면 None."""
-    return catalog().get("tighten", {}).get(f"{frame_id}|{variant_id or ''}")
+    """틀 + 변주에 맞춘 분량 한도 {note, limits}. 없으면 None.
+
+    "틀|*" 는 어느 변주에나 걸리는 한도(한글 파일로 실제 재어 틀의 쪽 수에 맞춘 값)이고,
+    "틀|변주" 는 그 변주만의 한도다. 둘 다 있으면 변주 쪽 값이 이긴다.
+    """
+    table = catalog().get("tighten", {})
+    found = [table[key] for key in (f"{frame_id}|*", f"{frame_id}|{variant_id or ''}") if key in table]
+    if not found:
+        return None
+    return {"note": " ".join(item["note"] for item in found),
+            "limits": {at: limit for item in found for at, limit in item["limits"].items()}}
 
 
 def _tight_node(schema: dict, at: str) -> dict | None:

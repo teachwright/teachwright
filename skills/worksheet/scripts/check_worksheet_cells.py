@@ -89,3 +89,42 @@ def apply_level(doc: dict, level: str, notes: list) -> dict:
     """학교급 규칙을 적용한 새 문서. level 은 LEVELS 가운데 하나."""
     ctx = {"lower": level == LOWER_LEVEL, "korean": "국어" in str(doc.get("subject") or "")}
     return _visit(doc, ctx, "", notes)
+
+
+def _fit_words(part: dict) -> list[str]:
+    """생성기가 받는 낱말만: 글인 낱말을 앞에서부터, 모두 합쳐 12자를 넘지 않을 때까지."""
+    kept, total = [], 0
+    for word in part.get("words") if isinstance(part.get("words"), list) else []:
+        text = word.strip() if isinstance(word, str) else ""
+        if not text or total + len(text) > MAX_TOTAL_LETTERS:
+            continue
+        kept.append(text)
+        total += len(text)
+    return kept
+
+
+def fit_notebooks(node, path: str, notes: list):
+    """학교급과 상관없이: 생성기 한도(낱말 글 목록, 합쳐 12자)를 넘는 칸 공책을 고친다.
+
+    넘친 낱말은 빼고, 남는 낱말이 없으면 줄 칸으로 바꾼다. 고치지 않으면 생성기가 오류로 멈춘다.
+    """
+    if isinstance(node, list):
+        out = []
+        for i, item in enumerate(node):
+            at = f"{path}[{i}]"
+            if not (isinstance(item, dict) and item.get("kind") == "notebook"):
+                out.append(fit_notebooks(item, at, notes))
+                continue
+            words = _fit_words(item)
+            if words == item.get("words"):
+                out.append(item)
+            elif words:
+                notes.append(f"고침: {at} 칸 공책 낱말이 한 줄에 다 들어가지 않아 {len(words)}개만 남겼어요(모두 합쳐 {MAX_TOTAL_LETTERS}자까지)")
+                out.append({**item, "words": words})
+            else:
+                notes.append(f"고침: {at} 칸 공책에 쓸 낱말이 없거나 너무 길어 줄 칸으로 바꿨어요")
+                out.extend(_lines_for(item))
+        return out
+    if isinstance(node, dict):
+        return {key: fit_notebooks(value, f"{path}.{key}" if path else key, notes) for key, value in node.items()}
+    return node

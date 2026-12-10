@@ -703,7 +703,7 @@ def _finish(doc: dict, blocks: list[dict], look: Look) -> dict:
               for block in blocks]
     spec = apply_theme({"doc_title": _student_text(doc["title"]), "margins": "narrow", "page": "compact",
                         "page_numbers": "center", "blocks": blocks}, look)
-    from make_worksheet_pages import page_frame, squeeze
+    from make_worksheet_pages import page_frame, squeeze, target_pages
     _, side, _ = page_frame({"design": look.design, "deco": look.deco})
     from make_worksheet_cellfmt import reapply
     spec = reapply(spec)       # 디자인이 칸 모양을 다시 만든 뒤에도 칸 꾸밈을 다시 입힌다
@@ -716,14 +716,15 @@ def _finish(doc: dict, blocks: list[dict], look: Look) -> dict:
         from make_worksheet_design3 import page_capacity
         capacity = page_capacity(look.design, look.deco)
     capacity -= shrink
-    if any(block.get("fill_to_page") for block in spec["blocks"]):
-        if look.design.get("gen") == 4:
-            from make_worksheet_design4 import fill_pages4
-            spec["blocks"] = fill_pages4(spec["blocks"], capacity, side)
-        else:
-            spec["blocks"] = fill_pages(spec["blocks"], compact=look.themed, capacity=capacity, side=side)
-    # 쪽 나눔 수 + 1 보다 넘칠 학습지만 두 단 표의 문항 사이 틈을 좁힌다(글자 크기는 그대로, 2026-12-04 2쪽 맞추기)
-    squeeze(spec["blocks"], capacity, side, look.design.get("gen") == 4)
+    with target_pages(doc.get("pages")):       # 틀이 1쪽이면 1쪽을 넘는 것도 넘침으로 보고 맞춘다
+        if any(block.get("fill_to_page") for block in spec["blocks"]):
+            if look.design.get("gen") == 4:
+                from make_worksheet_design4 import fill_pages4
+                spec["blocks"] = fill_pages4(spec["blocks"], capacity, side)
+            else:
+                spec["blocks"] = fill_pages(spec["blocks"], compact=look.themed, capacity=capacity, side=side)
+        # 쪽 한도보다 넘칠 학습지만 두 단 표의 문항 사이 틈을 좁힌다(글자 크기는 그대로, 2026-12-04 2쪽 맞추기)
+        squeeze(spec["blocks"], capacity, side, look.design.get("gen") == 4)
     notes = activity_page_warnings(spec["blocks"], doc.get("pages"), compact=look.themed)
     if notes:
         spec["notes"] = [*spec.get("notes", []), *notes]

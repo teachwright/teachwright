@@ -36,3 +36,12 @@ def test_failure_is_reported_with_exit_code_one(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(tool.make_hwpx_check, "validate_package", lambda path: ["깨진 참조"])
     assert tool.main(["--frames", "f03", "--no-designs", "--out", str(tmp_path)]) == 1
     assert "실패: f03-v1-mid-student.hwpx: 깨진 참조" in capsys.readouterr().out
+
+
+def test_one_page_frames_fit_one_page_at_usual_length_and_manifest_is_written(tmp_path):
+    import json
+    count, failures, notes = tool.run(["f04", "f14"], False, False, tmp_path, (False,))
+    assert (count, failures, notes) == (2, [], [])
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["f04-v1-mid-student"] == {"파일": "f04-v1-mid-student.hwpx", "예상쪽수": 1, "명세해시": "", "틀쪽수": 1}
+    assert (tmp_path / "f14-v1-mid-teacher.hwpx").exists()
