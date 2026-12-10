@@ -249,3 +249,10 @@ python -c "import zipfile; zipfile.ZipFile('<파일>.hwpx').testzip()"   # 그�
 - 원인: 샌드박스 계정(`CodexSandboxOffline`/`CodexSandboxOnline`, 그룹 `CodexSandboxUsers`)이 `%LOCALAPPDATA%\Programs\Python\Python314`에 접근 권한이 없음(`icacls`로 확인: SYSTEM, Administrators, 사용자 계정만). 같은 Python을 작업 폴더로 복사하면 `codex sandbox`에서 실행됨.
 - 조치: `icacls <Python 폴더> /grant "CodexSandboxUsers:(OI)(CI)(RX)"`.
 - 결과: `codex sandbox -- py -c ...` 성공. 학습지 재시험에서 `make_worksheet.py`로 학생용·교사용 hwpx 생성(zip 정상, 11개 파일, 글 조각 15/31개). Codex가 학생용에 정답 용어가 보이는 칸을 스스로 찾아 고쳐 다시 만듦.
+
+## ChatGPT (2026-12-10)
+
+- 개인 Plus 요금제 웹에서 플러그인 → 추가 → "사용자 지정 MCP 서버 추가"가 보임(도움말은 Business·Enterprise·Edu 기준으로 설명). 메뉴에는 "플러그인 압축 파일 업로드"와 "스킬" 탭도 있음(스킬 업로드는 아직 시험 안 함, **확인 필요**).
+- 등록: 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음. 등록 뒤 상태는 DEVELOPMENT.
+- 자동화용 Chrome에서는 "연결" 창이 로딩에서 멈춤(ChatGPT 내부 실시간 연결 403, 그동안 우리 서버에 요청 0건). 사용자가 다른 환경에서 "연결"을 누른 뒤 정상.
+- 연결 뒤 새 대화에서 Teachwright를 골라 "중학교 과학 광합성 성취기준"을 묻자 [9과12-01]~[9과12-03] 세 문장과 [9과12-03] 해설을 데이터와 글자 그대로 답하고 출처(고시 번호, 데이터 라이선스)를 밝힘.
