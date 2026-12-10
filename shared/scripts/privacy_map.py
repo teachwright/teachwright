@@ -7,10 +7,16 @@
 명단 파일 (UTF-8 또는 메모장 기본 인코딩, 쉼표나 탭으로 구분, '#' 줄과 '이름,가명' 머리줄은 건너뜀):
     홍길동,학생A
     김철수,학생B
+    남궁민수,학생C,민수     # 셋째 칸(선택): 글에서 부르는 이름. 주면 성을 뺀 이름 대신 이것을 바꾼다
 가명은 '학생A', '학생AB'처럼 '학생' + 영문 대문자로 쓴다.
 
 처리 방식:
-    - 긴 이름부터 바꾼다. 성을 뺀 이름(길동)도 바꾸되, 앞 글자가 한글이면 낱말의 일부로 보고 두지 않는다(우리나라).
+    - 긴 이름부터 바꾼다. 성을 뺀 이름(길동)도 바꾼다. 네 글자 이름이 두 글자 성(남궁·제갈·선우·황보 등)으로
+      시작하면 두 글자를 성으로 뗀다. 세 글자 이름은 한 글자 성으로 본다 (다르면 셋째 칸에 부르는 이름을 적는다).
+    - 이름 뒤 글자가 조사(이·가·은·는·을·를·의·와·과·에·도·만 등)이거나 한글이 아닐 때만 바꾼다.
+      이름 뒤에 다른 한글이 이어지면(하늘색, 전진함, 학점을 이수함) 낱말의 일부일 수 있어 바꾸지 않고 '확인 필요'로 알린다.
+      성을 뺀 이름 앞 글자가 한글이면(밤하늘) 낱말의 일부로 보고 알리지도 않는다.
+    - 흔한 낱말과 겹치는 이름(보람, 하늘 등)은 바꾸되 check 에서 '흔한 낱말과 겹침'으로 따로 알린다.
     - 성을 뺀 이름으로 바꾼 가명 뒤에는 보이지 않는 표시(U+2060 WORD JOINER)를 붙인다. 되돌릴 때 이 표시가 있으면
       성 없이 원래 글자로 돌아온다 ("보람을 느낌"이 "이보람을 느낌"으로 바뀌지 않게).
     - 성을 뺀 이름이 두 학생에게 같으면 누구인지 정할 수 없으므로 '[이름 확인 필요]'로 가린다.
@@ -20,7 +26,7 @@
     python privacy_map.py check --roster 명단.csv 글.txt                     # 남은 실명·번호의 종류와 자리만
     python privacy_map.py hide --roster 명단.csv 글.txt -o 가명글.txt
     python privacy_map.py restore --roster 명단.csv 가명글.txt -o 실명글.txt  # -o 필수, 화면에 실명을 찍지 않음
-종료 코드: 0 성공(check는 찾은 것 없음), 1 check에서 찾음·hide 뒤에도 남음, 2 입력 오류.
+종료 코드: 0 성공(check는 찾은 것 없음), 1 check에서 찾음·hide 뒤에도 남음·restore 에서 못 되돌린 가명, 2 입력 오류.
 """
 
 from __future__ import annotations
@@ -28,6 +34,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from neis_bytes import decode_text, read_text
@@ -40,15 +47,29 @@ MIN_SHORT_NAME = 2                # 성을 뺀 이름이 이보다 짧으면(한
 AMBIGUOUS = "[이름 확인 필요]"
 MASKS = {"phone": "[전화번호 가림]", "stuno": "[학번 가림]", "rrn": "[주민번호 가림]", "ambiguous": AMBIGUOUS}
 KIND_LABELS = {"name": "실명", "short": "성을 뺀 이름", "ambiguous": "여러 학생과 같은 이름",
+               "common": "흔한 낱말과 겹치는 이름(바꿈, 확인 필요)", "unsure": "낱말 안의 이름 꼴(바꾸지 않음, 확인 필요)",
                "rrn": "주민등록번호", "phone": "전화번호", "stuno": "학번"}
 NUMBER_PATTERNS = (
-    ("rrn", re.compile(r"(?<!\d)\d{6}\s*[- ]?\s*[1-8]\d{6}(?!\d)")),
+    # 가운데 공백은 몇 칸까지만 본다 (\s* 를 겹쳐 쓰면 긴 공백에서 시간이 제곱으로 는다)
+    ("rrn", re.compile(r"(?<!\d)\d{6}[ \t]{0,3}-?[ \t]{0,3}[1-8]\d{6}(?!\d)")),
     ("phone", re.compile(r"(?<!\d)(?:01[016789]|02|0[3-6][1-5]|070)[- .]?\d{3,4}[- .]?\d{4}(?!\d)")),
     ("stuno", re.compile(r"(?<!\d)\d{5,6}(?!\d)")),
 )
 STUNO_CONTEXT = re.compile(r"학번|학생\s*번호|반|번")
 STUNO_BEFORE, STUNO_AFTER = 18, 12   # 학번 앞뒤로 이만큼의 글자에서 '학번·반·번'을 찾는다
 HEADER_WORDS = {"이름", "실명", "name", "성명"}
+COMPOUND_SURNAMES = {"남궁", "제갈", "선우", "황보", "독고", "사공", "서문", "동방", "을지", "어금", "망절", "소봉", "장곡"}
+# 이름 뒤에 오면 이름으로 보는 말 (조사와 부르는 말). 앞부분이 맞으면 된다 (이 → 이가·이는·이의…).
+PARTICLES = ("이", "가", "은", "는", "을", "를", "의", "와", "과", "에", "도", "만", "랑", "하고", "아", "야", "께",
+             "한테", "처럼", "보다", "부터", "까지", "나", "님", "씨", "군", "양")
+# 흔한 낱말과 겹쳐 바꾼 곳을 확인해야 하는 이름 (성을 뺀 꼴 또는 부르는 이름)
+COMMON_WORD_NAMES = {"하늘", "보람", "전진", "이수", "사랑", "소망", "기쁨", "나라", "바다", "가람", "마루", "슬기", "한결",
+                     "한별", "아름", "다운", "은혜", "지혜", "진실", "우주", "미래", "희망", "평화", "정의", "수정", "소리",
+                     "노을", "구름", "새봄", "하나", "한울", "누리", "다솜", "단비", "빛나", "미소", "진주", "보배", "영광",
+                     "승리", "성실", "용기", "자유", "행복", "은총", "우람", "나래", "동산", "사과", "보석", "한빛", "가을",
+                     "여름", "겨울", "이슬", "새롬", "초롱", "샘", "온유", "현명", "정직", "충만", "인내"}
+# 되돌릴 때 알아보지 못하는 가명 꼴: '학생 A', '학생a', 전각 '학생Ａ' (명단에 있는 가명과 맞는 것만 센다)
+MALFORMED_PSEUDO = re.compile(r"학생(?:\s+[A-Za-zＡ-Ｚａ-ｚ]+|[a-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ]*|[A-Z]+[a-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ]*)")
 
 
 class RosterError(ValueError):
@@ -56,11 +77,19 @@ class RosterError(ValueError):
 
 
 def short_name(name: str) -> str:
+    """성을 뺀 이름. 네 글자 이상이고 두 글자 성으로 시작하면 두 글자를 뗀다."""
+    if len(name) >= 4 and name[:2] in COMPOUND_SURNAMES:
+        return name[2:]
     return name[1:]
 
 
-def load_roster(text: str) -> list[tuple[str, str]]:
-    """명단 글을 (실명, 가명) 목록으로. 오류 메시지는 줄 번호만 알린다."""
+def called_name(entry: tuple) -> str:
+    """글에서 부르는 이름: 명단 셋째 칸이 있으면 그것, 없으면 성을 뺀 이름."""
+    return entry[2] if len(entry) > 2 else short_name(entry[0])
+
+
+def load_roster(text: str) -> list[tuple]:
+    """명단 글을 (실명, 가명) 또는 (실명, 가명, 부르는 이름) 목록으로. 오류 메시지는 줄 번호만 알린다."""
     roster, names, pseudos = [], set(), set()
     for number, line in enumerate(text.splitlines(), 1):
         line = line.strip()
@@ -72,29 +101,45 @@ def load_roster(text: str) -> list[tuple[str, str]]:
         if not roster and cells[0].lower() in HEADER_WORDS:
             continue
         name, pseudo = cells[0], cells[1]
+        called = cells[2] if len(cells) > 2 else ""
         if not PSEUDO.match(pseudo):
             raise RosterError(f"명단 {number}번째 줄: 가명은 '학생A'처럼 '학생' + 영문 대문자로 써 주세요")
-        if name in names or pseudo in pseudos:
-            raise RosterError(f"명단 {number}번째 줄: 앞줄과 같은 실명이나 가명이 있습니다")
+        if called and (len(called) < MIN_SHORT_NAME or not HANGUL.match(called)):
+            raise RosterError(f"명단 {number}번째 줄: 셋째 칸(부르는 이름)은 두 글자 이상 한글로 써 주세요")
+        if name in names:
+            raise RosterError(f"명단 {number}번째 줄: 앞줄과 같은 실명이 있습니다. 동명이인은 글에서 누구인지 가릴 수 없으니 "
+                              "한 사람만 명단에 두고, 두 학생의 글은 파일을 나눠 따로 바꿔 주세요")
+        if pseudo in pseudos:
+            raise RosterError(f"명단 {number}번째 줄: 앞줄과 같은 가명이 있습니다. 학생마다 다른 가명을 써 주세요")
         names.add(name)
         pseudos.add(pseudo)
-        roster.append((name, pseudo))
+        roster.append((name, pseudo, called) if called else (name, pseudo))
     if not roster:
         raise RosterError("명단에 학생이 없습니다")
     return roster
 
 
-def _name_table(roster: list[tuple[str, str]]) -> list[tuple[str, str, str]]:
+def _name_table(roster: list[tuple]) -> list[tuple[str, str, str]]:
     """(찾을 말, 바꿀 말, 종류) 목록. 긴 말부터."""
-    table = {name: (pseudo, "name") for name, pseudo in roster}
+    table = {entry[0]: (entry[1], "name") for entry in roster}
     shorts: dict[str, list[str]] = {}
-    for name, pseudo in roster:
-        short = short_name(name)
+    for entry in roster:
+        short = called_name(entry)
         if len(short) >= MIN_SHORT_NAME and short not in table:
-            shorts.setdefault(short, []).append(pseudo)
+            shorts.setdefault(short, []).append(entry[1])
     for short, pseudos in shorts.items():
-        table[short] = (pseudos[0] + WJ, "short") if len(pseudos) == 1 else (AMBIGUOUS, "ambiguous")
+        if len(pseudos) > 1:
+            table[short] = (AMBIGUOUS, "ambiguous")
+        else:
+            table[short] = (pseudos[0] + WJ, "common" if short in COMMON_WORD_NAMES else "short")
     return sorted(((k, v, kind) for k, (v, kind) in table.items()), key=lambda row: -len(row[0]))
+
+
+def _ends_word(text: str, end: int) -> bool:
+    """이름 뒤가 낱말의 끝인지: 글 끝, 한글이 아닌 글자, 조사·부르는 말."""
+    if end >= len(text) or not HANGUL.match(text[end]):
+        return True
+    return text.startswith(PARTICLES, end)
 
 
 def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
@@ -111,8 +156,11 @@ def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
     for word, replace, kind in _name_table(roster):
         at = text.find(word)
         while at != -1:
-            if kind == "name" or not HANGUL.match(text[at - 1] if at else ""):
+            starts_word = not HANGUL.match(text[at - 1] if at else "")
+            if starts_word and _ends_word(text, at + len(word)):
                 add(kind, at, len(word), replace)
+            elif starts_word or kind == "name":
+                add("unsure", at, len(word), text[at:at + len(word)])   # 바꾸지 않고 알리기만 한다
             at = text.find(word, at + len(word))
     for kind, pattern in NUMBER_PATTERNS:
         for match in pattern.finditer(text):
@@ -125,22 +173,37 @@ def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
 
 def pseudonymize(text: str, roster: list[tuple[str, str]]) -> str:
     for hit in reversed(scan(text, roster)):
+        if hit["type"] == "unsure":
+            continue
         text = text[:hit["index"]] + hit["replace"] + text[hit["index"] + hit["length"]:]
     return text
 
 
-def restore(text: str, roster: list[tuple[str, str]]) -> str:
-    """가명을 실명으로. 보이지 않는 표시가 붙은 가명은 성을 뺀 이름으로 돌린다. 명단에 없는 가명은 그대로."""
-    full = {pseudo: name for name, pseudo in roster}
+def restore(text: str, roster: list[tuple]) -> str:
+    """가명을 실명으로. 보이지 않는 표시가 붙은 가명은 부르는 이름(성을 뺀 이름)으로 돌린다. 명단에 없는 가명은 그대로."""
+    entries = {entry[1]: entry for entry in roster}
 
     def back(match: re.Match) -> str:
         found = match.group()
         pseudo = found.rstrip(WJ)
-        if pseudo not in full:
+        if pseudo not in entries:
             return found
-        return short_name(full[pseudo]) if found.endswith(WJ) else full[pseudo]
+        return called_name(entries[pseudo]) if found.endswith(WJ) else entries[pseudo][0]
 
     return PSEUDO_IN_TEXT.sub(back, text)
+
+
+def restore_counts(text: str, roster: list[tuple]) -> dict[str, int]:
+    """되돌리기 전 글의 가명 수: 표시가 붙은 것(marked), 표시 없이 실명 전체로 돌릴 것(unmarked),
+    명단의 가명인데 꼴이 바뀌어 되돌리지 못하는 것(malformed: '학생 A', '학생a', 전각 '학생Ａ')."""
+    pseudos = {entry[1] for entry in roster}
+    found = [match.group() for match in PSEUDO_IN_TEXT.finditer(text) if match.group().rstrip(WJ) in pseudos]
+    malformed = 0
+    for match in MALFORMED_PSEUDO.finditer(text):
+        if unicodedata.normalize("NFKC", re.sub(r"\s+", "", match.group())).upper() in pseudos:
+            malformed += 1
+    marked = sum(1 for item in found if item.endswith(WJ))
+    return {"marked": marked, "unmarked": len(found) - marked, "malformed": malformed}
 
 
 def _where(text: str, index: int) -> str:
@@ -192,9 +255,16 @@ def run(args: argparse.Namespace) -> int:
             return 1
         return 0
     restored = restore(text, roster)
-    count = len(PSEUDO_IN_TEXT.findall(text))
+    counts = restore_counts(text, roster)
     _write(args.output, restored)
-    sys.stdout.write(f"실명 글을 저장함: 가명 {count}곳을 확인함. 조사(은/는, 이/가, 을/를)는 직접 확인해 주세요\n")
+    sys.stdout.write(f"실명 글을 저장함: 가명 {counts['marked'] + counts['unmarked']}곳을 되돌림 "
+                     f"(부르는 이름으로 {counts['marked']}곳, 실명 전체로 {counts['unmarked']}곳). "
+                     "조사(은/는, 이/가, 을/를)는 직접 확인해 주세요\n")
+    if counts["unmarked"]:
+        sys.stdout.write("표시 없이 되돌린 가명은 실명 전체(성 포함)로 바뀌었습니다. 원문이 성 없는 이름이었다면 고쳐 주세요\n")
+    if counts["malformed"]:
+        sys.stdout.write(f"꼴이 바뀐 가명('학생 A', '학생a' 등) {counts['malformed']}곳은 되돌리지 못했습니다. 직접 고쳐 주세요\n")
+        return 1
     return 0
 
 

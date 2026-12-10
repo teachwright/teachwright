@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import re
 import sys
@@ -26,10 +27,13 @@ from neis_bytes import decode_text, read_text, split_entries
 # (종류, 정규식). 종류만 알리고 구체 값은 되풀이하지 않는다는 규칙(공통 규칙 4장)에 맞춰 종류 이름을 함께 낸다
 PROHIBITED_KINDS = (
     ("대회·수상", r"수상|대회|공모전"),
-    ("학교 밖 활동", r"방과후|학원|교외|학교\s*밖|K-?MOOC|KOCW"),
+    ("학교 밖 활동", r"방과후|(?<!대)학원|교외|학교\s*밖|K-?MOOC|KOCW"),
     ("가정·부모", r"가정\s*(?:형편|사정)|가정사|부모|아버지|어머니|가족"),
-    ("건강·상담(창체 진로 상담은 예외)", r"건강|질병|진단|장애(?!물)|병원|상담|면담"),
-    ("성적·등급", r"(?<!정)성적|등급|석차|모의고사|전국연합"),
+    # 교과 내용 낱말은 뺀다: 질병과 병원체, 감염성 질병, 질병의 예방, 병원체·병원균
+    ("건강·상담(창체 진로 상담은 예외)", r"건강|(?<!감염성 )질병(?!\s*[과와]\s*병원체|의\s*(?:원인|예방|종류|전파|감염)|\s*예방)|"
+                                       r"진단|장애(?!물)|병원(?![체균])|상담|면담"),
+    # 별의 겉보기 등급·절대 등급은 지구과학 내용이다
+    ("성적·등급", r"(?<!정)성적|(?<!겉보기 )(?<!겉보기)(?<!절대 )(?<!절대)등급|석차|모의고사|전국연합"),
     ("봉사활동", r"봉사활동"),
     ("영재교육 기관", r"영재교육"),
     ("학교폭력", r"학교폭력|학폭"),
@@ -40,15 +44,20 @@ PROHIBITED_KINDS = (
 )
 
 # ── 부정 서술: 이전의 부족, 실패, 사건, 다른 학생의 부족을 짐작하게 하는 말 (공통 규칙 3장) ──
-CHARACTER_WORDS = r"산만|이기적|부족(?:함|했|하여|해서|한\s*(?:모습|점|부분|편))|말수가\s*적|혼자"   # 성격 단정, 부족한 모습
-INCIDENT_WORDS = r"지각|지적받|사과하|사과함|사과를\s*(?:받|전)"             # 앞의 사건을 떠올리게 하는 말
+# 성격 단정, 부족한 모습. '혼자서 실험을 설계함'처럼 혼자 해낸 활동은 뺀다
+SOLO_WORK = r"(?:실험|탐구|조사|설계|해결|분석|제작|정리|완성|작성|연구|풀|만들|읽|공부)"
+CHARACTER_WORDS = (r"산만|이기적|부족(?:함|했|하여|해서|한\s*(?:모습|점|부분|편))|말수가\s*적|"
+                   r"혼자(?!서\s+(?:[가-힣]+[을를]\s+)?" + SOLO_WORK + ")")
+# 앞의 사건을 떠올리게 하는 말. 지구과학의 지각(변동·구조 등)은 뺀다
+INCIDENT_WORDS = (r"지각(?!\s*(?:변동|운동|판|구조|평형|열류|과\s*맨틀|의\s*(?:구성|변동|구조|운동|두께|성분)|을\s*이루))|"
+                  r"지적받|사과하|사과함|사과를\s*(?:받|전)")
 REVERSAL_WORDS = (r"늘어남|늘어난|늘자|줄었|줄어듦|다툼|다투|바로잡|했으나|했지만|지키지 않|지키지 못|어색해하|"
                   r"어려워하|헷갈려|저조|아쉬운|활동임\.|대부분의 과제|썼음|아직 말이|실수 후")
 CHANGE_WORDS = r"좋아짐|좋아졌|정확해짐|정확해졌|향상됨|향상되었|향상시|신장됨|늘어 ?감|늘려 감|줄어들었|줄어 ?감"
-FAILURE_WORDS = (r"처음에는|처음엔|처음 설계한|첫 실험에서|예상과 달|실패|서툴|서툰|치우친 것을 발견|"
+FAILURE_WORDS = (r"처음에는|처음엔|처음 설계한|첫 실험에서|예상과 달|(?<!시장 )(?<!시장)(?<!정부 )(?<!정부)실패|서툴|서툰|치우친 것을 발견|"
                  r"달라지는 점을 발견|지 않자|두 번 다시|도움을 받|질문을 받은 뒤|하게 됨|게 되었")
 NEGATIVE_FORM = r"빠뜨리지 않|한 번도|미루지 않|넘기지 않|늦지 않|거르지 않|어기지 않"   # 부정문으로 쓴 성실함
-EVENT_WORDS = r"갈등|전학 온|화해|막힌 친구|소외된|이 낮은 (?:팀원|친구|모둠원)"          # 사건, 다른 학생의 단서
+EVENT_WORDS = r"갈등(?!\s*(?:구조|양상|관계))|전학 온|화해|막힌 친구|소외된|이 낮은 (?:팀원|친구|모둠원)"          # 사건, 다른 학생의 단서
 NEGATIVE = "|".join((CHARACTER_WORDS, INCIDENT_WORDS, REVERSAL_WORDS, CHANGE_WORDS, FAILURE_WORDS,
                      NEGATIVE_FORM, EVENT_WORDS))
 
@@ -99,7 +108,15 @@ _NEGATIVE = re.compile(NEGATIVE)
 _STYLE = re.compile(STYLE)
 
 
-def sentence_spans(text: str) -> list[tuple[int, int]]:
+class Spans(list):
+    """문장 자리 목록과, 문장 번호를 이분 탐색으로 찾기 위한 시작 자리 목록."""
+
+    def __init__(self, spans: list[tuple[int, int]]) -> None:
+        super().__init__(spans)
+        self.starts = [a for a, _ in spans]
+
+
+def sentence_spans(text: str) -> Spans:
     """문장마다 (시작, 끝) 자리. 마침표 뒤에 띄어쓰기가 있어야 나누므로 날짜 (2026.03.01.)는 나뉘지 않는다."""
     spans, start = [], 0
     for match in SENTENCE_BREAK.finditer(text):
@@ -107,11 +124,22 @@ def sentence_spans(text: str) -> list[tuple[int, int]]:
         start = match.end()
     if start < len(text):
         spans.append((start, len(text)))
-    return spans
+    return Spans(spans)
+
+
+def _sentence_number(start: int, spans: list[tuple[int, int]]) -> int:
+    """start 가 든 문장의 번호 (1부터). 문장 사이 빈칸이면 마지막 문장 번호. 문장마다 훑지 않고 이분 탐색한다."""
+    starts = spans.starts if isinstance(spans, Spans) else [a for a, _ in spans]
+    index = bisect.bisect_right(starts, start) - 1
+    if index >= 0:
+        a, b = spans[index]
+        if start < max(b, a + 1):
+            return index + 1
+    return len(spans)
 
 
 def _issue(code: str, text: str, start: int, end: int, spans: list[tuple[int, int]], kind: str = "") -> dict:
-    sentence = next((n for n, (a, b) in enumerate(spans, 1) if a <= start < max(b, a + 1)), len(spans))
+    sentence = _sentence_number(start, spans)
     issue = {"code": code, "label": LABELS[code], "word": text[start:end], "sentence": sentence,
              "start": start, "end": end, "message": MESSAGES[code]}
     if kind:
