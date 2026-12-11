@@ -511,8 +511,30 @@ def apply_text_fixes(blocks: list, fixes: list[dict]) -> tuple[list, list[int]]:
     return out, used
 
 
+def apply_level_fixes(items: list[dict], source: dict, report: dict) -> list[dict]:
+    """sources.json 의 levelFixes 를 한 문서의 항목에 적용한다.
+
+    원 자료의 성취기준별 표가 한 성취기준 칸에 다른 표의 진술을 잘못 옮겨 놓은 곳만 고친다. 고침마다
+    `from`(표에 적힌 진술, 수준 차례대로)이 지금 항목과 글자까지 같아야 하고, `to` 는 같은 문서 안에서
+    같은 성취기준의 성취기준별 성취수준을 적은 다른 표(`where`)의 진술이다. 맞지 않으면 오류다.
+    """
+    fixes = source.get("levelFixes", [])
+    by_id = {i["id"]: i for i in items}
+    fixed: dict[str, list[dict]] = {}
+    for f in fixes:
+        item = by_id.get(f["id"])
+        now = [lv["statement"] for lv in item["levels"]] if item else None
+        ok = item is not None and now == f["from"] and len(f["to"]) == len(now)
+        report["levelFixes"].append({"source": source["id"], "id": f["id"], "where": f["where"], "reason": f["reason"], "applied": ok})
+        if not ok:
+            report["errors"].append(f"{source['id']}: 성취수준 고침이 맞지 않음: {f['id']}")
+            continue
+        fixed[f["id"]] = [{**lv, "statement": text} for lv, text in zip(item["levels"], f["to"])]
+    return [{**i, "levels": fixed[i["id"]]} if i["id"] in fixed else i for i in items]
+
+
 def new_report() -> dict:
-    return {"errors": [], "problems": [], "codeFixes": [], "codeAliases": [], "textFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "subjectsWithoutLevels": [], "documents": []}
+    return {"errors": [], "problems": [], "codeFixes": [], "codeAliases": [], "textFixes": [], "levelFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "subjectsWithoutLevels": [], "documents": []}
 
 
 def convert(input_dir: Path, manifest: dict, ref: Reference) -> tuple[list[dict], dict]:
@@ -532,7 +554,7 @@ def convert(input_dir: Path, manifest: dict, ref: Reference) -> tuple[list[dict]
         parsed = parse_blocks(blocks)
         report["problems"].extend(f"{source['id']}: {p}" for p in parsed.problems)
         report["codeFixes"].extend({"source": source["id"], **f} for f in parsed.code_fixes)
-        doc_items = build_items(parsed, source, manifest["publisher"], ref, report)
+        doc_items = apply_level_fixes(build_items(parsed, source, manifest["publisher"], ref, report), source, report)
         report["documents"].append({
             "id": source["id"],
             "standardLevels": sum(i["type"] == "standardLevels" for i in doc_items),

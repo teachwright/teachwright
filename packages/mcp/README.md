@@ -176,9 +176,10 @@
 ### 성취수준 (`get_achievement_levels`)
 
 - 데이터: `data/kr/2022/achievement-levels/` (성취기준별 5,161개, 영역별 927개: 초등 611·131, 중학교 711·149, 고등 3,839·647). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
-- 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목(외국어·국제 계열 포함)이 있다. 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
+- 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목(외국어·국제 계열 포함)이 있다. 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`(비슷한 코드는 `similarCodes`). 원 자료에 성취기준별 성취수준이 없어도 `include_area_levels` 면 그 영역의 영역별 성취수준은 준다.
+- 외국어·국제 계열 코드는 성취수준 자료의 꼴(`[12독회Ⅰ01-01]`)이나 하이픈을 넣은 꼴(`[12심영Ⅰ-01-01]`)로 물어도 찾고, 결과에 물은 꼴을 `requestedCode` 로 적는다. 2022 개정 영어Ⅰ·미적분Ⅰ 등의 하이픈 없는 꼴(`[12영Ⅰ01-01]`, 2015 개정 영어Ⅰ 코드와 같은 꼴)은 잇지 않고 `similarCodes` 첫째로 2022 개정 코드를 준다.
 - 결과마다 `schoolLevel`(초등학교·중학교·고등학교), `gradeGroup`(학년군), `levelScale`(초등은 `ABC`)을 준다.
-- 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초3-4`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
+- 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초3-4`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록(`areas`), 학년군이 여럿인 과목은 `gradeGroups`를 주고 `area`로 나눠 부르라고 안내한다. 영역으로 나눠도 크면(초등 수학 '도형과 측정') `area`와 `grade_group`을 함께 주라고 안내한다. 안내대로 부르면 모든 과목의 모든 성취기준을 받는다(`tests/achievement-coverage.test.ts`).
 - `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels`에 수준 체계와 수준별 진술문(`levelScale`, `levels`, `sourceId`, `reviewed`)을 함께 주고, 답 맨 위에 `achievementLevelsSource`를 붙인다. `include_achievement_levels: false`면 전처럼 한 줄 안내만 준다. 영역별 성취수준은 `get_achievement_levels`로 본다.
 - 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구와 `find_level_evidence`는 `tools/list`에 나오지 않고 나머지 아홉 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)도 이 데이터를 함께 싣는다.
 

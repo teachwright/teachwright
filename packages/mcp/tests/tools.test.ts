@@ -241,7 +241,8 @@ describe('get_achievement_levels', () => {
     expect(data.results[2].notice).toContain('이 코드의 성취수준 데이터가 없습니다');
     expect(data.results[2].notice).toContain('지어내지 마세요');
     expect(data.results[3].notice).toContain('찾지 못했습니다');
-    expect(data.areaLevels.map((area: any) => area.id)).toEqual(['al:area:10한사1-01']);
+    // 원 자료에 성취기준별 성취수준이 없는 [9생독05-04] 도 그 영역의 영역별 성취수준은 준다
+    expect(data.areaLevels.map((area: any) => area.id)).toEqual(['al:area:10한사1-01', 'al:area:9생독-05']);
     expect(data.areaLevels[0].levels[0]).toHaveProperty('category');
     levelsSourceOk(data);
   });
@@ -269,6 +270,45 @@ describe('get_achievement_levels', () => {
       expect(data.results[0].status).toBe('noData');
       levelsSourceOk(data);
     }
+  });
+
+  it('성취기준별 성취수준이 원 자료에 없어도 영역별 성취수준은 준다', () => {
+    const { data } = run('get_achievement_levels', { code: '[12심리02-04]', include_area_levels: true });
+    expect(data.results[0]).toMatchObject({ status: 'noData', subjectId: 'high:교양:인간과 심리' });
+    expect(data.areaLevels.map((area: any) => area.id)).toEqual(['al:area:12심리-02']);
+    expect(data.notice).toContain('영역별 성취수준(areaLevels)만 있습니다');
+    expect(data.achievementLevelsSource.documents).toEqual([expect.objectContaining({ id: 'ncic-1412' })]);
+  });
+
+  it('성취수준 자료의 하이픈 없는 외국어 계열 코드도 찾고, 물은 꼴을 함께 적는다', () => {
+    const { data } = run('get_achievement_levels', { codes: ['[12독회Ⅰ01-01]', '[12독회Ⅰ-01-02]', '[12영Ⅰ01-01]'] });
+    expect(data.results[0]).toMatchObject({ code: '[12독회Ⅰ-01-01]', requestedCode: '[12독회Ⅰ01-01]', status: 'found', sourceId: 'ncic-1849' });
+    expect(data.results[1].requestedCode).toBeUndefined();
+    expect(data.results[2]).toMatchObject({ status: 'unknownCode', similarCodes: expect.arrayContaining(['[12영Ⅰ-01-01]']) });
+    expect(data.results[2].similarCodes[0]).toBe('[12영Ⅰ-01-01]');
+  });
+
+  it('[12인경04-01] 은 원 자료 칸 오기(1영역 영역별 진술)가 아니라 같은 문서 예시 평가 도구의 성취기준별 성취수준을 준다', () => {
+    const { data } = run('get_achievement_levels', { code: '[12인경04-01]' });
+    expect(data.results[0].levels.map((item: any) => item.level)).toEqual(['A', 'B', 'C']);
+    expect(data.results[0].levels[0].statement).toContain('4차 산업 혁명');
+    expect(JSON.stringify(data.results[0].levels)).not.toContain('합리적 의사 결정');
+  });
+
+  it('영역으로 나눠도 큰 과목(초등 수학 도형과 측정)은 학년군으로 나눠 부르게 안내하고, 그대로 부르면 모두 받는다', () => {
+    const whole = run('get_achievement_levels', { subject_id: 'elementary:수학:수학' }).data;
+    expect(whole.tooLarge).toBe(true);
+    expect(whole.gradeGroups).toEqual(['초1-2', '초3-4', '초5-6']);
+    expect(whole.notice).toContain('grade_group');
+    const area = run('get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정' }).data;
+    expect(area.tooLarge).toBe(true);
+    expect(area.notice).toContain('area 와 함께 grade_group');
+    const counts = area.gradeGroups.map((gradeGroup: string) => {
+      const part = run('get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정', grade_group: gradeGroup }).data;
+      expect(part.tooLarge, gradeGroup).toBeUndefined();
+      return part.count;
+    });
+    expect(counts.reduce((sum: number, count: number) => sum + count, 0)).toBe(57);
   });
 
   it('과목 + 영역으로 찾는다', () => {
