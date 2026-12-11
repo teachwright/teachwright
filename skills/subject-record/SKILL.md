@@ -117,7 +117,7 @@ description: 학교생활기록부 교과 세부능력 및 특기사항(교과�
    - 창의적 체험활동은 `activity-record` 스킬, 행동특성 및 종합의견은 `behavior-record` 스킬이 맡는다. 교사가 이 스킬에서 창체나 행특을 요청하면 그 스킬의 절차로 쓴다. 그 스킬의 자료(`references/record-activity-admission.md`, `references/record-behavior-admission.md` 등)를 이 스킬에서 찾을 수 없으면 공통 규칙만으로 쓰고, 확인 필요에 그 스킬을 함께 올리면 그 항목의 기준으로 점검받을 수 있다는 점을 한 줄로 적는다.
    - **대학 안내서에서 온 패턴**: 고등학교 참고로만 쓴다. 초·중학교에는 입시 관점을 쓰지 않는다.
 
-- 고등학교 성취수준 근거를 정리할 때 교육과정 도구 `find_level_evidence`는 참고용이다. 수준 판정은 교사가 하고 학생부 문장에 A~E 등급을 쓰지 않으며, 학생 이름은 가명으로 넣고 `no_levels`이면 수준을 지어내지 않는다(세부는 `references/subject-record-details.md`).
+- 성취수준 근거를 정리할 때 교육과정 도구 `find_level_evidence`는 참고용이다. 수준 판정은 교사가 하고 학생부 문장에 A~E 등급을 쓰지 않으며, 학생 이름은 가명으로 넣고 `no_levels`이면 수준을 지어내지 않는다(세부는 `references/subject-record-details.md`).
 
 ### 예시
 
