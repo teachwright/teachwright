@@ -13,7 +13,7 @@ export interface ToolDefinition {
   description: string;
   inputSchema: InputSchema;
   /** 이 도구에 필요한 선택 데이터 묶음. 엔진에 그 묶음이 없으면 tools/list 에 내놓지 않는다 */
-  requires?: 'achievementLevels';
+  requires?: 'achievementLevels' | 'prerequisiteGraph';
   run: (curriculum: Curriculum, args: ToolArguments) => Record<string, unknown>;
 }
 

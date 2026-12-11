@@ -1,0 +1,9463 @@
+{
+ "schemaVersion": 1,
+ "frameworkId": "k-curriculum-2022",
+ "kind": "prerequisiteGraph",
+ "rulesVersion": 2,
+ "generator": "tools/curriculum-graph/build_graph.py",
+ "notice": "성취기준 원문(고시)의 공유 핵심어·영역·학년(군) 순서로 규칙에 따라 자동으로 만든 참고용 연결입니다. 사람 검수 전이며, 수업 설계 판단은 교사가 합니다.",
+ "methods": {
+  "auto": "규칙으로 자동 연결 (같은 영역·핵심 아이디어 + 바로 다음 학년(군) + 공유 핵심어 둘 이상)",
+  "needs_review": "규칙상 약한 연결. 사람 검수 필요 (다른 영역, 학년(군)을 건너뜀, 공유 핵심어 하나 등)",
+  "reviewed": "사람이 검수한 연결"
+ },
+ "subjectGroups": [
+  "수학"
+ ],
+ "counts": {
+  "수학": {
+   "nodes": 435,
+   "edges": 364,
+   "auto": 38,
+   "needs_review": 326,
+   "reviewed": 0
+  }
+ },
+ "edges": [
+  {
+   "from": "[10공수1-01-01]",
+   "to": "[12직수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사칙연산"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-02-01]",
+   "to": "[12직수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사칙연산"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-02-05]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-03-02]",
+   "to": "[12확통01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "순열"
+    },
+    {
+     "type": "same_area",
+     "text": "경우의 수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-03-03]",
+   "to": "[12확통01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조합"
+    },
+    {
+     "type": "same_area",
+     "text": "경우의 수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-01]",
+   "to": "[12경수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-01]",
+   "to": "[12경수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-01]",
+   "to": "[12경수03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-01]",
+   "to": "[12인수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-01]",
+   "to": "[12인수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-02]",
+   "to": "[12경수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-02]",
+   "to": "[12경수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-02]",
+   "to": "[12경수03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "연산"
+    },
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-02]",
+   "to": "[12인수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수1-04-02]",
+   "to": "[12인수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "연산"
+    },
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-01-01]",
+   "to": "[12기하02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "내분점"
+    },
+    {
+     "type": "shared_term",
+     "text": "선분"
+    },
+    {
+     "type": "shared_term",
+     "text": "좌표"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-01]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-02]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-03]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-04]",
+   "to": "[12대수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "명제"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-05]",
+   "to": "[12대수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "명제"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-02-07]",
+   "to": "[12대수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "명제"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-01]",
+   "to": "[12대수01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-01]",
+   "to": "[12대수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-01]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-02]",
+   "to": "[12미적Ⅱ-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "합성함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-03]",
+   "to": "[12미적Ⅱ-02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "역함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-04]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공수2-03-05]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-02-06]",
+   "to": "[12미적Ⅰ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-03-02]",
+   "to": "[12확통01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "순열"
+    },
+    {
+     "type": "same_area",
+     "text": "경우의 수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-03-03]",
+   "to": "[12확통01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조합"
+    },
+    {
+     "type": "same_area",
+     "text": "경우의 수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-04-01]",
+   "to": "[12경수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-04-01]",
+   "to": "[12경수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-04-01]",
+   "to": "[12인수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-04-02]",
+   "to": "[12경수03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "연산"
+    },
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수1-04-02]",
+   "to": "[12인수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "연산"
+    },
+    {
+     "type": "shared_term",
+     "text": "행렬"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-01-02]",
+   "to": "[12기하03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "shared_term",
+     "text": "직선"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-02-01]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-02-02]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-02-03]",
+   "to": "[12인수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "집합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-02-04]",
+   "to": "[12대수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "명제"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-02-05]",
+   "to": "[12대수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "명제"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-01]",
+   "to": "[12대수01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-01]",
+   "to": "[12대수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-02]",
+   "to": "[12미적Ⅱ-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "합성함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-03]",
+   "to": "[12미적Ⅱ-02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "역함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-04]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기수2-03-05]",
+   "to": "[12미적Ⅰ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-02]",
+   "to": "[12미적Ⅱ-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "실수"
+    },
+    {
+     "type": "shared_term",
+     "text": "지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-06]",
+   "to": "[12미적Ⅱ-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "로그함수"
+    },
+    {
+     "type": "shared_term",
+     "text": "지수함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-07]",
+   "to": "[12경수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-07]",
+   "to": "[12경수02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-07]",
+   "to": "[12미적Ⅱ-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "로그함수"
+    },
+    {
+     "type": "shared_term",
+     "text": "지수함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-07]",
+   "to": "[12미적Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수01-08]",
+   "to": "[12미적Ⅱ-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "로그함수"
+    },
+    {
+     "type": "shared_term",
+     "text": "지수함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12경수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12경수02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12미적Ⅱ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12미적Ⅱ-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각함수"
+    },
+    {
+     "type": "shared_term",
+     "text": "코사인함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12미적Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수02-02]",
+   "to": "[12미적Ⅱ-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-01]",
+   "to": "[12미적Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-01]",
+   "to": "[12미적Ⅱ-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-03]",
+   "to": "[12미적Ⅱ-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "등비수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-05]",
+   "to": "[12미적Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-05]",
+   "to": "[12미적Ⅱ-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12대수03-06]",
+   "to": "[12미적Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수열"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-01-02]",
+   "to": "[12미적Ⅱ-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "극한값"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-01-02]",
+   "to": "[12미적Ⅱ-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "극한값"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-02]",
+   "to": "[12경수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.91,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-04]",
+   "to": "[12경수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.91,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-04]",
+   "to": "[12기하03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "실수배"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-05]",
+   "to": "[12기하01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "shared_term",
+     "text": "접선"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-05]",
+   "to": "[12미적Ⅱ-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "shared_term",
+     "text": "접선"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-07]",
+   "to": "[12직수02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감소"
+    },
+    {
+     "type": "shared_term",
+     "text": "증가"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-08]",
+   "to": "[12경수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-08]",
+   "to": "[12경수02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-08]",
+   "to": "[12경수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "개형"
+    },
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-08]",
+   "to": "[12미적Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "개형"
+    },
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-09]",
+   "to": "[12경수02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-09]",
+   "to": "[12미적Ⅱ-02-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "shared_term",
+     "text": "부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-10]",
+   "to": "[12경수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-10]",
+   "to": "[12경수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-10]",
+   "to": "[12경수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-10]",
+   "to": "[12경수04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-02-10]",
+   "to": "[12미적Ⅱ-02-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "가속도"
+    },
+    {
+     "type": "shared_term",
+     "text": "미분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-01]",
+   "to": "[12미적Ⅱ-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부정적분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-02]",
+   "to": "[12기하03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "실수배"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-02]",
+   "to": "[12미적Ⅱ-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부정적분"
+    },
+    {
+     "type": "shared_term",
+     "text": "실수"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-03]",
+   "to": "[12미적Ⅱ-03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "정적분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-04]",
+   "to": "[12미적Ⅱ-03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "정적분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-05]",
+   "to": "[12미적Ⅱ-03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곡선"
+    },
+    {
+     "type": "shared_term",
+     "text": "넓이"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12미적Ⅰ-03-06]",
+   "to": "[12미적Ⅱ-03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "거리"
+    },
+    {
+     "type": "shared_term",
+     "text": "속도"
+    },
+    {
+     "type": "shared_term",
+     "text": "적분"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통02-01]",
+   "to": "[12인수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통02-02]",
+   "to": "[12미적Ⅱ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈정리"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통02-02]",
+   "to": "[12인수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통02-03]",
+   "to": "[12인수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-04]",
+   "to": "[12실통03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "정규분포"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-05]",
+   "to": "[12실통01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "모집단"
+    },
+    {
+     "type": "shared_term",
+     "text": "표본추출"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-06]",
+   "to": "[12실통03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "모평균"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-06]",
+   "to": "[12실통03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "모비율"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-07]",
+   "to": "[12실통03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "모평균"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12확통03-07]",
+   "to": "[12실통03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "모비율"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-02]",
+   "to": "[4수01-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기수법"
+    },
+    {
+     "type": "shared_term",
+     "text": "자릿값"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-02]",
+   "to": "[4수01-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자릿값"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-03]",
+   "to": "[4수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계열"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-05]",
+   "to": "[4수01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-05]",
+   "to": "[4수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-05]",
+   "to": "[4수01-15]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-05]",
+   "to": "[4수01-16]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-06]",
+   "to": "[4수01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-06]",
+   "to": "[4수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-06]",
+   "to": "[4수01-15]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-06]",
+   "to": "[4수01-16]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-07]",
+   "to": "[4수01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-07]",
+   "to": "[4수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-07]",
+   "to": "[4수01-15]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-07]",
+   "to": "[4수01-16]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-08]",
+   "to": "[4수01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-10]",
+   "to": "[4수01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-10]",
+   "to": "[4수01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-11]",
+   "to": "[4수01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수01-11]",
+   "to": "[4수01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수02-01]",
+   "to": "[4수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수02-01]",
+   "to": "[4수02-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "shared_term",
+     "text": "배열"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수02-02]",
+   "to": "[4수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수02-02]",
+   "to": "[4수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "직육면체"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "직육면체"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "원기둥"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "원기둥"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-17]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "직육면체"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-01]",
+   "to": "[6수03-19]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "직육면체"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-02]",
+   "to": "[4수03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "방향"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-02]",
+   "to": "[6수03-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "쌓기나무"
+    },
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-02]",
+   "to": "[6수03-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "쌓기나무"
+    },
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-03]",
+   "to": "[4수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-03]",
+   "to": "[4수03-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-03]",
+   "to": "[4수03-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-03]",
+   "to": "[4수03-25]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-04]",
+   "to": "[4수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-04]",
+   "to": "[4수03-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-04]",
+   "to": "[4수03-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-04]",
+   "to": "[4수03-25]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-05]",
+   "to": "[4수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-05]",
+   "to": "[4수03-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-05]",
+   "to": "[4수03-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-05]",
+   "to": "[4수03-25]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-06]",
+   "to": "[4수03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구체물"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-07]",
+   "to": "[4수03-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시각"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-08]",
+   "to": "[4수03-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시간"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-10]",
+   "to": "[4수03-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-10]",
+   "to": "[4수03-16]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-11]",
+   "to": "[4수03-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-11]",
+   "to": "[4수03-16]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "cm"
+    },
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-12]",
+   "to": "[4수03-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-12]",
+   "to": "[4수03-16]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "길이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-13]",
+   "to": "[4수03-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 시간"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-13]",
+   "to": "[4수03-19]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 들이"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수03-13]",
+   "to": "[4수03-23]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 무게"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-02]",
+   "to": "[4수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-02]",
+   "to": "[4수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-02]",
+   "to": "[4수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-03]",
+   "to": "[4수04-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-03]",
+   "to": "[4수04-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2수04-03]",
+   "to": "[4수04-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-03]",
+   "to": "[6수01-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-05]",
+   "to": "[6수01-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.92,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-06]",
+   "to": "[6수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-07]",
+   "to": "[6수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-08]",
+   "to": "[6수01-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-08]",
+   "to": "[6수01-10]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-08]",
+   "to": "[6수01-14]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-09]",
+   "to": "[6수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-09]",
+   "to": "[6수01-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-09]",
+   "to": "[6수01-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-09]",
+   "to": "[6수01-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-10]",
+   "to": "[6수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-10]",
+   "to": "[6수01-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-10]",
+   "to": "[6수01-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-10]",
+   "to": "[6수01-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-11]",
+   "to": "[6수01-07]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-11]",
+   "to": "[6수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-07]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-12]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.96,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수01-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-12]",
+   "to": "[6수02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.96,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-13]",
+   "to": "[6수01-12]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-13]",
+   "to": "[6수01-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-13]",
+   "to": "[6수01-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-13]",
+   "to": "[6수01-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-14]",
+   "to": "[6수01-12]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-14]",
+   "to": "[6수01-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-14]",
+   "to": "[6수01-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-15]",
+   "to": "[6수01-07]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수01-15]",
+   "to": "[6수01-08]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "분모"
+    },
+    {
+     "type": "shared_term",
+     "text": "분수"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수02-01]",
+   "to": "[6수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수02-02]",
+   "to": "[6수02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:004"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:007"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-03]",
+   "to": "[10공수2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수직"
+    },
+    {
+     "type": "shared_term",
+     "text": "직선"
+    },
+    {
+     "type": "shared_term",
+     "text": "평행"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-03]",
+   "to": "[10기수2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수직"
+    },
+    {
+     "type": "shared_term",
+     "text": "직선"
+    },
+    {
+     "type": "shared_term",
+     "text": "평행"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-04]",
+   "to": "[6수03-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "평면도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-06]",
+   "to": "[6수03-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지름"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-08]",
+   "to": "[6수03-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-09]",
+   "to": "[6수03-14]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-10]",
+   "to": "[6수03-13]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "정사각형"
+    },
+    {
+     "type": "shared_term",
+     "text": "직사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-10]",
+   "to": "[6수03-14]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "마름모"
+    },
+    {
+     "type": "shared_term",
+     "text": "사다리꼴"
+    },
+    {
+     "type": "shared_term",
+     "text": "평행사변형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-11]",
+   "to": "[9수03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4수03-25]",
+   "to": "[6수03-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6수04-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6수04-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6수04-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6수04-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-03]",
+   "to": "[6수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-03]",
+   "to": "[6수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-03]",
+   "to": "[6수04-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "수집"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-03]",
+   "to": "[6수04-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-01]",
+   "to": "[9수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-01]",
+   "to": "[9수02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-01]",
+   "to": "[9수02-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.92,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-03]",
+   "to": "[12직수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "어림값"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-04]",
+   "to": "[9수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "최대공약수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-05]",
+   "to": "[9수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "최소공배수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-08]",
+   "to": "[9수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-08]",
+   "to": "[9수02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-10]",
+   "to": "[9수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자연수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-10]",
+   "to": "[9수02-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-11]",
+   "to": "[9수02-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-12]",
+   "to": "[9수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-13]",
+   "to": "[9수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-14]",
+   "to": "[9수01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자연수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수01-14]",
+   "to": "[9수01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소수"
+    },
+    {
+     "type": "same_area",
+     "text": "수와 연산"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:003"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수02-01]",
+   "to": "[12직수02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "규칙"
+    },
+    {
+     "type": "shared_term",
+     "text": "대응"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수02-03]",
+   "to": "[12직수02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "백분율"
+    },
+    {
+     "type": "shared_term",
+     "text": "비율"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-01]",
+   "to": "[9수03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "합동"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-06]",
+   "to": "[12직수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "전개도"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-11]",
+   "to": "[12직수03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "둘레"
+    },
+    {
+     "type": "shared_term",
+     "text": "평면도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-13]",
+   "to": "[9수03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "넓이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-13]",
+   "to": "[9수03-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "넓이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-14]",
+   "to": "[9수03-13]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.46,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "삼각형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-16]",
+   "to": "[9수03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "넓이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-17]",
+   "to": "[9수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "겉넓이"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-18]",
+   "to": "[9수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수03-19]",
+   "to": "[9수03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:008"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:010"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[9수04-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[12실통02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[12직수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[12직수04-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-02]",
+   "to": "[9수04-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[12실통02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.99,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수집"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[12실통02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[12직수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[12직수04-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.69,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9수04-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.37,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:012"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:math:013"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-04]",
+   "to": "[12직수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "가능성"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-05]",
+   "to": "[12직수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "가능성"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-06]",
+   "to": "[12직수04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "가능성"
+    },
+    {
+     "type": "same_area",
+     "text": "자료와 가능성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수01-03]",
+   "to": "[12대수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유리수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수01-04]",
+   "to": "[12대수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유리수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수01-05]",
+   "to": "[12대수01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유리수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-02]",
+   "to": "[10기수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-03]",
+   "to": "[12직수02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "등식"
+    },
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-04]",
+   "to": "[12직수02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일차방정식"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-05]",
+   "to": "[12기하02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.59,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "좌표"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-08]",
+   "to": "[12대수01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "간단히"
+    },
+    {
+     "type": "shared_term",
+     "text": "지수법칙"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-09]",
+   "to": "[10공수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-09]",
+   "to": "[10공수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-09]",
+   "to": "[10기수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "shared_term",
+     "text": "덧셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "뺄셈"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-09]",
+   "to": "[10기수1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-09]",
+   "to": "[10기수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-10]",
+   "to": "[10공수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-10]",
+   "to": "[10공수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-10]",
+   "to": "[10기수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-10]",
+   "to": "[10기수1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "나눗셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-10]",
+   "to": "[10기수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-11]",
+   "to": "[10기수1-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-12]",
+   "to": "[10공수1-02-10]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일차부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-12]",
+   "to": "[10기수1-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일차부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-12]",
+   "to": "[10기수1-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일차부등식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-13]",
+   "to": "[10공수1-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-13]",
+   "to": "[10공수1-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-13]",
+   "to": "[10기수1-02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-15]",
+   "to": "[10공수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-15]",
+   "to": "[10기수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-16]",
+   "to": "[10공수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-16]",
+   "to": "[10기수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-17]",
+   "to": "[10공수1-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-17]",
+   "to": "[10공수1-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-17]",
+   "to": "[10기수1-02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "미지수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-17]",
+   "to": "[12직수02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일차방정식"
+    },
+    {
+     "type": "same_area",
+     "text": "변화와 관계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-18]",
+   "to": "[10공수2-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.75,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-18]",
+   "to": "[10공수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-18]",
+   "to": "[10기수2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.75,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-18]",
+   "to": "[10기수2-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.75,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-18]",
+   "to": "[10기수2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.7,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-19]",
+   "to": "[10공수1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-19]",
+   "to": "[10공수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-19]",
+   "to": "[10기수1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.96,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "곱셈"
+    },
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-19]",
+   "to": "[10기수1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다항식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10공수1-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10공수1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10공수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10기수1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10기수1-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-20]",
+   "to": "[10기수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차방정식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10공수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10공수1-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10공수1-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10공수1-02-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10기수1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10기수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10기수1-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-21]",
+   "to": "[10기수1-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10공수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10공수1-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10공수1-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10공수1-02-11]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10기수1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.8,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10기수1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10기수1-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수02-22]",
+   "to": "[10기수1-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이차함수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9수03-08]",
+   "to": "[12미적Ⅱ-03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수03-08]",
+   "to": "[12직수03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수03-08]",
+   "to": "[12직수03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수03-08]",
+   "to": "[12직수03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "겉넓이"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "입체도형"
+    },
+    {
+     "type": "same_area",
+     "text": "도형과 측정"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-01]",
+   "to": "[12실통02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대푯값"
+    },
+    {
+     "type": "shared_term",
+     "text": "자료"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12확통02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12확통02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12확통02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12확통02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-07]",
+   "to": "[12확통03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "표준편차"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-07]",
+   "to": "[12확통03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분포"
+    },
+    {
+     "type": "shared_term",
+     "text": "표준편차"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  }
+ ]
+}
