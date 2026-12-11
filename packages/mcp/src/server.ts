@@ -5,7 +5,7 @@ import { CurriculumInputError, type Curriculum } from '@teachwright/curriculum/c
 import { ACHIEVEMENT_LEVELS_TOOL } from './achievement-tool.js';
 import { ALIGNMENT_TOOL } from './alignment-tool.js';
 import { COURSE_PLAN_CONTEXT_TOOL } from './course-plan-tool.js';
-import { DOCUMENT_TOOL } from './document-tool.js';
+import { DOCUMENT_TOOL, documentTool } from './document-tool.js';
 import { PREREQUISITES_TOOL, hasPrerequisiteGraph } from './graph-tool.js';
 import { LEVEL_EVIDENCE_TOOL } from './level-evidence-tool.js';
 import { BASE_TOOLS, renderResult, type ToolDefinition } from './tools.js';
@@ -25,19 +25,25 @@ export { MAX_UNIT_CODES, MAX_UNIT_RESPONSE_CHARS } from './unit-context-tool.js'
 export { MAX_ALIGNMENT_RESPONSE_CHARS } from './alignment-tool.js';
 export { MAX_DOCUMENT_RESPONSE_CHARS } from './document-tool.js';
 export { COURSE_PLAN_SECTIONS, MAX_COURSE_PLAN_RESPONSE_CHARS } from './course-plan-tool.js';
-export { MAX_GRAPH_DEPTH, MAX_GRAPH_RESULTS, attachPrerequisiteGraph, hasPrerequisiteGraph } from './graph-tool.js';
+export { MAX_GRAPH_DEPTH, MAX_GRAPH_RESPONSE_CHARS, MAX_GRAPH_RESULTS, attachPrerequisiteGraph, hasPrerequisiteGraph } from './graph-tool.js';
 
 /**
  * 이 엔진으로 쓸 수 있는 도구. 선택 묶음(성취수준)이 필요한 도구는 그 묶음이 실렸을 때만 준다.
  * 성취수준을 싣지 않은 엔진(--no-achievement-levels 등)에서는 get_achievement_levels·find_level_evidence 가 빠진다.
  * 선수학습 그래프를 붙이지 않은 엔진(attachPrerequisiteGraph 안 함)에서는 find_prerequisites 가 빠진다.
  */
-export function availableTools(curriculum: Curriculum): ToolDefinition[] {
+export function availableTools(curriculum: Curriculum, limits: ServerLimits = {}): ToolDefinition[] {
   return TOOLS.filter((tool) => {
     if (tool.requires === 'achievementLevels') return curriculum.hasAchievementLevels();
     if (tool.requires === 'prerequisiteGraph') return hasPrerequisiteGraph(curriculum);
     return true;
-  });
+  }).map((tool) => (tool === DOCUMENT_TOOL && limits.documentMaxChars !== undefined ? documentTool(limits.documentMaxChars) : tool));
+}
+
+/** 서버를 놓는 곳에 따라 낮추는 상한. 원격(Worker)은 요청당 CPU 시간 때문에 check_document 글 상한을 낮춘다. 도구 설명과 입력 검사에 함께 반영된다. */
+export interface ServerLimits {
+  /** check_document 가 받는 글 상한 (글자). 안 주면 엔진 상한(6만 자). */
+  documentMaxChars?: number;
 }
 
 /** 선택 묶음이 없어 빠진 도구를 불렀을 때 붙이는 설명. */
@@ -53,8 +59,8 @@ export const UNEXPECTED_ERROR = '도구를 실행하다 문제가 생겼습니�
 const errorResult = (message: string): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `오류: ${message}` }] });
 
 /** 도구 하나를 실행한다. 모든 답에 출처(source)를 붙이고, 잘못된 입력은 한국어 오류로 돌려준다. */
-export function callTool(curriculum: Curriculum, name: string, input: unknown): CallToolResult {
-  const tools = availableTools(curriculum);
+export function callTool(curriculum: Curriculum, name: string, input: unknown, limits: ServerLimits = {}): CallToolResult {
+  const tools = availableTools(curriculum, limits);
   const tool = tools.find((item) => item.name === name);
   if (!tool) {
     const requires = TOOLS.find((item) => item.name === name)?.requires;
@@ -72,7 +78,7 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown): 
 }
 
 /** 교육과정 엔진을 MCP 도구로 내놓는 서버를 만든다. 전송 방식(stdio 등)은 부르는 쪽이 붙인다. */
-export function createServer(curriculum: Curriculum): Server {
+export function createServer(curriculum: Curriculum, limits: ServerLimits = {}): Server {
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright 교육과정' },
     {
@@ -92,7 +98,7 @@ export function createServer(curriculum: Curriculum): Server {
     },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: availableTools(curriculum).map((tool) => ({
+    tools: availableTools(curriculum, limits).map((tool) => ({
       name: tool.name,
       title: tool.title,
       description: tool.description,
@@ -100,6 +106,6 @@ export function createServer(curriculum: Curriculum): Server {
       annotations: { title: tool.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     })),
   }));
-  server.setRequestHandler(CallToolRequestSchema, async (request) => callTool(curriculum, request.params.name, request.params.arguments));
+  server.setRequestHandler(CallToolRequestSchema, async (request) => callTool(curriculum, request.params.name, request.params.arguments, limits));
   return server;
 }

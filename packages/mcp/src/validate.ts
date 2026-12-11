@@ -37,24 +37,29 @@ export type ToolArguments = Record<string, string | number | boolean | string[] 
 
 const TYPE_NAMES: Record<PropertySpec['type'], string> = { string: '글자', integer: '정수', boolean: '참/거짓(true/false)', array: '글자 배열' };
 
-function checkArray(name: string, spec: PropertySpec, value: unknown): string[] {
+/** 인자 설명을 오류 끝에 덧붙인다 (설명이 없으면 붙이지 않는다). */
+const hint = (spec: PropertySpec): string => (spec.description === '' ? '' : ` 인자 설명: ${spec.description}`);
+
+function checkArray(name: string, spec: PropertySpec, value: unknown, required: boolean): string[] {
   if (!Array.isArray(value)) throw new ToolInputError(`'${name}' 값은 ${TYPE_NAMES.array}이어야 합니다 (예: ["값1", "값2"]).`);
-  if (spec.minItems !== undefined && value.length < spec.minItems) throw new ToolInputError(`'${name}' 값이 비어 있습니다.`);
+  if (spec.minItems !== undefined && value.length < spec.minItems) {
+    throw new ToolInputError(`'${name}' 값이 비어 있습니다. ${required ? '하나 이상 넣어 주세요.' : '하나 이상 넣거나 이 인자를 빼 주세요.'}${hint(spec)}`);
+  }
   if (spec.maxItems !== undefined && value.length > spec.maxItems) {
     throw new ToolInputError(`'${name}' 값이 너무 많습니다 (${value.length}개, 최대 ${spec.maxItems}개). 나눠서 다시 불러 주세요.`);
   }
   const item: PropertySpec = { type: 'string', description: '', ...spec.items };
-  return value.map((entry, index) => checkValue(`${name}[${index}]`, item, entry) as string);
+  return value.map((entry, index) => checkValue(`${name}[${index}]`, item, entry, true) as string);
 }
 
-function checkValue(name: string, spec: PropertySpec, value: unknown): string | number | boolean | string[] {
-  if (spec.type === 'array') return checkArray(name, spec, value);
+function checkValue(name: string, spec: PropertySpec, value: unknown, required: boolean): string | number | boolean | string[] {
+  if (spec.type === 'array') return checkArray(name, spec, value, required);
   if (spec.type === 'string') {
     if (typeof value !== 'string') throw new ToolInputError(`'${name}' 값은 ${TYPE_NAMES.string}여야 합니다.`);
     const text = value.trim();
-    if (text.length < (spec.minLength ?? 0)) throw new ToolInputError(`'${name}' 값이 비어 있습니다.`);
+    if (text.length < (spec.minLength ?? 0)) throw new ToolInputError(`'${name}' 값이 비어 있습니다. ${required ? '내용을 넣어 주세요.' : '내용을 넣거나, 쓰지 않을 인자라면 빼 주세요.'}${hint(spec)}`);
     if (spec.maxLength !== undefined && text.length > spec.maxLength) {
-      throw new ToolInputError(`'${name}' 값이 너무 깁니다 (최대 ${spec.maxLength}자).`);
+      throw new ToolInputError(`'${name}' 값이 너무 깁니다 (${text.length}자, 최대 ${spec.maxLength}자). 줄이거나 나눠서 다시 불러 주세요.`);
     }
     if (spec.enum && !spec.enum.includes(text)) {
       throw new ToolInputError(`'${name}' 값 '${text}'은(는) 쓸 수 없습니다. 쓸 수 있는 값: ${spec.enum.join(', ')}`);
@@ -86,11 +91,11 @@ export function validateArguments(schema: InputSchema, input: unknown): ToolArgu
   for (const [name, spec] of Object.entries(schema.properties)) {
     const value = given[name];
     if (value === undefined || value === null) {
-      if (schema.required.includes(name)) throw new ToolInputError(`'${name}' 값이 필요합니다. (${spec.description})`);
+      if (schema.required.includes(name)) throw new ToolInputError(`'${name}' 값이 필요합니다.${hint(spec)}`);
       if (spec.default !== undefined) result[name] = spec.default;
       continue;
     }
-    result[name] = checkValue(name, spec, value);
+    result[name] = checkValue(name, spec, value, schema.required.includes(name));
   }
   return result;
 }

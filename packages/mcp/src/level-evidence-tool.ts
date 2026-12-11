@@ -6,7 +6,8 @@
 import { MAX_EVIDENCE_CHARS, findLevelEvidence } from '@teachwright/curriculum/core';
 
 import { levelsSource } from './achievement-tool.js';
-import { schema, text, type ToolDefinition } from './tools.js';
+import { schema, text, unknownCodeMessage, type ToolDefinition } from './tools.js';
+import { ToolInputError } from './validate.js';
 
 export const LEVEL_EVIDENCE_TOOL: ToolDefinition = {
   name: 'find_level_evidence',
@@ -26,6 +27,8 @@ export const LEVEL_EVIDENCE_TOOL: ToolDefinition = {
     subject: text('과목 이름 (선택). 한 코드가 두 과목에 쓰일 때 어느 과목인지 고른다'),
   }, ['code', 'evidence']),
   run(curriculum, args) {
+    // 없는 코드의 안내는 다른 코드 도구와 같은 문구로 한다 (비슷한 코드, 2015 개정 코드 가능성, 다음에 할 일).
+    if (curriculum.getStandard(String(args.code)).length === 0) throw new ToolInputError(unknownCodeMessage(curriculum, String(args.code)));
     const { levelsSource: used, ...result } = findLevelEvidence(curriculum, {
       code: String(args.code),
       evidence: String(args.evidence),
