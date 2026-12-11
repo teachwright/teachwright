@@ -589,13 +589,23 @@ def _bare(text: str) -> str:
     return re.sub(r"\s", "", text.replace(OBJECT, ""))
 
 
+# 도구가 다시 매기는 번호와 배점: 앞의 "[1~2]", "3.", "서답형1."과 뒤의 "[4점]" (띄어쓰기를 지운 글 기준)
+TOOL_NUMBERING = re.compile(r"^(?:\[\d+~\d+\]|(?:서답형)?\d+\.)|\[\d+(?:\.\d+)?점\]$")
+
+
+def _without_numbering(text: str) -> str:
+    """도구가 붙이는 번호·배점을 뗀 글. 교사가 양식과 같은 문장(예: 표준 지시문)을 쓴 경우를 옛 글로 보지 않게 한다."""
+    return TOOL_NUMBERING.sub("", text)
+
+
 def _check_no_old_text(form: Form, exam: ExamForm, body: str, spec: dict) -> None:
     """복제가 옛 글을 끌고 오지 않았는지 마지막에 본다. 교사가 같은 글을 다시 쓴 경우는 뺀다."""
     old = {_bare(p.text) for p in form.paragraphs
            if p.section == exam.section and exam.body_start <= p.start < exam.body_end and p.kind != MEMO}
     new = _bare(unescape(re.sub(r"<[^>]+>", "", body)))
     given = _bare("".join(_strings(spec)))
-    left = [text for text in old if len(text) >= MIN_OLD_TEXT and text in new and text not in given]
+    left = [text for text in old if len(text) >= MIN_OLD_TEXT and text in new and text not in given
+            and _without_numbering(text) not in given]
     if left:
         raise FillError(f"양식의 옛 문항 글이 결과에 남음({len(left)}곳). 이 양식은 도구가 지우지 못합니다")
 
