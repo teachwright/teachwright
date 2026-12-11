@@ -49,7 +49,8 @@ TWO_ABBREVIATIONS = {"middle:사회:사회"}
 SIMPLIFIED = set("们这个为么时说过对开发现车东门问间长电见观书买卖听读写马鸟鱼鸡龙齿气处务习总产业专义乐")
 HWP_TRACES = re.compile(r"[\x0b\x1f​‌‍﻿  ]|\[그림[^\]]*\]|\[표 ?\d*\]|<\s*/?\s*(?:img|br|p)\s*>")
 # 앞부분에 있던 [코드]가 지워져 조사(은·는·의…)로 시작하는 해설. 원문(NCIC 고시 별책)과 글자 단위로 대조해 모두 되살렸다(EXPLANATION_PREFIXES). 다시 생기면 시험이 막는다.
-DANGLING_START = re.compile(r"^[은는가을를에의로과와] ")
+# "이 "(관형사)는 정상 문장의 첫말이라 뺀다
+DANGLING_START = re.compile(r"^(?:에서는|에서|에는|으로|까지|에|은|는|을|를|가|의|과|와|로|도|만)(?= )")
 KNOWN_DANGLING_START = 0
 PREFIXES_FILE = Path(__file__).resolve().parent / "standards_explanation_prefixes.json"
 

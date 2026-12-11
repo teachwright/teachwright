@@ -51,13 +51,20 @@ def test_no_dangling_start_explanations_remain():
 def test_explanation_prefix_table_matches_the_data():
     table = audit.load_prefixes()
     by_id = {i["id"]: i for i in ITEMS}
-    assert len(table) == 314
+    assert len(table) == 322
     for id_, paragraphs in table.items():
         text = by_id[id_]["explanation"].split("\n")
         for index, prefix in paragraphs.items():
             assert text[int(index)].startswith(prefix), id_
             assert re.fullmatch(r"\[[^\]]+\](?:(?:, |와 )\[[^\]]+\])*", prefix), id_
         assert by_id[id_]["code"] in paragraphs["0"], id_
+
+
+def test_dangling_check_covers_wide_particles_but_not_determiner():
+    for text in ("에서 ‘공동체’의 범위", "에서는 가", "으로 가", "까지 간다", "도 있다", "만 있다"):
+        assert audit.DANGLING_START.match(text), text
+    for text in ("이 성취기준은 ", "[2바02-01]에서 ", "에서의 활동", "도덕적 판단"):
+        assert not audit.DANGLING_START.match(text), text
 
 
 def test_restore_prefixes_is_idempotent_and_leaves_other_text_alone():
