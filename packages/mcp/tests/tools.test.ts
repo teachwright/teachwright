@@ -16,8 +16,9 @@ function run(name: string, input?: unknown, engine = curriculum): { isError: boo
 
 describe('도구 목록', () => {
   it('기본 도구 다섯 개, 단원 맥락·교과진도평가계획 맥락·정렬 점검 도구, 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
-    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
-    expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence', 'find_prerequisites']);
+    // find_prerequisites 는 선수학습 그래프를 붙인 엔진에서만 나온다 (graph-tool.test.ts).
+    expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name).filter((name) => name !== 'find_prerequisites'));
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
       expect(tool.inputSchema.additionalProperties).toBe(false);

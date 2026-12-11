@@ -192,7 +192,7 @@ describe('교수⋅학습 및 평가 데이터가 없는 엔진', () => {
   it('도구 목록은 그대로이고 다른 도구도 그대로 동작한다', () => {
     expect(withoutTeaching.hasTeachingAssessment()).toBe(false);
     expect(withoutTeaching.teachingAssessmentFor('high:사회:한국사1')).toEqual([]);
-    expect(availableTools(withoutTeaching).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(availableTools(withoutTeaching).map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     for (const [name, input] of [['get_subject', { subject: '한국사1' }], ['get_unit_context', { subject: '한국사1' }], ['search_curriculum', { query: '광합성' }]] as const) {
       expect(callTool(withoutTeaching, name, input)).toEqual(callTool(curriculum, name, input));
     }

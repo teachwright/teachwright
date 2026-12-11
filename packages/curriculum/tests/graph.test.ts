@@ -1,0 +1,67 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { loadCurriculum, loadPrerequisiteGraph } from '../src/index.js';
+import { PREREQUISITE_GRAPH_FILE, prerequisiteGraphFromData, type GraphData } from '../src/graph.js';
+
+const graph = loadPrerequisiteGraph()!;
+const curriculum = loadCurriculum();
+
+const tiny = (edges: unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+  schemaVersion: 1, frameworkId: 'k-curriculum-2022', kind: 'prerequisiteGraph', rulesVersion: 1, generator: 'test', notice: '시험',
+  methods: { auto: 'a', needs_review: 'n', reviewed: 'r' }, subjectGroups: ['수학'], counts: {}, edges, ...extra,
+});
+const edge = (from: string, to: string, method = 'auto'): Record<string, unknown> => ({
+  from, to, relation: 'prerequisite', method, confidence: 0.5, evidence: [{ type: 'shared_term', text: '분수' }],
+});
+
+describe('선수학습 그래프 읽기', () => {
+  it('패키지에 실린 그래프를 읽고, 모든 간선의 성취기준이 엔진에 있다', () => {
+    expect(PREREQUISITE_GRAPH_FILE).toBe('graph/prerequisites.json');
+    expect(graph.info.subjectGroups).toContain('수학');
+    expect(graph.info.counts['수학']!.reviewed).toBe(0);
+    expect(graph.edgeCount).toBeGreaterThan(100);
+    for (const item of graph.edges) {
+      expect(curriculum.getStandardById(item.from)).toBeDefined();
+      expect(curriculum.getStandardById(item.to)).toBeDefined();
+    }
+  });
+
+  it('그래프 파일이 없는 데이터 폴더에서는 null', () => {
+    const empty = mkdtempSync(join(tmpdir(), 'tw-graph-'));
+    try {
+      expect(loadPrerequisiteGraph({ dataDir: empty })).toBeNull();
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
+  });
+
+  it('형식이 틀리면 한국어 데이터 오류를 낸다', () => {
+    expect(() => prerequisiteGraphFromData({ ...tiny([]), kind: 'x' })).toThrow('선수학습 그래프');
+    expect(() => prerequisiteGraphFromData(tiny([edge('A', 'A')]))).toThrow('자기 자신');
+    expect(() => prerequisiteGraphFromData(tiny([edge('A', 'B', 'guess')]))).toThrow("method 'guess'");
+    expect(() => prerequisiteGraphFromData(tiny([edge('A', 'B'), edge('B', 'A')]))).toThrow('순환');
+    expect(() => prerequisiteGraphFromData(tiny([edge('A', 'B')]), new Set(['A']))).toThrow("'B'");
+    expect(() => prerequisiteGraphFromData(tiny([{ ...edge('A', 'B'), evidence: [] }]))).toThrow('근거');
+  });
+});
+
+describe('선수·후속 찾기', () => {
+  it('바로 앞·뒤 연결을 준다 (최대공약수: 초5-6 → 중1-3)', () => {
+    expect(graph.prerequisitesOf('[9수01-02]').map((item) => item.from)).toContain('[6수01-04]');
+    expect(graph.successorsOf('[6수01-04]').map((item) => item.to)).toContain('[9수01-02]');
+    expect(graph.prerequisitesOf('없는코드')).toEqual([]);
+  });
+
+  it('깊이만큼 따라가고, 한 성취기준은 가장 가까운 깊이에서 한 번만 준다', () => {
+    const data = tiny([edge('A', 'B'), edge('B', 'C'), edge('A', 'C', 'needs_review'), edge('C', 'D')]) as unknown as GraphData;
+    const small = prerequisiteGraphFromData(data);
+    expect(small.walk('D', 'prerequisites', 1).map((step) => [step.id, step.depth])).toEqual([['C', 1]]);
+    expect(small.walk('D', 'prerequisites', 3).map((step) => [step.id, step.depth])).toEqual([['C', 1], ['A', 2], ['B', 2]]);
+    expect(small.walk('D', 'prerequisites', 3, (item) => item.method !== 'needs_review').map((step) => step.id)).toEqual(['C', 'B', 'A']);
+    expect(small.walk('A', 'successors', 2).map((step) => [step.id, step.depth, step.via])).toEqual([['B', 1, 'A'], ['C', 1, 'A'], ['D', 2, 'C']]);
+  });
+});
