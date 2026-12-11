@@ -1,0 +1,227 @@
+{
+ "subject": "가가 나나나 다 · 나나나가",
+ "unit": "다다다다 라라라라라 마마 바바바가",
+ "title": "라라라라라 마마 바바바 사사사사 아아",
+ "frame_name": "예제 따라 풀기형",
+ "align": "left",
+ "date": true,
+ "pages": 1,
+ "closing": "none",
+ "goal": [
+  "1. 마마 바바바 사사사사 아아아아아 자자 차차차 카카카카 타타타타타 파파 하하하 가가",
+  "2. 바바바 사사사사 아아아아아 자자 차차차 카카카카 타타타타타 파파 하하하 가가가가가",
+  "3. 사사사사 아아아아아 자자 차차차 카카카카 타타타타타 파파 하하하 가가가가 나나나나"
+ ],
+ "question": "바바바 사사사사 아아아아아 자자 차차차 카카카카 타타타타타 파파 하하하 가가가가 나나나나나",
+ "score": true,
+ "activities": [
+  {
+   "title": "자자 차차차 카카카카 타타타타타 파파",
+   "parts": [
+    {
+     "kind": "card",
+     "label": "문제",
+     "text": "차차차 카카카카 타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라가"
+    },
+    {
+     "kind": "steps",
+     "items": [
+      {
+       "name": "1단계",
+       "text": "카카카카 타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마"
+      },
+      {
+       "name": "2단계",
+       "text": "타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바"
+      },
+      {
+       "name": "3단계",
+       "text": "파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아"
+      },
+      {
+       "name": "4단계",
+       "text": "하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "차차차 카카카카 타타타타타 파파 하하",
+   "parts": [
+    {
+     "kind": "card",
+     "label": "문제",
+     "text": "카카카카 타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마"
+    },
+    {
+     "kind": "steps",
+     "items": [
+      {
+       "name": "1단계",
+       "text": "타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바"
+      },
+      {
+       "name": "2단계",
+       "text": "파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아"
+      },
+      {
+       "name": "3단계",
+       "text": "하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가"
+      },
+      {
+       "name": "4단계",
+       "text": "가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "카카카카 타타타타타 파파 하하하 가가",
+   "parts": [
+    {
+     "kind": "challenge",
+     "label": "1",
+     "text": "타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자",
+     "lines": 4,
+     "answer": "교사용정답\n채점: 교사용정답"
+    }
+   ]
+  },
+  {
+   "title": "타타타타타 파파 하하하 가가가가 나나",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자 차차"
+    },
+    {
+     "kind": "lines",
+     "count": 1,
+     "answer": "교사용정답\n채점: 교사용정답",
+     "fill": true
+    }
+   ]
+  }
+ ],
+ "theme": {
+  "id": "v17",
+  "name": "모노 에디토리얼",
+  "main": "#111111",
+  "sub": "#F05A28",
+  "tint": "#F2F2F0",
+  "line": "#6B7280",
+  "accent": "#F05A28",
+  "font_title": "HY헤드라인M",
+  "font_body": "맑은 고딕",
+  "head": "h_block",
+  "section": "s_lines",
+  "table_head": "t_custom",
+  "number": "n_custom",
+  "scale": 1.0,
+  "line_px": 30,
+  "line_width": 0.12,
+  "margin_line": null,
+  "styles": {
+   "title_fx": {
+    "color": "#FFFFFF"
+   },
+   "head_style": {
+    "fill": "#111111",
+    "info_color": "#111111",
+    "bottom": [
+     "SOLID",
+     1.0,
+     "#F05A28"
+    ],
+    "name_outer": [
+     "SOLID",
+     1.0,
+     "#111111"
+    ],
+    "name_label_fill": "#111111"
+   },
+   "sec_style": {
+    "top": [
+     "SOLID",
+     1.5,
+     "#111111"
+    ],
+    "bottom": [
+     "SOLID",
+     0.4,
+     "#111111"
+    ],
+    "number": true,
+    "number_color": "#C2410C",
+    "color": "#111111",
+    "font": "HY헤드라인M"
+   },
+   "table_style": {
+    "no_sides": true,
+    "no_vertical": true,
+    "outer_top": [
+     "SOLID",
+     1.0,
+     "#111111"
+    ],
+    "outer_bottom": [
+     "SOLID",
+     1.0,
+     "#111111"
+    ],
+    "inner": [
+     "SOLID",
+     0.25,
+     "#6B7280"
+    ],
+    "head_fill": "#111111",
+    "head_color": "#FFFFFF",
+    "head_bottom": [
+     "SOLID",
+     0.7,
+     "#F05A28"
+    ],
+    "first_col": "#E9EAEC"
+   },
+   "num_style": {
+    "fill": "#111111",
+    "color": "#FFFFFF",
+    "border": [
+     "SOLID",
+     0.4,
+     "#111111"
+    ]
+   },
+   "tag_style": {
+    "fill": "#E9EAEC",
+    "color": "#111111",
+    "border": [
+     "SOLID",
+     0.4,
+     "#111111"
+    ]
+   },
+   "callout": {
+    "fill": "#EDEEF0",
+    "border": [
+     "THICK_SLIM",
+     1.0,
+     "#111111"
+    ]
+   },
+   "goal_style": {
+    "fill": "#E9EAEC",
+    "left": [
+     "SOLID",
+     1.5,
+     "#F05A28"
+    ]
+   },
+   "answer_fill": "#E9EAEC",
+   "bullet": "■",
+   "bullet_color": "#111111"
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "subject": "과학",
+ "unit": "가명 단원",
+ "title": "자유 입력 쪽 수 샘플",
+ "closing": "none",
+ "theme": {
+  "head": "rule"
+ },
+ "activities": [
+  {
+   "title": "활동",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "학생A와 학생B가 ○○중학교 과학실에서 같은 실험을 하고 결과를 표에 정리한 뒤 느낀 점을 이야기했다."
+    },
+    {
+     "kind": "space",
+     "lines": 12
+    },
+    {
+     "kind": "lines",
+     "count": 8
+    }
+   ]
+  }
+ ]
+}
