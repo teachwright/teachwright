@@ -282,6 +282,9 @@ claude plugin list
 | [설치와 업데이트](install.md) | claude.ai, Claude Code, Codex 등 설치, 새 판 올리기, 교사 프로필 만들기 |
 | [사용법](usage.md) | 어떤 스킬을 쓸지, 스킬 10개 사용법, 학교 양식 쓰는 법 |
 | [자주 묻는 질문](faq.md) | 파일이 안 만들어질 때, 스킬이 안 불릴 때, 개인정보로 멈췄을 때 등 |
+| [5분 설치 안내](quick-start.md) | claude.ai·ChatGPT에서 쓰는 가장 짧은 길 |
+| [개인정보 1쪽 설명서](privacy.md) | 학생 정보가 어디에 저장·전송되는지 (교사, 학교·교육청 보안 담당자용) |
+| [학교 양식 채우기 예시](../examples/school-forms/README.md) | 직접 만든 양식 3종에 가명 내용을 채운 결과와 실행 명령 |
 
 <br>
 

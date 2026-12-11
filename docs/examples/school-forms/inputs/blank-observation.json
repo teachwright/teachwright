@@ -1,0 +1,14 @@
+{
+  "title": "학생 관찰 기록",
+  "doc_title": "학생 관찰 기록 (빈 양식 예시)",
+  "blocks": [
+    {"type": "table", "header": ["학교", "학년·반", "학생", "기록 교사"], "rows": [["", "", "", ""]]},
+    {"type": "table", "header": ["날짜", "장면", "관찰 내용", "다음 지도"], "widths": [1, 1, 4, 2], "rows": [
+      ["", "", "", ""],
+      ["", "", "", ""],
+      ["", "", "", ""]
+    ]},
+    {"type": "paragraph", "text": "학생 이름은 가명(학생A 등)으로만 적습니다. 실명은 교사 PC에서 privacy_map.py restore 로 되돌립니다.", "size": "small"},
+    {"type": "paragraph", "text": "※ 이 양식은 Teachwright 예시용으로 직접 만든 것이며 실제 학교 양식이 아닙니다.", "size": "small"}
+  ]
+}
