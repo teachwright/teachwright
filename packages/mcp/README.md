@@ -9,7 +9,7 @@
 
 ## 도구 (v0.1)
 
-조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`), 문서 점검(`check_document`) 도구, 그리고 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`·`find_level_evidence`가 있다 (모두 열한 개).
+조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`), 문서 점검(`check_document`) 도구, 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`·`find_level_evidence`, 선수학습 그래프가 실렸을 때만 나오는 `find_prerequisites`가 있다 (모두 열두 개).
 
 | 도구 | 하는 일 | 입력 |
 |---|---|---|
@@ -23,6 +23,7 @@
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
 | `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
 | `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `school_level`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
+| `find_prerequisites` | 성취기준 하나의 선수·후속 성취기준을 학년(군) 순서로 찾는다. 결과마다 근거(공유 핵심어·영역·핵심 아이디어), `method`(`auto`·`needs_review`·`reviewed`), 고시 출처가 붙는다. 규칙으로 만든 참고용 연결이고 사람 검수 전이다. **지금은 수학만** | `code`(필수), `direction`(`prerequisites`·`successors`·`both`, 기본 선수), `depth`(1~3, 기본 1), `include_needs_review`(기본 켬) |
 | `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 고등학교 2022 개정만 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
