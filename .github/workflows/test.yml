@@ -18,16 +18,20 @@ jobs:
         python-version: ["3.11", "3.14"]   # claude.ai 샌드박스(낮은 쪽)와 개발 환경(높은 쪽)
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      # 평소 실행(pytest.ini)은 빠르게 두고, 커버리지는 CI에서만 잰다. 몇 점 낮게 걸어 둔다
-      - name: 테스트
+      # 평소 실행(pytest.ini)은 빠르게 두고, 커버리지는 ubuntu·Python 3.14 한 잡에서만 잰다
+      - name: 테스트 (커버리지)
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         run: python -m pytest -q --cov=shared/scripts --cov=skills --cov=tools --cov-fail-under=93
+      - name: 테스트
+        if: ${{ !(matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14') }}
+        run: python -m pytest -q
       - name: 빌드 검사
         run: python tools/build.py --check
       # claude.ai zip, Claude·Codex 플러그인, Agent Skills 폴더를 실제로 만들어 본다 (배포하지 않음)
@@ -42,8 +46,8 @@ jobs:
         node-version: ["22", "lts/*"]   # wrangler(원격 서버 번들)는 Node 22.12 이상
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -55,8 +59,8 @@ jobs:
   slides-node18:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "18"
       - name: 슬라이드 엔진 시험 (Node 18)

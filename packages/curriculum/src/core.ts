@@ -23,6 +23,7 @@ export type { FoundVerb, StatementVerbs, VerbLevel } from './alignment-verbs.js'
 export { CurriculumDataError, CurriculumInputError } from './errors.js';
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
 export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';
+export type { ExpandableSearchOptions } from './curriculum.js';
 export { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
 export type * from './types.js';
 

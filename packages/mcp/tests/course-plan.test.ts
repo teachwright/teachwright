@@ -184,7 +184,9 @@ describe('get_course_plan_context', () => {
       expect(remote[part], part).toEqual(local[part]);
     }
     const middle = run({ subject: '과학', school_level: '중학교', sections: ['levels'] }).data;
-    expect(middle.achievementLevels.available).toBe(false);  // 성취수준 데이터는 고등학교만 있다
+    expect(middle.achievementLevels.available).toBe(true);  // 초·중학교 성취수준도 있다
+    const psychology = run({ subject: '인간과 심리', sections: ['levels'] }).data;
+    expect(psychology.achievementLevels).toMatchObject({ available: true, standardsWithoutLevels: 3 });  // 원 자료에 없는 성취기준 3개
   });
 });
 
