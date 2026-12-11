@@ -86,7 +86,7 @@ export function createServer(curriculum: Curriculum): Server {
         '평가계획서·지도안·세특 초안처럼 성취기준 코드와 문장이 적힌 문서는 다 쓴 뒤 check_document 로 없는 코드, 원문과 다른 문장, 과목·학교급 섞임을 점검할 수 있습니다.',
         '학생 기록의 성취수준(초등 A~C, 중·고 A~E 등) 근거를 정리할 때는 find_level_evidence 로 기록 속 근거 문장을 찾을 수 있습니다 (등급 판정은 교사가 하며 학생부 문장에 등급을 쓰지 않습니다).',
         ...(hasPrerequisiteGraph(curriculum)
-          ? ['진단평가·보충 학습을 위해 앞 학년의 선수 성취기준이나 다음 학년의 후속 성취기준이 필요하면 find_prerequisites 를 씁니다 (규칙으로 만든 참고용 연결이며 근거와 method 를 함께 밝힙니다).']
+          ? ['진단평가·보충 학습을 위해 앞 학년의 선수 성취기준이나 다음 학년의 후속 성취기준이 필요하면 find_prerequisites 를 씁니다 (규칙으로 만든 참고용 연결이며 근거와 method 를 함께 밝힙니다. 다른 교과와 이어진 과목 사이 연결은 relation 이 cross_subject 이고 모두 검수 전입니다).']
           : []),
       ].join(' '),
     },

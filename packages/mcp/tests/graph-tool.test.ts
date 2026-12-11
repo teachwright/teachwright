@@ -77,6 +77,54 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
     expect(data.prerequisites.every((item: any) => item.subjectGroup === group)).toBe(true);
   });
 
+  it('4판: 빈 곳을 채운 연결은 rule 과 근거 덧붙임을 함께 주고, 규칙의 뜻을 graph.rules 로 준다', () => {
+    const { data } = run({ code: '[9수02-14]', direction: 'both' });
+    const direct = data.prerequisites.find((item: any) => item.code === '[9수02-07]');
+    expect(direct).toMatchObject({ rule: 'core_idea', method: 'needs_review', gradeGroup: '중1-3' });
+    expect(data.prerequisites.find((item: any) => item.code === '[6수02-01]').evidence).toContainEqual({ type: 'shared_core_idea', text: 'ci:math:007', note: '대응 → 함수' });
+    expect(data.successors.find((item: any) => item.code === '[9수02-15]')).toMatchObject({ rule: 'sequence', method: 'needs_review' });
+    expect(Object.keys(data.graph.rules)).toEqual(['explanation', 'core_idea', 'unit', 'sequence']);
+    const chain = run({ code: '[9수02-14]', depth: 2 }).data.prerequisites.map((item: any) => item.code);
+    expect(chain).toEqual(expect.arrayContaining(['[9수02-07]', '[6수02-04]']));
+    const old = run({ code: '9수01-02' }).data.prerequisites.find((item: any) => item.code === '[6수01-04]');
+    expect(old.rule).toBeUndefined();
+    const strict = run({ code: '[9수02-14]', include_needs_review: false }).data;
+    expect(strict.prerequisites.every((item: any) => item.rule === undefined)).toBe(true);
+  });
+
+  it('과목 사이 연결을 relation: cross_subject 로 구별해 주고, include_cross_subject 를 끄면 뺀다', () => {
+    const { data } = run({ code: '[9과19-01]' });
+    expect(data.includeCrossSubject).toBe(true);
+    const math = data.prerequisites.find((item: any) => item.code === '[6수04-03]');
+    expect(math).toMatchObject({ relation: 'cross_subject', method: 'needs_review', subjectGroup: '수학', gradeGroup: '초5-6', depth: 1 });
+    expect(math.evidence).toEqual([{ type: 'shared_term', text: '그래프' }, { type: 'grade_order', text: '초5-6 → 중1-3' }]);
+    expect(data.prerequisites.filter((item: any) => item.subjectGroup === '과학').every((item: any) => item.relation === 'prerequisite')).toBe(true);
+    expect(data.graph.crossSubjectEdges).toBeGreaterThan(40);
+    expect(Object.keys(data.graph.relations)).toEqual(['prerequisite', 'cross_subject']);
+
+    const without = run({ code: '[9과19-01]', include_cross_subject: false }).data;
+    expect(without.includeCrossSubject).toBe(false);
+    expect(without.prerequisites.every((item: any) => item.relation === 'prerequisite' && item.subjectGroup === '과학')).toBe(true);
+    expect(run({ code: '[9과19-01]', include_needs_review: false }).data.prerequisites.every((item: any) => item.relation === 'prerequisite')).toBe(true);
+
+    const speed = run({ code: '[6과10-02]', direction: 'successors' }).data.successors.find((item: any) => item.code === '[9수02-07]');
+    expect(speed).toMatchObject({ relation: 'cross_subject', subjectGroup: '수학' });
+    expect(speed.evidence).toContainEqual({ type: 'shared_term', text: '속력', note: '후속 성취기준 해설' });
+    // 과목 사이 연결을 지나 그 교과 안의 선수까지 거슬러 올라간다 (수학 정비례 ← 과학 속력, 수학 비례식)
+    const chain = run({ code: '[9수02-14]', depth: 2 }).data.prerequisites;
+    expect(chain.find((item: any) => item.code === '[6과10-02]')).toMatchObject({ depth: 2, via: '[9수02-07]', relation: 'cross_subject' });
+    expect(run({ code: '9수01-02' }).data.prerequisites.every((item: any) => item.relation === 'prerequisite')).toBe(true);
+    expect(run({ code: '[9과19-01]', include_cross_subject: 'no' }).text).toContain("'include_cross_subject'");
+  });
+
+  it('붙일 때 과목 사이 연결의 성취기준도 엔진에 다 있는지 본다', () => {
+    const bad = prerequisiteGraphFromData({
+      kind: 'prerequisiteGraph', notice: '시험', methods: {}, counts: {}, subjectGroups: ['수학'], edges: [],
+      crossSubjectEdges: [{ from: '[99없음-02]', to: '[9수01-02]', relation: 'cross_subject', method: 'needs_review', confidence: 0.5, evidence: [{ type: 'shared_term', text: '수' }] }],
+    });
+    expect(() => attachPrerequisiteGraph(loadCurriculum(), bad)).toThrow("'[99없음-02]'");
+  });
+
   it('연결이 없으면 지어내지 말라고 알린다', () => {
     const lonely = allStandards.find((item) => item.subjectGroup === '수학' && run({ code: item.id, direction: 'both' }).data.prerequisites.length === 0
       && run({ code: item.id, direction: 'both' }).data.successors.length === 0)!;
