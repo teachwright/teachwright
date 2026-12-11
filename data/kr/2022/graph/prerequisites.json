@@ -14,7 +14,8 @@
   "수학",
   "과학",
   "국어",
-  "영어"
+  "영어",
+  "사회"
  ],
  "counts": {
   "수학": {
@@ -43,6 +44,13 @@
    "edges": 135,
    "auto": 30,
    "needs_review": 105,
+   "reviewed": 0
+  },
+  "사회": {
+   "nodes": 414,
+   "edges": 160,
+   "auto": 0,
+   "needs_review": 160,
    "reviewed": 0
   }
  },
@@ -17885,6 +17893,2966 @@
     {
      "type": "same_area",
      "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-03-03]",
+   "to": "[12기지03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시민사회"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-03-03]",
+   "to": "[12기지04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태시민"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-04-04]",
+   "to": "[12사문03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다문화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-05-01]",
+   "to": "[12도탐01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.92,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-05-01]",
+   "to": "[12도탐02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.92,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-05-01]",
+   "to": "[12한탐04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-05-02]",
+   "to": "[12도탐01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사1-05-02]",
+   "to": "[12도탐02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-01-02]",
+   "to": "[12법사02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "헌법"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-01-02]",
+   "to": "[12정치03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "헌법"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-01]",
+   "to": "[12경제02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-01]",
+   "to": "[12경제02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-01]",
+   "to": "[12경제02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-01]",
+   "to": "[12경제04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-02]",
+   "to": "[12금융01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-02]",
+   "to": "[12법사03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-02]",
+   "to": "[12한탐02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-03]",
+   "to": "[12금융01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "금융"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-03]",
+   "to": "[12금융01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "금융"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-03-03]",
+   "to": "[12금융01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "금융"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-05-01]",
+   "to": "[12세지03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분포"
+    },
+    {
+     "type": "shared_term",
+     "text": "인구"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-05-02]",
+   "to": "[12세지03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비"
+    },
+    {
+     "type": "shared_term",
+     "text": "자원"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통사2-05-02]",
+   "to": "[12세지04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비"
+    },
+    {
+     "type": "shared_term",
+     "text": "자원"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사1-02-04]",
+   "to": "[12동역02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "사상"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-01-01]",
+   "to": "[12동역03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "제국주"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-01-01]",
+   "to": "[12동역03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "제국주"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-01-05]",
+   "to": "[12동역03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "전쟁"
+    },
+    {
+     "type": "shared_term",
+     "text": "침략"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-01-05]",
+   "to": "[12동역03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "전쟁"
+    },
+    {
+     "type": "shared_term",
+     "text": "침략"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-02-01]",
+   "to": "[12역현02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "냉전"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10한사2-03-03]",
+   "to": "[12한탐05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "평화"
+    },
+    {
+     "type": "shared_term",
+     "text": "한반"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12사문03-01]",
+   "to": "[12동역04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대중문화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12사문03-03]",
+   "to": "[12동역04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다문화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12사문03-03]",
+   "to": "[12역현05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다문화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12사문03-03]",
+   "to": "[12한탐03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "다문화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세사02-01]",
+   "to": "[12동역02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "몽골"
+    },
+    {
+     "type": "shared_term",
+     "text": "팽창"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세사02-01]",
+   "to": "[12동역02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "이슬람"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세사04-01]",
+   "to": "[12역현02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대전"
+    },
+    {
+     "type": "shared_term",
+     "text": "인권"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세사04-02]",
+   "to": "[12역현02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "냉전"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지01-03]",
+   "to": "[12여지01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지리정보기술"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지01-03]",
+   "to": "[12한탐01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지리정보기술"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지03-01]",
+   "to": "[12도탐03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이주"
+    },
+    {
+     "type": "shared_term",
+     "text": "인구"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지03-03]",
+   "to": "[12한탐03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "불균등"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지04-02]",
+   "to": "[12기지04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생활방식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지04-03]",
+   "to": "[12국관04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분쟁"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지04-03]",
+   "to": "[12역현04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분쟁"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12세지04-03]",
+   "to": "[12역현04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분쟁"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4사01-01]",
+   "to": "[9사(지리)07-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "장소감"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사06-01]",
+   "to": "[9역10-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문화유산"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사07-01]",
+   "to": "[12경제01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경제"
+    },
+    {
+     "type": "shared_term",
+     "text": "자원"
+    },
+    {
+     "type": "shared_term",
+     "text": "희소성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4사08-01]",
+   "to": "[9사(일사)04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "민주주의"
+    },
+    {
+     "type": "shared_term",
+     "text": "자치"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사08-02]",
+   "to": "[9사(일사)04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자치"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사10-01]",
+   "to": "[9사(지리)01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인문환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사10-01]",
+   "to": "[9사(지리)11-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인문환경"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4사10-02]",
+   "to": "[12도탐03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.84,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "인구"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6사01-01]",
+   "to": "[9사(지리)08-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지형"
+    },
+    {
+     "type": "shared_term",
+     "text": "하천"
+    },
+    {
+     "type": "shared_term",
+     "text": "해안"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사02-01]",
+   "to": "[9사(지리)08-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계절별"
+    },
+    {
+     "type": "shared_term",
+     "text": "기후변화"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사02-02]",
+   "to": "[10통사2-05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분포"
+    },
+    {
+     "type": "shared_term",
+     "text": "인구"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6사03-01]",
+   "to": "[9사(일사)06-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인권"
+    },
+    {
+     "type": "shared_term",
+     "text": "헌법"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사04-01]",
+   "to": "[9역08-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사04-03]",
+   "to": "[9역10-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사04-03]",
+   "to": "[9역10-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사04-03]",
+   "to": "[9역10-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사04-03]",
+   "to": "[9역10-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-01]",
+   "to": "[9역11-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-01]",
+   "to": "[9역12-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-01]",
+   "to": "[9역12-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-02]",
+   "to": "[9역11-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-02]",
+   "to": "[9역12-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사05-02]",
+   "to": "[9역12-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사06-01]",
+   "to": "[10한사2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식민"
+    },
+    {
+     "type": "shared_term",
+     "text": "일제"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6사06-01]",
+   "to": "[10한사2-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식민"
+    },
+    {
+     "type": "shared_term",
+     "text": "일제"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6사06-01]",
+   "to": "[10한사2-01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "일제"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6사07-01]",
+   "to": "[10통사2-04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분단"
+    },
+    {
+     "type": "shared_term",
+     "text": "평화"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6사07-02]",
+   "to": "[9역05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "산업화"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사07-02]",
+   "to": "[9역13-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "민주화"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사08-02]",
+   "to": "[9사(일사)07-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행정부"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사10-01]",
+   "to": "[9사(지리)08-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경관"
+    },
+    {
+     "type": "shared_term",
+     "text": "지형"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사11-01]",
+   "to": "[9사(일사)06-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "권리"
+    },
+    {
+     "type": "shared_term",
+     "text": "근로자"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사11-01]",
+   "to": "[9사(일사)08-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기업"
+    },
+    {
+     "type": "shared_term",
+     "text": "시장경제"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사11-01]",
+   "to": "[9사(일사)09-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장경제"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6사12-01]",
+   "to": "[10통사2-05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분포"
+    },
+    {
+     "type": "shared_term",
+     "text": "인구"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)01-01]",
+   "to": "[12사문02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사회화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)03-02]",
+   "to": "[12정치01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "민주주의"
+    },
+    {
+     "type": "shared_term",
+     "text": "이념"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)04-02]",
+   "to": "[12정치02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "정치과정"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)04-03]",
+   "to": "[12정치03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자치"
+    },
+    {
+     "type": "shared_term",
+     "text": "지방"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)06-01]",
+   "to": "[10통사2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인권"
+    },
+    {
+     "type": "shared_term",
+     "text": "헌법"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)06-02]",
+   "to": "[10통사2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "헌법"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)06-03]",
+   "to": "[12법사03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "권리"
+    },
+    {
+     "type": "shared_term",
+     "text": "근로자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)07-01]",
+   "to": "[12정치03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행정부"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)07-03]",
+   "to": "[12국관04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "법원"
+    },
+    {
+     "type": "shared_term",
+     "text": "사법"
+    },
+    {
+     "type": "shared_term",
+     "text": "재판소"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)07-03]",
+   "to": "[12법사02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "법원"
+    },
+    {
+     "type": "shared_term",
+     "text": "사법"
+    },
+    {
+     "type": "shared_term",
+     "text": "헌법재판소"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)08-02]",
+   "to": "[10통사2-03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "금융"
+    },
+    {
+     "type": "shared_term",
+     "text": "자산"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)08-03]",
+   "to": "[12경제01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장경제"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)08-03]",
+   "to": "[12세지03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.91,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경제"
+    },
+    {
+     "type": "shared_term",
+     "text": "기업"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-01]",
+   "to": "[10통사2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-02]",
+   "to": "[10통사2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-03]",
+   "to": "[10통사2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-03]",
+   "to": "[12경제01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "시장경제"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)11-02]",
+   "to": "[12국관04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분쟁"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)01-01]",
+   "to": "[10통사1-04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인문환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)02-01]",
+   "to": "[12한탐04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)02-02]",
+   "to": "[10통사1-05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)02-02]",
+   "to": "[10통사1-05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생활양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)02-02]",
+   "to": "[12세지02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경관"
+    },
+    {
+     "type": "shared_term",
+     "text": "종교"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-01]",
+   "to": "[12세사01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-01]",
+   "to": "[12세사02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-02]",
+   "to": "[12세사01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-02]",
+   "to": "[12세사02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-03]",
+   "to": "[12세사01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)03-03]",
+   "to": "[12세사02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유럽"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)04-01]",
+   "to": "[12세사03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "아프리카"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)04-02]",
+   "to": "[12세사03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "아프리카"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)04-03]",
+   "to": "[12세사03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "아프리카"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)05-01]",
+   "to": "[12한탐04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)05-03]",
+   "to": "[12세지03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "글로벌"
+    },
+    {
+     "type": "shared_term",
+     "text": "기업"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)06-01]",
+   "to": "[12한탐04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "도시"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)06-02]",
+   "to": "[12동역03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태평양"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)07-01]",
+   "to": "[12한탐03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "국토"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)08-01]",
+   "to": "[12여지02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경관"
+    },
+    {
+     "type": "shared_term",
+     "text": "지형"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)09-02]",
+   "to": "[12한탐03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수도권"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)09-03]",
+   "to": "[12한탐03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수도권"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)09-04]",
+   "to": "[12한탐03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수도권"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)10-02]",
+   "to": "[12세지03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.99,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "경제"
+    },
+    {
+     "type": "shared_term",
+     "text": "글로벌"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)11-01]",
+   "to": "[10통사1-04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인문환경"
+    },
+    {
+     "type": "shared_term",
+     "text": "자연환경"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)11-02]",
+   "to": "[12한탐05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "접경지역"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)11-03]",
+   "to": "[10한사2-03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "평화"
+    },
+    {
+     "type": "shared_term",
+     "text": "한반"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9사(지리)12-01]",
+   "to": "[10통사2-05-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소비"
+    },
+    {
+     "type": "shared_term",
+     "text": "자원"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역02-01]",
+   "to": "[12세사01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문명"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역02-03]",
+   "to": "[10한사1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "사상"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역03-02]",
+   "to": "[12세지02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "종교"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역03-03]",
+   "to": "[12세사02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "이슬람"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역03-03]",
+   "to": "[12세지02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "종교"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역04-01]",
+   "to": "[12세사02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "몽골"
+    },
+    {
+     "type": "shared_term",
+     "text": "제국"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역04-02]",
+   "to": "[12세사03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "무굴"
+    },
+    {
+     "type": "shared_term",
+     "text": "제국"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역04-03]",
+   "to": "[12세사03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "오스"
+    },
+    {
+     "type": "shared_term",
+     "text": "제국"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역05-02]",
+   "to": "[10통사1-05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "산업화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역05-02]",
+   "to": "[10한사2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "제국주"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역05-02]",
+   "to": "[10한사2-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "산업화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역05-03]",
+   "to": "[10한사2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "제국주"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역06-01]",
+   "to": "[12세사04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역06-02]",
+   "to": "[12세사04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대전"
+    },
+    {
+     "type": "shared_term",
+     "text": "인권"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역06-02]",
+   "to": "[12여지03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인권"
+    },
+    {
+     "type": "shared_term",
+     "text": "전쟁"
+    },
+    {
+     "type": "shared_term",
+     "text": "평화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역06-03]",
+   "to": "[12세사03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "아프리카"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역07-01]",
+   "to": "[12역현02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "냉전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역10-01]",
+   "to": "[10한사1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역10-02]",
+   "to": "[10한사1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역10-03]",
+   "to": "[10한사1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고려"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역10-04]",
+   "to": "[10한사1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "대외"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역10-04]",
+   "to": "[12동역02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교류"
+    },
+    {
+     "type": "shared_term",
+     "text": "문화유산"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9역11-01]",
+   "to": "[10한사1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역11-01]",
+   "to": "[10한사1-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역11-01]",
+   "to": "[10한사1-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-02]",
+   "to": "[10한사1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-02]",
+   "to": "[10한사1-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-02]",
+   "to": "[10한사1-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-03]",
+   "to": "[10한사1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-03]",
+   "to": "[10한사1-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역12-03]",
+   "to": "[10한사1-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "조선"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역13-03]",
+   "to": "[10한사2-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "민주화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9역13-03]",
+   "to": "[10한사2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.58,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "민주화"
     },
     {
      "type": "grade_order",

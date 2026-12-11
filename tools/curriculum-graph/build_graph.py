@@ -45,7 +45,7 @@ OUT = DATA / "graph" / "prerequisites.json"
 RULES_VERSION = 3
 SCHEMA_VERSION = 1
 # 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
-SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어", "영어")
+SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어", "영어", "사회")
 
 GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
 # 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
@@ -110,10 +110,28 @@ ENGLISH_STOPWORDS = frozenset(
     "사람 대상 지식 생각 현상 다양성 핵심 유형 탐색 형식 양식 분야 자료 기초 자신감 존중 행동 세계 사실 적절히 "
     "가진 스스 종합 디지털 시각 자세 배려 소통 관심사 선정 수정".split()
 )
+# 사회: 핵심 아이디어 연결이 없고 영역이 단원 이름이라(과학과 같음) 거의 모든 쌍이 "다른 영역"이다.
+# 지리·역사·일반사회가 한 교과(군)에 있어 '영향·양상·방안·노력' 같은 서술 낱말이 줄기를 넘어 겹친다.
+SOCIAL_STOPWORDS = frozenset(
+    "방안 지역 세계 영향 국제 우리나라 미치 양상 관점 우리 노력 일상생활 주요 변동 모습 발전 환경 인간 형성 자료 "
+    "나타나 유형 문제점 중요성 공간 한계 둘러싼 이후 이유 현대 성장 실천 구조 사람들 대응 매체 방식 과제 의의 쟁점 "
+    "있음 다양성 오늘날 개발 시대 책임 미래 공동체 주체 국내외 이전 성과 제도 현상 계획 연구 장소 일상 생산 기능 "
+    "성격 관리 가능성 협력 실태 전개 정세 세력 인류 차원 수집 자세 안전 바라보 행위 흐름 달라진 집단 효과 이동 "
+    "선택 능력 지역별 사례들 원칙 해당 통합 분리 발달 현황 실현 보호 수립 가져온 기술 현재 과거 보여주 최근 심각성 "
+    "생각 형태 변화시키 증가 움직임 의견 상대방 발생 활성화 위상 보존 이슈 전반 정비 확산 장단점 균형 부문 수준 "
+    "방향 입장 체계 전환 함께 살아가 심화 첨단 혁신 각국 현실 절차 배경 극복 질문 데이터 느낌 "
+    "역사 국가 시민 운동 정의 성립 스케일 지역사회 세계시민 민주주 청소년 상상력 구성원 국민 건설 정책 체제 상관성 자연 "
+    "지도 세계화 불평등 생태환경 교역 여행 사회문제 통치 정부 민족 산업 경제생활 "
+    # 뜻이 여럿인 말 (분단과 통일 ↔ 후삼국 통일, 자아 정체성 ↔ 장소의 정체성, 민주 항쟁 ↔ 민주 국가)
+    "통일 정체성 민주".split()
+)
 GROUP_RULES: dict[str, GroupRules] = {
     "과학": GroupRules(stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3),
     "국어": GroupRules(stopwords=KOREAN_STOPWORDS, cross_min_terms=2),
     "영어": GroupRules(stopwords=ENGLISH_STOPWORDS, cross_min_terms=2),
+    "사회": GroupRules(
+        stopwords=SOCIAL_STOPWORDS, cross_min_terms=2, strong_term_idf=4.0, area_term_idf=3.9, single_term_max_gap=3,
+    ),
 }
 
 
