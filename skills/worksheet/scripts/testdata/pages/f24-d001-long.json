@@ -1,0 +1,595 @@
+{
+ "subject": "가가 나나나 다다다 · 나나나 다다",
+ "unit": "다다다다 라라라라라 마마 바바바 사사사사 아",
+ "title": "라라라라라 마마 바바바 사사사사",
+ "frame_name": "기본 학습지",
+ "align": "left",
+ "date": true,
+ "pages": 2,
+ "closing": "none",
+ "score": true,
+ "activities": [
+  {
+   "title": "자자 차차차 카",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "차차차 카카카카 타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라가"
+    },
+    {
+     "kind": "lines",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "title": "차차차 카카카카",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "카카카카 타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마"
+    },
+    {
+     "kind": "grid",
+     "header": [
+      "타타타타타 파파",
+      "파파 하하하 가",
+      "하하하 가가가가",
+      "가가가가 나나나"
+     ],
+     "rows": [
+      [
+       "(    )월 (    )일",
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       }
+      ],
+      [
+       "(    )월 (    )일",
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       }
+      ],
+      [
+       "(    )월 (    )일",
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       }
+      ],
+      [
+       "(    )월 (    )일",
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "text": "파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자 차차"
+    },
+    {
+     "kind": "grid",
+     "header": [
+      "카카카카 타타타타타",
+      "타타타타타 파파 하"
+     ],
+     "rows": [
+      [
+       {
+        "answer": null,
+        "lines": 4
+       },
+       {
+        "answer": null,
+        "lines": 4
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "타타타타타 파파",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "가. 파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아\n나. 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가\n다. 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자\n라. 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자 차차차차"
+    },
+    {
+     "kind": "choices",
+     "label": "핵심 낱말",
+     "items": [
+      "가가가가 나나나",
+      "나나나나나 다다",
+      "다다 라라라 마",
+      "라라라 마마마마",
+      "마마마마 바바바"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "확인해요",
+   "parts": [
+    {
+     "kind": "question",
+     "number": 1,
+     "item": {
+      "kind": "선택형",
+      "text": "파파 하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아",
+      "options": [
+       "하하하 가가가가 나나나나나",
+       "가가가가 나나나나나 다다가",
+       "나나나나나 다다 라라라 마",
+       "다다 라라라 마마마마 바바"
+      ],
+      "cols": 2,
+      "answer": 1,
+      "explain": "교사용정답"
+     }
+    },
+    {
+     "kind": "question",
+     "number": 2,
+     "item": {
+      "kind": "선택형",
+      "text": "하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가",
+      "options": [
+       "가가가가 나나나나나 다다가",
+       "나나나나나 다다 라라라 마",
+       "다다 라라라 마마마마 바바",
+       "라라라 마마마마 바바바바바"
+      ],
+      "cols": 2,
+      "answer": 1,
+      "explain": "교사용정답"
+     }
+    },
+    {
+     "kind": "question",
+     "number": 3,
+     "item": {
+      "kind": "단답형",
+      "text": "하하하 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사가",
+      "answer": "교사용정답",
+      "explain": "교사용정답"
+     }
+    },
+    {
+     "kind": "question",
+     "number": 4,
+     "item": {
+      "kind": "단답형",
+      "text": "가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가",
+      "answer": "교사용정답",
+      "explain": "교사용정답"
+     }
+    },
+    {
+     "kind": "question",
+     "number": 5,
+     "item": {
+      "kind": "O·X",
+      "text": "가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아가",
+      "answer": "O",
+      "explain": "교사용정답"
+     }
+    },
+    {
+     "kind": "question",
+     "number": 6,
+     "item": {
+      "kind": "서술형",
+      "text": "나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자 차차차차",
+      "lines": 2,
+      "answer": "교사용정답",
+      "point": "교사용정답"
+     }
+    }
+   ],
+   "page_break_before": true
+  },
+  {
+   "title": "다다 라라라 마",
+   "parts": [
+    {
+     "kind": "grid",
+     "header": [
+      "학습 목표",
+      "잘함",
+      "보통",
+      "노력"
+     ],
+     "widths": [
+      64,
+      12,
+      12,
+      12
+     ],
+     "rows": [
+      [
+       "라라라 마마마마 바바바바바 사사 아아아 자자자자 차차차",
+       "□",
+       "□",
+       "□"
+      ],
+      [
+       "마마마마 바바바바바 사사 아아아 자자자자 차차차차차 카",
+       "□",
+       "□",
+       "□"
+      ],
+      [
+       "바바바바바 사사 아아아 자자자자 차차차차차 카카 타타타",
+       "□",
+       "□",
+       "□"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "theme": {
+  "id": "v12",
+  "name": "자석 탐구",
+  "main": "#1F2937",
+  "sub": "#5BB8F5",
+  "tint": "#E6F4FD",
+  "line": "#3A8BCB",
+  "accent": "#FFE14D",
+  "font_title": "HY엽서M",
+  "font_body": "맑은 고딕",
+  "head": "h_card",
+  "section": "s_tag",
+  "table_head": "t_custom",
+  "number": "n_custom",
+  "scale": 1.0,
+  "line_px": 30,
+  "line_width": 0.12,
+  "margin_line": null,
+  "styles": {
+   "title_fx": {
+    "color": "#1F2937"
+   },
+   "head_style": {
+    "fill": "#FFE14D",
+    "top": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "bottom": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "left": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "right": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "side_tag": {
+     "fill": "#C2382E",
+     "color": "#FFFFFF"
+    },
+    "name_outer": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "name_label_fill": "#1F6FB2"
+   },
+   "sec_style": {
+    "tag": true,
+    "rotate": [
+     "#1F6FB2",
+     "#C2382E",
+     "#2E7D32"
+    ],
+    "color": "#FFFFFF",
+    "tag_border": [
+     "SOLID",
+     0.7,
+     "#1F2937"
+    ],
+    "rest_bottom": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "font": "휴먼엑스포"
+   },
+   "table_style": {
+    "outer": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "inner": [
+     "SOLID",
+     0.3,
+     "#3A8BCB"
+    ],
+    "head_fill": "#1F6FB2",
+    "head_color": "#FFFFFF",
+    "head_bottom": [
+     "SOLID",
+     1.0,
+     "#1F2937"
+    ],
+    "first_col": "#DBE8F3"
+   },
+   "num_style": {
+    "fill": "#1F2937",
+    "color": "#FFFFFF",
+    "border": [
+     "SOLID",
+     0.4,
+     "#1F2937"
+    ]
+   },
+   "tag_style": {
+    "fill": "#DDE9F3",
+    "color": "#1F2937",
+    "border": [
+     "SOLID",
+     0.4,
+     "#1F6FB2"
+    ]
+   },
+   "callout": {
+    "fill": "#DDE9F3",
+    "border": [
+     "SOLID",
+     0.7,
+     "#1F2937"
+    ]
+   },
+   "goal_style": {
+    "fill": "#DBE8F3",
+    "label_fill": "#FFE14D",
+    "border": [
+     "SOLID",
+     0.7,
+     "#1F2937"
+    ]
+   },
+   "answer_fill": "#DDE9F3",
+   "bullet": "★",
+   "bullet_color": "#FF7A6B"
+  },
+  "design": {
+   "id": "d001",
+   "name": "자석 탐구",
+   "concept": "e2-explore",
+   "mood": "pop",
+   "levels": [
+    "e2",
+    "e1"
+   ],
+   "density": "mid",
+   "tokens": {
+    "ink": "#1E2A44",
+    "main": "#E5483B",
+    "main2": "#2C6BD1",
+    "accent": "#FFD23F",
+    "tint": "#FFEFAE",
+    "tint2": "#D3E1F7",
+    "page": "#FFF7D1",
+    "line": "#6B7894"
+   },
+   "fonts": {
+    "title": {
+     "html": "Jua",
+     "hwp": "한컴 말랑말랑 Bold",
+     "app": "Jua",
+     "app_sub": "맑은 고딕"
+    },
+    "body": {
+     "html": "Pretendard Variable",
+     "hwp": "맑은 고딕",
+     "app": "Pretendard Variable",
+     "app_sub": "맑은 고딕"
+    }
+   },
+   "parts": {
+    "scene": "sc-magnet",
+    "title": "t-pop-outline",
+    "box": "b-sticker",
+    "table": "tb-ink",
+    "answer": "a-round",
+    "mascot": "m-peek"
+   },
+   "band_rotate": [
+    "main",
+    "main2",
+    "ink"
+   ],
+   "mascots": [
+    "bear-peek",
+    "cat-peek"
+   ],
+   "scene": {
+    "id": "sc-magnet",
+    "png": "sc-magnet.png",
+    "svg": "sc-magnet.svg",
+    "safe": {
+     "top": 26.0,
+     "right": 64.0,
+     "bottom": 62.0,
+     "left": 64.0
+    },
+    "fallback": {
+     "page_border": [
+      "DOUBLE_SLIM",
+      1.0,
+      "#1E2A44"
+     ],
+     "page_fill": "#FFF7D1"
+    },
+    "bw_ink": "#1E2A44",
+    "png_file": "C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp\\teachwright-worksheet-packs\\scenes-9d7216-18f010151fc0581c\\sc-magnet.png"
+   },
+   "part_values": {
+    "title": {
+     "html": {
+      "fill": "accent",
+      "stroke": "ink",
+      "shadow": "ink",
+      "size": 46,
+      "meta": "pill"
+     },
+     "hwp": {
+      "kind": "fill_cell",
+      "fill": "accent",
+      "text": "ink",
+      "shadow_text": "ink",
+      "size_pt": 26,
+      "fallback": {
+       "kind": "fill_cell",
+       "fill": "tint"
+      }
+     }
+    },
+    "box": {
+     "html": {
+      "radius": 22,
+      "border": 4,
+      "shadow": "6px 6px 0 var(--ink)",
+      "band": "fill"
+     },
+     "hwp": {
+      "kind": "round_box",
+      "radius_mm": 4,
+      "border": [
+       "SOLID",
+       1.0,
+       "ink"
+      ],
+      "shadow": "right_bottom_2mm",
+      "band": "fill",
+      "fallback": {
+       "kind": "table",
+       "border": [
+        "SOLID",
+        1.0,
+        "ink"
+       ]
+      }
+     }
+    },
+    "table": {
+     "html": {
+      "outer": 3,
+      "inner": 1.5,
+      "head": "band",
+      "first_col": "tint"
+     },
+     "hwp": {
+      "kind": "grid",
+      "outer": [
+       "SOLID",
+       1.0,
+       "ink"
+      ],
+      "inner": [
+       "SOLID",
+       0.4,
+       "line"
+      ],
+      "head_fill": "band",
+      "head_text": "#FFFFFF",
+      "head_bottom": [
+       "SOLID",
+       0.7,
+       "ink"
+      ]
+     }
+    },
+    "answer": {
+     "html": {
+      "radius": 10,
+      "border": 2.5,
+      "fill": "tint"
+     },
+     "hwp": {
+      "kind": "round_cell",
+      "border": [
+       "SOLID",
+       0.5,
+       "ink"
+      ],
+      "fill": "tint",
+      "fallback": {
+       "kind": "cell"
+      }
+     }
+    },
+    "mascot": {
+     "html": {
+      "place": "band_right",
+      "size": 78
+     },
+     "hwp": {
+      "kind": "band_right",
+      "height_mm": 12
+     }
+    }
+   },
+   "hwp": {
+    "variant": "v12",
+    "round_box": true
+   },
+   "fit": "dense",
+   "art_dir": "C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp\\teachwright-worksheet-packs\\mascot-254f96-18f010151ddb077c"
+  },
+  "deco": {
+   "scene": true,
+   "mascot": true,
+   "sticker": true
+  }
+ }
+}

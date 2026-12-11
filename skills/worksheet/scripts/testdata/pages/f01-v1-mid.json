@@ -1,0 +1,123 @@
+{
+ "subject": "가가 나나 · 나나나",
+ "unit": "다다다다 라라라라라",
+ "title": "라라라라라 마마 바바바",
+ "frame_name": "개념 정리 노트형",
+ "align": "left",
+ "date": true,
+ "pages": 1,
+ "closing": "none",
+ "goal": [
+  "1. 마마 바바바 사사사사 아아아아아 자자 차차차 카카카카 타타",
+  "2. 바바바 사사사사 아아아아아 자자 차차차 카카카카 타타타타타"
+ ],
+ "question": "바바바 사사사사 아아아아아 자자 차차차 카카카카 타타타타타 파파",
+ "score": true,
+ "activities": [
+  {
+   "title": "자자 차차차 카카카카",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "**1. 차차차 카카카**\n가. 카카카카 타타타타타 파파 하하하 가가가가 나나나\n나. 타타타타타 파파 하하하 가가가가 나나나나나 다다"
+    },
+    {
+     "kind": "text",
+     "text": "**2. 카카카카 타타**\n가. 타타타타타 파파 하하하 가가가가 나나나나나 다다\n나. 파파 하하하 가가가가 나나나나나 다다 라라라 마"
+    }
+   ]
+  },
+  {
+   "title": "차차차 카카카카 타타",
+   "parts": [
+    {
+     "kind": "grid",
+     "header": [
+      "핵심어",
+      "뜻 쓰기",
+      "핵심어",
+      "뜻 쓰기"
+     ],
+     "widths": [
+      16,
+      34,
+      16,
+      34
+     ],
+     "rows": [
+      [
+       "카카카카가",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       },
+       "타타타타타",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       }
+      ],
+      [
+       "파파 하하",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       },
+       "하하하 가",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       }
+      ],
+      [
+       "가가가가가",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       },
+       "나나나나나",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "카카카카 타타타타타가",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "타타타타타 파파 하하하 가가가가 나나나나나 다다 라라라 마"
+    },
+    {
+     "kind": "lines",
+     "count": 2,
+     "answer": "교사용정답\n채점: 교사용정답",
+     "fill": true
+    }
+   ]
+  }
+ ],
+ "theme": {
+  "id": "v1",
+  "name": "기본 남색",
+  "main": "#1f3c74",
+  "sub": "#2563eb",
+  "tint": "#dfe7f3",
+  "line": "#c9d6ea",
+  "accent": "#ffd84d",
+  "font_title": "맑은 고딕",
+  "font_body": "맑은 고딕",
+  "head": "band",
+  "section": "band",
+  "table_head": "dark",
+  "number": "box_outline",
+  "scale": 1.0,
+  "line_px": 30,
+  "line_width": 0.12,
+  "margin_line": null
+ }
+}
