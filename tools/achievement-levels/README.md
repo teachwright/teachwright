@@ -139,7 +139,8 @@ python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된
 - 초등학교·중학교 문서는 장 표시가 다르다. 초등 문서는 "Ⅱ. 교과별 성취수준" 뒤 1×2 표(번호 칸, 교과 이름 칸)로 교과가 바뀌고, 중학교 문서는 "2022 개정 교육과정에 따른 중학교 ○○ 성취수준" 제목 문단으로 문서 과목이 정해진다(생활 외국어처럼 한 문서에 과목이 여럿이면 1×2 표로 바뀐다). 절은 "가. 성취기준별 성취수준", "나. 영역별 성취수준" 문단으로 시작하고, "…평가 도구"로 끝나는 절 제목에서 끝난다. 표 읽기는 고등학교와 같다.
 - 두 수준을 한 칸에 묶은 수준 칸(`A B`, `C D`, `A, B` 꼴)은 그 진술문을 두 수준에 똑같이 붙인다. 지금 데이터에서는 중학교 영어(771)에만 쓰였다(고등학교 문서의 같은 꼴 칸은 평가 도구 표에 있어 읽지 않는다).
 - 영역별 표에서 진술문 칸이 빈 곳은 넣지 않고 보고서 `problems` 에 남긴다(생활 독일어 5영역 E수준 가치·태도 한 곳).
-- 원문 오탈자는 `sources.json` 의 `textFixes`(문서별 `from` → `to`, 이유)로만 고친다. 쓰이지 않은 고침은 오류다. 코드의 라틴 로마 숫자(`II`)는 자동으로 `Ⅱ` 로 바꾸고 보고서 `codeFixes` 에 남긴다.
+- 원문 오탈자는 `sources.json` 의 `textFixes`(문서별 `from` → `to`, 이유)로만 고친다. 쓰이지 않은 고침은 오류다.
+- 성취기준별 표의 한 칸에 다른 표의 진술이 통째로 잘못 들어간 곳은 `levelFixes`(문서별 `id`, `from`: 표에 적힌 진술, `to`: 같은 문서에서 그 성취기준의 성취기준별 성취수준을 적은 다른 표의 진술, `where`, `reason`)로 고친다. `from` 이 글자까지 같지 않거나 항목이 없으면 오류다. 지금은 `[12인경04-01]`(1412) 하나다. 코드의 라틴 로마 숫자(`II`)는 자동으로 `Ⅱ` 로 바꾸고 보고서 `codeFixes` 에 남긴다.
 - 원문 코드(`[12독회Ⅰ01-01]`)가 `standards.json` 에 없고, 마지막 `00-00` 앞에 하이픈을 넣은 꼴(`[12독회Ⅰ-01-01]`, 고시 별책23 제2외국어의 표기)이 있으면 그 코드로 맞춘다(`resolve_code`). 둘 다 없으면 그대로 두어 오류가 된다. 맞춘 곳은 보고서 `codeAliases` 에 남는다.
 
 다음 가운데 하나라도 있으면 **파일을 쓰지 않는다**(`errors`).
@@ -147,7 +148,7 @@ python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된
 - 성취기준 코드가 `standards.json` 에 없거나 둘 이상
 - 과목 id 가 `subjects.json` 에 없음
 - 수준 차례가 `ABCDE`, `ABC`, `P` 가 아님
-- `textFixes` 가운데 쓰이지 않은 것이 있음
+- `textFixes` 가운데 쓰이지 않은 것이 있음, `levelFixes` 가 맞지 않음
 - 영역별 성취수준을 과목·성취기준에 잇지 못함, id 가 겹침, 입력 파일이 없음
 
 `report.json` 에는 이 밖에 `missing`(다룬 과목의 성취기준 가운데 성취수준이 없는 코드; 원 자료에 없다고 확인한 것은 `sources.json` 의 `knownMissing`), `codeFixes`, `textFixes`, `codeAliases`, `standardTextDiffs`(원 자료의 성취기준 문장이 고시 데이터와 다른 곳), `areaNameDiffs`(영역 이름이 다른 곳)가 남는다.
@@ -177,6 +178,15 @@ python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된
 - 수준 개수: 성취기준별은 모두 `ABCDE`(2,810) 또는 `ABC`(298)를 빠짐없이 차례대로 갖는다. 영역별은 `ABCDE` 564, `ABC` 42, `P` 41.
 - PDF판 대조: 진술문 23,715개 중 23,620개가 같은 게시물의 PDF판에 글자 그대로 있다. 89개는 쪽 머리글이 끼어든 것, 6개는 쪽이 바뀌는 곳에서 PDF 글자 순서가 섞인 것이고, 실제로 글이 다른 곳은 공통수학 2곳이다(`data/kr/2022/achievement-levels/README.md`).
 - 공통과목 결과는 선택과목을 넣기 전과 항목 하나하나가 같다(변환기를 넓힐 때마다 `--check` 로 확인).
+
+## 연결 전수 점검 (`audit_links.mjs`)
+
+`levels.json` 에 항목이 있는 것과 도구로 물었을 때 실제로 나오는 것은 다를 수 있다(코드 표기, 답 크기 상한 등). 이 스크립트는 빌드한 `packages/mcp` 의 `createServer` 에 MCP 클라이언트를 붙여 5,167개 성취기준마다 `get_standard`·`get_achievement_levels`(코드로, 과목으로, 표기 변형으로)를 부르고 학교급·교과(군)·과목별 연결률을 낸다. 결과와 원 자료에 없는 것의 근거는 `data/kr/2022/achievement-levels/missing.md`. 같은 점검을 `packages/mcp/tests/achievement-coverage.test.ts` 가 늘 돌린다(허용 목록은 `sources.json` 의 `knownMissing`·`knownMissingAreaLevels`).
+
+```bash
+npm --prefix packages/curriculum run build && npm --prefix packages/mcp run build
+node tools/achievement-levels/audit_links.mjs [--json 결과.json]
+```
 
 ## 시험
 

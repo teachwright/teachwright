@@ -314,6 +314,17 @@ def reference():
     return conv.load_reference(DATA)
 
 
+def test_area_levels_cover_every_standard_except_known_missing(stored: dict) -> None:
+    """영역별 표가 있는 과목에서 어느 영역 표에도 들지 않는 성취기준은 원문에 그 영역 표가 없다고 적어 둔 것뿐."""
+    manifest = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
+    areas = [i for i in stored["items"] if i["type"] == "areaLevels"]
+    covered = {(a["subjectId"], code) for a in areas for code in a["standardCodes"]}
+    with_areas = {a["subjectId"] for a in areas}
+    standards = json.loads((DATA / "standards.json").read_text(encoding="utf-8"))["items"]
+    uncovered = sorted(s["id"] for s in standards if s["subjectId"] in with_areas and (s["subjectId"], s["code"]) not in covered)
+    assert uncovered == sorted(manifest["knownMissingAreaLevels"]["ids"])
+
+
 def test_stored_codes_and_subjects_exist(stored: dict, reference) -> None:
     for item in stored["items"]:
         assert item["subjectId"] in reference.subject_ids, item["id"]
