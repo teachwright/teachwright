@@ -1,8 +1,8 @@
 ---
 name: unit-design
-description: 초·중·고 모든 교과의 단원 설계서를 한글(hwpx)로 만든다. 백워드 설계(UbD 3단계 - 바라는 결과, 평가 계획, 차시별 흐름)를 기본으로 개념기반 탐구 요소(핵심 개념, 일반화, 사실·개념·논쟁 질문)를 늘 결합하고 2022 개정 교육과정의 핵심 아이디어와 깊이 있는 학습을 반영한다. 성취기준 분석, 영속적 이해, 핵심 질문, GRASPS 수행과제, 진단·형성·수행·지필 평가 배치, 차시별 흐름표를 만들고 성취기준-차시-평가가 이어지는지 점검한다. 학교 단원 설계 양식(hwpx)을 주면 그 파일에 채운다. 설계서 끝에 지도안, PPT, 학습지, 채점기준표, 문항 스킬로 넘길 내용을 안내한다. "단원 설계", "백워드 설계", "UbD", "개념기반 탐구", "GRASPS", "수행과제 설계", "단원 계획"이라고 할 때 사용. 차시 하나의 지도안은 lesson-plan, 정해진 과제의 채점기준표는 rubric 스킬이 맡는다. 대화가 "단원:"으로 시작하거나 "단원 설계 스킬"이라고 부르면 이 스킬을 쓴다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 초·중·고 모든 교과의 단원 설계서를 한글(hwpx)로 만든다. 백워드 설계(UbD 3단계 - 바라는 결과, 평가 계획, 차시별 흐름)를 기본으로 개념기반 탐구 요소(핵심 개념, 일반화, 사실·개념·논쟁 질문)를 늘 결합하고 2022 개정 교육과정의 핵심 아이디어와 깊이 있는 학습을 반영한다. 성취기준 분석, 영속적 이해, 핵심 질문, GRASPS 수행과제, 진단·형성·수행·지필 평가 배치, 차시별 흐름표를 만들고 성취기준-차시-평가가 이어지는지 점검한다. 학교 단원 설계 양식(hwpx)을 주면 그 파일에 채운다. 설계서 끝에 지도안, PPT, 학습지, 채점기준표, 문항 스킬로 넘길 내용을 안내한다. "단원 설계", "백워드 설계", "UbD", "개념기반 탐구", "GRASPS", "수행과제 설계", "단원 계획"이라고 할 때 사용. 차시 하나의 지도안은 lesson-plan, 정해진 과제의 채점기준표는 rubric 스킬이 맡는다. 대화가 "단원:"으로 시작하거나 "단원 설계 스킬"이라고 부르면 이 스킬을 쓴다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: the deliverable is the result file made with the scripts under scripts/, not chat text (unless the teacher asked for text only); make it, check it, and answer only after the file exists; if a script fails, report its error and stop instead of building the file another way; never invent achievement standard codes or sources; answer in Korean.
 
 # 단원 설계
 
@@ -115,6 +115,8 @@ python scripts/make_unit_design.py 단원설계.json 단원설계.hwpx
 
 - **파일 이름**과 **날짜** 쓰는 법은 `references/unit-design-details.md`의 "파일 이름과 날짜"를 따른다.
 - 결과물은 한글 hwpx로 낸다. 워드(.docx)나 hwp로 만들지 않는다.
+
+**만든 뒤 확인(반드시).** 생성기가 낸 `점검:`·경고 줄을 6절 점검과 함께 보고, 고칠 것이 있으면 입력을 고쳐 다시 만든다. 마지막 파일은 `python scripts/make_hwpx.py --check 단원설계.hwpx`로 "통과"를 받은 뒤 답한다. 통과하지 못하고 고칠 수 없으면 `references/script-failure.md`대로 알린다.
 
 ## 8. 다음 단계 (다른 스킬로 넘기기)
 

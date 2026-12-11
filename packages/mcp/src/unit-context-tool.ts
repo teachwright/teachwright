@@ -6,6 +6,7 @@ import { normalizeCode, squash, type CoreIdea, type Curriculum, type Standard, t
 
 import {
   CORE_IDEA_LINK_NOTES, SCHOOL_LEVEL, SUBJECT_ID, SUBJECT_NAME, areaKey, capResponse, coreIdeaSource, coreIdeaView, flag, resolveSubject, schema, subjectView, text,
+  unknownCodeMessage,
   type ToolDefinition,
 } from './tools.js';
 import { ToolInputError, type ToolArguments } from './validate.js';
@@ -24,10 +25,7 @@ function subjectFromCodes(curriculum: Curriculum, codes: readonly string[]): Sub
   const subjectIds = new Set<string>();
   for (const code of codes) {
     const found = curriculum.getStandard(code);
-    if (found.length === 0) {
-      const similar = curriculum.suggestCodes(code);
-      throw new ToolInputError(`성취기준 코드 '${code}'을(를) 찾지 못했습니다.${similar.length ? ` 비슷한 코드: ${similar.join(', ')}.` : ''} 없는 성취기준을 지어내지 마세요.`);
-    }
+    if (found.length === 0) throw new ToolInputError(unknownCodeMessage(curriculum, code));
     for (const standard of found) subjectIds.add(standard.subjectId);
   }
   if (subjectIds.size > 1) {
@@ -38,7 +36,7 @@ function subjectFromCodes(curriculum: Curriculum, codes: readonly string[]): Sub
 
 function chooseSubject(curriculum: Curriculum, args: ToolArguments, codes: readonly string[]): SubjectChoice {
   if (args.subject === undefined && args.subject_id === undefined) {
-    if (codes.length === 0) throw new ToolInputError("'subject'(과목 이름), 'subject_id'(과목 id), 'codes'(성취기준 코드) 중 하나가 필요합니다.");
+    if (codes.length === 0) throw new ToolInputError("'subject'(과목 이름), 'subject_id'(과목 id), 'codes'(성취기준 코드) 중 하나가 필요합니다. 과목 이름을 모르면 list_subjects 로 확인해 주세요.");
     return { subject: subjectFromCodes(curriculum, codes) };
   }
   const choice = resolveSubject(curriculum, args);
@@ -143,7 +141,7 @@ export const UNIT_CONTEXT_TOOL: ToolDefinition = {
   title: '단원 맥락',
   description: [
     '단원 설계에 필요한 맥락을 한 번에 준다: 과목 정보, 영역, 그 영역의 성취기준(코드·고시 원문·해설), 이어진 핵심 아이디어, 성취수준 개요(있는지와 개수), 출처.',
-    'area 없이 부르면 영역 목록만 준다. 그중 하나를 area 에 넣어 다시 부른다. codes 를 주면 그 성취기준만 준다 (codes 만 줘도 과목을 찾아 준다).',
+    'area 없이 부르면 영역 목록만 준다. 그중 하나를 area 에 넣어 다시 부른다 (영역 이름이 없는 과목은 영역을 고를 수 없으니 과목 전체를 준다). codes 를 주면 그 성취기준만 준다 (codes 만 줘도 과목을 찾아 준다).',
     '이름이 여러 과목과 맞으면 후보 과목의 요약을 주니, 그중 하나를 subject_id 로 다시 부른다.',
     '성취수준은 진술문을 싣지 않는다. 본문은 get_achievement_levels 로 본다 (성취수준 데이터가 없는 서버에서는 없다고 알린다). 핵심 아이디어와의 연결은 이름으로 이은 해석이다.',
     'Get everything needed to design a unit in one call: subject, area, standards with explanations, linked core ideas, and an overview of achievement levels.',
@@ -169,12 +167,15 @@ export const UNIT_CONTEXT_TOOL: ToolDefinition = {
     const { subject } = choice;
     const view = subjectView(curriculum, subject);
     const areaList = subject.areas.map((area) => ({ name: area.name, standardCount: area.standardCount }));
-    if (args.area === undefined && codes.length === 0) {
+    // 영역 이름이 하나도 없는 과목(직업계 전문 교과 등)은 고를 영역이 없으니 과목 전체를 단원으로 준다.
+    const unnamedOnly = subject.areas.every((area) => area.name === null);
+    if (args.area === undefined && codes.length === 0 && !unnamedOnly) {
       const all = curriculum.getSubject(subject.id)!.areas.flatMap((area) => area.standards);
       return {
         mode: 'areas',
         subject: view,
-        notice: '영역 목록입니다. 단원이 속한 영역 이름을 area 에 넣어 다시 부르면 그 영역의 성취기준·해설·핵심 아이디어를 줍니다.',
+        notice: '영역 목록입니다. 단원이 속한 영역 이름을 area 에 넣어 다시 부르면 그 영역의 성취기준·해설·핵심 아이디어를 줍니다.' +
+          (areaList.some((area) => area.name === null) ? ' 이름이 없는 영역(name: null)은 area 로 고를 수 없으니 codes 로 성취기준을 골라 부르세요.' : ''),
         areas: areaList,
         coreIdeaDomains: curriculum.getCoreIdeas(subject.id).map((group) => ({ domain: group.domain ?? '(과목 전체)', count: group.coreIdeas.length })),
         achievementLevels: levelsOverview(curriculum, subject, all),

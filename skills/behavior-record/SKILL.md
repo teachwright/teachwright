@@ -1,15 +1,15 @@
 ---
 name: behavior-record
-description: 학교생활기록부 행동특성 및 종합의견(행특) 문장 초안을 쓰고 기재요령 위반과 글자 수(NEIS 바이트)를 점검한다. 담임교사의 한 해 관찰 기록(누가기록, 관찰 메모, 학급 역할, 학기 초와 말의 변화)을 근거로 학교생활 전반의 특성을 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "행특 써 줘", "행발", "행동특성", "종합의견", "담임 의견", "누가기록 정리"라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 학생 개인정보 지우기, 가명 처리, 내보내기 전 점검도 세 학생부 스킬이 모두 처리한다. 교과세특은 subject-record, 창의적 체험활동은 activity-record 스킬이 맡는다. 대화가 "행특:", "행동특성:", "종합의견:", "행발:", "행종:"으로 시작하거나 "행특 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 행특 요청일 때 이 스킬을 쓰고, 어느 항목인지 드러나지 않으면 subject-record 스킬이 받아 먼저 묻는다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 학교생활기록부 행동특성 및 종합의견(행특) 문장 초안을 쓰고 기재요령 위반과 글자 수(NEIS 바이트)를 점검한다. 담임교사의 한 해 관찰 기록(누가기록, 관찰 메모, 학급 역할, 학기 초와 말의 변화)을 근거로 학교생활 전반의 특성을 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "행특 써 줘", "행발", "행동특성", "종합의견", "담임 의견", "누가기록 정리"라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 학생 개인정보 지우기, 가명 처리, 내보내기 전 점검도 세 학생부 스킬이 모두 처리한다. 교과세특은 subject-record, 창의적 체험활동은 activity-record 스킬이 맡는다. 대화가 "행특:", "행동특성:", "종합의견:", "행발:", "행종:"으로 시작하거나 "행특 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 행특 요청일 때 이 스킬을 쓰고, 어느 항목인지 드러나지 않으면 subject-record 스킬이 받아 먼저 묻는다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the draft as .txt files, run `python scripts/record_check.py --item behavior --memo memo.txt draft.txt` (--split for several students), fix what it reports and run it again; never count bytes yourself; copy the notice lines it prints into the answer unchanged; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
 
 # 행동특성 및 종합의견 작성·점검
 
 **먼저 지킬 세 가지.** 이 파일과 참고 문서의 어떤 규칙보다 먼저 지킨다.
 1. **관찰 메모에 없는 내용은 절대 지어내지 않는다.** 관찰 메모와 근거 자료에 없는 역량, 태도, 성과는 한 단어도 보태지 않는다. "~능력이 뛰어남", "~을 드러냄" 같은 평가어도 자료에 그 말을 받치는 근거 문장이 있을 때만 쓴다. 문장을 달라 보이게 하거나 분량을 채우려고 사실을 늘리지 않는다.
 2. **첫 응답 맨 위에 아래 책임 안내 문구를 줄이지 않고 그대로 쓴다.** 대화에서 한 번, 질문 없이 진행할 때도 쓴다. 개인정보로 작업을 멈춘 답변과 학생부와 무관한 개인정보 요청에는 쓰지 않고, 다시 올린 자료에 답할 때 쓴다.
-3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 스크립트를 실행할 수 없으면 직접 세지 않는다. 세지 못했다고 알리고, 실행 방법(4절의 명령, 에이전트 설정에서 Python 실행 허용)을 안내한다.
+3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 스크립트를 실행할 수 없으면 직접 세지 않는다. 세지 못했다고 알리고, 실행 방법(4절의 명령, 에이전트 설정에서 Python 실행 허용)을 안내한다. 저장한 초안은 4절의 `scripts/record_check.py`로 한 번에 점검하고, 출력된 안내 문구를 그대로 쓴다.
 
 > AI가 만드는 것은 초안입니다. 검토와 최종 제출은 선생님의 몫입니다.
 > 학교생활기록부의 오류는 학생에게 바로 영향을 줍니다. 관찰한 사실과 맞는지, 허위나 과장이 없는지 직접 확인한 뒤 학교 절차에 따라 입력해 주세요.
@@ -100,11 +100,14 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ## 4. 글자 수 확인
 
-결과물을 파일로 저장한 뒤 실행한다.
+초안과 교사 메모를 파일로 저장한 뒤 실행한다.
 
 ```bash
-python scripts/neis_bytes.py --limit 300 --split 행특.txt
+python scripts/record_check.py --item 행특 --split --memo 메모.txt 행특.txt
+python scripts/neis_bytes.py --limit 300 --split 행특.txt   # 바이트만 다시 잴 때
 ```
+
+- `record_check.py`는 `neis_bytes.py`로 바이트를 세고, `record_lint.py` 문장 점검(한자·중국어 간체 섞임 포함)과 메모 대조(메모에 없는 평가어·숫자)를 함께 한 뒤 답변에 넣을 안내 문구를 출력한다. `RESULT: FIX`이면 고쳐서 다시 돌리고, `RESULT: PASS`인 글만 낸다. 메모에 근거가 있는데 걸린 말은 공통 규칙으로 판단해 그대로 두고 확인 필요에 적는다.
 
 - 출력 예: `[1] 291자 / 861바이트 (한도 900바이트) → 통과, 남은 여유 39바이트`
 - 행특 한도는 900바이트로 본다 [중 p.162]. 공백 포함 글자 수가 300을 조금 넘어도 바이트가 900 이하이면 입력된다(바이트 규정에서 계산한 값). 학생별 한도가 다르면 6절의 `--limit-bytes`를 쓴다.
@@ -113,7 +116,7 @@ python scripts/neis_bytes.py --limit 300 --split 행특.txt
 
 ## 5. 점검과 출력
 
-1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 실행할 수 있으면 그 전에 저장한 초안으로 `python scripts/record_lint.py --split 파일`을 돌리고, 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
+1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 그 전에 4절의 `record_check.py`로 점검을 마치고(문장 점검 `scripts/record_lint.py`가 들어 있다), 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
 2. 출력 순서는 공통 규칙 10장을 따른다. **문장을 맨 먼저 낸다.** 첫 응답의 책임 안내 바로 다음이 문장이다. 문장 뒤에 기본값으로 정한 내용(있을 때만), 학생별 근거 표, 뺀 내용(있을 때만, 종류만), 문장을 쓰지 못한 학생(있을 때만), 확인 필요(번호 목록 3개 이내, 목록 뒤에 "그 외 통과" 한 줄) 순으로 쓰고, 마지막 한 줄은 아래 3번대로 맨 끝에 둔다.
 
    근거 표의 모양(문장별 표, 학생이 3명 이상일 때 학생당 한 줄 표)은 `references/behavior-record-details.md`의 "근거 표 양식"을 읽고 그대로 쓴다.
@@ -134,4 +137,4 @@ python scripts/neis_bytes.py --limit 300 --split 행특.txt
 
 ## 교사가 쓴 문장 점검만 원할 때
 
-새로 쓰지 않고, 교사의 문장에 4~5절과 6절의 점검표(H1~H8)만 적용한다 (공통 규칙 10장 8항).
+새로 쓰지 않고, 교사의 문장에 4~5절과 6절의 점검표(H1~H8, H9~H12)만 적용한다 (공통 규칙 10장 8항).

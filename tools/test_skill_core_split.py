@@ -26,17 +26,19 @@ _TEACHING_CORE = ("frontmatter 설명(1.1~1.5KB), 첫 12줄 규칙, 승인된 �
                   "책임 안내 규칙, 본문 구조 시험(1절 학년도 질문, 출력 절, 수식 안내 위치)이 SKILL.md 에 남음")
 _RECORD_CORE = ("frontmatter 설명(1.4~1.5KB), 첫 12줄 규칙(지어내지 않기·책임 안내·바이트 셈), 승인된 자료 요청·개인정보 문구, "
                 "개인정보 멈춤 절차, 바이트 세기 절, 초안 안내·장기결석 승인 문구가 SKILL.md 에 남음")
+# 2026-12-11: 모든 스킬의 첫 줄에 깨진 글자로 읽혀도 남는 ASCII 핵심 규칙을 더해(Codex 시험, EncodingNoticeTest)
+# 상한을 그만큼(0.5~1.3KB) 올렸다. 다른 내용은 늘리지 않았다
 OVER_LIMIT: dict[str, tuple[int, str]] = {
-    "worksheet": (14_500, _TEACHING_CORE),
-    "unit-design": (13_500, _TEACHING_CORE),
-    "lesson-plan": (16_000, _TEACHING_CORE),
-    "class-slides": (16_500, _TEACHING_CORE),
-    "rubric": (15_500, _TEACHING_CORE + " (수행평가 점수 네 가지 확인 규칙 포함)"),
-    "assessment-items": (16_000, _TEACHING_CORE + " (정기시험 보안 안내 포함)"),
-    "course-plan": (14_500, _TEACHING_CORE),
-    "subject-record": (18_000, _RECORD_CORE),
-    "activity-record": (18_000, _RECORD_CORE),
-    "behavior-record": (17_000, _RECORD_CORE),
+    "worksheet": (15_000, _TEACHING_CORE),
+    "unit-design": (14_400, _TEACHING_CORE + " (만든 뒤 --check 단계 포함)"),
+    "lesson-plan": (16_700, _TEACHING_CORE + " (만든 뒤 --check 단계 포함)"),
+    "class-slides": (17_000, _TEACHING_CORE),
+    "rubric": (16_300, _TEACHING_CORE + " (수행평가 점수 네 가지 확인 규칙, 만든 뒤 --check 단계 포함)"),
+    "assessment-items": (17_400, _TEACHING_CORE + " (정기시험 보안 안내, 만든 뒤 --check 단계 포함)"),
+    "course-plan": (15_200, _TEACHING_CORE + " (만든 뒤 --check 단계 포함)"),
+    "subject-record": (19_200, _RECORD_CORE),
+    "activity-record": (19_400, _RECORD_CORE),
+    "behavior-record": (18_000, _RECORD_CORE),
 }
 
 ENCODING_WORDS = ("UTF-8", "references/", "Get-Content -Encoding UTF8")

@@ -127,7 +127,14 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
     expect(remoteTools.tools).toHaveLength(12);
     expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
-    expect(remoteTools.tools).toEqual(localTools.tools);
+    // 같은 도구인데 check_document 만 글 상한이 다르다 (원격 2만 자, 로컬 6만 자). 설명과 입력 형식이 실제 동작과 맞게 각자의 상한을 알린다.
+    const withoutDocument = (tools: typeof remoteTools.tools): typeof remoteTools.tools => tools.filter((tool) => tool.name !== 'check_document');
+    expect(withoutDocument(remoteTools.tools)).toEqual(withoutDocument(localTools.tools));
+    const [remoteDocument, localDocument] = [remoteTools, localTools].map((list) => list.tools.find((tool) => tool.name === 'check_document')!);
+    expect(remoteDocument!.inputSchema.properties!.text).toMatchObject({ maxLength: 20_000 });
+    expect(localDocument!.inputSchema.properties!.text).toMatchObject({ maxLength: 60_000 });
+    expect(remoteDocument!.description).toContain('글은 20,000자까지');
+    expect(localDocument!.description).toContain('글은 60,000자까지');
   });
 
   it('원격에서 get_achievement_levels 는 로컬과 같은 답을 주고, 없는 도구는 도구 오류로 답한다', async () => {
