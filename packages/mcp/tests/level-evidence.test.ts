@@ -61,7 +61,7 @@ describe('find_level_evidence', () => {
 
   it('입력 오류는 한국어로: 없는 코드, 5천 자 초과, 빠진 값', () => {
     expect(run({ code: '[10한사1-99-99]', evidence: RECORD }).text).toContain('찾지 못했습니다');
-    expect(run({ code: '[10한사1-01-01]', evidence: '가'.repeat(5_001) }).text).toBe("오류: 'evidence' 값이 너무 깁니다 (최대 5000자).");
+    expect(run({ code: '[10한사1-01-01]', evidence: '가'.repeat(5_001) }).text).toContain("'evidence' 값이 너무 깁니다 (5001자, 최대 5000자)");
     expect(run({ code: '[10한사1-01-01]' }).text).toContain("'evidence' 값이 필요합니다");
     expect(run({ evidence: RECORD }).text).toContain("'code' 값이 필요합니다");
   });

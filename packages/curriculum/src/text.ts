@@ -1,6 +1,9 @@
-/** 가운뎃점 종류(⋅·･ㆍ∙•)를 하나로 맞추고 소문자로 바꾼다. 띄어쓰기는 남긴다. */
+const FULLWIDTH_ASCII = /[\uFF01-\uFF5E]/g;
+
+/** 가운뎃점 종류(⋅·･ㆍ∙•)를 하나로 맞추고, 전각 영문·숫자·기호(１, Ａ)를 반각으로 바꾸고, 소문자로 바꾼다. 띄어쓰기는 남긴다. */
 export function normalizeText(text: string): string {
-  return text.normalize('NFC').toLowerCase().replace(/[⋅･ㆍ∙•]/g, '·');
+  const folded = text.normalize('NFC').toLowerCase().replace(/[⋅･ㆍ∙•]/g, '·');
+  return /[\uFF01-\uFF5E]/.test(folded) ? folded.replace(FULLWIDTH_ASCII, (char) => String.fromCharCode(char.charCodeAt(0) - 0xFEE0)) : folded;
 }
 
 /** 띄어쓰기와 가운뎃점까지 없앤 비교용 문자열. "지속 가능"과 "지속가능"을 같게 본다. */
@@ -8,10 +11,23 @@ export function squash(text: string): string {
   return normalizeText(text).replace(/[\s·]/g, '');
 }
 
-/** 성취기준 코드에서 대괄호와 공백을 뗀 비교용 문자열. "9과01-01", "［9과01-01］" 도 받는다. */
+/** 코드를 싸는 괄호 쌍 (대괄호는 따로 모두 뗀다). */
+const CODE_WRAPPERS: ReadonlyArray<readonly [string, string]> = [['(', ')'], ['<', '>'], ['【', '】'], ['〔', '〕'], ['「', '」'], ['『', '』']];
+
+/**
+ * 성취기준 코드에서 대괄호와 공백을 뗀 비교용 문자열. "9과01-01", "［9과01-01］" 도 받는다.
+ * 코드 전체를 소괄호·꺾쇠·겹낫표 등으로 싼 꼴("(9과01-01)", "【9과01-01】")도 벗긴다.
+ * 짝이 맞지 않는 괄호나 코드 속 괄호("9사(일사)01-01")는 건드리지 않는다 (코드는 괄호로 시작하거나 끝나지 않는다).
+ */
 export function normalizeCode(code: string): string {
-  return code.normalize('NFKC').replace(/[[\]\s]/g, '').replace(/[‐‑–—−]/g, '-').toLowerCase();
+  const plain = code.normalize('NFKC').replace(/[[\]\s]/g, '');
+  const wrapper = CODE_WRAPPERS.find(([open, close]) => plain.length > 2 && plain.startsWith(open) && plain.endsWith(close));
+  const inner = wrapper ? plain.slice(1, -1) : plain;
+  return inner.replace(/[‐‑–—−]/g, '-').toLowerCase();
 }
+
+/** 비교용 코드(normalizeCode 를 거친 것)의 "과목 약칭": 학년 숫자 뒤 한글(과 괄호 속 세부 과목). "9과01-01" → "과", "9사(지리)03-02" → "사(지리)". 코드 꼴이 아니면 "". */
+export const abbreviationOfCode = (key: string): string => /^\d{1,2}([가-힣]+(?:\([가-힣]+\))?)/.exec(key)?.[1] ?? '';
 
 /**
  * normalizeCode 에서 로마 숫자(Ⅰ·Ⅱ·Ⅲ, NFKC 로 i·ii·iii) 바로 뒤 하이픈을 뺀 비교용 문자열.

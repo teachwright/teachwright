@@ -11,6 +11,7 @@
 import { extractKeywords } from './alignment-keywords.js';
 import { findVerbs } from './alignment-verbs.js';
 import type { Curriculum } from './curriculum.js';
+import { looksLikeOtherEditionCode } from './document-check.js';
 import { CurriculumInputError } from './errors.js';
 import { squash } from './text.js';
 import type { AchievementLevelName, AchievementLevelSource, Standard } from './types.js';
@@ -85,14 +86,27 @@ function findStandard(curriculum: Curriculum, input: LevelEvidenceInput): Standa
   const found = curriculum.getStandard(input.code);
   if (found.length === 0) {
     const similar = curriculum.suggestCodes(input.code, 3);
-    throw new CurriculumInputError(`성취기준 '${input.code}'을(를) 찾지 못했습니다.${similar.length > 0 ? ` 비슷한 코드: ${similar.join(', ')}` : ''}`);
+    const other = looksLikeOtherEditionCode(curriculum, input.code) ? ' 2015 개정 등 다른 개정판의 코드일 수 있습니다 (이 데이터는 2022 개정만 담고 있습니다).' : '';
+    throw new CurriculumInputError(
+      `성취기준 '${input.code}'을(를) 찾지 못했습니다.${similar.length > 0 ? ` 비슷한 코드: ${similar.join(', ')}.` : ''}${other} 이 데이터는 2022 개정 교육과정(초·중·고, 직업계 전문 교과 제외)만 담고 있습니다. 코드를 모르면 search_curriculum 으로 낱말을 찾아 코드를 확인하세요. 없는 성취기준을 지어내지 마세요.`,
+    );
   }
+  const names = found.map((item) => `'${item.subject}'`).join(', ');
   if (input.subject !== undefined) {
     const wanted = squash(input.subject);
     const bySubject = found.filter((item) => squash(item.subject).includes(wanted) || item.subjectId === input.subject);
-    if (bySubject.length > 0) return bySubject.find((item) => curriculum.standardLevelsFor(item)) ?? bySubject[0]!;
+    if (bySubject.length === 0) {
+      throw new CurriculumInputError(`성취기준 '${input.code}' 은(는) ${names} 과목의 코드라 subject '${input.subject}' 과(와) 맞지 않습니다. subject 를 고치거나 빼 주세요.`);
+    }
+    if (bySubject.length > 1) {
+      throw new CurriculumInputError(`subject '${input.subject}' 로는 과목이 하나로 정해지지 않습니다 (${bySubject.map((item) => `'${item.subject}'`).join(', ')}). 과목 이름을 더 정확히 써 주세요.`);
+    }
+    return bySubject[0]!;
   }
-  return found.find((item) => curriculum.standardLevelsFor(item)) ?? found[0]!;
+  if (found.length > 1) {
+    throw new CurriculumInputError(`성취기준 '${input.code}' 은(는) 과목 여러 개에 쓰입니다 (${names}). subject 에 과목 이름을 주거나 code 에 '코드|과목' 꼴로 써 주세요.`);
+  }
+  return found[0]!;
 }
 
 /** 수준 문장의 핵심 낱말과 표에 있는 동사. */
