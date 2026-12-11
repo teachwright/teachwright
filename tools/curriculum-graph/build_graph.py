@@ -1,0 +1,400 @@
+"""성취기준 데이터만으로 학년(군)·학교급 사이 선수학습 그래프를 만든다.
+
+쓰는 곳: docs/superpowers/specs/2026-12-11-curriculum-graph-design.md 의 "다시 만드는 법". 표준 라이브러리만 쓴다.
+
+    python -I tools/curriculum-graph/build_graph.py            # 만들어 저장
+    python -I tools/curriculum-graph/build_graph.py --check    # 저장된 파일과 같은지만 확인
+
+입력은 data/kr/2022/standards.json(고시 원문) 하나다. 다른 그래프·학습맵 자료는 쓰지 않는다.
+같은 입력이면 늘 같은 출력이 나온다 (시각·난수 없음, 정렬 고정).
+
+연결 규칙 (자세한 이유는 설계 문서)
+- 같은 교과(군) 안에서, 낮은 학년(군) 성취기준 A → 높은 학년(군) 성취기준 B 로만 잇는다 (순환·자기 연결이 생길 수 없다).
+- A 와 B 의 성취기준 문장에 함께 나오는 내용 낱말(공유 핵심어)이 있어야 한다. 낱말마다 그 교과(군)에서의 드묾(IDF)을 더해 점수로 쓴다.
+- B 마다 점수 기준을 넘는 A 중 가장 가까운 학년(군)의 것만, 점수 높은 순으로 몇 개만 남긴다 (먼 학년으로 건너뛰는 중복 연결을 줄인다).
+  같은 영역(핵심 아이디어) 후보가 있는 학년(군)을 먼저 찾고, 없을 때만 다른 영역 후보를 쓴다.
+- 고선택은 일반선택 → 진로·융합선택 두 단계로 본다 (standards.json 의 category).
+- 공유 낱말 가운데 하나는 두 문장 모두에 따로 쓰여야 한다. 같은 영역끼리는 한쪽 합성어의 중심어(뒤쪽)여도 된다
+  (분수 ↔ 단위분수 는 받고, 최대 ↔ 최대공약수 처럼 앞쪽으로만 겹치거나 영역이 다른 등식 ↔ 부등식 은 버림).
+- 그 낱말이 드문 세 글자 이상 낱말(이차방정식·다항식)이거나 한쪽 영역 이름에 든 낱말(확률·수열)이면
+  영역이 달라도 같은 영역 기준으로 잇는다.
+  그런 낱말 없이 하나만 겹치면 바로 다음 학년(군)끼리만 잇는다.
+- 연결이 하나도 없는 성취기준은, 규칙을 넘었지만 상한에 밀린 후속 하나와 잇는다 (기준은 낮추지 않음, needs_review).
+- 측정하는 양이 서로 다르면(길이의 덧셈 → 무게의 덧셈) 근거에 caution('측정 대상이 다름')을 남기고 auto 로 두지 않는다.
+- method: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상 + 점수 충분 + caution 없음이면 auto,
+  아니면 needs_review. reviewed 는 사람이 검수한 것만 (지금은 없음).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data" / "kr" / "2022"
+STANDARDS = DATA / "standards.json"
+OUT = DATA / "graph" / "prerequisites.json"
+
+RULES_VERSION = 2
+SCHEMA_VERSION = 1
+# 그래프를 만드는 교과(군). 수학부터 만들고 품질을 본 뒤 넓힌다 (설계 문서 "넓히는 순서").
+SUBJECT_GROUPS: tuple[str, ...] = ("수학",)
+
+GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
+# 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
+# 2022 교육과정의 과목 구조(standards.json 의 category)를 그대로 따른다.
+LATER_CATEGORIES = frozenset({"진로선택", "융합선택"})
+
+MAX_PREREQUISITES = 3      # 성취기준 하나에 남기는 선수 연결 수 상한
+MIN_SCORE = 2.5            # 같은 영역(핵심 아이디어)끼리: 이 점수(공유 핵심어 IDF 합)보다 낮으면 잇지 않는다
+CROSS_MIN_SCORE = 5.0      # 다른 영역끼리: 더 높은 점수를 요구한다 (학교급이 바뀌면 영역 이름이 달라지므로 막지는 않는다)
+AUTO_SCORE = 4.0           # 같은 영역이어도 이 점수는 넘어야 auto
+STRONG_TERM_LENGTH = 3     # 이 길이·드묾 이상이고 두 문장 모두에 따로 쓰인 낱말(이차방정식·다항식)은
+STRONG_TERM_IDF = 3.6      # 영역이 달라도 같은 영역 기준으로 잇는다 (방정식·그래프처럼 흔한 말은 빠짐)
+AREA_TERM_IDF = 3.8        # 영역 이름에 든 낱말(확률·수열·행렬)도 이만큼 드물면 강한 근거 (방정식·함수는 빠짐)
+AUTO_MAX_GRADE_GAP = 1     # auto 는 바로 다음 학년(군)끼리만 (건너뛰는 연결은 needs_review)
+AUTO_MIN_TERMS = 2         # auto 는 공유 낱말이 둘 이상 (낱말 하나만 겹치면 needs_review)
+MAX_DF_RATIO = 0.08        # 교과(군) 성취기준의 8% 넘게 나오는 낱말은 흔한 말로 보고 버린다
+MIN_TERM_LENGTH = 2
+# 측정하는 양. 두 성취기준이 서로 다른 양을 다루면(길이의 덧셈 → 무게의 덧셈) 같은 계산 줄기여도 엄밀한 선수 관계가
+# 아니므로 auto 로 두지 않고 근거에 caution 을 남긴다 (조율 세션 결정).
+MEASURED_QUANTITIES = ("길이", "시각", "시간", "들이", "무게", "넓이", "부피", "각도")
+DIFFERENT_QUANTITY = "측정 대상이 다름: "
+
+
+def level_of(grade_group: str, category: str) -> int:
+    """학년(군)·과목 구분의 순서. 고선택의 진로·융합선택은 일반선택보다 한 단계 뒤."""
+    return GRADE_ORDER[grade_group] + (1 if grade_group == "고선택" and category in LATER_CATEGORIES else 0)
+
+
+def level_label(grade_group: str, category: str) -> str:
+    return f"{grade_group}({category})" if grade_group == "고선택" and category else grade_group
+
+
+# 조사·어미. 낱말 끝에서 가장 긴 것 하나만 뗀다.
+PARTICLES = sorted(
+    "에서는 으로써 으로서 에서의 에서 으로 에게 까지 부터 과의 와의 이나 에는 에도 와는 과는 이라 라는 이란 란 "
+    "의 을 를 은 는 이 가 에 와 과 로 도 만 나 들".split(),
+    key=len, reverse=True,
+)
+# 낱말 끝이 이렇게 끝나면 풀이말(동사·형용사)로 보고 버린다.
+VERB_ENDINGS = (
+    "다", "고", "며", "여", "한", "할", "된", "면", "록", "게", "지", "기", "함", "서", "니", "어", "아", "해",
+    "하", "되", "있", "없", "적", "인", "운", "른", "던", "런", "울", "용", "써", "낸", "린", "친", "난",
+)
+# 교과와 상관없이 자주 나오는 말 (학습 활동·태도). 내용 근거가 되지 못한다.
+STOPWORDS = frozenset(
+    "이해 설명 해결 활용 문제 상황 의미 성질 방법 원리 개념 필요성 인식 다양 실생활 탐구 표현 이용 관계 과정 결과 "
+    "생활 그것 이를 대한 통하여 통해 사용 경험 태도 가치 흥미 관심 자신 주변 사례 활동 유용성 비교 분석 판단 "
+    "조사 수행 적용 사회 상호 여러 가지 기본 간단 범위 경우 구성 특징 종류 차이 변화 기준 요소 내용 중심 "
+    "알고 알아 이상 이하 하나 서로 각각 정도 대해 대하여 관련 바탕 토대 근거 측면 영역 공학 도구 계산기 "
+    "수학 수학적 수학의 문제해결 의사소통 추론 정보 처리 문화 학습 주제 맥락 실제 의사 결정 "
+    "조건 사이 계산 자리 그릴 나타낼 만들 구할 정리 직무 목적 적합 합리 특성 파악 모양 크기 위치 활용성 "
+    "방법과 뜻과 원리와 의미와 계산과 상황에서 실생활과 생활에서 법칙 어떤 모든 주어진 단위 도형 따라".split()
+)
+
+
+@dataclass(frozen=True)
+class Standard:
+    id: str
+    code: str
+    statement: str
+    subject_group: str
+    subject: str
+    area: str
+    grade_group: str
+    core_ideas: frozenset[str]
+    category: str = ""
+
+    @property
+    def rank(self) -> int:
+        return level_of(self.grade_group, self.category)
+
+    @property
+    def level(self) -> str:
+        return level_label(self.grade_group, self.category)
+
+
+def read_standards(path: Path = STANDARDS) -> list[Standard]:
+    items = json.loads(path.read_text(encoding="utf-8"))["items"]
+    return [
+        Standard(
+            id=item["id"], code=item["code"], statement=item["statement"], subject_group=item["subjectGroup"],
+            subject=item["subject"], area=item.get("area") or "", grade_group=item["gradeGroup"],
+            core_ideas=frozenset(item.get("coreIdeaIds") or ()), category=item.get("category") or "",
+        )
+        for item in items
+    ]
+
+
+TOKEN = re.compile(r"[가-힣A-Za-z0-9Ⅰ-Ⅻ]+")
+
+
+def stem(token: str) -> str | None:
+    """낱말 하나에서 조사를 떼고, 풀이말·짧은 말이면 None."""
+    for particle in PARTICLES:
+        if token.endswith(particle) and len(token) > len(particle):
+            if len(token) - len(particle) < MIN_TERM_LENGTH:
+                return None  # 수를·각을 처럼 조사를 떼면 한 글자만 남는 낱말
+            token = token[: -len(particle)]
+            break
+    if len(token) < MIN_TERM_LENGTH or any(ch.isdigit() for ch in token) or token.endswith(VERB_ENDINGS):
+        return None
+    return None if token in STOPWORDS else token
+
+
+def terms_of(statement: str) -> frozenset[str]:
+    return frozenset(term for term in (stem(token) for token in TOKEN.findall(statement)) if term)
+
+
+def squash(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+@dataclass(frozen=True)
+class Candidate:
+    source: Standard
+    target: Standard
+    terms: tuple[str, ...]
+    score: float
+    # 공유 핵심어 가운데 두 문장 모두에서 따로 쓰인 낱말 (합성어 속에만 있지 않은 것)
+    whole: tuple[str, ...]
+
+
+def sub_terms(term: str, vocabulary: dict[str, float]) -> set[str]:
+    """낱말과, 그 안에 든 다른 낱말들 (일차함수 → 일차함수·함수). 어휘(그 교과에서 따로 쓰인 낱말)에 있는 것만."""
+    return {
+        term[start:end] for start in range(len(term)) for end in range(start + MIN_TERM_LENGTH, len(term) + 1)
+        if term[start:end] in vocabulary
+    }
+
+
+def shared_terms(a: Standard, b: Standard, terms: dict[str, frozenset[str]], idf: dict[str, float]) -> tuple[str, ...]:
+    """두 성취기준 문장의 내용 낱말(합성어 속 낱말 포함) 가운데 양쪽에 다 있는 것 (예: 일차함수·이차함수 → 함수)."""
+    side_a = set().union(*(sub_terms(term, idf) for term in terms[a.id])) if terms[a.id] else set()
+    side_b = set().union(*(sub_terms(term, idf) for term in terms[b.id])) if terms[b.id] else set()
+    # 양쪽 다 합성어 속에만 있으면 버린다 (미지수·지수법칙 → 지수, 항등식·부등식 → 등식 같은 우연한 겹침).
+    found = {term for term in side_a & side_b if term in terms[a.id] or term in terms[b.id]}
+    # 더 긴 공유 낱말에 들어 있는 짧은 낱말은 겹쳐 세지 않는다 (일차방정식 이 있으면 방정식 은 뺌).
+    return tuple(sorted(term for term in found if not any(term != other and term in other for other in found)))
+
+
+def term_idf(standards: list[Standard], terms: dict[str, frozenset[str]]) -> dict[str, float]:
+    df = Counter(term for item in standards for term in terms[item.id])
+    total = len(standards)
+    limit = max(2, int(total * MAX_DF_RATIO))
+    return {term: round(math.log(total / count), 4) for term, count in df.items() if count <= limit}
+
+
+def evidence_of(candidate: Candidate) -> list[dict[str, str]]:
+    a, b = candidate.source, candidate.target
+    evidence = [{"type": "shared_term", "text": term} for term in candidate.terms]
+    if a.area and a.area == b.area:
+        evidence.append({"type": "same_area", "text": a.area})
+    for idea in sorted(a.core_ideas & b.core_ideas):
+        evidence.append({"type": "shared_core_idea", "text": idea})
+    caution = quantity_caution(candidate)
+    if caution:
+        evidence.append({"type": "caution", "text": caution})
+    evidence.append({"type": "grade_order", "text": f"{a.level} → {b.level}"})
+    return evidence
+
+
+def without_particle(token: str) -> str:
+    return next((token[: -len(p)] for p in PARTICLES if token.endswith(p) and len(token) > len(p)), token)
+
+
+def quantities_of(item: Standard) -> tuple[str, ...]:
+    """문장에 나오는 측정하는 양. 조사만 떼고 본다 ('무게'는 끝 글자 때문에 풀이말 거르기에 걸리므로 terms_of 를 쓰지 않는다)."""
+    words = {without_particle(token) for token in TOKEN.findall(item.statement)}
+    return tuple(quantity for quantity in MEASURED_QUANTITIES if quantity in words)
+
+
+def quantity_caution(candidate: Candidate) -> str | None:
+    """양쪽 다 측정하는 양을 말하는데 겹치는 양이 없으면 '측정 대상이 다름: 길이 → 무게'."""
+    before, after = quantities_of(candidate.source), quantities_of(candidate.target)
+    if not before or not after or set(before) & set(after):
+        return None
+    return f"{DIFFERENT_QUANTITY}{'·'.join(before)} → {'·'.join(after)}"
+
+
+def same_domain(a: Standard, b: Standard) -> bool:
+    """같은 영역이거나 같은 핵심 아이디어를 가리키는가."""
+    return bool(a.area and a.area == b.area) or bool(a.core_ideas & b.core_ideas)
+
+
+def method_of(candidate: Candidate) -> str:
+    """auto: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상(하나는 두 문장 모두에 따로 쓰임) + 점수 충분.
+    나머지는 needs_review."""
+    a, b = candidate.source, candidate.target
+    strong = (
+        same_domain(a, b) and b.rank - a.rank <= AUTO_MAX_GRADE_GAP and len(candidate.terms) >= AUTO_MIN_TERMS
+        and bool(candidate.whole) and candidate.score >= AUTO_SCORE and quantity_caution(candidate) is None
+    )
+    return "auto" if strong else "needs_review"
+
+
+Index = tuple[dict[str, frozenset[str]], dict[str, float]]
+
+
+def headed_by(term: str, words: frozenset[str]) -> bool:
+    """term 이 words 에 따로 쓰였거나, 어떤 합성어의 뒤쪽(중심어)인가. 우리말 합성어는 뒤가 중심이다 (단위분수 는 분수 의 하나)."""
+    return term in words or any(word.endswith(term) for word in words)
+
+
+def headed_on_both(term: str, a: frozenset[str], b: frozenset[str]) -> bool:
+    """한쪽에는 따로 쓰이고 다른 쪽에는 합성어의 중심어로 쓰였는가 (분수 ↔ 단위분수, 분포 ↔ 확률분포).
+    앞쪽으로만 겹치는 것(최대 ↔ 최대공약수, 원주 ↔ 원주각)은 뜻이 달라지므로 받지 않는다."""
+    return (term in a or term in b) and headed_by(term, a) and headed_by(term, b)
+
+
+def candidate(source: Standard, target: Standard, index: Index) -> Candidate | None:
+    """규칙을 넘는 연결 후보. 넘지 못하면 None.
+
+    - 공유 낱말 가운데 하나는 두 문장 모두에 따로 쓰여야 한다. 같은 영역(핵심 아이디어)끼리는 한쪽에 따로 쓰이고
+      다른 쪽 합성어의 중심어(뒤쪽)여도 된다 (분수 ↔ 단위분수 는 받고, 최대 ↔ 최대공약수·원주 ↔ 원주각 처럼
+      앞쪽으로만 겹치거나, 영역이 다른 지수 ↔ 미지수·등식 ↔ 부등식 은 버림).
+    - 같은 영역(핵심 아이디어)끼리는 MIN_SCORE, 다른 영역끼리는 CROSS_MIN_SCORE 이상.
+      단 드문 세 글자 이상 낱말이나 어느 한쪽 영역 이름에 든 낱말(확률·수열·명제)이 두 문장 모두에 따로 쓰였으면
+      영역이 달라도 MIN_SCORE (중학교 → 고등학교처럼 영역 이름이 바뀌는 곳).
+    - 그런 강한 낱말 없이 낱말 하나만 겹치면 바로 다음 학년(군)끼리만 잇는다.
+    """
+    terms, idf = index
+    shared = shared_terms(source, target, terms, idf)
+    whole = tuple(term for term in shared if term in terms[source.id] and term in terms[target.id])
+    if not whole and not (
+        same_domain(source, target) and any(headed_on_both(term, terms[source.id], terms[target.id]) for term in shared)
+    ):
+        return None
+    score = round(sum(idf[term] for term in shared), 4)
+    strong_term = any(
+        (len(term) >= STRONG_TERM_LENGTH and idf[term] >= STRONG_TERM_IDF)
+        or (idf[term] >= AREA_TERM_IDF and (term in source.area or term in target.area))
+        for term in whole
+    )
+    if len(shared) == 1 and not strong_term and target.rank - source.rank > 1:
+        return None  # 흔한 낱말 하나로 학년을 건너뛰어 잇지 않는다 (길이 → 선분의 길이의 비)
+    needed = MIN_SCORE if same_domain(source, target) or strong_term else CROSS_MIN_SCORE
+    return Candidate(source, target, shared, score, whole) if score >= needed else None
+
+
+def top(found: list[Candidate]) -> list[Candidate]:
+    return sorted(found, key=lambda c: (-c.score, c.source.id))[:MAX_PREREQUISITES]
+
+
+def prerequisites_of(target: Standard, by_rank: dict[int, list[Standard]], index: Index) -> list[Candidate]:
+    """target 의 선수 후보. 같은 영역(핵심 아이디어) 후보가 있는 가장 가까운 학년(군)을 먼저 찾고,
+    어느 학년(군)에도 없을 때만 다른 영역 후보가 있는 가장 가까운 학년(군)을 쓴다
+    (직무 수학처럼 초·중학교와 영역 이름이 같은 과목이 바로 앞 일반선택의 다른 영역에 붙지 않게)."""
+    lower = sorted((rank for rank in by_rank if rank < target.rank), reverse=True)
+    found = {rank: [item for item in (candidate(s, target, index) for s in by_rank[rank]) if item] for rank in lower}
+    for rank in lower:
+        near = [item for item in found[rank] if same_domain(item.source, target)]
+        if near:
+            return top(near)
+    return next((top(found[rank]) for rank in lower if found[rank]), [])
+
+
+def edge_of(item: Candidate, method: str | None = None) -> dict[str, object]:
+    return {
+        "from": item.source.id,
+        "to": item.target.id,
+        "relation": "prerequisite",
+        "method": method or method_of(item),
+        "confidence": round(min(1.0, item.score / (2 * AUTO_SCORE)), 2),
+        "evidence": evidence_of(item),
+    }
+
+
+def recover_orphans(standards: list[Standard], by_rank: dict[int, list[Standard]], chosen: list[Candidate], index: Index) -> list[Candidate]:
+    """연결이 하나도 없는 성취기준을, 규칙을 넘었지만 상한(성취기준마다 3개·가장 가까운 학년)에 밀려 빠진 후속과 하나만 잇는다.
+
+    기준을 낮추지 않는다. 이렇게 이은 연결은 needs_review 로 둔다 (build_group).
+    """
+    touched = {item.source.id for item in chosen} | {item.target.id for item in chosen}
+    recovered: list[Candidate] = []
+    for source in sorted(standards, key=lambda item: item.id):
+        if source.id in touched:
+            continue
+        for rank in sorted(r for r in by_rank if r > source.rank):
+            found = [item for item in (candidate(source, target, index) for target in by_rank[rank]) if item]
+            if found:
+                recovered.append(sorted(found, key=lambda c: (-c.score, c.target.id))[0])
+                break
+    return recovered
+
+
+def build_group(standards: list[Standard]) -> list[dict[str, object]]:
+    """한 교과(군)의 간선. 입력 순서와 상관없이 같은 결과가 나오게 정렬한다."""
+    terms = {item.id: terms_of(item.statement) for item in standards}
+    index: Index = (terms, term_idf(standards, terms))
+    by_rank: dict[int, list[Standard]] = defaultdict(list)
+    for item in standards:
+        by_rank[item.rank].append(item)
+    chosen: list[Candidate] = []
+    for target in sorted(standards, key=lambda item: item.id):
+        chosen.extend(prerequisites_of(target, by_rank, index))
+    edges = [edge_of(item) for item in chosen]
+    edges += [edge_of(item, "needs_review") for item in recover_orphans(standards, by_rank, chosen, index)]
+    return sorted(edges, key=lambda edge: (str(edge["from"]), str(edge["to"])))
+
+
+def build(standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS) -> dict[str, object]:
+    edges: list[dict[str, object]] = []
+    counts: dict[str, dict[str, int]] = {}
+    for group in groups:
+        members = [item for item in standards if item.subject_group == group]
+        if not members:
+            raise SystemExit(f"교과(군) '{group}' 의 성취기준이 없습니다.")
+        group_edges = build_group(members)
+        edges.extend(group_edges)
+        methods = Counter(str(edge["method"]) for edge in group_edges)
+        counts[group] = {
+            "nodes": len(members), "edges": len(group_edges),
+            "auto": methods["auto"], "needs_review": methods["needs_review"], "reviewed": methods["reviewed"],
+        }
+    return {
+        "schemaVersion": SCHEMA_VERSION,
+        "frameworkId": "k-curriculum-2022",
+        "kind": "prerequisiteGraph",
+        "rulesVersion": RULES_VERSION,
+        "generator": "tools/curriculum-graph/build_graph.py",
+        "notice": "성취기준 원문(고시)의 공유 핵심어·영역·학년(군) 순서로 규칙에 따라 자동으로 만든 참고용 연결입니다. 사람 검수 전이며, 수업 설계 판단은 교사가 합니다.",
+        "methods": {
+            "auto": "규칙으로 자동 연결 (같은 영역·핵심 아이디어 + 바로 다음 학년(군) + 공유 핵심어 둘 이상)",
+            "needs_review": "규칙상 약한 연결. 사람 검수 필요 (다른 영역, 학년(군)을 건너뜀, 공유 핵심어 하나 등)",
+            "reviewed": "사람이 검수한 연결",
+        },
+        "subjectGroups": list(groups),
+        "counts": counts,
+        "edges": edges,
+    }
+
+
+def render(graph: dict[str, object]) -> str:
+    return json.dumps(graph, ensure_ascii=False, indent=1) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="성취기준 선수학습 그래프를 만든다.")
+    parser.add_argument("--check", action="store_true", help="저장된 파일과 같은지만 확인")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args(argv)
+    text = render(build(read_standards()))
+    if args.check:
+        same = args.out.exists() and args.out.read_text(encoding="utf-8") == text
+        print("같음" if same else f"다름: {args.out} 를 다시 만드세요.")
+        return 0 if same else 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"저장: {args.out} (간선 {len(json.loads(text)['edges'])}개)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

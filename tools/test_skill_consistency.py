@@ -1,6 +1,8 @@
 """3차 평가 뒤의 시험: 같은 스킬 안에서 기본값·규칙이 어긋나지 않고, 여러 스킬에 걸친 규칙이 대상 스킬 모두에 있다.
 
 승인된 교사 안내 문구는 문장 그대로(skill_rules.APPROVED), 내부 규칙은 한 줄에 든 핵심 낱말로 본다.
+내용 규칙은 skill_full()(SKILL.md 와 그 스킬이 가리키는 스킬 폴더 참고 문서)에서 찾고,
+승인 문구 위치·첫 12줄·절 경계·출력 절처럼 SKILL.md 구조를 보는 시험만 skill()(본문)을 쓴다.
 """
 
 import re
@@ -12,13 +14,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
 from skill_rules import (ALL_SKILLS, APP_NAMES, APPROVED, FILE_SKILLS, LESSON_SKILLS, OUTPUT_HEADINGS,  # noqa: E402
-                         RECORD_SKILLS, ROOT, YEAR_QUESTION_SKILLS, description, has_rule, missing_rules,
-                         numbered_items, opening, read, rule_line, section, skill)
+                         MOVED_DETAIL_DOCS, RECORD_SKILLS, ROOT, YEAR_QUESTION_SKILLS, description, has_rule, missing_rules,
+                         numbered_items, opening, read, rule_line, section, skill, skill_full)
 
 
 class AssessmentItemsConsistencyTest(unittest.TestCase):
     def setUp(self):
-        self.text = skill("assessment-items")
+        self.text = skill_full("assessment-items")
 
     def test_two_columns_is_the_default_without_asking(self):
         self.assertTrue(has_rule(self.text, "양식이 없으면", "묻지 않고", "2단", "기본값"))
@@ -30,7 +32,8 @@ class AssessmentItemsConsistencyTest(unittest.TestCase):
 
     def test_answer_distribution_rule_is_written_once(self):
         # 세부 규칙은 SKILL.md 가 아니라 스킬 참고 문서(item-writing-rules.md)에 둔다 (SKILL.md 본문 상한 때문)
-        lines = (self.text + "\n" + read("skills/assessment-items/references/item-writing-rules.md")).splitlines()
+        self.assertIn("item-writing-rules.md", MOVED_DETAIL_DOCS["assessment-items"])
+        lines = self.text.splitlines()
         self.assertEqual(sum("번호별 개수 차이" in line and "1을 넘지" in line for line in lines), 1)
         self.assertEqual(sum("2015 개정 수능 실측" in line for line in lines), 1)
         self.assertIn("학교 학년도", "\n".join(lines))
@@ -38,7 +41,7 @@ class AssessmentItemsConsistencyTest(unittest.TestCase):
 
 class WorksheetConsistencyTest(unittest.TestCase):
     def test_review_type_has_no_one_line_summary(self):
-        text = skill("worksheet")
+        text = skill_full("worksheet")
         self.assertNotIn("→ 한 줄 정리", text)
         self.assertTrue(has_rule(text, "한 줄 정리", "두지 않는다"))
         self.assertIn("`topics` 모드", text)
@@ -48,19 +51,19 @@ class RecordSkillConsistencyTest(unittest.TestCase):
     def test_term_start_date_follows_the_guide(self):
         # 기재요령 임원 재임기간 예시는 03.01.로 시작한다 (인천 고 p.89, 경기 중 p.84)
         for name in RECORD_SKILLS:
-            self.assertIn("(2026.03.01.-2027.02.28.)", skill(name), name)
-            self.assertNotIn("(2026.03.02.-", skill(name), name)
+            self.assertIn("(2026.03.01.-2027.02.28.)", skill_full(name), name)
+            self.assertNotIn("(2026.03.02.-", skill_full(name), name)
         self.assertNotIn("(2026.03.02.-", read("shared/record-activity-admission.md"))
 
     def test_behavior_skill_has_no_subject_record_leftovers(self):
-        text = skill("behavior-record")
+        text = skill_full("behavior-record")
         for leftover in ("평가 요소인 오차 원인 분석", "다시 측정함", "기구 조작", "나눗셈"):
             self.assertNotIn(leftover, text)
 
     def test_privacy_request_asks_for_random_symbols_not_seat_numbers(self):
         for name in RECORD_SKILLS:
-            text = skill(name)
-            self.assertIn(APPROVED["기호 요청"], text, name)
+            self.assertIn(APPROVED["기호 요청"], skill(name), name)    # 승인 문구는 본문에
+            text = skill_full(name)
             self.assertNotIn('"1번"', text, name)
             self.assertNotIn("1번 = 누구", text, name)
         self.assertTrue(has_rule(read("shared/privacy.md"), "출석번호", "가명으로 쓰지 않는다"))
@@ -79,8 +82,8 @@ class DesignSystemConsentTest(unittest.TestCase):
 
 class SlideStudentCopyTest(unittest.TestCase):
     def test_fourth_question_and_default(self):
-        text = skill("class-slides")
-        self.assertIn("> 4. 학생에게 나눠 줄 파일인가요? (그렇다면 정답과 노트를 뺀 학생용 사본을 함께 만듭니다)", text)
+        self.assertIn("> 4. 학생에게 나눠 줄 파일인가요? (그렇다면 정답과 노트를 뺀 학생용 사본을 함께 만듭니다)", skill("class-slides"))
+        text = skill_full("class-slides")
         self.assertRegex(text, r"\| 학생용 사본 \| 만들지 않는다 \(교사용만\)")
         self.assertIn("--student", text)
         self.assertTrue(has_rule(text, "app-slides.md", "7절"))
@@ -126,7 +129,7 @@ class AnswerOrderTest(unittest.TestCase):
     def test_assessment_skills_keep_their_own_title_rule(self):
         # 평가에서 "확인할 것", "제가 정한 기본값"으로 바꿔 쓴 두 스킬은 자기 문서에도 규칙을 둔다
         for name in ("rubric", "assessment-items"):
-            self.assertTrue(has_rule(skill(name), "목록 제목", "그대로", "확인할 것"), name)
+            self.assertTrue(has_rule(skill_full(name), "목록 제목", "그대로", "확인할 것"), name)
 
 
 class SchoolYearInFirstRequestTest(unittest.TestCase):
@@ -147,7 +150,7 @@ class SchoolYearInFirstRequestTest(unittest.TestCase):
 class WorksheetDefaultsTest(unittest.TestCase):
     def test_concept_format_still_gets_a_same_page_challenge(self):
         # 학습지 평가 #3: 개념 정리 형식에 칸이 없다며 도전 과제를 넣지 않았다
-        text = skill("worksheet")
+        text = skill_full("worksheet")
         row = next(line for line in text.splitlines() if line.startswith("| 같은 쪽 도전 과제 (기본) |"))
         for word in ("`topics`", "`challenge`", '"도전 과제" 칸', "건너뛰지 않는다"):
             self.assertIn(word, row)
@@ -196,7 +199,7 @@ class SkillBoundaryTest(unittest.TestCase):
         self.assertTrue(has_rule(text, "학생용 체크리스트", "채점 기록표", "다른 스킬도 만들지 않는다"))
         for name in ALL_SKILLS:
             self.assertNotIn("체크리스트도 이 스킬이 맡", description(name), name)
-        self.assertNotIn("| 자기평가 체크리스트 |", skill("worksheet"))
+        self.assertNotIn("| 자기평가 체크리스트 |", skill_full("worksheet"))
 
     def test_every_description_keeps_the_build_rules(self):
         for name in ALL_SKILLS:
@@ -210,12 +213,12 @@ class SkillBoundaryTest(unittest.TestCase):
 class SlideCountTest(unittest.TestCase):
     def test_default_count_has_a_cap_and_a_reason_line(self):
         # PPT 평가 #2: 기본값인데 16장이 나왔다
-        self.assertEqual(missing_rules(skill("class-slides"), {
+        self.assertEqual(missing_rules(skill_full("class-slides"), {
             "세는 법": ("정답 장까지", "전체로 센다"), "상한": ("상한", "14장"), "넘기지 않음": ("16장을 넘기지",),
             "늘 적는 값": ("장 수", "인터넷 자료", "늘 적는다")}), [])
 
     def test_first_request_starts_with_its_first_line(self):
-        line = rule_line(skill("class-slides"), "첫 응답", "첫 줄", "시작")
+        line = rule_line(skill_full("class-slides"), "첫 응답", "첫 줄", "시작")
         self.assertIsNotNone(line)
         self.assertIn('"수업 PPT를 만들기 위해 알려 주세요."', line)
 
@@ -224,17 +227,17 @@ class HouseStyleScopeTest(unittest.TestCase):
     def test_subject_colors_are_the_named_pptx_exception(self):
         self.assertEqual(missing_rules(read("shared/house-style.md"), {
             "예외 수": ("예외는 세 가지",), "pptx 교과 색": (".pptx 생성기", "교과마다")}), [])
-        self.assertTrue(has_rule(skill("class-slides"), "house-style.md", "예외 3"))
+        self.assertTrue(has_rule(skill_full("class-slides"), "house-style.md", "예외 3"))
 
 
 class AlignmentChecklistTest(unittest.TestCase):
     """정렬 점검표를 가리키는 스킬은 모두 새 항목 C8까지 본다 (C1~C7에서 멈추지 않는다)."""
 
     def test_every_skill_using_the_checklist_names_c8(self):
-        users = [name for name in ALL_SKILLS if "curriculum-alignment.md" in skill(name)]
+        users = [name for name in ALL_SKILLS if "curriculum-alignment.md" in skill_full(name)]
         self.assertGreaterEqual(len(users), 4)
         for name in users:
-            self.assertRegex(skill(name), r"C(1~)?8|C\d~C8|, C8", name)
+            self.assertRegex(skill_full(name), r"C(1~)?8|C\d~C8|, C8", name)
 
 
 
@@ -257,7 +260,7 @@ class OpeningRulesTest(unittest.TestCase):
 
     def test_record_rules_are_written_once(self):
         for name in RECORD_SKILLS:
-            text = skill(name)
+            text = skill_full(name)     # 참고 문서에 같은 규칙을 다시 쓰지도 않는다
             with self.subTest(skill=name):
                 self.assertEqual(text.count("직접 세지 않는다"), 1)
                 self.assertEqual(text.count("지어내지 않는다.**"), 1)

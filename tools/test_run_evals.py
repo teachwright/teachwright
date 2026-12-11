@@ -455,3 +455,33 @@ def test_cases_name_their_stderr_files(tmp_path):
     assert names["output"] == "output-rubric-3-r2.stderr.txt"
     assert names["judge"] == "judge-rubric-3.stderr.txt"
     assert names["trigger"] == "trigger-q7.stderr.txt"
+
+
+# ---------------------------------------------------------------- 저장소의 evals/ (출력 품질 기준선)
+
+REPO_EVALS = ev.ROOT / "evals"
+MIN_CASES_PER_SKILL = 5  # docs/quality.md 의 기준선: 스킬마다 출력 평가 5건 이상
+
+
+def test_repo_evals_pass_validation():
+    assert ev.validate_evals(REPO_EVALS, ev.installed_skills()) == []
+
+
+@pytest.mark.parametrize("skill", sorted(ev.installed_skills()))
+def test_every_skill_has_enough_output_cases(skill):
+    path = REPO_EVALS / f"{skill}.json"
+    assert path.is_file(), f"{skill}: evals/{skill}.json 이 없음"
+    assert len(ev.read_json(path)["evals"]) >= MIN_CASES_PER_SKILL
+
+
+@pytest.mark.parametrize("skill, phrase", [
+    (skill, phrase)
+    for skill in ("unit-design", "course-plan")
+    for phrase in ("한 메시지", "출처", "원문", "실명")
+])
+def test_planning_skill_evals_check_core_principles(skill, phrase):
+    """질문 묶기, 코드·출처, 원문과 해석 나누기, 학생 실명 없음이 assertion 으로 들어 있다."""
+    path = REPO_EVALS / f"{skill}.json"
+    assert path.is_file(), f"{skill}: evals/{skill}.json 이 없음"
+    assertions = [a for case in ev.read_json(path)["evals"] for a in case["assertions"]]
+    assert any(phrase in a for a in assertions), f"{skill}: '{phrase}' 를 확인하는 assertion 이 없음"

@@ -20,7 +20,7 @@
       "required": ["id", "document", "url", "publisher", "year"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^ncic-[0-9]+$", "description": "파일 머리 sources[].id" },
+        "id": { "type": "string", "pattern": "^ncic-[0-9]+(-[0-9a-z]+)?$", "description": "파일 머리 sources[].id (한 게시물에 문서가 여럿이면 뒤에 -1~2학년군의 12, 중학교판의 m 같은 꼬리)" },
         "document": { "type": "string", "minLength": 1, "description": "자료 이름 (문서 표지 제목)" },
         "url": { "type": "string", "pattern": "^https://ncic\\.re\\.kr/bbs/standard/view/[0-9]+\\.do$", "description": "NCIC 게시물 주소" },
         "publisher": { "const": "한국교육과정평가원", "description": "발행 기관" },

@@ -6,11 +6,12 @@
 
 - `references/curriculum-transition.md`: 학년별 적용 교육과정 판별표와 코드 형식
 - `references/curriculum/`: 원문에서 옮긴 성취기준 데이터 (교과별 파일). 데이터가 있는 교과 목록은 `references/curriculum/README.md`의 "현재 상태" 표를 본다.
-- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 과목 전체의 성취기준과 교수⋅학습 및 평가를 한 번에 주는 `get_course_plan_context`, 초안을 점검하는 `check_alignment`, 고등학교 성취수준을 주는 `get_achievement_levels`, 다 쓴 문서의 코드와 문장을 점검하는 `check_document`, 학생 기록에서 성취수준 근거를 찾는 `find_level_evidence`
+- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 과목 전체의 성취기준과 교수⋅학습 및 평가를 한 번에 주는 `get_course_plan_context`, 초안을 점검하는 `check_alignment`, 초·중·고 성취수준을 주는 `get_achievement_levels`, 다 쓴 문서의 코드와 문장을 점검하는 `check_document`, 학생 기록에서 성취수준 근거를 찾는 `find_level_evidence`, 성취기준의 선수·후속 성취기준을 찾는 `find_prerequisites`(지금은 수학만, 사람 검수 전 참고용)
 
 ## 조회 방법 고르기: 도구 먼저, 없으면 파일
 
 **teachwright 교육과정 도구를 쓸 수 있으면 도구로 찾는다.** 쓸 수 있는 도구 목록에 `search_curriculum`, `get_standard` 같은 이름이 있으면 연결된 것이다. 앱에 따라 도구 이름 앞에 서버 이름 같은 말이 붙어 보이므로, 이름의 끝부분(위 도구 이름)으로 알아본다.
+**도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있다. 이름 끝이 같으면 같은 도구다. 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구가 수백 개 섞여 있어도 이름 끝이 `search_curriculum`·`get_standard`인 도구를 찾아 부른다. 다른 도구(`get_subject` 등)도 같은 방식으로 알아본다.
 **도구가 없으면** 지금처럼 이 스킬 안의 `references/curriculum/` 파일을 읽는다(2절의 파일 절차). 도구를 부르다 연결 오류가 나도 파일로 넘어간다.
 
 두 길은 같은 데이터다. 파일은 도구가 쓰는 JSON에서 만든 것이라 문장이 글자까지 같다. 그래서 도구가 "없다"고 답한 성취기준을 파일에서 다시 찾지 않는다. 바로 3절로 간다.
@@ -26,8 +27,8 @@
 | 교과진도평가계획 맥락 한 번에 (과목 전체 성취기준, 영역별 고려 사항, 교수⋅학습·평가의 방향과 방법) | `get_course_plan_context` (`subject` 또는 `subject_id`, `school_level`. 답이 크다고 하면 `sections`로 나눠 부른다) | 과목 파일 전체와 `references/curriculum/teaching-assessment/`의 그 과목 (이 스킬에 있을 때) |
 | 초안과 성취기준의 정렬 점검 | `check_alignment` (`text`, `codes`, `kind`) | 없음. 건너뛰고, 성취기준 문장과 초안을 눈으로 견준다 |
 | 다 쓴 문서(평가계획서·지도안·세특 초안 등)의 코드·문장 점검 | `check_document` (`text`, 선택 `subject`·`school_level`·`coverage`) | 없음. 건너뛰고, 코드와 성취기준 문장을 눈으로 견준다 |
-| 학생 기록에서 성취수준(A~E) 근거 찾기 (고등학교 2022 개정만) | `find_level_evidence` (`code`, `evidence`) | 없음. 건너뛰고, 성취수준 문장은 `get_achievement_levels`나 데이터 파일로 확인한다 |
-| 성취수준 (고등학교 2022 개정만) | `get_achievement_levels` (`code`·`codes`, 또는 `subject`·`subject_id`와 `area`) | 저장소의 `data/kr/2022/achievement-levels/levels.json` (있을 때). 둘 다 없으면 지어내지 않고 `[확인 필요]` |
+| 학생 기록에서 성취수준(A~E·A~C) 근거 찾기 (2022 개정 초·중·고) | `find_level_evidence` (`code`, `evidence`) | 없음. 건너뛰고, 성취수준 문장은 `get_achievement_levels`나 데이터 파일로 확인한다 |
+| 성취수준 (2022 개정 초·중·고, 일부 과목 없음) | `get_achievement_levels` (`code`·`codes`, 또는 `subject`·`subject_id`와 `school_level`·`grade_group`·`area`). `get_standard`도 그 성취기준의 성취수준을 함께 준다 | 저장소의 `data/kr/2022/achievement-levels/levels.json` (있을 때). 둘 다 없으면 지어내지 않고 `[확인 필요]` |
 
 - `get_subject`·`get_core_ideas`가 과목을 하나로 정하지 못하면 후보 과목 목록을 돌려준다. 학교급과 학년으로 하나를 골라 그 `subject_id`로 다시 부른다. 고를 수 없으면 후보를 모두 보여 준다.
 - **성취수준을 쓸 때는 출처를 함께 밝힌다**: 도구 결과의 `achievementLevelsSource`(파일이면 그 폴더 `README.md`)대로 "출처: 한국교육과정평가원 성취수준(NCIC)"을 적는다. 성취수준 데이터가 없다는 답(`noData`)이면 지어내지 않는다.

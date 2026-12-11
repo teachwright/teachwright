@@ -18,6 +18,9 @@
     - 성을 뺀 이름·부르는 이름은 뒤 글자가 조사·'이다'의 꼴(이·가·은·는·을·를·로·라·예요·였·다·네 등)이거나
       한글이 아닐 때만 바꾼다. 이름 뒤에 다른 한글이 이어지면(하늘색, 전진함, 학점을 이수함) 낱말의 일부일 수 있어 바꾸지 않고 '확인 필요'로 알린다.
       성을 뺀 이름 앞 글자가 한글이면(밤하늘) 낱말의 일부로 보고 알리지도 않는다.
+    - 짧은 조사(나·다·도·만·야·아·같이)는 뒤가 한글이 아니거나 겹쳐 붙는 조사(은·는·을·를·의·도·이·요)일 때만 조사로 본다
+      (하늘다람쥐·하늘나라는 알리기만). 흔한 낱말 이름 뒤 '같이'(한결같이)도 알리기만 한다.
+      줄임말 인(이는)·일(이를)은 받침 있는 이름 뒤에서 다음 글자가 한글이 아닐 때만 바꾼다(하늘인 발표, 하늘일정은 알림).
     - 흔한 낱말과 겹치는 이름(보람, 하늘 등)은 바꾸되 check 에서 '흔한 낱말과 겹침'으로 따로 알린다.
     - 성을 뺀 이름으로 바꾼 가명 뒤에는 보이지 않는 표시(U+2060 WORD JOINER)를 붙인다. 되돌릴 때 이 표시가 있으면
       성 없이 원래 글자로 돌아온다 ("보람을 느낌"이 "이보람을 느낌"으로 바뀌지 않게).
@@ -68,6 +71,11 @@ COMPOUND_SURNAMES = {"남궁", "제갈", "선우", "황보", "독고", "사공",
 PARTICLES = ("이", "가", "은", "는", "을", "를", "의", "와", "과", "에", "도", "만", "랑", "하고", "아", "야", "께",
              "한테", "더러", "처럼", "같이", "보다", "마저", "조차", "부터", "까지", "나", "님", "씨", "군", "양",
              "로", "으로", "라", "예요", "였", "네", "다", "입")
+# 낱말 첫 글자와 우연히 맞기 쉬운 짧은 조사: 뒤가 한글이 아니거나 또 다른 조사일 때만 조사로 본다 (하늘다람쥐, 하늘도서관)
+STRICT_PARTICLES = frozenset({"나", "다", "도", "만", "야", "아", "같이"})
+CONTRACTED_PARTICLES = ("인", "일")   # '이는'·'이를'의 줄임. 받침 있는 이름 뒤에서만
+# 짧은 조사 뒤에 겹쳐 붙는 조사 (철수만은, 철수도요). '라'처럼 낱말을 잇기 쉬운 것은 뺀다 (하늘나라)
+STACKED_PARTICLES = ("은", "는", "을", "를", "의", "도", "이", "요")
 # 흔한 낱말과 겹쳐 바꾼 곳을 확인해야 하는 이름 (성을 뺀 꼴 또는 부르는 이름)
 COMMON_WORD_NAMES = {"하늘", "보람", "전진", "이수", "사랑", "소망", "기쁨", "나라", "바다", "가람", "마루", "슬기", "한결",
                      "한별", "아름", "다운", "은혜", "지혜", "진실", "우주", "미래", "희망", "평화", "정의", "수정", "소리",
@@ -152,11 +160,36 @@ def _spaced_names(roster: list[tuple]) -> list[tuple[re.Pattern, str]]:
     return rows
 
 
-def _ends_word(text: str, end: int) -> bool:
-    """이름 뒤가 낱말의 끝인지: 글 끝, 한글이 아닌 글자, 조사·부르는 말."""
+def _boundary_after(text: str, at: int) -> bool:
+    """at 자리가 글 끝, 한글이 아닌 글자, 또는 겹쳐 붙는 조사의 시작인지."""
+    return at >= len(text) or not HANGUL.match(text[at]) or text.startswith(STACKED_PARTICLES, at)
+
+
+def _has_final_consonant(word: str) -> bool:
+    """마지막 글자에 받침이 있는지 (한글 음절만)."""
+    last = word[-1:]
+    return bool(HANGUL.match(last)) and (ord(last) - 0xAC00) % 28 != 0
+
+
+def _particle_fits(text: str, end: int, particle: str, word: str) -> bool:
+    """이름 word 뒤 end 자리의 particle 을 조사로 볼지. 짧은 조사는 낱말 첫 글자와 우연히 맞기 쉬워 뒤를 더 본다."""
+    if particle == "같이" and word in COMMON_WORD_NAMES:
+        return False                       # 한결같이·하나같이: 한 낱말일 수 있어 알리기만 한다
+    if particle in STRICT_PARTICLES:
+        return _boundary_after(text, end + len(particle))
+    return True
+
+
+def _ends_word(text: str, end: int, word: str = "") -> bool:
+    """이름 word 뒤가 낱말의 끝인지: 글 끝, 한글이 아닌 글자, 조사·부르는 말."""
     if end >= len(text) or not HANGUL.match(text[end]):
         return True
-    return text.startswith(PARTICLES, end)
+    if any(text.startswith(p, end) and _particle_fits(text, end, p, word) for p in PARTICLES):
+        return True
+    # 줄임말 인(이는)·일(이를): 받침 있는 이름 뒤에서 다음 글자가 한글이 아닐 때만 (하늘일정·하늘인사는 낱말)
+    if text[end] in CONTRACTED_PARTICLES and _has_final_consonant(word):
+        return end + 1 >= len(text) or not HANGUL.match(text[end + 1])
+    return False
 
 
 def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
@@ -173,14 +206,14 @@ def scan(text: str, roster: list[tuple[str, str]]) -> list[dict]:
     for pattern, replace in _spaced_names(roster):
         for match in pattern.finditer(text):   # 빈칸 꼴은 낱말 경계일 때만 ('이 수정함'처럼 띄어 쓴 낱말 제외)
             before = text[match.start() - 1] if match.start() else ""
-            if not HANGUL.match(before) and _ends_word(text, match.end()):
+            if not HANGUL.match(before) and _ends_word(text, match.end(), match.group()):
                 add("name", match.start(), len(match.group()), replace)
     for word, replace, kind in _name_table(roster):
         at = text.find(word)
         while at != -1:
             starts_word = not HANGUL.match(text[at - 1] if at else "")
             always = kind == "name" and len(word) >= MIN_ALWAYS_NAME   # 세 글자 이상 실명 전체는 늘 바꾼다
-            if always or (starts_word and _ends_word(text, at + len(word))):
+            if always or (starts_word and _ends_word(text, at + len(word), word)):
                 add(kind, at, len(word), replace)
             elif starts_word or kind == "name":
                 add("unsure", at, len(word), text[at:at + len(word)])   # 바꾸지 않고 알리기만 한다

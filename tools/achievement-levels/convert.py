@@ -11,6 +11,10 @@
 - 표 안에서 글이 A~E 한 글자인 칸을 수준 칸으로 보고, 오른쪽 칸을 진술문(또는 범주 + 진술문)으로 읽는다.
 - 수준 칸 왼쪽 칸에 성취기준 코드가 있으면 성취기준별 성취수준, 없으면 영역별 성취수준이다.
 - 과목 id 는 제목이 아니라 성취기준 코드로 standards.json 에서 찾는다.
+- 초·중학교 문서(제목 '…따른 초등학교/중학교 … 성취수준')는 장·절 표시가 달라 아래를 더 읽는다. 고등학교 문서에는 쓰지 않는다.
+  · 초등 학년군 묶음: 'Ⅲ교과별 성취수준' 뒤 '1 | 국어' 같은 1×2 표가 과목 장이고, '가. 성취기준별 성취수준'·'나. 영역별 성취수준' 문단이 절이다.
+  · 중학교 사회·생활 외국어: 장 제목이 'Ⅲ성취수준' 이라 과목 이름은 문서 제목에서 가져온다. 절 안의 '| 지리 영역', '| 생활 독일어'
+    같은 첫 칸이 빈 1×2 표는 묶음(장)이다. 묶음마다 영역 차례와 코드 앞자리를 따로 세고, 같은 묶음이 영역별 절에서 다시 나오면 이어 쓴다.
 """
 from __future__ import annotations
 
@@ -32,6 +36,14 @@ POST_URL = "https://ncic.re.kr/bbs/standard/view/{post}.do"
 
 # A~E, 또는 이수(P) 한 수준만 두는 과목(교양, 보건 등의 영역별 성취수준)
 LEVEL_RE = re.compile(r"^[A-EP]$")
+
+
+def level_letters(text: str) -> list[str]:
+    """수준 칸의 글자들: 'A' → ['A'], 'A B' → ['A', 'B'], 그 밖 → []."""
+    text = text.strip()
+    if LEVEL_RE.match(text):
+        return [text]
+    return re.findall(r"[A-E]", text) if LEVEL_GROUP_RE.match(text) else []
 # [10한사1-01-01](공통과목), [12세사01-01](선택과목) 두 꼴. 끝의 '영역 두 자리-차례 두 자리'를 나눠 읽는다.
 CODE_RE = re.compile(r"\[([0-9]{1,2}[^\[\]\s|]*?[0-9]{2}-[0-9]{2})\]")
 CODE_TAIL_RE = re.compile(r"-?([0-9]{2})-([0-9]{2})$")
@@ -42,7 +54,15 @@ CHAPTER_RE = re.compile(
     r"([^\u2162-\u216b\s][^\u2162-\u216b]{0,29}?)\s*성취수준(?:\s*(\([0-9]+\)\s*.+?))?\s*$"
 )
 # 쪽 머리글 글귀. 장 제목 문단에 붙어 나오므로 장 제목을 찾기 전에 지운다.
-PAGE_HEADER_RE = re.compile(r"2022 개정 교육과정에 따른\s*고등학교 [^\u2162-\u216b]{1,40}?성취수준")
+PAGE_HEADER_RE = re.compile(r"2022 개정 교육과정에 따른\s*(?:고등|중|초등)학교 [^\u2162-\u216b]{1,40}?성취수준")
+# 초·중학교 문서 제목 (과목 이름이나 학년군). 이 문단이 보여야 초·중 전용 규칙을 쓴다
+LOWER_TITLE_RE = re.compile(r"^2022 개정 교육과정에 따른\s*(?:초등학교|중학교)\s*(.+?)\s*성취수준\s*$")
+# 초·중 문서의 장 제목 가운데 과목 이름이 없는 꼴 ('Ⅲ성취수준', 'Ⅲ교과별 성취수준')
+LOWER_CHAPTERS = {"성취수준": "doc", "교과별": "subjects"}
+# 초등 묶음의 절 제목 문단
+LOWER_SECTION_RE = re.compile(r"^[가-힣]\.\s*(성취기준별 성취수준|영역별 성취수준|.*평가 도구)")
+# 두 수준을 한 칸에 묶어 진술문 하나로 쓴 칸 (중학교 영어: 'A B', 'C D'). 진술문을 두 수준에 똑같이 붙인다
+LEVEL_GROUP_RE = re.compile(r"^([A-E])(?:\s*[,·･ ]\s*([A-E]))+$")
 # '성취수준' 없이 장 번호와 과목 이름만 있는 문단 (도덕과: 'Ⅲ현대사회와 윤리'). 문단 전체가 이 꼴일 때만.
 CHAPTER_SHORT_RE = re.compile(r"^[\u2162-\u216b][\u2160-\u216b]*\.?\s*([^\u2162-\u216b\s(][^\u2162-\u216b]{0,29}?)\s*$")
 # 원문 코드에 라틴 글자로 쓴 로마 숫자 ([12영II-01-01] → [12영Ⅱ-01-01])
@@ -80,6 +100,7 @@ class RawStandard:
     standard_text: str
     chapter: str | None
     levels: list = field(default_factory=list)
+    subject_name: str | None = None   # sourceSubject 로 쓸 이름 (초·중 '지리 영역' 묶음처럼 장 이름과 다를 때)
 
 
 @dataclass
@@ -89,6 +110,7 @@ class RawArea:
     index: int
     prefixes: tuple
     levels: list = field(default_factory=list)
+    subject_name: str | None = None
 
 
 @dataclass
@@ -106,6 +128,10 @@ class _State:
     area_label: str | None = None
     area_count: int = 0
     prefixes: set = field(default_factory=set)
+    lower_title: str | None = None        # 초·중 문서 제목의 과목 이름 (고등 문서면 None)
+    subject_tables: bool = False          # 초등 'Ⅲ교과별 성취수준' 장 안
+    group_name: str | None = None         # 초·중 묶음 장일 때 sourceSubject 로 쓸 이름
+    saved: dict = field(default_factory=dict)   # 묶음 장 이름 → (area_count, prefixes)
 
 
 def _level_rows(table: Table, cell) -> list[tuple[str | None, str]]:
@@ -140,31 +166,32 @@ def _continues(previous, chapter: str | None, letter: str) -> bool:
 def _standard_table(table: Table, state: _State, result: ParseResult) -> None:
     by_code: dict[str, RawStandard] = {}
     for cell in table.cells:
-        if not LEVEL_RE.match(cell.text):
+        letters = level_letters(cell.text)
+        if not letters:
             continue
         left = _left_of(table, cell)
         match = CODE_RE.search(left.text) if left is not None else None
         last = result.standards[-1] if result.standards else None
         if match is None:
-            if left is None and _continues(last, state.chapter, cell.text):
+            if left is None and _continues(last, state.chapter, letters[0]):
                 for _category, statement in _level_rows(table, cell):
-                    last.levels.append({"level": cell.text, "statement": statement})
+                    last.levels.extend({"level": letter, "statement": statement} for letter in letters)
                 continue
             result.problems.append(f"코드 없는 성취기준별 수준 칸: {state.chapter} {cell.text}")
             continue
         code = f"[{fix_code(match.group(1))}]"
         raw = by_code.get(code)
-        if raw is None and last is not None and last.code == code and _continues(last, state.chapter, cell.text):
+        if raw is None and last is not None and last.code == code and _continues(last, state.chapter, letters[0]):
             raw = by_code[code] = last
         if raw is None:
-            raw = RawStandard(code, left.text[match.end():].strip(), state.chapter)
+            raw = RawStandard(code, left.text[match.end():].strip(), state.chapter, subject_name=state.group_name)
             by_code[code] = raw
             result.standards.append(raw)
             if code != match.group(0):
                 result.code_fixes.append({"source": match.group(0), "fixed": code})
             state.prefixes.add(code_prefix(code[1:-1]))
         for _category, statement in _level_rows(table, cell):
-            raw.levels.append({"level": cell.text, "statement": statement})
+            raw.levels.extend({"level": letter, "statement": statement} for letter in letters)
 
 
 def _clean_area_label(label: str | None, chapter: str | None) -> str | None:
@@ -187,13 +214,14 @@ def _area_table(table: Table, state: _State, result: ParseResult) -> None:
     """영역 칸은 위치가 아니라 이름 글자로 묶는다(쪽 나눔으로 한 영역 칸이 둘로 끊긴 표가 있다)."""
     by_label: dict = {}
     for cell in table.cells:
-        if not LEVEL_RE.match(cell.text):
+        letters = level_letters(cell.text)
+        if not letters:
             continue
         left = _left_of(table, cell)
         label = _clean_area_label(left.text, state.chapter) if left is not None else None
         raw = by_label.get(label)
         last = result.areas[-1] if result.areas else None
-        if raw is None and _continues(last, state.chapter, cell.text) and label in (None, last.label):
+        if raw is None and _continues(last, state.chapter, letters[0]) and label in (None, last.label):
             raw = by_label[label] = last
         if raw is None:
             state.area_count += 1
@@ -202,14 +230,66 @@ def _area_table(table: Table, state: _State, result: ParseResult) -> None:
                 label=label if label is not None else _clean_area_label(state.area_label, state.chapter),
                 index=state.area_count,
                 prefixes=tuple(sorted(state.prefixes)),
+                subject_name=state.group_name,
             )
             by_label[label] = raw
             result.areas.append(raw)
         for category, statement in _level_rows(table, cell):
-            raw.levels.append({"level": cell.text, "category": category, "statement": statement})
+            if not statement.strip():   # 원문 칸이 비어 있음 (생활 독일어 5영역 E수준 가치·태도). 진술문이 없으니 넣지 않는다
+                result.problems.append(f"빈 영역별 진술문 칸: {state.chapter} ({raw.index}) {''.join(letters)} {category}")
+                continue
+            raw.levels.extend({"level": letter, "category": category, "statement": statement} for letter in letters)
+
+
+def _switch_group(state: _State, name: str, subject_name: str | None) -> None:
+    """초·중 묶음 장으로 바꾼다. 같은 묶음이 다시 나오면(생활 외국어의 영역별 절) 영역 차례와 코드 앞자리를 이어 쓴다."""
+    if state.chapter is not None:
+        state.saved[state.chapter] = (state.area_count, state.prefixes)
+    state.area_count, state.prefixes = state.saved.get(name, (0, set()))
+    state.chapter, state.group_name, state.area_label = name, subject_name, None
+
+
+def _on_lower_table(label: str, first: str, state: _State) -> bool:
+    """초·중 문서의 1×2 표. 처리했으면 True."""
+    if state.lower_title is None:
+        return False
+    if state.subject_tables and first.isdigit() and label not in (SECTION_STANDARD, SECTION_AREA):
+        _switch_group(state, label, label)       # 초등 과목 장: '1 | 국어'
+        state.mode = None
+        return True
+    if not first and label and state.mode is not None:
+        subject = state.lower_title if label.endswith("영역") else label   # '지리 영역' 은 사회 안의 묶음, '생활 독일어' 는 과목
+        _switch_group(state, label, subject)
+        return True
+    return False
+
+
+def _on_lower_paragraph(plain: str, state: _State) -> bool:
+    """초·중 문서 전용 문단 규칙. 처리했으면 True."""
+    title = LOWER_TITLE_RE.match(plain)
+    if title:
+        state.lower_title = state.lower_title or title.group(1).strip()
+        return True
+    if state.lower_title is None:
+        return False
+    chapter = CHAPTER_RE.search(plain) or CHAPTER_SHORT_RE.match(plain)
+    kind = LOWER_CHAPTERS.get(chapter.group(1).strip()) if chapter else None
+    if kind:
+        state.subject_tables = kind == "subjects"
+        _switch_group(state, state.lower_title, state.lower_title)
+        state.mode = None
+        return True
+    section = LOWER_SECTION_RE.match(plain) if state.subject_tables else None
+    if section:
+        state.mode = {SECTION_STANDARD: "standard", SECTION_AREA: "area"}.get(section.group(1))
+        state.area_label = None
+        return True
+    return False
 
 
 def _on_paragraph(text: str, state: _State) -> None:
+    if _on_lower_paragraph(text.strip(), state):
+        return
     plain = PAGE_HEADER_RE.sub("", text).strip()
     chapter = CHAPTER_RE.search(plain) or CHAPTER_SHORT_RE.match(plain)
     if chapter:
@@ -224,6 +304,12 @@ def _on_paragraph(text: str, state: _State) -> None:
         state.area_label = area.group(2)
 
 
+def _is_standard_header(table: Table) -> bool:
+    """머리 줄이 '성취기준 | 성취기준별 성취수준' 인 표 (성취기준별 성취수준 표의 첫 조각)."""
+    head = [cell.text.strip() for cell in table.cells[:2]]
+    return head == ["성취기준", SECTION_STANDARD]
+
+
 def parse_blocks(blocks: list) -> ParseResult:
     """펼친 문단·표 목록에서 성취기준별·영역별 성취수준을 뽑는다."""
     result = ParseResult()
@@ -234,10 +320,18 @@ def parse_blocks(blocks: list) -> ParseResult:
             continue
         if block.rows == 1 and block.cols == 2:
             label = block.cells[-1].text.strip() if block.cells else ""
+            first = block.cells[0].text.strip() if len(block.cells) > 1 else ""
+            if _on_lower_table(label, first, state):
+                continue
             state.mode = {SECTION_STANDARD: "standard", SECTION_AREA: "area"}.get(label)
             state.area_label = None
             continue
-        if state.chapter is None or state.mode is None:
+        if state.chapter is None:
+            continue
+        if state.mode is None and _is_standard_header(block) and not any(raw.chapter == state.chapter for raw in result.standards):
+            _standard_table(block, state, result)   # 표가 '1 성취기준별 성취수준' 머리표보다 앞에 놓인 장 (국어 선택 독서와 작문). 장의 첫 표만
+            continue
+        if state.mode is None:
             continue
         if state.mode == "standard":
             _standard_table(block, state, result)
@@ -310,7 +404,7 @@ def build_items(parsed: ParseResult, source: dict, publisher: str, ref: Referenc
             "type": "standardLevels",
             "standardCode": raw.code,
             "subjectId": std["subjectId"],
-            "sourceSubject": raw.chapter,
+            "sourceSubject": raw.subject_name or raw.chapter,
             "levelScale": scale,
             "levels": raw.levels,
             "curriculumVersion": "2022",
@@ -351,7 +445,7 @@ def _area_item(raw: RawArea, src: dict, ref: Reference, subject_of_prefix: dict,
         "id": area_id,
         "type": "areaLevels",
         "subjectId": subject_id,
-        "sourceSubject": raw.chapter,
+        "sourceSubject": raw.subject_name or raw.chapter,
         "area": raw.label,
         "areaIndex": raw.index,
         "standardCodes": codes,
@@ -377,6 +471,12 @@ def find_missing(items: list[dict], ref: Reference) -> list[str]:
     )
 
 
+def find_subjects_without_levels(items: list[dict], ref: Reference) -> list[str]:
+    """성취수준이 하나도 없는 과목 id. 문서의 한 장을 통째로 읽지 못하면 find_missing 은 잡지 못하므로 따로 본다."""
+    have = {i["subjectId"] for i in items}
+    return sorted(ref.subject_ids - have)
+
+
 def apply_text_fixes(blocks: list, fixes: list[dict]) -> tuple[list, list[int]]:
     """sources.json 의 textFixes(원문 오탈자 고침)를 문단·칸 글에 적용한다. 고침마다 적용한 횟수를 돌려준다."""
     used = [0] * len(fixes)
@@ -399,7 +499,7 @@ def apply_text_fixes(blocks: list, fixes: list[dict]) -> tuple[list, list[int]]:
 
 
 def new_report() -> dict:
-    return {"errors": [], "problems": [], "codeFixes": [], "textFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "documents": []}
+    return {"errors": [], "problems": [], "codeFixes": [], "textFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "subjectsWithoutLevels": [], "documents": []}
 
 
 def convert(input_dir: Path, manifest: dict, ref: Reference) -> tuple[list[dict], dict]:
@@ -430,6 +530,7 @@ def convert(input_dir: Path, manifest: dict, ref: Reference) -> tuple[list[dict]
     report["errors"].extend(f"id 가 겹침: {d}" for d in sorted({x for x in ids if ids.count(x) > 1}))
     report["errors"].extend(f"{i['id']}: subjects.json 에 없는 과목 {i['subjectId']}" for i in items if i["subjectId"] not in ref.subject_ids)
     report["missing"] = find_missing(items, ref)
+    report["subjectsWithoutLevels"] = find_subjects_without_levels(items, ref)
     return items, report
 
 

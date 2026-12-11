@@ -106,9 +106,12 @@ class SlideRequestTest(unittest.TestCase):
         self.assertIn(APPROVED["질문 없이"], text)
 
     def test_other_values_are_defaults_with_the_new_label(self):
+        # 기본값 표는 SKILL.md 1절이 가리키는 visual-design.md 의 "1절 기본값 표"에 있다 (SKILL.md 본문 상한 때문)
         part = section(skill("class-slides"), "## 1. 요청하기", "\n## 2.")
+        self.assertIn('`references/visual-design.md`의 "1절 기본값 표"', part)
+        table = section(read("skills/class-slides/references/visual-design.md"), "## 1절 기본값 표", "\n## ")
         for row in ("| 함께 쓰는 학습지 |", "| 학생이 답할 도구 | 손들기와 공책 |", "| 슬라이드 수 | 12장 안팎"):
-            self.assertIn(row, part)
+            self.assertIn(row, table)
         self.assertIn(NEW_LABEL, part)
 
     def test_slide_count_default_is_twelve_everywhere(self):
@@ -228,7 +231,11 @@ class RubricLevelWordingTest(unittest.TestCase):
 
     def test_feedback_line_is_default_for_every_level_of_school(self):
         text = skill("rubric")
-        rows = section(text, "**표 아래 줄을 고정한다.**", "**수준별 점수 기본값**")
+        # 표 아래 줄 목록은 SKILL.md 3절이 가리키는 rubric-request-details.md 로 옮겼다 (SKILL.md 본문 상한 때문)
+        self.assertIn('"표 아래 줄과 수준별 점수 기본값 요약"', section(text, "### 표 형식", "### 학교급별"))
+        moved = section(read("skills/rubric/references/rubric-request-details.md"),
+                        "## 표 아래 줄과 수준별 점수 기본값 요약", "\n## ")
+        rows = section(moved, "**표 아래 줄을 고정한다.**", "**수준별 점수 기본값**")
         self.assertTrue(has_rule(rows, "피드백 계획", "초·중·고"))
         self.assertIn("\"피드백(하)\"", rows)
         self.assertNotIn("표 옆에 피드백 계획 칸을 둘 수 있다", text)
