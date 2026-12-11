@@ -358,6 +358,22 @@ describe('get_achievement_levels', () => {
     expect(run('get_achievement_levels', { code: '[9과01-01]', school_level: '중학교' }).text).toContain('subject 나 subject_id 와 함께');
     expect(run('get_achievement_levels', { subject: '한국사1', school_level: '초등학교' }).text).toContain('찾지 못했습니다 (초등학교)');
   });
+
+  it('subject_id 와 school_level 을 함께 주면 학교급이 어긋나는지 검사한다', () => {
+    const wrong = run('get_achievement_levels', { subject_id: 'elementary:과학:과학', school_level: '중학교' });
+    expect(wrong.isError).toBe(true);
+    expect(wrong.text).toContain("'subject_id' elementary:과학:과학 은(는) 초등학교 과목이라 'school_level' 중학교 과(와) 맞지 않습니다.");
+    expect(run('get_achievement_levels', { subject_id: 'high:사회:한국사1', school_level: 'middle' }).text).toContain('고등학교 과목이라');
+    // 같은 학교급이면 표기 변형(중학교·중·middle)과 상관없이 그대로 답한다.
+    const alone = run('get_achievement_levels', { subject_id: 'middle:과학:과학', area: '운동과 에너지' }).data;
+    for (const school_level of ['중학교', '중', 'middle']) {
+      const same = run('get_achievement_levels', { subject_id: 'middle:과학:과학', school_level, area: '운동과 에너지' });
+      expect(same.isError).toBe(false);
+      expect(same.data).toEqual(alone);
+    }
+    expect(run('get_achievement_levels', { subject_id: 'elementary:국어:국어', school_level: '초등학교', grade_group: '초1-2' }).data.gradeGroupFilter).toBe('초1-2');
+    expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', school_level: '대학교' }).text).toContain("'school_level' 값 '대학교'을(를) 알 수 없습니다");
+  });
 });
 
 describe('성취수준 데이터가 없는 엔진 (원격 Worker 와 같은 조건)', () => {
