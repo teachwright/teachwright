@@ -63,6 +63,7 @@ function stepView(curriculum: Curriculum, step: GraphStep): Record<string, unkno
     method: edge.method,
     confidence: edge.confidence,
     evidence: edge.evidence,
+    ...(edge.rule ? { rule: edge.rule } : {}),
   };
 }
 
@@ -93,6 +94,7 @@ function graphInfo(graph: PrerequisiteGraph): Record<string, unknown> {
     rulesVersion: graph.info.rulesVersion,
     subjectGroups: graph.info.subjectGroups,
     methods: graph.info.methods,
+    ...(graph.info.rules ? { rules: graph.info.rules } : {}),
     reviewedEdges: counts.reduce((sum, item) => sum + item.reviewed, 0),
   };
 }
@@ -135,8 +137,9 @@ export const PREREQUISITES_TOOL: ToolDefinition = {
   requires: 'prerequisiteGraph',
   description: [
     '성취기준 코드 하나의 선수(앞 학년·학교급에서 먼저 배우는) 성취기준이나 후속 성취기준을 찾는다. 진단평가·보충 학습·단원 연계를 설계할 때 쓴다.',
-    `같은 교과(군) 안에서 낮은 학년(군) → 높은 학년(군)으로만 잇는다. depth(최대 ${MAX_GRAPH_DEPTH})만큼 거슬러 올라가거나 내려간다.`,
-    '결과마다 근거(evidence: 공유 핵심어, 같은 영역, 같은 핵심 아이디어, 학년 순서)와 만든 방식(method: auto 규칙 자동, needs_review 검수 필요, reviewed 사람 검수)을 준다.',
+    `같은 교과(군) 안에서 낮은 학년(군) → 높은 학년(군)으로 잇는다. 같은 학년(군) 안에서는 같은 과목·영역의 앞 코드 → 뒤 코드로만 잇는다 (rule: sequence). depth(최대 ${MAX_GRAPH_DEPTH})만큼 거슬러 올라가거나 내려간다.`,
+    '결과마다 근거(evidence: 공유 핵심어, 같은 영역, 같은 핵심 아이디어, 학년 순서. note 는 근거가 나온 곳)와 만든 방식(method: auto 규칙 자동, needs_review 검수 필요, reviewed 사람 검수)을 준다.',
+    'rule 이 붙은 결과는 빈 곳을 채우려고 더한 연결이다 (explanation 해설 낱말, core_idea 핵심 아이디어 낱말, unit 영역 낱말, sequence 같은 학년(군) 안 코드 순서. 뜻은 답의 graph.rules). 모두 needs_review 다.',
     '연결은 성취기준 원문만으로 규칙에 따라 만든 참고용이며 사람 검수 전이다. 근거와 method 를 함께 밝히고, needs_review 연결은 확인이 필요하다고 알린다.',
     '그래프가 있는 교과(군)는 답의 graph.subjectGroups 에 나온다. 없는 교과(군)의 성취기준을 물으면 연결을 지어내지 않고 아직 없다고 알린다.',
     'Find prerequisite / follow-up Korean 2022 curriculum standards (rule-based, with evidence).',

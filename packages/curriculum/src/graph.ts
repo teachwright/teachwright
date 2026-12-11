@@ -2,6 +2,7 @@
  * 성취기준 선수학습 그래프 (`@teachwright/curriculum/graph`). node:fs 를 쓰지 않아 Workers 에서도 쓴다.
  * 데이터는 tools/curriculum-graph/build_graph.py 가 성취기준 원문만으로 만든 data/<나라>/<판>/graph/prerequisites.json 이다.
  * 간선은 선수(from) → 후속(to) 이고, 근거(evidence)와 만든 방식(method)이 붙는다.
+ * 4판(빈 곳 채우기)에서 더한 간선에는 이은 규칙(rule)이, 그 근거에는 덧붙임(note)이 붙는다. 둘 다 없어도 되는 값이다.
  */
 import { CurriculumDataError } from './errors.js';
 
@@ -13,9 +14,14 @@ export type GraphMethod = (typeof GRAPH_METHODS)[number];
 export const GRAPH_EVIDENCE_TYPES = ['shared_term', 'same_area', 'shared_core_idea', 'grade_order', 'caution'] as const;
 export type GraphEvidenceType = (typeof GRAPH_EVIDENCE_TYPES)[number];
 
+/** 4판에서 더한 간선의 rule 값. 그래프 머리말의 rules 에 뜻이 실린다. 모르는 값이 와도 읽는다 (새 규칙이 더해질 수 있다). */
+export const GRAPH_RULES = ['explanation', 'core_idea', 'unit', 'sequence'] as const;
+
 export interface GraphEvidence {
   type: GraphEvidenceType;
   text: string;
+  /** 근거가 어디서 나왔는지 (후속 성취기준 해설, 같은 영역의 다른 성취기준, 같은 학년(군) 안 코드 순서, 핵심 아이디어 낱말 '대응 → 함수'). */
+  note?: string;
 }
 
 export interface GraphEdge {
@@ -28,6 +34,8 @@ export interface GraphEdge {
   /** 0~1. 공유 핵심어 점수를 줄인 값 (규칙 안에서의 상대적 세기일 뿐 확률이 아니다) */
   confidence: number;
   evidence: GraphEvidence[];
+  /** 4판에서 더한 간선만: 이은 규칙 (GRAPH_RULES). 없으면 성취기준 문장끼리 낱말이 겹친 연결. 있으면 method 는 needs_review 다. */
+  rule?: string;
 }
 
 export interface GraphGroupCounts {
@@ -46,6 +54,8 @@ export interface GraphData {
   generator: string;
   notice: string;
   methods: Record<GraphMethod, string>;
+  /** rule 값 → 뜻 (4판부터). */
+  rules?: Record<string, string>;
   subjectGroups: string[];
   counts: Record<string, GraphGroupCounts>;
   edges: GraphEdge[];
@@ -81,9 +91,12 @@ function readEdge(value: unknown, index: number, standardIds: ReadonlySet<string
   if (!Array.isArray(evidence) || evidence.length === 0) return fail(`${where} 에 근거(evidence)가 없습니다.`);
   for (const item of evidence) {
     if (!isRecord(item) || !GRAPH_EVIDENCE_TYPES.includes(item.type as GraphEvidenceType) || typeof item.text !== 'string') {
-      fail(`${where} 의 근거 형식이 맞지 않습니다.`);
+      return fail(`${where} 의 근거 형식이 맞지 않습니다.`);
     }
+    if (item.note !== undefined && typeof item.note !== 'string') fail(`${where} 의 근거 덧붙임(note)이 글자가 아닙니다.`);
   }
+  if (value.rule !== undefined && (typeof value.rule !== 'string' || value.rule === '')) fail(`${where} 의 rule 이 글자가 아닙니다.`);
+  if (value.rule !== undefined && method !== 'needs_review') fail(`${where}: rule 이 적힌 간선은 needs_review 여야 합니다.`);
   return value as unknown as GraphEdge;
 }
 

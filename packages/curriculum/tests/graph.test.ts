@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { loadCurriculum, loadPrerequisiteGraph } from '../src/index.js';
-import { PREREQUISITE_GRAPH_FILE, prerequisiteGraphFromData, type GraphData } from '../src/graph.js';
+import { GRAPH_RULES, PREREQUISITE_GRAPH_FILE, prerequisiteGraphFromData, type GraphData } from '../src/graph.js';
 
 const graph = loadPrerequisiteGraph()!;
 const curriculum = loadCurriculum();
@@ -22,7 +22,8 @@ describe('선수학습 그래프 읽기', () => {
   it('패키지에 실린 그래프를 읽고, 모든 간선의 성취기준이 엔진에 있다', () => {
     expect(PREREQUISITE_GRAPH_FILE).toBe('graph/prerequisites.json');
     expect(graph.info.subjectGroups).toEqual(['수학', '과학', '국어', '영어', '사회']);
-    expect(graph.info.rulesVersion).toBe(3);
+    expect(graph.info.rulesVersion).toBe(4);
+    expect(Object.keys(graph.info.rules!).sort()).toEqual([...GRAPH_RULES].sort());
     for (const group of graph.info.subjectGroups) {
       expect(graph.info.counts[group]!.edges).toBeGreaterThan(50);
       expect(graph.info.counts[group]!.reviewed).toBe(0);
@@ -53,6 +54,34 @@ describe('선수학습 그래프 읽기', () => {
     const found = graph.prerequisitesOf(to).find((item) => item.from === from);
     expect(found?.evidence).toContainEqual({ type: 'shared_term', text: term });
     expect(curriculum.getStandardById(to)!.subjectGroup).toBe(group);
+  });
+
+  it.each([
+    ['[6수02-04]', '[9수02-07]', 'core_idea', { type: 'shared_core_idea', text: 'ci:math:005', note: '비례 → 비례' }],
+    ['[6수02-01]', '[9수02-14]', 'core_idea', { type: 'shared_core_idea', text: 'ci:math:007', note: '대응 → 함수' }],
+    ['[9수02-14]', '[9수02-15]', 'sequence', { type: 'grade_order', text: '중1-3 → 중1-3', note: '같은 학년(군) 안 코드 순서' }],
+    ['[6수04-05]', '[9수04-06]', 'explanation', { type: 'shared_term', text: '가능성', note: '후속 성취기준 해설' }],
+  ])('4판: 빈 곳을 채운 연결에는 rule 과 근거 덧붙임(note)이 있고 needs_review 다 (%s → %s, %s)', (from, to, rule, evidence) => {
+    const found = graph.prerequisitesOf(to).find((item) => item.from === from);
+    expect(found).toMatchObject({ rule, method: 'needs_review', relation: 'prerequisite' });
+    expect(found!.evidence).toContainEqual(evidence);
+  });
+
+  it('4판: rule 이 붙은 간선은 모두 needs_review 이고, rule 값은 머리말 rules 에 뜻이 있다', () => {
+    const added = graph.edges.filter((item) => item.rule !== undefined);
+    expect(added.length).toBeGreaterThan(250);
+    expect(added.every((item) => item.method === 'needs_review' && item.rule! in graph.info.rules!)).toBe(true);
+    expect(graph.edges.filter((item) => item.rule === undefined).length).toBeGreaterThanOrEqual(921);
+  });
+
+  it('rule·note 가 없는 옛 그래프(3판까지)도 그대로 읽고, 형식이 틀린 rule·note 는 막는다', () => {
+    expect(prerequisiteGraphFromData(tiny([edge('A', 'B')])).edges[0]!.rule).toBeUndefined();
+    const added = { ...edge('A', 'B', 'needs_review'), rule: 'sequence', evidence: [{ type: 'grade_order', text: '중1-3 → 중1-3', note: '같은 학년(군) 안 코드 순서' }] };
+    expect(prerequisiteGraphFromData(tiny([added])).edges[0]).toMatchObject({ rule: 'sequence' });
+    expect(prerequisiteGraphFromData(tiny([{ ...added, rule: '새규칙' }])).edgeCount).toBe(1);
+    expect(() => prerequisiteGraphFromData(tiny([{ ...added, rule: 3 }]))).toThrow('rule');
+    expect(() => prerequisiteGraphFromData(tiny([{ ...added, method: 'auto' }]))).toThrow('needs_review');
+    expect(() => prerequisiteGraphFromData(tiny([{ ...added, evidence: [{ type: 'shared_term', text: '수', note: 1 }] }]))).toThrow('note');
   });
 
   it('측정 대상이 다른 연결은 caution 근거를 달고 needs_review 다', () => {
