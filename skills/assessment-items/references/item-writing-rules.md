@@ -128,3 +128,23 @@ SKILL.md 4절에서 옮겨 온 세부 규칙이다. 문항을 쓰기 전에 읽�
 ## 참고 자료 더 (SKILL.md 참고 자료에서 옮김)
 
 - `references/item-patterns/`(`korean.md`, `english.md`, `math.md`, `science.md`, `korean-history.md`, `social.md`, `languages.md`): 평가원 모의평가·수능 과목별 출제 패턴. **모든 출제에서 해당 과목 파일의 자료 제시 방식을 보고 자료 형식을 고른다** (4절). 평가원 문항은 저작권상 옮기지 않고 패턴만 쓴다. 이 값은 공개 시험지를 세어 낸 관찰값이고 평가원 내부 규정이 아니며, 학교 시험에는 학교 규정과 시·도 지침이 먼저다. 학년별로 어디까지 쓰는지(2015·2022 개정, 학교 학년도 기준)는 `references/item-writing-rules.md`의 "평가원 출제 패턴 참고"를 따른다.
+
+## 5절 5번 본문 (SKILL.md 5절에서 옮김)
+
+5. `references/checklists/curriculum-alignment.md`의 C2, C5로 범위 밖 출제가 없는지 확인하고, C8로 문항 유형이 성취기준의 핵심 동사(설계·분석·평가·표현 등)가 요구하는 수행을 끌어내는지 본다. 그런 성취기준을 선택형 지식 문항으로만 다루었으면 서술형으로 옮기거나 선택형 문항을 그 수행(설계를 고르고 고치기 등)으로 바꾼다. 교육과정 도구가 있으면 문항 글과 성취기준 코드를 `check_alignment`(`kind: items`)에 넣어 나온 신호(참고용)도 함께 본다. 평가계획서나 문항 문서를 다 쓴 뒤에는 `check_document`로 없는 코드와 원문과 달라진 성취기준 문장도 본다(도구가 없으면 건너뜀).
+
+## 참고 자료 목록 (SKILL.md 참고 자료에서 옮김)
+
+- `references/checklists/curriculum-alignment.md`: 성취기준 연결 점검
+- `scripts/make_hwpx.py`: 한글(hwpx) 파일 생성
+- `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식에 내용만 채우기
+- `scripts/fill_exam.py`: 학교 시험지 hwpx 양식의 문항 틀(선택지 표, `<보기>`, 자료 상자)을 복제해 문항 채우기. 그림(`picture`)은 `scripts/fill_exam_media.py`가 만든다(인물 클립아트 대화 장면 기능은 쓰지 않는다)
+- `references/form-fill.md`: 학교 양식 파일에 내용만 채우는 순서와 할 수 없는 일
+- `references/exam-form-fill.md`: 학교 시험지(원안지) 양식의 문항 틀을 복제해 채우는 순서와 할 수 없는 일
+- `references/exam-layout.md`: 시험지 정렬과 배치 기준(평가원 문제지 실측). 선지 배치, 자료 상자, 표지 내어쓰기, 출처 줄, 빈칸, 그림 자리와 출제 때 지킬 점검표
+- `references/exam-paper-plain.md`: 원안지가 아닌 문제지를 `make_hwpx.py`로 짤 때의 구성과 작성 규칙 (드물게 쓴다)
+
+- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
+- `references/curriculum-transition.md`: 적용 교육과정 판별
+- `references/checklists/item-quality.md`: 문항 품질 점검 (문항마다, 시험지 전체, 사람 확인 목록)
+- `references/performance-levels.md`: 공용 수준 진술 표. 서술형·논술형 수행 수준을 쓸 때 본다

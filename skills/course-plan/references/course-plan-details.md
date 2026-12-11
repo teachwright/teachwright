@@ -67,3 +67,31 @@ SKILL.md 에서 옮겨 온 세부 규칙이다. 본문은 글자 그대로 옮�
 - 교육과정 도구가 있으면 `get_course_plan_context`로 그 과목의 성취기준, 영역별 고려 사항, 교수⋅학습·평가의 방향과 방법을 한 번에 받는다(답이 크다고 하면 `sections`로 나눠 부른다). 도구가 없거나 없다고 답한 부분은 아래 파일 절차로 찾는다.
 - 성취기준은 교사가 주면 그대로 쓰고, 주지 않았으면 `references/curriculum-lookup.md` 절차로 그 과목의 성취기준을 모두 찾는다. 코드와 문장은 고시문 그대로 쓴다.
 - **수업 방법과 수업·평가 연계의 주안점**은 `references/curriculum/teaching-assessment/`에서 그 과목의 `## 과목` 제목 줄을 `grep -n "^## " 파일`로 찾아, 영역별 "성취기준 적용 시 고려 사항"과 "교수⋅학습 및 평가"를 읽고 그 방법으로 쓴다. 지어낸 수업 방법을 쓰지 않는다.
+
+## 기본값 표 (SKILL.md 1절에서 옮김)
+
+아래 값은 교사가 말하지 않으면 묻지 않고 기본값을 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
+
+| 항목 | 기본값 |
+|---|---|
+| 주당 수업 시수 | 고등학교는 학점과 같게, 중·초는 `[확인 필요]` |
+| 진도표 한 줄 | 1주 (교사가 2주씩 묶어 달라고 하면 2주) |
+| 정기시험 | 중·고 학기 2회 (학교 규정 값으로 표시), 초 없음 |
+| 학업성적관리규정 값 | `references/grading-rules.md` 3절의 예시 값 + 형광펜·메모 표시 |
+| 초등 성취수준 단계 | 3단계 "잘함 / 보통 / 노력요함" (학교 규정 값으로 표시) |
+| 지도 교사 이름 | `OOO` (교사가 이름을 주면 그 이름) |
+
+## 참고 자료 목록 (SKILL.md 참고 자료에서 옮김)
+
+- `scripts/make_hwpx.py`: `make_course_plan.py`가 안에서 쓰는 한글(hwpx) 생성기
+- `scripts/fill_hwpx.py`, `references/form-fill.md`: 교사가 준 hwpx 양식에 내용만 채우기
+
+- `references/curriculum/teaching-assessment/`: 고시문의 과목별 "성취기준 적용 시 고려 사항"과 "교수⋅학습 및 평가"
+- `references/curriculum/core-ideas/`: 고시문의 과목·영역별 핵심 아이디어
+- `references/time-credit-standards.md`: 시간·학점 배당 기준, 한 학기 차시 어림
+- `references/curriculum-transition.md`: 적용 교육과정 판별
+- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
+- `references/school-levels.md`: 학교급별 평가 체계
+- `references/subject-competencies.md`: 2022 개정 교과 역량 이름
+- `references/performance-levels.md`: 수행평가 수준을 가르는 기준과 공용 용어
+- `references/checklists/curriculum-alignment.md`: 완성 후 자가 점검

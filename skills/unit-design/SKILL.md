@@ -24,21 +24,8 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/unit-design-input.md`: `scripts/make_unit_design.py` 입력 예시(고1 한국사1 8차시)
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/curriculum/core-ideas/`: 고시문에서 옮긴 과목·영역별 핵심 아이디어(17개 교과)
-- `references/curriculum/content-elements/`: 고시문에서 옮긴 내용 요소. `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md`
-- `references/curriculum/teaching-assessment/`: 고시문에서 옮긴 과목별 "성취기준 적용 시 고려 사항"(영역마다)과 "교수⋅학습 및 평가"(18개 교과)
-- `references/time-credit-standards.md`: 2022 개정 시간·학점 배당 기준, 한 학기 차시 어림, 총론의 교수⋅학습과 평가 원칙
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/school-levels.md`: 학교급별 차시 시간과 평가 체계
-- `references/subject-competencies.md`: 2022 개정 교과 역량 이름
-- `references/performance-levels.md`: 공용 용어와 수준을 가르는 기준
-- `references/checklists/curriculum-alignment.md`: 완성 후 자가 점검
-- `references/app-unit-design.md`: 클로드 앱 디자인 기능이 있을 때(claude.ai) hwpx와 함께 만드는 단원 설계서 캔버스(형식, 쪽 나눔과 높이 예산, 부품, 출력)
-- `references/app-unit-design-example.md`: 단원 설계서 캔버스 예시 코드. 마크업과 스타일 값을 그대로 쓰고 글만 바꾼다
+- 핵심 아이디어·내용 요소·교수⋅학습 및 평가 원문 데이터(`references/curriculum/`), 시간·학점 기준, 교육과정 판별, 교사 프로필, 학교급, 교과 역량, 수준 용어, 정렬 점검표, 앱 단원 설계서 캔버스와 예시, hwpx 생성기와 양식 채우기 문서의 쓰임은 `references/unit-design-details.md`의 "참고 자료 목록"에 있다.
 - `scripts/make_unit_design.py`: 단원 설계서 한글(hwpx) 만들기 (기본 양식)
-- `scripts/make_hwpx.py`: `make_unit_design.py`가 안에서 쓰는 한글(hwpx) 생성기. 기본 양식에 없는 표를 따로 만들 때만 직접 쓴다
-- `scripts/fill_hwpx.py`, `references/form-fill.md`: 교사가 준 hwpx 양식에 내용만 채우기
 
 ## 맡지 않는 요청
 
@@ -66,15 +53,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 아래 값은 교사가 말하지 않으면 묻지 않고 기본값을 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
 
-| 항목 | 기본값 |
-|---|---|
-| 단원 차시 수 | 교과서·지도서의 차시 배당. 없으면 8차시로 두고 `[확인 필요]` |
-| 한 학기 차시 기준 | 고등학교는 학점 × 16(기본 학점), 중·초는 `[확인 필요]` |
-| 개념기반 요소 | 늘 넣는다 (핵심 개념, 일반화, 사실·개념·논쟁 질문) |
-| 수행과제 | 단원마다 GRASPS 수행과제 하나. 수업 시간 안에서 끝나게 차시를 잡는다 |
-| 평가 단계 이름 | 초등 "잘함 / 보통 / 노력 요함", 중·고 학교 단계 `[확인 필요]` |
-| 학습 환경 | 기기 없이 되는 활동 |
-| 학생 실태(선수 학습, 오개념) | 비워 두고 `[학습자 실태 입력 필요]` |
+기본값(단원 차시 수, 한 학기 차시 기준, 개념기반 요소, 수행과제, 평가 단계 이름, 학습 환경, 학생 실태)은 `references/unit-design-details.md`의 "기본값 표"를 따른다.
 
 **지어내지 않는다.** 성취기준 코드와 문장, 핵심 아이디어, 내용 요소, 교과서 쪽수, 지도서 차시 배당, 학교 규정 값(수행평가 반영 비율, 단계 점수), 영상·웹 주소를 기억으로 쓰지 않는다. 없으면 `[확인 필요]`로 둔다.
 

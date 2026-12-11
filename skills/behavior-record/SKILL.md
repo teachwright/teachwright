@@ -30,19 +30,10 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 참고 문서는 필요한 때만 읽고, 읽을 때는 UTF-8로 읽는다(Get-Content -Encoding UTF8).
 
 - `references/record-common-rules.md`: 세 학생부 스킬의 공통 규칙
-- `references/record-guide.md`: 2026학년도 기재요령 요약 (기재 금지 내용, 초·중·고 항목별 글자 수, 작성 원칙, 3-1 근거 자료 판별, 3-2 세 항목의 구분, 3-3 참여 확인, 기재 주체). 원문 쪽수가 달려 있다
-- `references/record-examples.md`: 과목별 세특(1~13장), 행특(14장), 창체(15장)의 관찰 포인트, 문장 구조, 좋은 예·고칠 예, 2022 개정 학년에서 쓰는 법(0.7). 예시는 모두 새로 쓴 가상 활동이다
-- `references/record-behavior-activity.md`: 행특의 학생 유형별 쓰는 법과 예문, 창체 영역별 문장 틀과 예문
-- `references/record-behavior-admission.md`: 대입 평가자가 행특에서 보는 것, 공동체역량 4요소와 장면 표, 장면 패턴과 학생 유형 덧붙임, 300자 분량 배분, 추가 점검(H9~H12)
-- `references/record-korean-style.md`: 학생부 문장의 우리말 문체, 다 쓴 뒤 확인(K1~K7)
-- `references/checklists/record-audit.md`: 완성 후 점검 항목 (R1~R14, R8 겹침 판정표)
+- 기재요령 요약(`references/record-guide.md`), 예문(`references/record-examples.md`), 행특 문장 틀(`references/record-behavior-activity.md`), 대입 평가 패턴(`references/record-behavior-admission.md`), 문체, 점검표(`references/checklists/record-audit.md`), 교사 프로필, 기록체, 학교급 문서와 점검 스크립트의 쓰임은 `references/behavior-record-details.md`의 "참고 자료 목록"에 있다.
 - `references/privacy.md`: 학생 개인정보 처리
 - `references/privacy-tasks.md`: 이름을 지운 자료의 남은 단서를 일반화하거나 문서를 내보내기 전에 점검할 때의 절차
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/writing-style.md`: 3장 학생부 기록체
-- `references/school-levels.md`: 학교급별 학생부 항목
 - `scripts/neis_bytes.py`: NEIS 글자 수·바이트 계산
-- `scripts/record_lint.py`, `scripts/record_overlap.py`, `scripts/privacy_map.py`: 문장 점검, 학생 사이 겹침, 명단으로 가명 바꾸기. 쓰는 법은 `references/record-check-scripts.md`
 
 ## 1. 자료 요청
 
@@ -118,7 +109,7 @@ python scripts/neis_bytes.py --limit 300 --split 행특.txt
 - 출력 예: `[1] 291자 / 861바이트 (한도 900바이트) → 통과, 남은 여유 39바이트`
 - 행특 한도는 900바이트로 본다 [중 p.162]. 공백 포함 글자 수가 300을 조금 넘어도 바이트가 900 이하이면 입력된다(바이트 규정에서 계산한 값). 학생별 한도가 다르면 6절의 `--limit-bytes`를 쓴다.
 - 글자 수와 한도는 공통 규칙 8장을 따른다. 교사가 글자 수만 확인해 달라고 하고 항목이 분명하지 않으면 먼저 "세특, 창체, 행특 중 어느 항목의 글자 수인가요?"라고 묻는다.
-- **잰 뒤 100자 미만이면 새 내용으로 보탤 수 있는지 먼저 본다.** 장면의 뜻, 학급에 준 도움(메모로 알 수 있는 만큼), 메모의 평가어를 살린 특성으로 보탠다 (6절 구성 틀). 메모의 사실 하나하나는 새 사실을 더하지 않는 범위에서 무엇을 위해, 어떻게 했는지까지 풀어 쓴다 (고칠 말: `우유 당번을 1년 동안 함.`, 쓸 말: `1년 동안 학급 우유 당번을 맡아 친구들이 제시간에 우유를 받을 수 있도록 우유를 나르는 일을 책임짐.`). 그래도 100자에 못 미칠 때만 짧은 그대로 내고, "확인 필요"에서 더 쓸 장면을 하나 묻는다.
+- **잰 뒤 100자 미만이면 새 내용으로 보탤 수 있는지 먼저 본다.** 보태는 법과 예는 `references/behavior-record-details.md`의 "4절 잰 뒤 100자 미만"을 따른다. 그래도 100자에 못 미칠 때만 짧은 그대로 내고, "확인 필요"에서 더 쓸 장면을 하나 묻는다.
 
 ## 5. 점검과 출력
 
@@ -139,23 +130,7 @@ python scripts/neis_bytes.py --limit 300 --split 행특.txt
 - 영재교육기관 수료 내용은 교과 세특에 쓴다. 봉사활동은 이 스킬이 쓰지 않고 "뺀 내용"에 종류만 알린다.
 - **학교폭력 조치사항은 이 스킬이 쓰지 않는다.** 교사가 이런 내용을 주면 서술 문장에 넣지 말고 "기재요령의 정해진 형식으로 직접 입력하세요"라고 안내한다.
 
-### 요청할 자료
-
-1장 자료 요청 메시지에서 항목이 행특이면 `references/behavior-record-details.md`의 "요청할 자료" 블록(누가기록, 맡은 역할, 학기 초·말 변화, 이미 쓴 창체·세특 문장, 분량)을 이어서 낸다. 건강, 가정 형편, 상담 내용, 다른 학생 이름은 빼 달라고 한다.
-
-### 절차: 1년 누가기록을 300자로 줄이기
-
-1년 누가기록을 300자로 줄이는 순서(거르기부터)는 `references/behavior-record-details.md`의 "2절·4절·6절 세부 줄"과 "절차"를 읽고 그대로 따른다.
-
-### 구성 틀 (중·고 300자 기준)
-
-문장 수·관찰 영역 수, 날짜순 나열 금지, 장면 뒤 특성, 분량, 장면이 하나뿐인 학생, 순서 예, 첫 문장, 부정적 특성, 초등, 학기 구분은 쓰기 전에 `references/behavior-record-details.md`의 "구성 틀"을 읽고 따른다.
-
-### 점검 (R1~R14에 더해)
-
-H1~H8 점검표는 다 쓴 뒤 `references/behavior-record-details.md`의 "점검표 H1~H8"을 읽고 하나씩 본다.
-
-`references/record-behavior-admission.md` 7장의 H9~H12도 점검한다.
+요청할 자료, 1년 누가기록을 300자로 줄이는 절차, 구성 틀(중·고 300자 기준), 점검(R1~R14에 더해 H1~H8, H9~H12)은 `references/behavior-record-details.md`의 "6절 요청할 자료·절차·구성 틀·점검 안내"를 읽고 따른다.
 
 ## 교사가 쓴 문장 점검만 원할 때
 

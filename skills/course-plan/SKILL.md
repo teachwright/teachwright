@@ -31,19 +31,9 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/elementary-plan.md`: 초등학교 진도계획·평가 계획의 운영(누가, 언제, 어떤 칸), 2026 필수 항목, 중·고와 다른 점
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/curriculum/teaching-assessment/`: 고시문의 과목별 "성취기준 적용 시 고려 사항"과 "교수⋅학습 및 평가"
-- `references/curriculum/core-ideas/`: 고시문의 과목·영역별 핵심 아이디어
-- `references/time-credit-standards.md`: 시간·학점 배당 기준, 한 학기 차시 어림
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/school-levels.md`: 학교급별 평가 체계
-- `references/subject-competencies.md`: 2022 개정 교과 역량 이름
-- `references/performance-levels.md`: 수행평가 수준을 가르는 기준과 공용 용어
-- `references/checklists/curriculum-alignment.md`: 완성 후 자가 점검
+- 교수⋅학습 및 평가·핵심 아이디어 원문 데이터(`references/curriculum/`), 시간·학점 기준(`references/time-credit-standards.md`), 교육과정 판별, 교사 프로필, 학교급, 교과 역량, 수준 용어, 정렬 점검표, hwpx 생성기와 양식 채우기 문서의 쓰임은 `references/course-plan-details.md`의 "참고 자료 목록"에 있다.
 - `scripts/make_course_plan.py`, `assets/course_plan_form_2.hwpx`(기본 양식, 1·2학기 모두): 교과진도평가계획 한글(hwpx) 만들기. 중·고는 학교 교과진도평가계획 기본 양식이나 교사가 준 같은 짜임의 양식에 채운다 (8절).
 - `scripts/school_calendar.py`: 학사일정 → 주별 기간·공제일수·예정 시간·누계, 빠진 공휴일 알림
-- `scripts/make_hwpx.py`: `make_course_plan.py`가 안에서 쓰는 한글(hwpx) 생성기
-- `scripts/fill_hwpx.py`, `references/form-fill.md`: 교사가 준 hwpx 양식에 내용만 채우기
 
 ## 맡지 않는 요청
 
@@ -72,16 +62,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **학사일정은 파일로 반드시 받는다.** 주당 차시와 누계는 학사일정으로만 정확히 셀 수 있다. 시수는 한 반 기준 주당 시수로 세고, 초·중·고 모두 요일(시간표)은 묻거나 확인하지 않는다(여러 반을 맡아도 반마다 요일이 다르다). 교사가 학사일정 파일을 주지 않았으면 만들기 전에 2번만 다시 파일을 요청한다. 교사가 질문 없이 진행하라고 하면 개학일(3월 첫 평일·8월 셋째 주 월요일), 방학일(7월 셋째 주 금요일·12월 마지막 주 금요일)과 `scripts/school_calendar.py`의 법정 공휴일로 세고, 입력의 `calendar`에 `"estimated": true`를 넣어 기간·예정 시간·누계 칸 전체에 형광펜이 칠해지고 첫 칸에 확인 메모가 달리게 한다.
 
-아래 값은 교사가 말하지 않으면 묻지 않고 기본값을 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
-
-| 항목 | 기본값 |
-|---|---|
-| 주당 수업 시수 | 고등학교는 학점과 같게, 중·초는 `[확인 필요]` |
-| 진도표 한 줄 | 1주 (교사가 2주씩 묶어 달라고 하면 2주) |
-| 정기시험 | 중·고 학기 2회 (학교 규정 값으로 표시), 초 없음 |
-| 학업성적관리규정 값 | `references/grading-rules.md` 3절의 예시 값 + 형광펜·메모 표시 |
-| 초등 성취수준 단계 | 3단계 "잘함 / 보통 / 노력요함" (학교 규정 값으로 표시) |
-| 지도 교사 이름 | `OOO` (교사가 이름을 주면 그 이름) |
+교사가 말하지 않은 값(주당 수업 시수, 진도표 한 줄, 정기시험, 학업성적관리규정 값, 초등 성취수준 단계, 지도 교사 이름)은 묻지 않고 `references/course-plan-details.md`의 "기본값 표"대로 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
 
 **지어내지 않는다.** 성취기준 코드와 문장, 교과서 단원명과 쪽수, 학사일정의 날짜, 학교 규정 값을 기억으로 쓰지 않는다. 학사일정에서 읽은 날짜만 쓰고, 없으면 `[확인 필요]`로 둔다.
 

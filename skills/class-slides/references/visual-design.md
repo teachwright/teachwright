@@ -337,7 +337,6 @@ python 생성기는 python-pptx 패키지가 있어야 돈다. 패키지를 설�
 
 ## 학교급별 주기 (SKILL.md 2절에서 옮김)
 
-
 | 학교급 | 주기 |
 |---|---|
 | 초등 | 1~2개 |
@@ -356,3 +355,68 @@ python 생성기는 python-pptx 패키지가 있어야 돈다. 패키지를 설�
 
 **주기 하나.** 소주제마다 주기를 하나 둔다: 수업 안내(주기가 2개 이상일 때, 안내 장을 연달아 두지 않는다) → 설명 1~2장 → 확인 1장 → (내용이 많으면 설명·확인 한 번 더) → 연습 1장 → 답 1장. 연속 설명은 3장을 넘기지 않는다. 활동이 긴 차시는 주기를 1개로 줄이고 연습·답 대신 활동 이름 장 + 방법 장을 둘 수 있으며 줄였으면 답변에 밝힌다. 교사 전용 안내 장은 만들지 않고 노트와 답변으로 준다. 세부 단계는 `references/visual-design.md`의 "13. 주기 하나"를 따른다.
 
+## 4절 python 생성기·HTML 엔진 안내 (SKILL.md 4절에서 옮김)
+
+### 장 역할과 입력 종류, make_deck.py, make_pptx.py, fill_template.py (python 생성기)
+
+python 생성기를 쓸 때의 장 역할과 입력 종류 표, 명령, 경고 처리, 학생용 사본, 교사 양식 복제 5단계는 `references/visual-design.md`의 "9. python 생성기 사용법"을 읽고 따른다. 지킬 규칙은 아래와 같다.
+
+경고 처리, 학생용 사본, 교사 양식, 여는 프로그램 안내는 `references/visual-design.md`의 "python 생성기 요점"을 따른다.
+
+### HTML 발표 자료와 PPTX 내보내기 (teachwright-slides)
+
+`scripts/slides/bin/teachwright-slides.js` 엔진을 쓰는 순서(규칙 읽기, deck.json 쓰기, 검사, 만들기, 학생용)와 PPTX 내보내기 옵션은 `references/app-slides.md`의 "8. teachwright-slides 엔진 (HTML 발표 자료, PPTX 내보내기)"를 읽고 따른다. 지킬 규칙은 아래와 같다.
+
+HTML 발표 자료를 고르는 때, Node 확인, `schema --all`, 성취기준 그대로 쓰기, `validate`, 학생용, 넘겨줄 때 안내는 엔진을 부르기 전에 `references/visual-design.md`의 "HTML 발표 자료 엔진 순서"를 읽고 따른다.
+
+## 2절 세부 안내 (SKILL.md 2절에서 옮김)
+
+### 장 역할별 규칙
+
+핵심어, 수업 안내, 설명, 확인, 연습, 답, 활동, 요약 장의 규칙은 `references/visual-design.md`의 "장 역할별 규칙 요점"을 읽고 따른다.
+
+### 체계적으로 나누는 기준
+
+한 장에 담는 양과 나누는 기준은 `references/visual-design.md`의 "나누기와 시각화 요점"을 따른다.
+
+### 시각화 (글만 나열하지 않기)
+
+도식 고르기, 핵심 띠, 테두리 안 배치는 `references/visual-design.md`의 "나누기와 시각화 요점"을 읽고 따른다.
+
+### 학교급별
+
+학교급별 기준표는 `references/visual-design.md`의 "학교급별 기준"을 따른다.
+
+### 교과별
+
+교과별 장면 흐름의 뼈대 후보는 `references/subject-flow.md`의 "교과별 뼈대"를 읽고 고른다.
+
+### 발표자 노트
+
+발표자 노트(`notes`)에 넣을 것은 `references/visual-design.md`의 "2절·4절 요약 줄"을 읽고 따른다.
+
+## 1절 기본값 표 (SKILL.md 1절에서 옮김)
+
+| 항목 | 기본값 |
+|---|---|
+| 지도안이 없을 때 | 성취기준과 교과서(받았으면)로 이번 차시에 학생이 꼭 해야 할 활동 하나를 정한다 |
+| 함께 쓰는 학습지 | 없음. 자세한 내용도 화면과 노트에 둔다 |
+| 학생이 답할 도구 | 손들기와 공책 |
+| 슬라이드 수 | 12장 안팎 (2절) |
+| 인터넷 자료 | 찾지 않는다 (인터넷 자료 질문에 필요하다고 답했을 때만 찾는다, 3절) |
+| 학생용 사본 | 만들지 않는다 (교사용만). 4번 질문에 그렇다고 답하면 4절의 `--student`(앱 슬라이드는 `references/app-slides.md` 7절)로 학생용 사본을 함께 만든다 |
+
+## 참고 자료 목록 (SKILL.md 참고 자료에서 옮김)
+
+- `references/subject-flow.md`: 교과마다 장면 흐름과 지킬 점(국어·영어·수학·사회·역사·과학·정보·기술가정·음악·미술·체육·도덕)
+- `references/image-sources.md`: 공개 그림 다섯 출처, 검색 도구 `scripts/image_search.py`, 그림 번호 짝짓기, 출처 장면 규칙과 안내 문구
+- `scripts/render_slides.ps1`, `scripts/check_wrap.ps1`: Windows + PowerPoint에서 장을 그림으로 내보내고 실제 줄바꿈을 센다 (확인용)
+
+- `references/app-deck-example.md`: 앱 슬라이드 예시 코드. `deck.css`는 그대로 복사하고, 장은 마크업을 그대로 쓴 뒤 글만 바꾼다
+- `references/house-style.md`: **모든 교사에게 같은 디자인**으로 나가게 하는 고정 스타일(색, 글꼴, 크기, 정렬, 하지 않는 것)
+- `references/design-system-setup.md`: 앱 슬라이드로 만들 때 첫 단계. 교사 계정에 디자인 시스템 "Teachwright 수업 디자인"이 없으면 만들고, 판이 낮으면 올리고, 덱에 불러온다
+- `references/teachwright-design-system.json`: 그 디자인 시스템의 모든 파일을 담은 묶음 (고치지 않고 그대로 쓴다)
+
+- `references/curriculum-transition.md`: 적용 교육과정 판별
+- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
+- `references/writing-style.md`: 4장 학생 대상 문체

@@ -20,22 +20,23 @@ from skill_rules import ALL_SKILLS, FILE_SKILLS, OPENING_LINES, ROOT, has_rule, 
 MAX_SKILL_BYTES = 12 * 1024  # SKILL.md 파일 전체(frontmatter 포함)의 UTF-8 바이트
 
 # 12KB 안으로 줄이지 못한 스킬: {이름: (상한, 이유)}. 줄이고 나면 이 표에서 뺀다(상한은 지금 크기보다 늘리지 않는다).
-# 2026-12-11 1차 나누기(b3) 뒤의 값이다. 남은 것은 핵심 규칙과, 기존 시험이 skill()로 SKILL.md 본문에서만 찾는
-# 문장·승인 문구·절 경계다. 더 줄이려면 그 시험을 skill_full()로 바꾸고 skill_rules.MOVED_DETAIL_DOCS 에
-# 새 참고 문서를 더해야 한다(기존 시험 수정이라 b1 작업 뒤로 미뤘다).
-_TESTS_PIN = "핵심 규칙과, 기존 시험이 skill()로 SKILL.md 본문에서만 찾는 문장·승인 문구·절 경계가 남음"
-_RECORD_PIN = "첫 12줄 규칙, 자료 요청·개인정보 승인 문구, RECORD_RULES 가 SKILL.md 본문에서 찾는 규칙이 남음"
+# 2026-12-11 2차 나누기(b3) 뒤의 값이다. 내용 규칙 시험은 skill_full()(SKILL.md 와 그 스킬이 가리키는 스킬 폴더
+# 참고 문서)로 바꾸었고, 참고 자료 목록·기본값 표·세부 절을 참고 문서로 옮겼다. 남은 것은 아래 이유의 것들이다.
+_TEACHING_CORE = ("frontmatter 설명(1.1~1.5KB), 첫 12줄 규칙, 승인된 첫 요청 문구와 그 처리 규칙, 출처·저작권·지어내지 않기·"
+                  "책임 안내 규칙, 본문 구조 시험(1절 학년도 질문, 출력 절, 수식 안내 위치)이 SKILL.md 에 남음")
+_RECORD_CORE = ("frontmatter 설명(1.4~1.5KB), 첫 12줄 규칙(지어내지 않기·책임 안내·바이트 셈), 승인된 자료 요청·개인정보 문구, "
+                "개인정보 멈춤 절차, 바이트 세기 절, 초안 안내·장기결석 승인 문구가 SKILL.md 에 남음")
 OVER_LIMIT: dict[str, tuple[int, str]] = {
-    "worksheet": (17_500, _TESTS_PIN),
-    "unit-design": (15_500, _TESTS_PIN),
-    "lesson-plan": (19_000, _TESTS_PIN),
-    "class-slides": (20_000, _TESTS_PIN),
-    "rubric": (18_000, _TESTS_PIN),
-    "assessment-items": (18_500, _TESTS_PIN),
-    "course-plan": (15_500, _TESTS_PIN),
-    "subject-record": (20_000, _RECORD_PIN),
-    "activity-record": (21_500, _RECORD_PIN),
-    "behavior-record": (19_500, _RECORD_PIN),
+    "worksheet": (14_500, _TEACHING_CORE),
+    "unit-design": (13_500, _TEACHING_CORE),
+    "lesson-plan": (16_000, _TEACHING_CORE),
+    "class-slides": (16_500, _TEACHING_CORE),
+    "rubric": (15_500, _TEACHING_CORE + " (수행평가 점수 네 가지 확인 규칙 포함)"),
+    "assessment-items": (16_000, _TEACHING_CORE + " (정기시험 보안 안내 포함)"),
+    "course-plan": (14_500, _TEACHING_CORE),
+    "subject-record": (18_000, _RECORD_CORE),
+    "activity-record": (18_000, _RECORD_CORE),
+    "behavior-record": (17_000, _RECORD_CORE),
 }
 
 ENCODING_WORDS = ("UTF-8", "references/", "Get-Content -Encoding UTF8")

@@ -28,21 +28,11 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 참고 문서는 필요한 때만 읽고, 읽을 때는 UTF-8로 읽는다(Get-Content -Encoding UTF8).
 
 - `references/record-common-rules.md`: 세 학생부 스킬의 공통 규칙
-- `references/record-guide.md`: 2026학년도 기재요령 요약 (기재 금지 내용, 초·중·고 항목별 글자 수, 작성 원칙, 3-1 근거 자료 판별, 3-2 세 항목의 구분, 3-3 참여 확인, 기재 주체). 원문 쪽수가 달려 있다
-- `references/record-examples.md`: 과목별 세특(1~13장), 행특(14장), 창체(15장)의 관찰 포인트, 문장 구조, 좋은 예·고칠 예, 2022 개정 학년에서 쓰는 법(0.7). 예시는 모두 새로 쓴 가상 활동이다
-- `references/record-subject-patterns.md`: 교과 세특의 과목별 관찰 포인트, 과제 유형, 문장 틀, 수준 표현, 상위·중위·하위·노력형 예문
-- `references/record-subject-admission.md`: 대입 평가자가 세특에서 보는 것, 우수 패턴 22개와 예문, 피할 패턴, 고등학교 추가 점검(A1~A5), 2028 대입 개편과 세특
-- `references/record-korean-style.md`: 학생부 문장의 우리말 문체, 다 쓴 뒤 확인(K1~K7)
-- `references/checklists/record-audit.md`: 완성 후 점검 항목 (R1~R14, R8 겹침 판정표)
+- 기재요령 요약(`references/record-guide.md`), 예문(`references/record-examples.md`), 과목별 패턴(`references/record-subject-patterns.md`), 대입 평가 패턴(`references/record-subject-admission.md`), 문체(`references/record-korean-style.md`), 점검표(`references/checklists/record-audit.md`), 교사 프로필, 기록체, 학교급, 교과 역량, 교육과정 판별 문서의 쓰임은 `references/subject-record-details.md`의 "참고 자료 목록"에 있다.
 - `references/privacy.md`: 학생 개인정보 처리
 - `references/privacy-tasks.md`: 이름을 지운 자료의 남은 단서를 일반화하거나 문서를 내보내기 전에 점검할 때의 절차
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/writing-style.md`: 3장 학생부 기록체
-- `references/school-levels.md`: 학교급별 학생부 항목
-- `references/subject-competencies.md`: 2022 개정 교과 역량 이름
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터. 평가 과제와 학생의 수준을 이해하는 참고 자료로만 쓴다
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/curriculum-transition.md`: 적용 교육과정 판별
 - `scripts/neis_bytes.py`: NEIS 글자 수·바이트 계산
 - `scripts/record_lint.py`, `scripts/record_overlap.py`, `scripts/privacy_map.py`: 문장 점검, 학생 사이 겹침, 명단으로 가명 바꾸기. 쓰는 법은 `references/record-check-scripts.md`
 
@@ -118,14 +108,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ### 예시
 
-메모 하나로 쓴 예시와 두 번째 학생의 예시는 `references/subject-record-details.md`의 "예시 더"에 있다. 수업 활동이 있을 때 메모를 이어 붙인 문장과 활동에서 쌓은 문장의 차이는 아래와 같다.
-
-수업 활동: "빛의 세기와 광합성 탐구. 모둠별로 빛의 세기를 달리해 기포 수를 세고, 개인 보고서에 결과 해석과 오차 원인을 씀. 평가 요소: 변인 통제, 측정 기록, 결과 해석."
-
-메모: "학생B, 기포 수 기록 담당, 빠짐없이 적음. 보고서 냄. 말은 적음."
-
-- 고칠 문장: `기포 수를 빠짐없이 기록하고 보고서를 제출함.`
-- 쌓은 문장: `빛의 세기에 따른 광합성량을 기포 수로 비교하는 모둠 탐구에서 측정 기록을 맡아, 빛의 세기를 바꿀 때마다 기포 수를 빠짐없이 적어 모둠이 결과를 정리할 자료를 마련함. 개인 보고서에 측정 결과를 바탕으로 결과 해석과 오차 원인을 작성함.`
+메모 하나로 쓴 예시, 두 번째 학생의 예시, 메모를 이어 붙인 문장과 수업 활동에서 쌓은 문장의 차이는 `references/subject-record-details.md`의 "예시 더"와 "예시: 메모를 이어 붙인 문장과 활동에서 쌓은 문장"에 있다.
 
 예시와 모범 사례는 **구조와 수준만** 참고한다. 문장을 그대로 가져다 쓰지 않는다.
 

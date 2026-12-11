@@ -25,17 +25,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/school-levels.md`: 학교급별 차시 시간과 수업 특성
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/curriculum/core-ideas/`: 고시문에서 옮긴 핵심 아이디어(17개 교과). `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md` 등
-- `references/curriculum/content-elements/`: 고시문에서 옮긴 내용 요소(지식·이해, 과정·기능, 가치·태도). `korean.md`, `math.md`, `english.md`, `social.md`(역사·한국사 포함), `science.md`(과학 계열 선택 과목 포함)
-- `references/subject-competencies.md`: 2022 개정 교과 역량 이름
-- `references/performance-levels.md`: 공용 용어와 수준 진술의 일곱 축
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/checklists/curriculum-alignment.md`: 완성 후 자가 점검
-- `references/writing-style.md`: 학생에게 하는 발문은 4장(학생 대상 문체)을 따른다
-- `scripts/make_hwpx.py`: 한글(hwpx) 파일 생성
-- `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식에 내용만 채우기
-- `references/form-fill.md`: 학교 양식 파일에 내용만 채우는 순서와 할 수 없는 일
+- 핵심 아이디어·내용 요소 데이터(`references/curriculum/core-ideas/`, `references/curriculum/content-elements/`), 교과 역량(`references/subject-competencies.md`), 수준 용어, 교사 프로필, 교육과정 판별, 정렬 점검표, 학생 대상 문체, hwpx 생성기와 양식 채우기 문서의 쓰임은 `references/lesson-plan-details.md`의 "참고 자료 목록"에 있다.
 - `references/lesson-plan-wide-form.md`: 기본 양식에 없는 칸까지 든 지도안을 `scripts/make_hwpx.py`로 만들 때의 입력 예시와 표 규칙 (드물게 씀)
 
 ## 맡지 않는 요청
@@ -63,19 +53,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 교사가 첫 메시지에 단원을 말했으면 2절에 따라 찾은 성취기준 후보를 같은 응답에 보여 주고 고르게 한다. 단원에 든 성취기준은 개수를 줄이지 않고 모두 보여 준다. 단원 이름이 자료에 없어 뜻으로 찾았을 때만 가까운 것을 3개 이내로 고른다. 코드와 문장만 쓰고 해설과 고른 이유는 쓰지 않는다. 단원을 모르면 답을 받은 뒤 찾는다.
 
-아래 값은 교사가 말하지 않으면 묻지 않고 기본값을 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
-
-| 항목 | 기본값 |
-|---|---|
-| 형식 | 약안 |
-| 용도(평소, 공개수업, 연구수업) | 평소 |
-| 학습 환경(1인 1기기, 모둠 수, 특별실) | 기기 없이 되는 활동 |
-| 수업 모형 | 내용에 맞게 제안. 맞는 모형이 없으면 생략 |
-| 제재(작품·글·자료) | 아래 기준으로 고름 |
-| 시도교육청 | 평가를 상·중·하 3단계로 둠 |
-| 학생 실태(잘 틀리는 곳, 선수 학습) | 비워 두고 표시 |
-| 수행평가 연계 여부 | 형성평가 |
-
+교사가 말하지 않은 값(형식, 용도, 학습 환경, 수업 모형, 제재, 평가 단계, 학생 실태, 수행평가 연계)은 묻지 않고 `references/lesson-plan-details.md`의 "기본값 표"대로 쓴다. 쓴 값은 답변의 "기본값으로 정한 내용"에 적는다.
 지원이 필요한 학생 유형은 교사가 말할 때만 이름 없이 받는다. 학생 이름과 진단명은 받지 않고, 받았으면 지도안에 쓰지 않는다.
 
 **제재를 고를 때**는 `references/lesson-plan-details.md`의 "요약 줄"을 따른다.
@@ -106,24 +84,11 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 머리 정보표는 마지막에 채운다. 성취기준, 탐구 질문, 학습 목표, 활동, 평가의 내용어가 서로 맞아야 한다.
 
-**탐구 질문과 학습 문제를 구분한다.**
-- 학습 문제는 "~해 봅시다"로 방향을 안내하는 문장이다. 탐구 질문은 여러 관점과 해석을 끌어내는 질문이다.
-- 모든 차시가 탐구 질문일 필요는 없다. 개념을 처음 익히는 차시는 학습 문제로 쓴다.
-- "~을 이해하는가?", "~할 수 있는가?"는 쓰지 않는다. 학습 목표를 의문문으로 바꾼 점검 문장이다. 교과서 한 곳에서 답을 찾는 질문도 탐구 질문이 아니다.
-- 사실 질문은 도입의 안내 질문으로 쓴다.
-- 논쟁적 질문은 근거에 따라 판단이 갈려야 한다. 갈리지 않으면 논쟁적 질문이라고 적지 않는다. 세 유형을 억지로 채우지 않는다.
-
-예: "확산 현상을 이해할 수 있는가?"는 쓰지 않고 "바람이 없는 방에서도 냄새가 퍼지는 까닭을 어떻게 설명할 수 있을까?"로 쓴다.
+**탐구 질문과 학습 문제를 구분한다.** 구분하는 법과 쓰지 않는 질문 꼴, 예는 탐구 질문을 정하기 전에 `references/lesson-plan-details.md`의 "탐구 질문과 학습 문제 구분"을 읽고 따른다.
 
 ## 4. 시간 배분
 
-| 학교급 (1차시) | 도입 | 전개 | 정리 |
-|---|---|---|---|
-| 초등 (40분) | 5분 | 30분 | 5분 |
-| 중학교 (45분) | 5분 | 33~35분 | 5~7분 |
-| 고등학교 (50분) | 5분 | 38~40분 | 5~7분 |
-
-이 표는 기본값이며 수업에 맞게 조정한다. 차시 시간은 총론의 원칙이고 학교가 조정할 수 있으므로 교사가 말한 시간을 먼저 쓴다. 합계는 차시 시간과 같아야 한다.
+학교급별 도입·전개·정리 기본 시간은 `references/lesson-plan-details.md`의 "4. 시간 배분 표"를 따른다. 교사가 말한 차시 시간을 먼저 쓰고, 합계는 차시 시간과 같아야 한다.
 
 ## 5. 약안 형식 (기본)
 
@@ -165,9 +130,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ## 7. 여러 차시
 
-"단원 전체 지도안"이나 여러 차시를 요청받으면:
-1. 먼저 **차시별 계획표**(차시 | 탐구 질문 | 학습 주제·활동 | 평가(요소, 방법))를 보여 주고 확인받는다. 수행 과제가 있으면 과제를 먼저 쓴다. 질문 없이 진행할 때는 계획표를 보여 준 뒤 바로 이어서 쓴다.
-2. 확인되면 차시마다 약안을 쓴다. 분량이 많으면 몇 차시씩 나눠서 낸다.
+"단원 전체 지도안"이나 여러 차시를 요청받으면 먼저 차시별 계획표를 보여 주고 확인받는다. 계획표의 칸과 순서는 `references/lesson-plan-details.md`의 "7. 여러 차시 절차"를 따른다.
 
 ## 8. 자가 점검
 
@@ -191,9 +154,7 @@ python scripts/make_lesson_form.py 지도안.json 지도안.hwpx
 
 **활동표 형식은 5-2절의 학교급 기본값을 따른다.** 학교급은 1절대로 `[교사 프로필]`이나 교사가 말한 학년으로 정한다. 교사가 형식을 정했으면 그것을 따른다.
 
-- 초등: `"layout": "integrated"`(통합형)로 만든다. 칸은 5-2절 초등 열 구성(단계 | 학습 형태 | 교수·학습 활동 | 시간 | 자료 및 유의점 | 평가)이다. 활동마다 `group`(학습 형태), `activity`(교사 발문(◉, ○)과 학생 예상 반응(-)을 차례대로, 예: `"◉ 그림자 관찰하기\n○ “무엇이 보이나요?”\n- 나무 그림자가 길어요"`), `time`, `materials`, `assess`(평가 칸. 평가 계획표의 방법을 그대로, 평가가 없는 행은 비움)를 쓴다. 칸 너비 합과 선·음영·글꼴은 분리형과 같다.
-- 중·고: `layout`을 빼면 분리형(기본)이다. 교사·학생 칸을 `teacher`·`student`에 나눠 쓴다.
-- 평가 계획표(`evaluation`)는 두 형식 모두 활동표 아래에 붙는다.
+- 형식별 입력(초등 통합형 `"layout": "integrated"`와 칸 이름, 중·고 분리형의 `teacher`·`student`, 두 형식 공통의 `evaluation`)은 `references/lesson-plan-details.md`의 "9절 활동표 형식 입력"을 따른다.
 
 - **수식**: 식이 든 글은 `{{x^2+1}}`처럼 `{{ }}`로 감싼다. 쓰는 법은 `references/equations.md`를 따른다.
 

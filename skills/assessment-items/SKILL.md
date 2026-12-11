@@ -34,23 +34,11 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/school-levels.md`: 학교급별 평가 체계
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/checklists/item-quality.md`: 문항 품질 점검 (문항마다, 시험지 전체, 사람 확인 목록)
-- `references/performance-levels.md`: 공용 수준 진술 표. 서술형·논술형 수행 수준을 쓸 때 본다
+- 교사 프로필, 교육과정 판별, 문항 품질 점검표, 수준 진술 표, 정렬 점검표, hwpx 생성기, 양식 채우기(`references/form-fill.md`, `references/exam-form-fill.md`), 시험지 정렬(`references/exam-layout.md`), 원안지가 아닌 문제지 문서의 쓰임은 `references/item-writing-rules.md`의 "참고 자료 목록"에 있다.
 - `references/item-patterns/`: 교과별 문항 패턴. 어떤 파일을 언제 읽는지는 `references/item-writing-rules.md`의 "참고 자료 더"에 있다.
 - `references/item-writing-rules.md`: 4절 출제 세부 규칙(자료로 묻기, 선택형, 서술형·논술형, 배열, 그림과 지문), 문항정보표 행동 영역 목록
 - `references/exam-composition.md`: 형성평가·단원평가 기본 구성과 11~2월 학년도 질문
 - `references/exam-file-making.md`: 문제지 파일 만들기 세부(원안지 채우기, 선지 틀, 머리·꼬리, 정답 정리표 구성, 학교 양식)
-
-- `references/checklists/curriculum-alignment.md`: 성취기준 연결 점검
-- `scripts/make_hwpx.py`: 한글(hwpx) 파일 생성
-- `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식에 내용만 채우기
-- `scripts/fill_exam.py`: 학교 시험지 hwpx 양식의 문항 틀(선택지 표, `<보기>`, 자료 상자)을 복제해 문항 채우기. 그림(`picture`)은 `scripts/fill_exam_media.py`가 만든다(인물 클립아트 대화 장면 기능은 쓰지 않는다)
-- `references/form-fill.md`: 학교 양식 파일에 내용만 채우는 순서와 할 수 없는 일
-- `references/exam-form-fill.md`: 학교 시험지(원안지) 양식의 문항 틀을 복제해 채우는 순서와 할 수 없는 일
-- `references/exam-layout.md`: 시험지 정렬과 배치 기준(평가원 문제지 실측). 선지 배치, 자료 상자, 표지 내어쓰기, 출처 줄, 빈칸, 그림 자리와 출제 때 지킬 점검표
-- `references/exam-paper-plain.md`: 원안지가 아닌 문제지를 `make_hwpx.py`로 짤 때의 구성과 작성 규칙 (드물게 쓴다)
 
 ## 1. 한 번에 요청하기
 
@@ -108,7 +96,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 3. 문항의 조건과 전제를 답에 대입해 성립하는지 본다.
 4. `references/checklists/item-quality.md`의 공통, 선택형, 서술형·논술형 항목을 문항마다 점검한다.
 
-5. `references/checklists/curriculum-alignment.md`의 C2, C5로 범위 밖 출제가 없는지 확인하고, C8로 문항 유형이 성취기준의 핵심 동사(설계·분석·평가·표현 등)가 요구하는 수행을 끌어내는지 본다. 그런 성취기준을 선택형 지식 문항으로만 다루었으면 서술형으로 옮기거나 선택형 문항을 그 수행(설계를 고르고 고치기 등)으로 바꾼다. 교육과정 도구가 있으면 문항 글과 성취기준 코드를 `check_alignment`(`kind: items`)에 넣어 나온 신호(참고용)도 함께 본다. 평가계획서나 문항 문서를 다 쓴 뒤에는 `check_document`로 없는 코드와 원문과 달라진 성취기준 문장도 본다(도구가 없으면 건너뜀).
+5. `references/checklists/curriculum-alignment.md`의 C2, C5, C8로 범위 밖 출제와 문항 유형이 성취기준의 수행을 끌어내는지 본다. 고치는 법과 교육과정 도구 점검(`check_alignment`, `check_document`)은 `references/item-writing-rules.md`의 "5절 5번 본문"을 따른다.
 
 5~7. 범위 밖 출제 점검(C2, C5), 시험지 전체 점검(문항 간 단서, 정답을 가린 검토), 고친 문항 기록은 `references/item-writing-rules.md`의 "5절·6절 요약 줄"과 "5절 6항 세부"를 읽고 그대로 한다.
 
@@ -116,12 +104,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 한글(hwpx) 파일을 만든다. 단원평가·정기시험은 4개(문제지 원안지, 문제지 학생용, 정답및채점기준, 문항정보표), 형성평가는 문항정보표를 뺀 3개다 (교사가 원하면 4개).
 
-| 파일 | 만드는 법 |
-|---|---|
-| `문제지_원안지.hwpx`, `문제지_학생용.hwpx` | 학교 문제지 양식이 없으면 **기본 양식 `assets/exam_form.hwpx`(원안지)** 를 `scripts/fill_exam.py`로 채운다(아래). 학교 양식을 받았으면 그 양식을 채운다 |
-| `정답및채점기준.hwpx` | `scripts/make_hwpx.py`, `"page": "sheet"`. 구성(점수표, 선택형 정답표, 단답형·서술형 채점기준표, 유사 답안 처리 기준, 문항별 해설)은 `references/exam-file-making.md`의 "정답및채점기준 구성"을 따른다 |
-
-| `문항정보표.hwpx` | `scripts/make_hwpx.py`, `"page": "sheet"`. 3절의 표. 형성평가는 요청할 때만. 칸 너비는 `"widths": [2, 3, 6, 4, 3, 2, 2, 2]`(문항, 유형, 내용 영역, 성취기준, 행동 영역, 난이도, 배점, 정답. 행동 영역 "문제해결"까지 한 줄에 든다)를 기본으로 쓴다 |
+파일별 만드는 법(원안지는 학교 양식이 없으면 기본 양식 `assets/exam_form.hwpx`를 `scripts/fill_exam.py`로 채움, 정답및채점기준·문항정보표는 `scripts/make_hwpx.py`의 `"page": "sheet"`)과 칸 너비는 `references/exam-file-making.md`의 "파일별 만드는 법 표"를 따른다.
 
 `make_hwpx.py`가 줄바꿈 알림을 내면 `references/exam-file-making.md`의 "줄바꿈 알림"을 따른다.
 

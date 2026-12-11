@@ -24,18 +24,10 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/school-levels.md`: 학교급별 수준과 특징
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/writing-style.md`: 4장 학생 대상 문체 (지시문 쓰는 법)
-- `references/checklists/curriculum-alignment.md`: 교육과정·성취기준 확인(C1, C2)과 완성 후 목표·활동 연결 점검
-- `references/performance-levels.md`: 공용 용어, 수준을 가르는 일곱 축 (교사용 평가 칸을 요청받았을 때)
+- 교사 프로필, 적용 교육과정 판별, 문체, 정렬 점검표, 수준 용어, 양식 채우기, 하우스 스타일, hwpx 생성기 문서와 `scripts/fill_hwpx.py`의 쓰임은 `references/worksheet-design-rules.md`의 "참고 자료 목록"에 있다.
 - `scripts/make_worksheet.py`: **학습지 기본 생성기.** 같은 입력에서 학생용과 교사용을 낸다. 모든 교과 같은 파랑 계열 머리 띠, 번호 소제목, 칸 종류 12가지, 별점 평가가 있는 폼으로 만든다 (입력 형식은 스크립트 상단 설명). `topics`를 주면 앱 디자인 학습지와 같은 모양의 개념 정리 학습지(1쪽 개념 정리 + 2쪽 형성평가)로 만든다
 - `references/worksheet-hwpx-input.md`: `make_worksheet.py` 입력의 빈칸·답 칸·교사용 값 쓰는 법과 활동지 입력 예시
 - 틀(`references/frames.md`), 정답 검토(`references/answer-review.md`), 서식 정리(`references/worksheet-check.md`), 양식 자리 찾기(`references/form-regions.md`), 앱 디자인 학습지(`references/app-worksheet.md`, 예시, 디자인 시스템) 문서의 쓰임은 `references/worksheet-design-rules.md`의 "참고 자료 더"에 있다.
-- `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식 파일에 내용만 채운다. 용지, 문단, 글자 모양은 그대로다
-- `references/form-fill.md`: 학교 양식 파일에 내용만 채우는 순서와 할 수 없는 일
-- `references/house-style.md`: **모든 교사에게 같은 디자인**으로 나가게 하는 고정 스타일(색, 글꼴, 크기, 정렬, 하지 않는 것)
-- `scripts/make_hwpx.py`: 양식을 채울 수 없어 칸을 직접 짜야 할 때 쓰는 한글(hwpx) 파일 생성기
 
 ## 1. 한 번에 요청하기
 
@@ -78,10 +70,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **누가 이 스킬을 쓰든 같은 형식과 모양의 학습지가 나와야 한다.** 교사가 유형을 말하지 않았으면 아래 개념 정리 학습지로 만든다. 한글(hwpx) 기본 결과는 `scripts/make_worksheet.py`의 `topics` 모드(개념 정리 학습지)가 이 모양으로 만들고, 앱 디자인 학습지(`references/app-worksheet.md` 1·4절)와 같은 모양이다. 색·글꼴·크기는 `references/house-style.md` 그대로다.
 
-1. **머리**: 교과·학년·단원·차시, 제목, 학년·반·번·이름, 학습 목표, 핵심 질문 (지도안의 탐구 질문이 있으면 그 문장을 쓴다)
-2. **Ⅰ 주요 개념 및 내용 정리**: 참고서·기존 학습지처럼 체계적으로 정리한다. 번호 주제 3~5개(줄이 많으면 4개) → 주제마다 이름표(배경·과정·결과, 뜻·예·방법 등) → 짧은 줄을 화살표(→)로 잇기. 핵심어 5~8개를 빈칸으로. 오른쪽 칸에 **용어 풀이**(8개 이하, + 연표·순서·식 같은 한눈에 보기 하나). 결론을 미리 주는 '한 줄 정리'는 두지 않는다(학생이 형성평가로 스스로 정리하게). 문장을 카드로 나누지 않고, 줄은 한 줄에 들어가게 쓴다.
-3. **Ⅱ 형성평가**: 모두 5~7문항, 학습 목표마다 고르게 나눈다(선택형·단답형·O·X·서술형 섞기. 단답·O·X만이면 10문항까지). 2쪽에 다 들어가야 한다.
-4. **도달 점검**: 학습 목표를 "나는 ~할 수 있다."로 바꿔 줄마다 예 / 아니요.
+**기본 형식은 머리 → Ⅰ 주요 개념 및 내용 정리 → Ⅱ 형성평가 → 도달 점검의 네 부분이다.** 부분마다 담을 것(주제 수, 빈칸 수, 용어 풀이, 문항 수, 도달 점검 문장)은 만들기 전에 `references/worksheet-design-rules.md`의 "기본 형식 네 부분"을 읽고 따른다.
 
 활동지(관찰·탐구·토의)를 원하면 Ⅰ 자리에 아래 활동 구성을 쓴다.
 
@@ -99,11 +88,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **기본은 한 장이다.** 세 벌은 교사가 요청할 때만 만든다. 교사가 고른 방식을 따르고, 고르지 않았으면 같은 쪽 도전 과제로 만든다.
 
-| 방식 | 만드는 법 |
-|---|---|
-| 같은 쪽 도전 과제 (기본) | 한 장 끝에 `challenge` 칸을 둔다. 앞 활동을 마친 학생이 이어서 한다. 개념 정리 학습지(기본 형식, `topics`)는 최상위 `challenge` 칸(`text`, `lines`, `answer`)에 새 상황에 적용하는 과제를 쓴다. 학생에게는 "도전 과제" 칸으로 Ⅱ 형성평가 문항 뒤에 나온다. 넣지 않고 건너뛰지 않는다 |
-| 한 장 + 교사용 수준별 피드백 | 학생용은 그대로 두고 활동의 `tip`에 수준별 피드백을 적는다. 답을 말하지 않고 다시 떠올리게 하기, 단서 주기, 예시 보여 주기로 나눈다 |
-| 진단 후 보충·기본·심화, 기초·기본·심화 세 벌 | 요청할 때만. 같은 학습 목표로 아래 표처럼 만든다 |
+방식별 만드는 법(같은 쪽 도전 과제의 `challenge` 칸, 교사용 수준별 피드백, 세 벌)은 `references/worksheet-design-rules.md`의 "수준 차이 방식 표"를 읽고 따른다.
 
 세 벌을 만들 때 수준별로 바꾸는 방법 표는 `references/worksheet-design-rules.md`의 "수준 차이 세부"를 읽고 따른다.
 
@@ -121,11 +106,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ### 만드는 방법 고르기
 
-| 상황 | 방법 |
-|---|---|
-| 교사가 학교 학습지 양식(hwpx)을 줬다 | 2절에 따라 그 파일에 채운다 (`fill_hwpx.py`) |
-| 양식이 없다 (기본) | **한글(hwpx) 학습지.** 아래 `make_worksheet.py`로 학생용·교사용 hwpx를 만든다 |
-| 교사가 앱 디자인 학습지를 원했고, 환경에 클로드 앱의 디자인 기능이 있다 (claude.ai) | **A4 디자인 학습지.** `references/app-worksheet.md`와 `references/house-style.md`를 따른다. 학생용·교사용 쪽을 앱 캔버스로 만들고, 교사가 고친 뒤 PDF로 인쇄한다 |
+양식이 없으면 한글(hwpx) 학습지가 기본이다. 학교 양식(hwpx)을 받았을 때(`fill_hwpx.py`)와 앱 디자인 학습지를 원할 때를 포함한 방법 표는 `references/worksheet-design-rules.md`의 "만드는 방법 고르기"를 따른다.
 
 입력 쓰는 두 길(틀·자유 입력), 서식 값 정리, 학생용·교사용에 들어가는 값, 쪽 수, 파일 이름은 파일을 만들기 전에 `references/worksheet-design-rules.md`의 "파일 만들기 세부"를 읽고 따른다. 아래 명령은 그 입력 파일 하나로 두 파일을 만든다.
 ```bash

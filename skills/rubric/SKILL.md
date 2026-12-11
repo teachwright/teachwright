@@ -30,13 +30,8 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - `references/performance-levels.md`: 공용 용어, 수준을 가르는 일곱 축, 유일한 차이로 쓰지 않을 말
 - `references/curriculum-lookup.md`, `references/curriculum/`: 성취기준 찾는 절차와 데이터 (색인은 `references/curriculum/2022/INDEX.md`)
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
-- `references/teacher-profile.md`: `[교사 프로필]` 블록을 새로 만들거나 고칠 때의 절차
-- `references/curriculum-transition.md`: 적용 교육과정 판별
-- `references/checklists/curriculum-alignment.md`: 과제·기준·성취기준 연결 점검
+- 교사 프로필, 교육과정 판별, 정렬 점검표, hwpx 생성기와 양식 채우기 문서의 쓰임은 `references/rubric-request-details.md`의 "참고 자료 목록"에 있다.
 - `scripts/make_rubric_form.py`, `assets/rubric_form.hwpx`: 기본 양식(수행평가 세부 계획)으로 채점기준표 한글(hwpx) 만들기 (6절)
-- `scripts/make_hwpx.py`: 기본 양식에 없는 표(평가계획의 차시 표 등)를 따로 만들 때
-- `scripts/fill_hwpx.py`: 교사가 준 hwpx 양식에 내용만 채우기
-- `references/form-fill.md`: 학교 양식 파일에 내용만 채우는 순서와 할 수 없는 일
 
 ## 맡지 않는 요청
 
@@ -58,15 +53,12 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 - 학교 규정 값(미참여 학생 점수, 기본점수, 장기 미인정·인정 결시 등)은 지어내지 않고 `○점 [확인 필요]`로 둔다.
 - 답변 맨 위(책임 안내 바로 아래)에 "기본값으로 정한 내용"(총점, 평가 영역, 평가 요소, 단계)을 밝힌다. 그 바로 아래에서 위 문구의 세 항목 가운데 아직 받지 못한 항목만 문구 그대로 묻는다 (번호는 다시 매긴다). 1번 항목에서 교사가 이미 말한 학년·교과는 빼고 과제·성취기준만 남기며, 모두 알면 1번을 뺀다. 위에서 물은 점수(미참여 학생 점수 포함)는 맨 아래 "확인 필요"에 다시 넣지 않는다.
 - `[수행평가 설계]`는 초안과 함께 보여 주고 기본값으로 정한 줄 끝에 `(기본값)`을 붙인다. 초안 뒤에 "설계 뒤의 질문"을 따로 덧붙이지 않고, 위 문구로 이미 묻는 값은 맨 아래에서 다시 묻지 않는다. 평가계획 요청은 이 방식을 쓰지 않고 아래 "평가계획을 만들 때는 양식부터 요청한다"를 따른다. 세부는 `references/rubric-request-details.md`의 "한 줄 요청 초안 세부"를 따른다.
-
-- 11~2월이고 교사가 학년도를 말하지 않았으면 `references/curriculum-transition.md` 판별 절차 1번의 학년도 질문을 위 질문들의 맨 앞에 둔다(교육과정이 두 학년도에 같아도 묻는다). 초안은 "질문 없이 진행" 기본값(11~12월은 이번 학년도, 1~2월은 다음 학년도)으로 만들고, 그 학년도를 "기본값으로 정한 내용"에 적는다.
+- 11~2월에 학년도를 말하지 않은 한 줄 요청은 `references/rubric-request-details.md`의 "한 줄 요청의 학년도 질문"대로 학년도 질문을 맨 앞에 둔다.
 
 11~2월이고 교사가 학년도를 말하지 않았으면 첫 응답(위 문구로 묻는 경우)에도 `references/curriculum-transition.md` 판별 절차 1번의 학년도 질문을 목록 맨 앞 번호로 넣고 나머지 번호를 다시 매긴다(교육과정이 두 학년도에 같아도 묻는다).
 
 **꼭 확인받아야 하는 네 가지: 총점, 평가 영역 수, 영역별 점수, 미참여 학생 점수.** 이 순서로 묻는다. 한 줄 요청으로 초안을 먼저 만든 경우와 질문 없이 진행하는 경우가 아니면 네 값을 받기 전에는 자료를 만들지 않는다. 초안을 먼저 만들었으면 초안 뒤에 네 값을 반드시 확인받는다.
-- 일부만 답하면 빠진 항목만 다시 묻고, 이미 받은 값은 다시 묻지 않는다. 평가 요소, 단계 수, 반영비율, 평가 시기, 개인·모둠은 첫 응답에서 묻지 않고 `[수행평가 설계]`에서 제안한다. 제안할 근거가 없는 값은 `○% [확인 필요]`로 둔다.
-- 학교 규정 값(미제출·백지, 장기 질병, 장기 미인정, 인정 결시, 기본점수 범위)은 제안하지 않고 `[확인 필요]`로 둔다. 규정에 없다고 하면 그 층은 쓰지 않는다.
-- `평가 영역`(만점이 있는 수행평가 단위)과 `평가 요소`(그 안의 채점 항목)를 바꾸어 쓰지 않는다. 점수를 쓰지 않는 초등 표는 2번 대신 학교의 단계 이름과 기록 방식을 묻는다.
+- 일부만 답했을 때, 첫 응답에서 묻지 않는 값, 학교 규정 값, 평가 영역과 평가 요소 구분은 `references/rubric-request-details.md`의 "꼭 확인받아야 하는 네 가지 요약"을 따른다.
 - 세부는 `references/rubric-request-details.md`의 "꼭 확인받아야 하는 네 가지 세부"를 따른다.
 
 **기본점수 방식을 먼저 판별하고, 받은 값을 계산으로 점검한다.** 방식 이름, 합 계산, 범위 점검은 `references/rubric-request-details.md`의 "1절 요약 줄"을 따른다.
@@ -109,9 +101,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 표 앞에는 요소마다 `수준을 가르는 기준: ○○` 한 줄을 쓴다. 표 형식 예시(평가 영역·평가 요소·수행 수준·배점 표)는 `references/rubric-request-details.md`의 "표 형식 예시"를 본다.
 
-**표 아래 줄을 고정한다.** 학교 규정에 있는 층만 쓴다. 평가 척도는 계산해서 적고(손으로 적지 않는다), 기본점수(뜻을 학교 규정의 말로), 미제출·백지·장기 질병·장기 미인정 결석 점수, 인정 결시(추가 응시 기회를 먼저, 줄 수 없을 때 규정의 인정점), 피드백 계획(초·중·고 기본: 평가 요소마다 가장 낮은 단계 학생에게 줄 다음 행동 한 줄, 지도안 평가 계획표의 "피드백(하)"와 같은 뜻이며 "다시 지도한다"처럼 행동이 없는 말 금지), 성취기준, 평가 방법 체크, 평가 시기, 학생 유의사항, AI 활용 유의사항을 둔다. 줄별 세부는 `references/rubric-request-details.md`의 "표 아래 줄"을 따른다.
-
-**수준별 점수 기본값** (교사가 정하지 않았을 때): 요소 만점에 단계 수별 비율(3단계 100/70/40%, 4단계 100/80/60/50%, 5단계 100/80/60/50/40%)을 곱해 정수로 반올림하고, 같은 점수가 겹치면 아래 단계를 1점씩 내린다. 이 비율은 이 스킬의 예시 값이고 학교 규정 값이 아니다. 기본점수는 학교가 정하므로 고치지 말고 맞지 않으면 충돌을 알린다. 비율표와 조정 규칙은 `references/rubric-request-details.md`의 "수준별 점수 기본값"을 따른다.
+**표 아래 줄을 고정한다.** 학교 규정에 있는 층만 쓰고, 평가 척도는 계산해서 적는다. 줄 목록과 수준별 점수 기본값(교사가 정하지 않았을 때)은 `references/rubric-request-details.md`의 "표 아래 줄과 수준별 점수 기본값 요약"을 따른다. 기본점수는 학교가 정하므로 고치지 말고 맞지 않으면 충돌을 알린다.
 
 ### 학교급별
 
@@ -123,7 +113,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ## 5. 점검
 
-1. `references/checklists/curriculum-alignment.md`의 C3~C5, C8: 과제와 요소가 성취기준을 실제로 확인하는가. 성취기준의 핵심 동사(설계·분석·평가·표현 등)가 요구하는 수행을 과제가 실제로 끌어내는가 교육과정 도구가 있으면 루브릭 글과 성취기준 코드를 `check_alignment`(`kind: rubric`)에 넣어 나온 신호(참고용)도 함께 본다. 다 쓴 뒤에는 `check_document`로 없는 코드와 원문과 달라진 성취기준 문장도 본다(도구가 없으면 건너뜀).
+1. `references/checklists/curriculum-alignment.md`의 C3~C5, C8로 과제와 요소가 성취기준을 실제로 확인하는지 본다. 교육과정 도구 점검(`check_alignment`, `check_document`)은 `references/rubric-request-details.md`의 "5절 점검 1번 본문"을 따른다.
 
 점검 1~7번(성취기준 연결, 숫자, 수준 구분, 요소 겹침, 과제가 평가로 맞는가, 학업성적관리규정 기준, AI 항목)은 다 만든 뒤 `references/rubric-request-details.md`의 "5절 점검 1~7번 본문"과 "5절 점검 5~7번"을 읽고 하나씩 본다.
 

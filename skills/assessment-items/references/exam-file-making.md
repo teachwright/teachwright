@@ -65,7 +65,6 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생�
 
 ## 학교 시험지 양식 (SKILL.md 6절에서 옮김)
 
-
 - 학교 시험지 양식을 받았으면 `references/form-fill.md`의 원칙과 `references/exam-form-fill.md` 순서대로 그 파일에 채운다. 정기시험 문제지 양식은 `scripts/fill_exam.py`로 채우고(출제 전에 `--inspect`), `make_hwpx.py`로 따로 만들지 않는다. 양식에 틀이 없는 유형이 필요하면 쓰기 전에 교사에게 알린다. hwp 양식은 한글에서 hwpx로 저장해 다시 올려 달라고 안내한다. 세부는 `references/exam-file-making.md`의 "학교 시험지 양식, 정렬, 분수·수식"을 따른다.
 
 ## 원안지 채우기 요점 (SKILL.md 6절에서 옮김)
@@ -78,3 +77,12 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생�
 ## 줄바꿈 알림 (SKILL.md 6절에서 옮김)
 
 `make_hwpx.py`가 "칸보다 넓어 낱말 중간에서 줄이 바뀝니다"라고 알리면 `widths`를 고쳐 다시 만든다("문/항", "선택형(5/지)"처럼 끊긴 표는 읽기 어렵다). 알림을 남긴 채 내지 않는다.
+
+## 파일별 만드는 법 표 (SKILL.md 6절에서 옮김)
+
+| 파일 | 만드는 법 |
+|---|---|
+| `문제지_원안지.hwpx`, `문제지_학생용.hwpx` | 학교 문제지 양식이 없으면 **기본 양식 `assets/exam_form.hwpx`(원안지)** 를 `scripts/fill_exam.py`로 채운다(아래). 학교 양식을 받았으면 그 양식을 채운다 |
+| `정답및채점기준.hwpx` | `scripts/make_hwpx.py`, `"page": "sheet"`. 구성(점수표, 선택형 정답표, 단답형·서술형 채점기준표, 유사 답안 처리 기준, 문항별 해설)은 `references/exam-file-making.md`의 "정답및채점기준 구성"을 따른다 |
+
+| `문항정보표.hwpx` | `scripts/make_hwpx.py`, `"page": "sheet"`. 3절의 표. 형성평가는 요청할 때만. 칸 너비는 `"widths": [2, 3, 6, 4, 3, 2, 2, 2]`(문항, 유형, 내용 영역, 성취기준, 행동 영역, 난이도, 배점, 정답. 행동 영역 "문제해결"까지 한 줄에 든다)를 기본으로 쓴다 |

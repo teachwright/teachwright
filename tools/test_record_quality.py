@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "shared" / "scripts")]
 
 from record_lint import INNER, NEGATIVE, STYLE, lint  # noqa: E402
+from skill_rules import skill, skill_full  # noqa: E402
 from test_skill_wiring import NEGATIVE as WIRING_NEGATIVE, RECORD_SKILLS  # noqa: E402
 
 RECORD_BANNED = re.compile(f"{NEGATIVE}|{STYLE}")
@@ -50,9 +51,8 @@ def problems(sentence: str) -> list[str]:
 
 
 def record_sources() -> dict[str, str]:
-    """검사할 글: 세 스킬 SKILL.md와 shared/record-*.md."""
-    sources = {f"skills/{name}/SKILL.md": (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-               for name in RECORD_SKILLS}
+    """검사할 글: 세 스킬(SKILL.md 와 그 스킬이 가리키는 스킬 폴더 참고 문서, skill_full)과 shared/record-*.md."""
+    sources = {f"skills/{name}/SKILL.md": skill_full(name) for name in RECORD_SKILLS}
     for path in sorted((ROOT / "shared").glob("record-*.md")):
         sources[f"shared/{path.name}"] = path.read_text(encoding="utf-8")
     return sources
@@ -159,7 +159,7 @@ class RecordRuleConsistencyTest(unittest.TestCase):
                     self.assertLess(len(line), 700)
 
     def test_unrelated_privacy_requests_skip_the_record_form(self):
-        text = self.skills["subject-record"]
+        text = skill("subject-record")      # 순서는 SKILL.md 본문 안에서 본다
         branch = text.index("references/privacy-tasks.md` 절차")
         self.assertLess(branch, text.index("학생부 문장을 쓰기 위해"))
 

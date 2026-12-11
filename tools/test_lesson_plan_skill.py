@@ -17,13 +17,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import build  # noqa: E402
 from make_hwpx import CELL_PADDING_X, build_hwpx, validate_package  # noqa: E402
-from skill_rules import has_rule  # noqa: E402
+from skill_rules import has_rule, skill_full  # noqa: E402
 
 SKILL_DIR = ROOT / "skills" / "lesson-plan"
 SKILL = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-# SKILL.md 본문 상한(test_skill_body_limit.py) 때문에 세부 규칙을 옮겨 둔 참고 문서. 옮긴 규칙을 보는 시험은 SKILL_FULL 을 쓴다.
+# 내용 규칙은 SKILL_FULL(SKILL.md 와 그 스킬이 가리키는 스킬 폴더 참고 문서, skill_rules.skill_full)에서 찾는다.
+# 첫 요청 문구·절 경계·본문에 두지 않을 것처럼 SKILL.md 구조를 보는 시험만 SKILL(본문)을 쓴다.
 DETAILS = (SKILL_DIR / "references" / "lesson-plan-details.md").read_text(encoding="utf-8")
-SKILL_FULL = SKILL + "\n\n" + DETAILS + "\n\n" + (SKILL_DIR / "references" / "lesson-plan-form-input.md").read_text(encoding="utf-8")
+SKILL_FULL = skill_full("lesson-plan")
 WIDE_FORM_REF = "references/lesson-plan-wide-form.md"   # 드물게 쓰는 넓은 지도안 예시는 본문에서 이 파일로 옮겼다
 WIDE_FORM = (SKILL_DIR / WIDE_FORM_REF).read_text(encoding="utf-8")
 COMPETENCIES = ROOT / "shared" / "subject-competencies.md"
@@ -54,24 +55,24 @@ class KeptPromisesTest(unittest.TestCase):
         self.assertIn("교과서 몇 쪽부터 몇 쪽까지 지도안에 담을까요?", SKILL)
 
     def test_school_form_comes_first(self):
-        self.assertIn("초등교육과 게시물", SKILL)
-        self.assertIn("학교 양식이 우선", SKILL)
+        self.assertIn("초등교육과 게시물", SKILL_FULL)
+        self.assertIn("학교 양식이 우선", SKILL_FULL)
 
     def test_table_text_is_centered_by_default(self):
-        self.assertTrue(has_rule(SKILL, "표 안 글자", "가운데 정렬", "기본"))
+        self.assertTrue(has_rule(SKILL_FULL, "표 안 글자", "가운데 정렬", "기본"))
 
 
 class DesignRulesTest(unittest.TestCase):
     def test_design_order_comes_before_the_tables(self):
-        order = SKILL.index("## 3. 설계 순서")
-        self.assertLess(order, SKILL.index("### 5-2. 교수·학습 활동표"))
+        order = SKILL_FULL.index("## 3. 설계 순서")
+        self.assertLess(order, SKILL_FULL.index("### 5-2. 교수·학습 활동표"))
         for step in ("평가 요소", "탐구 질문", "도달의 증거", "정리에서 탐구 질문"):
-            self.assertIn(step, SKILL[order:order + 900])
+            self.assertIn(step, SKILL_FULL[order:order + 900])
 
     def test_fake_inquiry_question_forms_are_banned(self):
-        self.assertIn("~을 이해하는가?", SKILL)
-        self.assertIn("~할 수 있는가?", SKILL)
-        self.assertTrue(has_rule(SKILL, "탐구 질문일 필요는 없다"))
+        self.assertIn("~을 이해하는가?", SKILL_FULL)
+        self.assertIn("~할 수 있는가?", SKILL_FULL)
+        self.assertTrue(has_rule(SKILL_FULL, "탐구 질문일 필요는 없다"))
 
     def test_form_fields_of_2022(self):
         for field in ("교수·학습 모형", "내용 영역", "핵심 아이디어", "학습 주제", "학습 형태",
@@ -83,9 +84,9 @@ class DesignRulesTest(unittest.TestCase):
         self.assertIn("references/performance-levels.md", SKILL_FULL)
 
     def test_adverb_only_levels_are_gone(self):
-        self.assertNotIn("정확하고 명확하게", SKILL)
-        self.assertNotIn("부분적으로 ~함", SKILL)
-        self.assertIn("단계 수", SKILL)
+        self.assertNotIn("정확하고 명확하게", SKILL_FULL)
+        self.assertNotIn("부분적으로 ~함", SKILL_FULL)
+        self.assertIn("단계 수", SKILL_FULL)
 
     def test_page_split_guidance_reports_what_hangul_does(self):
         self.assertIn("쪽 경계에서 갈라", WIDE_FORM)
@@ -178,7 +179,7 @@ class ExampleLayoutTest(unittest.TestCase):
         self.assertIn("입자 운동", text)        # 중학교 1~3학년 '물질' 영역의 내용 요소 (content-elements/science.md)
 
     def test_skill_points_to_equation_guide(self):
-        self.assertIn("references/equations.md", SKILL)
+        self.assertIn("references/equations.md", SKILL_FULL)
 
 
 class CompetencyFileTest(unittest.TestCase):
@@ -201,7 +202,7 @@ class CompetencyFileTest(unittest.TestCase):
         self.assertNotIn("과학 가치 인식", self.text)
 
     def test_skill_points_to_the_file(self):
-        self.assertIn("references/subject-competencies.md", SKILL)
+        self.assertIn("references/subject-competencies.md", SKILL_FULL)
 
 
 class CoreIdeaDataTest(unittest.TestCase):
@@ -374,9 +375,9 @@ class ContentElementDataTest(unittest.TestCase):
         self.assertEqual(item_total, 4062)
 
     def test_skill_points_to_the_data(self):
-        self.assertIn("references/curriculum/content-elements/", SKILL)
-        self.assertNotIn("내용 요소 데이터는 없으므로", SKILL)
-        self.assertIn("[확인 필요]", SKILL)
+        self.assertIn("references/curriculum/content-elements/", SKILL_FULL)
+        self.assertNotIn("내용 요소 데이터는 없으므로", SKILL_FULL)
+        self.assertIn("[확인 필요]", SKILL_FULL)
 
 
 class PackagingTest(unittest.TestCase):
