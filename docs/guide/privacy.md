@@ -21,7 +21,7 @@ AI 서비스 → 스킬 스크립트 (한글·PPT 파일 만들기) → 아래 2
 - 도구 11개 가운데 8개는 검색어·성취기준 코드·과목 이름(200자 이하)만 받습니다.
 - 글을 받는 도구는 셋입니다: `check_document`(문서, 원격 2만 자·로컬 6만 자), `check_alignment`(교사 글, 2만 자), `find_level_evidence`(학생 활동 기록, 5천 자).
 - 원격 서버 코드(`packages/mcp-remote`)는 받은 글을 저장하지 않고 기록(log)에도 쓰지 않습니다. 데이터베이스·KV·R2, 세션, 인증, 쿠키를 쓰지 않습니다.
-- 서버는 Cloudflare Workers 위에서 돌고 관측 기능(`observability`)이 켜져 있습니다. Cloudflare가 요청 시각·경로·응답 상태 같은 호출 기록을 남길 수 있습니다. 요청 본문까지 남는지는 **확인 필요**입니다.
+- 서버는 Cloudflare Workers 위에서 돌고 관측 기능(`observability`)이 켜져 있습니다. 서버 코드에는 기록을 찍는 줄이 없지만, Cloudflare가 요청마다 호출 기록을 자동으로 남깁니다: 요청 주소·방법·헤더(접속 IP가 든 `cf-connecting-ip` 포함 가능), 응답 상태, 처리 시간. **요청 본문(검색어·점검할 글)은 남지 않습니다.** 기록은 최대 7일 보관됩니다([Cloudflare Workers Logs 문서](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), 2026-12-11 확인).
 - 글이 인터넷으로 나가므로 학생이 드러나는 글은 가명으로 바꾸거나 로컬 MCP를 씁니다. 도구 설명에도 이 안내가 들어 있습니다.
 
 ## 2. 스크립트가 도는 곳
