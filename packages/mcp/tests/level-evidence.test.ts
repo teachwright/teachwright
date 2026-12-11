@@ -41,10 +41,18 @@ describe('find_level_evidence', () => {
   });
 
   it('성취수준이 없는 성취기준은 오류가 아니라 없다고 답한다', () => {
-    const { isError, data } = run({ code: '[9과12-01]', evidence: '광합성 실험을 설계함.' });
+    const { isError, data } = run({ code: '[9생독05-04]', evidence: '독일 문화 체험에 참여함.' });
     expect(isError).toBe(false);
     expect(data.status).toBe('no_levels');
     expect(data.notice).toContain('성취수준 데이터가 없습니다');
+  });
+
+  it('초등학교 3수준(A~C) 성취기준에서도 수준마다 근거를 찾는다', () => {
+    const { isError, data } = run({ code: '[2국01-01]', evidence: '학생A는 중요한 내용이나 일이 일어난 순서를 정확하게 파악하며 듣고, 순서가 명확히 드러나게 말함.' });
+    expect(isError).toBe(false);
+    expect(data.status).not.toBe('no_levels');
+    expect(data.levels.map((item: any) => item.level)).toEqual(['A', 'B', 'C']);
+    expect(data.achievementLevelsSource.documents).toEqual([expect.objectContaining({ id: 'ncic-761-12' })]);
   });
 
   it('근거 부족이면 insufficient 로 답한다', () => {

@@ -4,7 +4,7 @@
 
 - 읽기만 한다. 파일을 쓰거나 인터넷에 접속하지 않는다. 데이터는 패키지에 들어 있다.
 - 모든 답에 출처(`source`: 고시 번호, 데이터 출처, 라이선스)가 붙는다.
-- 고등학교 성취수준(한국교육과정평가원)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 출처가 달라, 답마다 따로 출처를 붙인다.
+- 초등학교·중학교·고등학교 성취수준(한국교육과정평가원)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 출처가 달라, 답마다 따로 출처를 붙인다.
 - 데이터에 없는 것은 없다고 답한다. 에이전트가 성취기준을 지어내지 않게 하기 위해서다.
 
 ## 도구 (v0.1)
@@ -14,16 +14,16 @@
 | 도구 | 하는 일 | 입력 |
 |---|---|---|
 | `search_curriculum` | 낱말로 성취기준 찾기 (점수순) | `query`(필수), `school_level`, `grade_group`, `subject`, `subject_group`, `category`, `include_explanation`, `limit`(1~50, 기본 10), `offset` |
-| `get_standard` | 코드로 성취기준 문장·해설·핵심 아이디어 가져오기 | `code`(필수, 대괄호 없어도 됨), `include_core_ideas` |
+| `get_standard` | 코드로 성취기준 문장·해설·핵심 아이디어, 성취수준(있을 때) 가져오기 | `code`(필수, 대괄호 없어도 됨), `include_core_ideas`, `include_achievement_levels` |
 | `list_subjects` | 과목 목록 (입력이 없으면 학교급별 교과 요약) | `school_level`, `subject_group`, `category`, `grade_group` |
 | `get_subject` | 과목 하나의 성취기준을 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `area`, `include_explanation` |
 | `get_core_ideas` | 과목의 핵심 아이디어를 영역별로 | `subject`(이름) 또는 `subject_id` 중 하나, `school_level`, `domain` |
 | `get_unit_context` | 단원 설계 맥락을 한 번에: 과목, 영역, 성취기준(원문·해설), 이어진 핵심 아이디어, 성취수준 개요(있는지와 개수) | `subject` 또는 `subject_id` 또는 `codes`(최대 10개) 중 하나, `school_level`, `area`(없으면 영역 목록만), `include_explanation`(기본 켬) |
 | `get_course_plan_context` | 교과진도평가계획에 쓸 과목 전체 맥락을 한 번에: 영역별 성취기준, 핵심 아이디어, 영역별 '성취기준 적용 시 고려 사항', 교수⋅학습의 방향·방법, 평가의 방향·방법(고시 원문 그대로), 성취수준 개요 | `subject` 또는 `subject_id` 중 하나, `school_level`, `sections`(`standards`·`considerations`·`teaching`·`assessment`·`levels` 중 골라서, 없으면 전부), `include_explanation`(기본 끔) |
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
-| `get_achievement_levels` | 성취기준별 성취수준(A~E, 일부 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **고등학교 2022 개정만 있음** | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `area`, `include_area_levels` |
+| `get_achievement_levels` | 성취기준별 성취수준(A~E, 초등학교와 일부 과목 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **2022 개정 초·중·고** (고등학교 외국어·국제 계열 등 일부는 없음) | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `school_level`·`grade_group`·`area`, `include_area_levels` |
 | `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `school_level`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
-| `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 고등학교 2022 개정만 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
+| `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 2022 개정 초·중·고 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
 
@@ -174,10 +174,11 @@
 
 ### 성취수준 (`get_achievement_levels`)
 
-- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 3,108개, 영역별 647개). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
-- 고등학교 2022 개정 공통·선택과목만 있다. 초등·중학교 코드나 외국어·국제 계열 과목 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
-- 과목 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
-- `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels` 한 줄 힌트만 붙인다(본문은 넣지 않음).
+- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 4,445개, 영역별 927개: 초등 611·131, 중학교 711·149, 고등 3,123·647). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
+- 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목이 있다. 고등학교 외국어·국제 계열 과목이나 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
+- 결과마다 `schoolLevel`(초등학교·중학교·고등학교), `gradeGroup`(학년군), `levelScale`(초등은 `ABC`)을 준다.
+- 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초3-4`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
+- `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels`에 수준 체계와 수준별 진술문(`levelScale`, `levels`, `sourceId`, `reviewed`)을 함께 주고, 답 맨 위에 `achievementLevelsSource`를 붙인다. `include_achievement_levels: false`면 전처럼 한 줄 안내만 준다. 영역별 성취수준은 `get_achievement_levels`로 본다.
 - 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구와 `find_level_evidence`는 `tools/list`에 나오지 않고 나머지 아홉 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)도 이 데이터를 함께 싣는다.
 
 입력 예와 답 (줄임):
