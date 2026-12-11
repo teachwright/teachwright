@@ -13,7 +13,7 @@
     "bundle": "wrangler deploy --dry-run --outdir dist",
     "build": "npm run typecheck && npm run bundle",
     "dev": "wrangler dev",
-    "test": "npm --prefix ../curriculum run build && npm --prefix ../mcp run build && tsc -p tsconfig.json && vitest run"
+    "test": "npm --prefix ../curriculum run build && npm --prefix ../mcp run build && tsc -p tsconfig.json && vitest run --exclude tests/startup.test.ts && vitest run tests/startup.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

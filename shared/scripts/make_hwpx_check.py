@@ -23,6 +23,8 @@ NS = {"hh": "http://www.hancom.co.kr/hwpml/2011/head",
 
 
 OWN_FILE_MARK = b'"lastsaveby" content="text">teachwright<'     # 한글에서 다시 저장하면 사용자 이름으로 바뀐다
+# 옛 이름(teacher-kit) 판이 만든 파일도 이 도구가 만든 파일로 본다. 그 판에서 넘어온 교사가 같은 이름으로 다시 만들 수 있게
+OWN_FILE_MARKS = (OWN_FILE_MARK, b'"lastsaveby" content="text">teacher-kit<')
 
 
 def refuse_foreign_target(path: Path) -> None:
@@ -35,7 +37,7 @@ def refuse_foreign_target(path: Path) -> None:
             manifest = read_entry(archive, archive.getinfo(MANIFEST), MAX_ENTRY_BYTES)
     except (zipfile.BadZipFile, KeyError, OSError, RuntimeError, PackageError):
         manifest = b""
-    if OWN_FILE_MARK not in manifest:
+    if not any(mark in manifest for mark in OWN_FILE_MARKS):
         raise FileExistsError(f"이미 있는 파일이라 덮어쓰지 않음: {path.name}. 다른 이름을 적어 주세요")
 
 

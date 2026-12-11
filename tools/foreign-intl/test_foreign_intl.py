@@ -157,4 +157,7 @@ def test_stored_file_is_merged_into_the_curriculum_data(stored: dict) -> None:
     data = json.loads((ROOT / "data" / "kr" / "2022" / "standards.json").read_text(encoding="utf-8"))
     books = ("별책23(2015-74호)", "별책24(2024-1호)")
     merged = {(i["code"], i["subject"], i["statement"]) for i in data["items"] if i["source"]["book"] in books}
-    assert merged == {(r["code"], r["subject"], r["content"]) for r in stored["rows"]}
+    # 합칠 때 tools/standards_audit.py 의 글자 바로잡기(가운뎃점 ⋅ 하나로 등)를 거친다
+    sys.path.insert(0, str(ROOT / "tools"))
+    from standards_audit import fix_text
+    assert merged == {(r["code"], r["subject"], fix_text(r["content"])) for r in stored["rows"]}

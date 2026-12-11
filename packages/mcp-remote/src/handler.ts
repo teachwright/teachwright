@@ -138,7 +138,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request): Promise<
     if (!('id' in parsed)) return withCors(new Response(null, { status: 202 }));
     return documentTooLong(parsed.id);
   }
-  const server = createServer(curriculum);
+  const server = createServer(curriculum, { documentMaxChars: REMOTE_DOCUMENT_MAX_CHARS });
   const transport = new WebStandardStreamableHTTPServerTransport({
     // sessionIdGenerator 를 주지 않으면 세션 없는(stateless) 방식이 된다.
     enableJsonResponse: true,

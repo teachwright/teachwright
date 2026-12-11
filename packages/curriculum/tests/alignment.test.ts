@@ -274,9 +274,16 @@ describe('checkAlignment', () => {
     const all = curriculum.listSubjects().flatMap((subject) => curriculum.getSubject(subject.id)!.areas.flatMap((area) => area.standards.map((standard) => standard.code)));
     const real = [...new Set(all)].join(' ').slice(0, 19_990);
     checkAlignment(curriculum, { text: real });
-    const started = performance.now();
-    const result = checkAlignment(curriculum, { text: real, kind: 'rubric' });
-    const elapsed = performance.now() - started;
+    // 한 번 잰 벽시계 값은 다른 시험 파일과 CPU 를 다툴 때 흔들리므로, CPU 시간으로 다섯 번 재어 가운데 값을 본다.
+    const times: number[] = [];
+    let result = checkAlignment(curriculum, { text: real, kind: 'rubric' });
+    for (let run = 0; run < 5; run += 1) {
+      const started = process.cpuUsage();
+      result = checkAlignment(curriculum, { text: real, kind: 'rubric' });
+      const used = process.cpuUsage(started);
+      times.push((used.user + used.system) / 1000);
+    }
+    const elapsed = times.sort((x, y) => x - y)[2]!;
     expect(result.codes).toMatchObject({ foundInTextCount: 30, textScanStopped: true });
     expect(result.standards).toHaveLength(10);
     expect(JSON.stringify(result, null, 2).length).toBeLessThan(40_000);
