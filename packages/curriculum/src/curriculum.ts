@@ -1,6 +1,7 @@
 import { AchievementLevelIndex } from './achievement-levels.js';
 import { CurriculumInputError } from './errors.js';
 import type { CurriculumPack } from './pack-data.js';
+import { limitLookups, planQuery, type QueryPlan } from './query-expansion.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
 import { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
 import type {
@@ -16,11 +17,22 @@ export const MAX_SEARCH_LIMIT = 50;
  */
 export const MAX_SEARCH_TERMS = 10;
 
+/** 검색 옵션에 질의 확장 스위치를 더한 것. expand 를 켜면 조사·동의어·학년 표시·띄어쓰기를 풀어서 찾는다. */
+export interface ExpandableSearchOptions extends SearchOptions {
+  expand?: boolean;
+}
+
 /** 낱말 하나가 어느 칸에서 발견됐는지에 따른 점수. 성취기준 문장을 가장 무겁게 본다. */
 const FIELD_WEIGHTS: Record<MatchField, number> = { code: 30, statement: 10, area: 6, subject: 4, explanation: 2 };
 /** 점수를 매기고 matchedIn 을 채우는 칸 순서. 결과의 matchedIn 순서가 이 순서(낱말 순서 다음)를 따른다. */
 const FIELDS = Object.keys(FIELD_WEIGHTS) as MatchField[];
 const EXACT_CODE_BONUS = 100;
+/** 질의에 학년(초5, 중2 …)·학교급(초등, 고등학교 …)이 있을 때 맞는 성취기준에 더하는 점수 (확장 검색만). */
+const GRADE_GROUP_BONUS = 12;
+const SCHOOL_LEVEL_BONUS = 12;
+/** 대신할 말(조사를 뗀 줄기, 동의어)로 찾았을 때 점수 비율 (분자/분모). 원래 낱말이 든 성취기준이 앞서게 한다. */
+const DERIVED_SCORE_NUMERATOR = 7;
+const DERIVED_SCORE_DENOMINATOR = 10;
 const WHOLE_QUERY_BONUS = 15;
 const MAX_REPEAT_BONUS = 3;
 /** 계수 정렬 칸 수 상한. 넘으면(낱말·점수가 아주 많을 때) 비교 함수 정렬로 돌아간다. */
@@ -240,36 +252,34 @@ export class Curriculum {
   /**
    * 낱말마다 색인으로 나온 횟수를 세어 점수를 매긴다.
    * 점수 규칙은 예전 선형 탐색과 같다: 칸마다 (가중치 + 반복 보너스), matchedIn 은 처음 발견한 순서.
+   * alternatives[i] 가 있으면 낱말 i 대신 그 말들로 찾은 것도 낱말 i 를 맞춘 것으로 본다 (점수는 가장 높은 쪽, 대신할 말은 깎는다).
    */
-  private scoreTerms(terms: readonly string[], buffers: CountBuffers): TermScores {
+  private scoreTerms(terms: readonly string[], buffers: CountBuffers, alternatives?: ReadonlyArray<readonly string[]>): TermScores {
     const size = this.standards.length;
     const score = new Int32Array(size);
     const matchedTerms = new Int32Array(size);
     const termScore = new Int32Array(size);
+    const derivedScore = new Int32Array(size);
     const fieldMask = new Uint8Array(size);
     const fieldOrder = new Int32Array(size);
     const touched = new Int32Array(size);
+    const derivedTouched = new Int32Array(size);
     const found = new Int32Array(size);
     let foundCount = 0;
-    for (const term of terms) {
-      let touchedCount = 0;
-      for (let fieldIndex = 0; fieldIndex < FIELDS.length; fieldIndex += 1) {
-        const field = FIELDS[fieldIndex]!;
-        const weight = FIELD_WEIGHTS[field];
-        const bit = 1 << fieldIndex;
-        const firstDoc = fieldIndex * size;
-        const count = this.textIndex.count(field === 'code' ? normalizeCode(term) : term, firstDoc, firstDoc + size, buffers);
-        for (let index = 0; index < count; index += 1) {
-          const position = buffers.docs[index]! - firstDoc;
-          if (termScore[position] === 0) touched[touchedCount++] = position;
-          termScore[position]! += weight + Math.min(buffers.counts[index]! - 1, MAX_REPEAT_BONUS);
-          if ((fieldMask[position]! & bit) === 0) {
-            fieldMask[position]! |= bit;
-            fieldOrder[position] = fieldOrder[position]! * 8 + fieldIndex + 1;
-          }
+    for (let termIndex = 0; termIndex < terms.length; termIndex += 1) {
+      const touchedCount = this.addLookup(terms[termIndex]!, buffers, { termScore, fieldMask, fieldOrder, touched });
+      let total = touchedCount;
+      for (const alternative of alternatives?.[termIndex] ?? []) {
+        const derivedCount = this.addLookup(alternative, buffers, { termScore: derivedScore, fieldMask, fieldOrder, touched: derivedTouched });
+        for (let index = 0; index < derivedCount; index += 1) {
+          const position = derivedTouched[index]!;
+          const value = Math.ceil((derivedScore[position]! * DERIVED_SCORE_NUMERATOR) / DERIVED_SCORE_DENOMINATOR);
+          derivedScore[position] = 0;
+          if (termScore[position] === 0) touched[total++] = position;
+          if (value > termScore[position]!) termScore[position] = value;
         }
       }
-      for (let index = 0; index < touchedCount; index += 1) {
+      for (let index = 0; index < total; index += 1) {
         const position = touched[index]!;
         if (matchedTerms[position] === 0) found[foundCount++] = position;
         matchedTerms[position]! += 1;
@@ -278,6 +288,33 @@ export class Curriculum {
       }
     }
     return { score, matchedTerms, fieldOrder, found, foundCount };
+  }
+
+  /** 말 하나를 다섯 칸에서 찾아 칸 점수를 target.termScore 에 더한다. 처음 점수가 생긴 위치를 target.touched 에 담고 그 수를 돌려준다. */
+  private addLookup(
+    lookup: string, buffers: CountBuffers,
+    target: { termScore: Int32Array; fieldMask: Uint8Array; fieldOrder: Int32Array; touched: Int32Array },
+  ): number {
+    const size = this.standards.length;
+    const { termScore, fieldMask, fieldOrder, touched } = target;
+    let touchedCount = 0;
+    for (let fieldIndex = 0; fieldIndex < FIELDS.length; fieldIndex += 1) {
+      const field = FIELDS[fieldIndex]!;
+      const weight = FIELD_WEIGHTS[field];
+      const bit = 1 << fieldIndex;
+      const firstDoc = fieldIndex * size;
+      const count = this.textIndex.count(field === 'code' ? normalizeCode(lookup) : lookup, firstDoc, firstDoc + size, buffers);
+      for (let index = 0; index < count; index += 1) {
+        const position = buffers.docs[index]! - firstDoc;
+        if (termScore[position] === 0) touched[touchedCount++] = position;
+        termScore[position]! += weight + Math.min(buffers.counts[index]! - 1, MAX_REPEAT_BONUS);
+        if ((fieldMask[position]! & bit) === 0) {
+          fieldMask[position]! |= bit;
+          fieldOrder[position] = fieldOrder[position]! * 8 + fieldIndex + 1;
+        }
+      }
+    }
+    return touchedCount;
   }
 
   /**
@@ -314,12 +351,14 @@ export class Curriculum {
    * 모든 낱말이 든 성취기준이 없으면 낱말 하나라도 든 것으로 넓힌다.
    * 글자 위치 색인을 써서, 결과(순서·점수·matchedIn)는 모든 성취기준을 하나씩 훑던 예전 방식과 같다.
    */
-  search(query: string, options: SearchOptions = {}): SearchResult {
-    const terms = splitTerms(query);
-    if (terms.length === 0) throw new CurriculumInputError('검색어가 비어 있습니다. 찾을 낱말을 넣어 주세요.');
-    if (terms.length > MAX_SEARCH_TERMS) {
-      throw new CurriculumInputError(`낱말이 너무 많습니다 (${terms.length}개, 최대 ${MAX_SEARCH_TERMS}개). 핵심 낱말만 남겨 다시 찾아 주세요.`);
+  search(query: string, options: ExpandableSearchOptions = {}): SearchResult {
+    const plain = splitTerms(query);
+    if (plain.length === 0) throw new CurriculumInputError('검색어가 비어 있습니다. 찾을 낱말을 넣어 주세요.');
+    if (plain.length > MAX_SEARCH_TERMS) {
+      throw new CurriculumInputError(`낱말이 너무 많습니다 (${plain.length}개, 최대 ${MAX_SEARCH_TERMS}개). 핵심 낱말만 남겨 다시 찾아 주세요.`);
     }
+    const plan = options.expand ? limitLookups(planQuery(query)) : null;
+    const terms = plan ? plan.terms.map((term) => term.text) : plain;
     const limit = Math.min(Math.max(Math.trunc(options.limit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
     const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
     const subjectIds = options.subject ? new Set(this.findSubjects(options.subject, options).map((subject) => subject.id)) : null;
@@ -329,7 +368,9 @@ export class Curriculum {
     const size = this.standards.length;
     const buffers: CountBuffers = { docs: new Int32Array(size), counts: new Int32Array(size) };
 
-    const { score, matchedTerms, fieldOrder, found, foundCount } = this.scoreTerms(terms, buffers);
+    const scores = this.scoreTerms(terms, buffers, plan?.terms.map((term) => term.alternatives));
+    if (plan?.joined) this.mergeJoinedReading(plan.joined, terms.length, scores, buffers);
+    const { score, matchedTerms, fieldOrder, found, foundCount } = scores;
     const wholeQueryIn = new Uint8Array(size);
     if (terms.length > 1) {
       const count = this.countInField(FIELDS.indexOf('statement'), wholeQuery, buffers);
@@ -346,12 +387,14 @@ export class Curriculum {
       let total = score[position]!;
       if (indexed.text.code === codeQuery) total += EXACT_CODE_BONUS;
       if (wholeQueryIn[position] === 1) total += WHOLE_QUERY_BONUS;
+      if (plan) total += Curriculum.gradeBonus(indexed.standard, plan);
       finalScore[position] = total;
       passing.push(position);
       if (matchedTerms[position] === terms.length) complete.push(position);
     }
 
-    const pool = Curriculum.order(complete.length > 0 ? complete : passing, size, matchedTerms, finalScore);
+    // 확장 검색은 모든 낱말이 든 것을 앞에 두고, 모자란 만큼 일부만 든 것을 뒤에 이어 준다 (순서 규칙이 맞춘 낱말 수 먼저라 같은 정렬로 된다).
+    const pool = Curriculum.order(complete.length > 0 && !plan ? complete : passing, size, matchedTerms, finalScore);
     return {
       query,
       matchMode: complete.length > 0 ? 'all' : 'any',
@@ -363,6 +406,26 @@ export class Curriculum {
         matchedIn: decodeFields(fieldOrder[position]!),
       })),
     };
+  }
+
+  /** 질의에서 읽어 낸 학년(군)·학교급에 맞는 성취기준에 더하는 점수. */
+  private static gradeBonus(standard: Standard, plan: QueryPlan): number {
+    return (plan.gradeGroups.has(standard.gradeGroup) ? GRADE_GROUP_BONUS : 0) + (plan.schoolLevels.has(standard.schoolLevel) ? SCHOOL_LEVEL_BONUS : 0);
+  }
+
+  /**
+   * 띄어쓰기를 모두 없앤 한 낱말로도 읽는다 ("인공 지능" → "인공지능"). 그 낱말이 든 성취기준은 모든 낱말을 맞춘 것으로 본다.
+   * scores 를 제자리에서 고친다.
+   */
+  private mergeJoinedReading(joined: string, termCount: number, scores: TermScores, buffers: CountBuffers): void {
+    const reading = this.scoreTerms([joined], buffers);
+    for (let index = 0; index < reading.foundCount; index += 1) {
+      const position = reading.found[index]!;
+      if (scores.matchedTerms[position] === 0) scores.found[scores.foundCount++] = position;
+      scores.matchedTerms[position] = Math.max(scores.matchedTerms[position]!, termCount);
+      scores.score[position] = Math.max(scores.score[position]!, reading.score[position]!);
+      if (scores.fieldOrder[position] === 0) scores.fieldOrder[position] = reading.fieldOrder[position]!;
+    }
   }
 
   /** 과목 목록. 학교급, 교과(군), 과목 구분, 학년군으로 좁힐 수 있다. */

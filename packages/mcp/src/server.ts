@@ -6,6 +6,7 @@ import { ACHIEVEMENT_LEVELS_TOOL } from './achievement-tool.js';
 import { ALIGNMENT_TOOL } from './alignment-tool.js';
 import { COURSE_PLAN_CONTEXT_TOOL } from './course-plan-tool.js';
 import { DOCUMENT_TOOL } from './document-tool.js';
+import { PREREQUISITES_TOOL, hasPrerequisiteGraph } from './graph-tool.js';
 import { LEVEL_EVIDENCE_TOOL } from './level-evidence-tool.js';
 import { BASE_TOOLS, renderResult, type ToolDefinition } from './tools.js';
 import { UNIT_CONTEXT_TOOL } from './unit-context-tool.js';
@@ -16,7 +17,7 @@ export const SERVER_VERSION = '0.1.0';
 
 /** 모든 도구. 실제로 내놓는 도구는 엔진에 실린 데이터에 따라 다르다 (availableTools). */
 export const TOOLS: readonly ToolDefinition[] = [
-  ...BASE_TOOLS, UNIT_CONTEXT_TOOL, COURSE_PLAN_CONTEXT_TOOL, ALIGNMENT_TOOL, ACHIEVEMENT_LEVELS_TOOL, DOCUMENT_TOOL, LEVEL_EVIDENCE_TOOL,
+  ...BASE_TOOLS, UNIT_CONTEXT_TOOL, COURSE_PLAN_CONTEXT_TOOL, ALIGNMENT_TOOL, ACHIEVEMENT_LEVELS_TOOL, DOCUMENT_TOOL, LEVEL_EVIDENCE_TOOL, PREREQUISITES_TOOL,
 ];
 export type { ToolDefinition } from './tools.js';
 export { MAX_LEVEL_CODES, MAX_LEVELS_RESPONSE_CHARS } from './achievement-tool.js';
@@ -24,14 +25,26 @@ export { MAX_UNIT_CODES, MAX_UNIT_RESPONSE_CHARS } from './unit-context-tool.js'
 export { MAX_ALIGNMENT_RESPONSE_CHARS } from './alignment-tool.js';
 export { MAX_DOCUMENT_RESPONSE_CHARS } from './document-tool.js';
 export { COURSE_PLAN_SECTIONS, MAX_COURSE_PLAN_RESPONSE_CHARS } from './course-plan-tool.js';
+export { MAX_GRAPH_DEPTH, MAX_GRAPH_RESULTS, attachPrerequisiteGraph, hasPrerequisiteGraph } from './graph-tool.js';
 
 /**
  * 이 엔진으로 쓸 수 있는 도구. 선택 묶음(성취수준)이 필요한 도구는 그 묶음이 실렸을 때만 준다.
  * 성취수준을 싣지 않은 엔진(--no-achievement-levels 등)에서는 get_achievement_levels·find_level_evidence 가 빠진다.
+ * 선수학습 그래프를 붙이지 않은 엔진(attachPrerequisiteGraph 안 함)에서는 find_prerequisites 가 빠진다.
  */
 export function availableTools(curriculum: Curriculum): ToolDefinition[] {
-  return TOOLS.filter((tool) => tool.requires !== 'achievementLevels' || curriculum.hasAchievementLevels());
+  return TOOLS.filter((tool) => {
+    if (tool.requires === 'achievementLevels') return curriculum.hasAchievementLevels();
+    if (tool.requires === 'prerequisiteGraph') return hasPrerequisiteGraph(curriculum);
+    return true;
+  });
 }
+
+/** 선택 묶음이 없어 빠진 도구를 불렀을 때 붙이는 설명. */
+const MISSING_DATA: Record<NonNullable<ToolDefinition['requires']>, string> = {
+  achievementLevels: '성취수준 데이터',
+  prerequisiteGraph: '선수학습 그래프 데이터',
+};
 export { ToolInputError, validateArguments } from './validate.js';
 
 /** 예상하지 못한 오류에 답하는 고정 문구. */
@@ -44,8 +57,8 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown): 
   const tools = availableTools(curriculum);
   const tool = tools.find((item) => item.name === name);
   if (!tool) {
-    const missingData = TOOLS.some((item) => item.name === name)
-      ? ' (이 서버에는 이 도구에 필요한 성취수준 데이터가 실려 있지 않습니다)' : '';
+    const requires = TOOLS.find((item) => item.name === name)?.requires;
+    const missingData = requires ? ` (이 서버에는 이 도구에 필요한 ${MISSING_DATA[requires]}가 실려 있지 않습니다)` : '';
     return errorResult(`'${name}' 도구는 없습니다${missingData}. 쓸 수 있는 도구: ${tools.map((item) => item.name).join(', ')}`);
   }
   try {
@@ -71,7 +84,10 @@ export function createServer(curriculum: Curriculum): Server {
         '교과진도평가계획처럼 과목 전체를 다룰 때는 get_course_plan_context 로 성취기준, 고려 사항, 교수⋅학습·평가의 방향과 방법을 한 번에 받습니다.',
         '단원을 설계할 때는 get_unit_context 로 맥락을 한 번에 받고, 초안을 쓴 뒤 check_alignment 로 성취기준과의 정렬을 점검할 수 있습니다 (참고용 신호이며 판단은 교사가 합니다).',
         '평가계획서·지도안·세특 초안처럼 성취기준 코드와 문장이 적힌 문서는 다 쓴 뒤 check_document 로 없는 코드, 원문과 다른 문장, 과목·학교급 섞임을 점검할 수 있습니다.',
-        '고등학교 학생 기록의 성취수준(A~E) 근거를 정리할 때는 find_level_evidence 로 기록 속 근거 문장을 찾을 수 있습니다 (등급 판정은 교사가 하며 학생부 문장에 등급을 쓰지 않습니다).',
+        '학생 기록의 성취수준(초등 A~C, 중·고 A~E 등) 근거를 정리할 때는 find_level_evidence 로 기록 속 근거 문장을 찾을 수 있습니다 (등급 판정은 교사가 하며 학생부 문장에 등급을 쓰지 않습니다).',
+        ...(hasPrerequisiteGraph(curriculum)
+          ? ['진단평가·보충 학습을 위해 앞 학년의 선수 성취기준이나 다음 학년의 후속 성취기준이 필요하면 find_prerequisites 를 씁니다 (규칙으로 만든 참고용 연결이며 근거와 method 를 함께 밝힙니다).']
+          : []),
       ].join(' '),
     },
   );

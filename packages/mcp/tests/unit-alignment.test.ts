@@ -197,8 +197,8 @@ describe('get_unit_context', () => {
     expect(area.coreIdeas.items.length).toBeGreaterThan(0);
     expect(area.standards[0].explanation).toBeUndefined();
     expect(area.standards[0].hasExplanation).toBeTypeOf('boolean');
-    expect(data.achievementLevels).toMatchObject({ available: false });
-    expect(data.achievementLevels.notice).toContain('지어내지 마세요');
+    expect(data.achievementLevels).toMatchObject({ available: true, standardsWithoutLevels: 0 });  // 중학교 성취수준도 있다
+    expect(data.achievementLevels.howToGet).toContain('middle:과학:과학');
     // 영역 이름이 핵심 아이디어 영역과 달라 이을 수 없으면 오류가 아니라 "연결 데이터 없음"이다.
     const unlinked = run('get_unit_context', { subject_id: 'middle:과학:과학', area: '생물의 구성과 다양성' }).data.areas[0].coreIdeas;
     expect(unlinked).toMatchObject({ link: 'none', items: [] });

@@ -1,18 +1,18 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { loadCurriculum } from '@teachwright/curriculum';
+import { loadCurriculum, loadPrerequisiteGraph } from '@teachwright/curriculum';
 import { readFileSync } from 'node:fs';
 
-import { availableTools, callTool } from 'teachwright-mcp';
+import { attachPrerequisiteGraph, availableTools, callTool } from 'teachwright-mcp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { curriculumFromData } from '@teachwright/curriculum/core';
 
-import { BUNDLED_PACK } from '../src/data.js';
+import { BUNDLED_GRAPH, BUNDLED_PACK, bundledCurriculum } from '../src/data.js';
 import { MAX_REQUEST_BODY_BYTES, MCP_PATH, REMOTE_DOCUMENT_MAX_CHARS, createRemoteHandler } from '../src/handler.js';
 
 const BASE = 'http://remote.test';
-const curriculum = curriculumFromData(BUNDLED_PACK);
+/** Worker(src/index.ts)와 같은 엔진: 묶은 데이터 + 선수학습 그래프. */
+const curriculum = bundledCurriculum();
 const handle = createRemoteHandler(curriculum);
 /** 네트워크 없이 처리기를 바로 부르는 fetch. SDK 클라이언트에 넣어 실제 Streamable HTTP 대화를 흉내 낸다. */
 const localFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> => handle(new Request(input, init));
@@ -45,6 +45,18 @@ describe('성취수준도 원격에 싣는다', () => {
     expect(remote.isError).toBeFalsy();
     expect(remote).toEqual(callTool(loadCurriculum(), 'get_achievement_levels', { code: '[10한사1-01-03]' }));
     expect(JSON.stringify(remote)).toContain('한국교육과정평가원');
+  });
+});
+
+describe('선수학습 그래프도 원격에 싣는다', () => {
+  it('묶은 그래프가 로컬 그래프와 같고, find_prerequisites 가 로컬과 같은 답을 준다', () => {
+    const localGraph = loadPrerequisiteGraph()!;
+    expect(BUNDLED_GRAPH.edgeCount).toBe(localGraph.edgeCount);
+    expect(BUNDLED_GRAPH.info.subjectGroups).toEqual(localGraph.info.subjectGroups);
+    const local = attachPrerequisiteGraph(loadCurriculum(), localGraph);
+    for (const args of [{ code: '[9수01-02]' }, { code: '[6수01-12]', direction: 'both', depth: 2 }]) {
+      expect(callTool(curriculum, 'find_prerequisites', args)).toEqual(callTool(local, 'find_prerequisites', args));
+    }
   });
 });
 
@@ -255,9 +267,9 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
-  it('도구 11개를 내놓는다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
+  it('도구 12개를 내놓는다 (get_achievement_levels, check_document, find_level_evidence, find_prerequisites 포함)', async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
+    expect(tools.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence', 'find_prerequisites']);
     expect(tools.map((tool) => tool.name)).toEqual(availableTools(curriculum).map((tool) => tool.name));
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });
