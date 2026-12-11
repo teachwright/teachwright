@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   Curriculum, CurriculumDataError, CurriculumInputError, curriculumFromData, listCountries, listVersions, loadCurriculum, loadPack,
-  normalizeCode, splitTerms, squash,
+  normalizeCode, romanHyphenFreeCode, splitTerms, squash,
 } from '../src/index.js';
 
 let curriculum: Curriculum;
@@ -113,6 +113,24 @@ describe('코드로 조회', () => {
     expect(curriculum.getStandard('[9과99-99]')).toEqual([]);
     expect(curriculum.suggestCodes('[9과01-99]')).toContain('[9과01-01]');
     expect(curriculum.suggestCodes('')).toEqual([]);
+  });
+
+  it('외국어·국제 계열(다른 고시에서 들여온 과목)은 로마 숫자 뒤 하이픈을 빼거나 넣어 적어도 찾는다', () => {
+    expect(romanHyphenFreeCode('[12독회Ⅰ-01-01]')).toBe('12독회i01-01');
+    expect(romanHyphenFreeCode('［12독회II－01－01］')).toBe('12독회ii01-01');
+    expect(romanHyphenFreeCode('[10한사1-01-01]')).toBe('10한사1-01-01');
+    // 성취수준 자료(NCIC 1847~1856)의 꼴 → 고시 원문(별책23)의 꼴
+    expect(curriculum.getStandard('[12독회Ⅰ01-01]').map((item) => item.code)).toEqual(['[12독회Ⅰ-01-01]']);
+    expect(curriculum.getStandard('12독회II01-01').map((item) => item.code)).toEqual(['[12독회Ⅱ-01-01]']);
+    // 거꾸로, 하이픈 없는 영어 계열 코드에 하이픈을 넣어 적어도 찾는다
+    expect(curriculum.getStandard('[12심영Ⅰ-01-01]').map((item) => item.code)).toEqual(['[12심영Ⅰ01-01]']);
+  });
+
+  it('2022 개정 별책 과목의 하이픈 없는 꼴은 잇지 않고 (2015 개정 영어Ⅰ 코드와 같은 꼴) 맞는 코드를 첫 제안으로 준다', () => {
+    expect(curriculum.getStandard('[12영Ⅰ01-01]')).toEqual([]);
+    expect(curriculum.getStandard('[12미적Ⅱ02-11]')).toEqual([]);
+    expect(curriculum.suggestCodes('[12영Ⅰ01-03]')[0]).toBe('[12영Ⅰ-01-03]');
+    expect(curriculum.suggestCodes('[12미적Ⅱ02-11]')[0]).toBe('[12미적Ⅱ-02-11]');
   });
 });
 

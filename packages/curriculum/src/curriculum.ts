@@ -3,7 +3,7 @@ import { CurriculumInputError } from './errors.js';
 import type { CurriculumPack } from './pack-data.js';
 import { limitLookups, planQuery, type QueryPlan } from './query-expansion.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
-import { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
+import { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
 import type {
   AchievementLevelsData, AreaAchievementLevels, Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
   SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail, TeachingAssessment,
@@ -44,6 +44,8 @@ interface IndexedStandard {
   text: Record<MatchField, string>;
   /** squash 한 교과(군) 이름 (subjectGroup 조건 비교용) */
   subjectGroupKey: string;
+  /** 로마 숫자 뒤 하이픈을 뺀 코드 (비슷한 코드 제안용) */
+  romanHyphenFreeCode: string;
 }
 
 /** 검색 한 번의 낱말 점수. 배열 위치 = 성취기준 순서(position). */
@@ -68,6 +70,14 @@ interface IndexedSubject {
   /** 비교용 이름들: 전체 이름, 괄호를 뗀 이름, "A, B" 와 "A1·2" 를 나눈 이름 */
   names: string[];
 }
+
+/**
+ * 다른 고시 원문에서 들여온 성취기준의 별책 표기 (예: "별책23(2015-74호)", "별책24(2024-1호)").
+ * 이 성취기준(한국 외국어·국제 계열 선택 과목)은 로마 숫자 뒤 하이픈을 빼거나 넣어 적어도 찾는다.
+ * 고시 원문은 제2외국어를 [12독회Ⅰ-01-01], 영어를 [12심영Ⅰ01-01] 로 적고, 성취수준 자료(NCIC 1847~1856)는 모두 하이픈 없이 적는다.
+ * 2022 개정 별책 과목(영어Ⅰ [12영Ⅰ-01-01], 미적분Ⅰ 등)은 넣지 않는다: [12영Ⅰ01-01] 은 2015 개정 영어Ⅰ 의 다른 성취기준 코드다.
+ */
+const BORROWED_BOOK = /\(\d{4}-\d+호\)$/;
 
 function subjectNameVariants(name: string): string[] {
   const parts = name.split(', ').flatMap((part) => {
@@ -94,6 +104,8 @@ export class Curriculum {
   private readonly subjects: IndexedSubject[];
   private readonly coreIdeas: CoreIdea[];
   private readonly byCode = new Map<string, Standard[]>();
+  /** 로마 숫자 뒤 하이픈을 뺀 코드로 찾는 색인 (BORROWED_BOOK 성취기준만). byCode 에 없을 때만 쓴다. */
+  private readonly byRomanHyphenFreeCode = new Map<string, Standard[]>();
   private readonly byId = new Map<string, Standard>();
   private readonly subjectById = new Map<string, Subject>();
   private readonly coreIdeaById = new Map<string, CoreIdea>();
@@ -118,6 +130,7 @@ export class Curriculum {
         explanation: squash(standard.explanation ?? ''),
       },
       subjectGroupKey: squash(standard.subjectGroup),
+      romanHyphenFreeCode: romanHyphenFreeCode(standard.code),
     }));
     this.subjects = pack.subjects.map((subject) => ({ subject, names: subjectNameVariants(subject.name) }));
     for (const { standard, text } of this.standards) {
@@ -125,6 +138,12 @@ export class Curriculum {
       const list = this.byCode.get(text.code);
       if (list) list.push(standard);
       else this.byCode.set(text.code, [standard]);
+      if (/[ivx]/.test(text.code) && BORROWED_BOOK.test(standard.source?.book ?? '')) {
+        const loose = romanHyphenFreeCode(standard.code);
+        const same = this.byRomanHyphenFreeCode.get(loose);
+        if (same) same.push(standard);
+        else this.byRomanHyphenFreeCode.set(loose, [standard]);
+      }
     }
     for (const subject of pack.subjects) this.subjectById.set(subject.id, subject);
     for (const { standard } of this.standards) {
@@ -208,7 +227,7 @@ export class Curriculum {
     const exact = this.byId.get(codeOrId.trim());
     if (exact) return [exact];
     const [codePart = '', subjectPart] = codeOrId.split('|');
-    const matches = this.byCode.get(normalizeCode(codePart)) ?? [];
+    const matches = this.byCode.get(normalizeCode(codePart)) ?? this.byRomanHyphenFreeCode.get(romanHyphenFreeCode(codePart)) ?? [];
     if (subjectPart === undefined) return [...matches];
     const wanted = squash(subjectPart);
     return matches.filter((standard) => squash(standard.subject) === wanted);
@@ -222,13 +241,21 @@ export class Curriculum {
     return this.coreIdeaById.get(id);
   }
 
-  /** 코드가 비슷한 성취기준 (같은 앞부분). 없는 코드를 물었을 때 제안용. */
+  /**
+   * 코드가 비슷한 성취기준 (같은 앞부분). 없는 코드를 물었을 때 제안용.
+   * 앞부분이 맞는 것이 없으면 로마 숫자 뒤 하이픈을 빼고 다시 견준다 ([12미적Ⅰ01-01] → [12미적Ⅰ-01-01] 제안).
+   */
   suggestCodes(code: string, limit = 5): string[] {
-    const wanted = normalizeCode(code);
-    const stem = wanted.replace(/-?\d*$/, '');
+    const stem = normalizeCode(code).replace(/-?\d*$/, '');
     if (stem.length < 2) return [];
-    const found = this.standards.filter(({ text }) => text.code.startsWith(stem)).map(({ standard }) => standard.code);
-    return [...new Set(found)].slice(0, limit);
+    let found = this.standards.filter(({ text }) => text.code.startsWith(stem));
+    if (found.length === 0) {
+      const loose = romanHyphenFreeCode(code);
+      const looseStem = loose.replace(/-?\d*$/, '');
+      const near = this.standards.filter((item) => item.romanHyphenFreeCode.startsWith(looseStem));
+      found = [...near.filter((item) => item.romanHyphenFreeCode === loose), ...near.filter((item) => item.romanHyphenFreeCode !== loose)];
+    }
+    return [...new Set(found.map(({ standard }) => standard.code))].slice(0, limit);
   }
 
   private passes(indexed: IndexedStandard, filters: SearchFilters, subjectGroupKey: string | null, subjectIds: Set<string> | null): boolean {

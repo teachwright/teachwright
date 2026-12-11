@@ -13,6 +13,14 @@ export function normalizeCode(code: string): string {
   return code.normalize('NFKC').replace(/[[\]\s]/g, '').replace(/[‐‑–—−]/g, '-').toLowerCase();
 }
 
+/**
+ * normalizeCode 에서 로마 숫자(Ⅰ·Ⅱ·Ⅲ, NFKC 로 i·ii·iii) 바로 뒤 하이픈을 뺀 비교용 문자열.
+ * "12독회Ⅰ-01-01" 과 "12독회Ⅰ01-01" 을 같게 본다. 이 꼴로 찾아도 되는 성취기준은 Curriculum 이 고른다.
+ */
+export function romanHyphenFreeCode(code: string): string {
+  return normalizeCode(code).replace(/(?<=[ivx])-(?=\d)/g, '');
+}
+
 /** 검색어를 낱말로 나눈다. 비교는 띄어쓰기를 없앤 꼴로 한다. */
 export function splitTerms(query: string): string[] {
   const terms = normalizeText(query).split(/[\s,]+/).map(squash).filter((term) => term !== '');
