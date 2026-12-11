@@ -314,6 +314,17 @@ def reference():
     return conv.load_reference(DATA)
 
 
+def test_area_levels_cover_every_standard_except_known_missing(stored: dict) -> None:
+    """영역별 표가 있는 과목에서 어느 영역 표에도 들지 않는 성취기준은 원문에 그 영역 표가 없다고 적어 둔 것뿐."""
+    manifest = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
+    areas = [i for i in stored["items"] if i["type"] == "areaLevels"]
+    covered = {(a["subjectId"], code) for a in areas for code in a["standardCodes"]}
+    with_areas = {a["subjectId"] for a in areas}
+    standards = json.loads((DATA / "standards.json").read_text(encoding="utf-8"))["items"]
+    uncovered = sorted(s["id"] for s in standards if s["subjectId"] in with_areas and (s["subjectId"], s["code"]) not in covered)
+    assert uncovered == sorted(manifest["knownMissingAreaLevels"]["ids"])
+
+
 def test_stored_codes_and_subjects_exist(stored: dict, reference) -> None:
     for item in stored["items"]:
         assert item["subjectId"] in reference.subject_ids, item["id"]
@@ -455,6 +466,50 @@ def test_unused_text_fix_is_an_error(input_dir: Path, manifest_path: Path, ref_d
     _, report = conv.convert(input_dir, manifest, conv.load_reference(ref_dir))
     assert any("원문 고침이 쓰이지 않음" in e for e in report["errors"])
     assert report["textFixes"][0]["applied"] == 0
+
+
+def test_level_fix_replaces_wrongly_copied_cells(input_dir: Path, manifest_path: Path, ref_dir: Path) -> None:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    wrong = ["가 A", "가 B", "가 C", "가 D", "가 E"]
+    right = ["바른 A", "바른 B", "바른 C", "바른 D", "바른 E"]
+    manifest["sources"][0]["levelFixes"] = [{"id": "al:[10시사1-01-01]", "where": "예시 평가 도구", "reason": "시험", "from": wrong, "to": right}]
+    items, report = conv.convert(input_dir, manifest, conv.load_reference(ref_dir))
+    assert report["errors"] == []
+    first = next(i for i in items if i["id"] == "al:[10시사1-01-01]")
+    assert [lv["statement"] for lv in first["levels"]] == right and [lv["level"] for lv in first["levels"]] == list("ABCDE")
+    assert report["levelFixes"] == [{"source": "ncic-1", "id": "al:[10시사1-01-01]", "where": "예시 평가 도구", "reason": "시험", "applied": True}]
+
+
+@pytest.mark.parametrize("fix", [
+    {"id": "al:[10시사1-01-01]", "from": ["다른 글"] * 5, "to": ["x"] * 5},
+    {"id": "al:[10시사1-01-01]", "from": ["가 A", "가 B", "가 C", "가 D", "가 E"], "to": ["x"]},
+    {"id": "al:[없음99-99]", "from": [], "to": []},
+])
+def test_level_fix_that_does_not_match_is_an_error(input_dir: Path, manifest_path: Path, ref_dir: Path, fix: dict) -> None:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["sources"][0]["levelFixes"] = [{**fix, "where": "w", "reason": "r"}]
+    items, report = conv.convert(input_dir, manifest, conv.load_reference(ref_dir))
+    assert any("성취수준 고침이 맞지 않음" in e for e in report["errors"])
+    assert report["levelFixes"][0]["applied"] is False
+    assert next(i for i in items if i["id"] == "al:[10시사1-01-01]")["levels"][0]["statement"] == "가 A"
+
+
+def test_stored_standard_levels_are_not_copies_of_other_areas(stored: dict) -> None:
+    """성취기준별 진술이 그 성취기준을 담지 않은 영역의 영역별 진술과 글자까지 같으면 원 자료 칸 오기다 ([12인경04-01] 같은 곳)."""
+    area_text: dict[str, list[dict]] = {}
+    for area in (i for i in stored["items"] if i["type"] == "areaLevels"):
+        for lv in area["levels"]:
+            area_text.setdefault(lv["statement"], []).append(area)
+    wrong = sorted({
+        item["id"]
+        for item in stored["items"] if item["type"] == "standardLevels"
+        for lv in item["levels"]
+        for area in area_text.get(lv["statement"], [])
+        if area["subjectId"] == item["subjectId"] and item["standardCode"] not in area["standardCodes"]
+    })
+    assert wrong == []
+    fixed = next(i for i in stored["items"] if i["id"] == "al:[12인경04-01]")
+    assert fixed["levels"][0]["statement"].startswith("4차 산업 혁명의 특징과")
 
 
 def test_match_standard_and_fix_code() -> None:
