@@ -21,7 +21,7 @@ const edge = (from: string, to: string, method = 'auto'): Record<string, unknown
 describe('선수학습 그래프 읽기', () => {
   it('패키지에 실린 그래프를 읽고, 모든 간선의 성취기준이 엔진에 있다', () => {
     expect(PREREQUISITE_GRAPH_FILE).toBe('graph/prerequisites.json');
-    expect(graph.info.subjectGroups).toEqual(['수학', '과학', '국어']);
+    expect(graph.info.subjectGroups).toEqual(['수학', '과학', '국어', '영어']);
     expect(graph.info.rulesVersion).toBe(3);
     for (const group of graph.info.subjectGroups) {
       expect(graph.info.counts[group]!.edges).toBeGreaterThan(50);
@@ -47,6 +47,7 @@ describe('선수학습 그래프 읽기', () => {
   it.each([
     ['과학', '[4과13-01]', '[9과07-04]', '위상변화'],
     ['국어', '[9국04-06]', '[10공국2-04-02]', '맞춤법'],
+    ['영어', '[4영02-02]', '[6영02-03]', '알파벳'],
   ])('%s: 표본에서 맞다고 본 연결이 있다 (%s → %s)', (group, from, to, term) => {
     const found = graph.prerequisitesOf(to).find((item) => item.from === from);
     expect(found?.evidence).toContainEqual({ type: 'shared_term', text: term });

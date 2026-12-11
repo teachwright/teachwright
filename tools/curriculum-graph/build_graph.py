@@ -45,7 +45,7 @@ OUT = DATA / "graph" / "prerequisites.json"
 RULES_VERSION = 3
 SCHEMA_VERSION = 1
 # 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
-SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어")
+SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어", "영어")
 
 GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
 # 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
@@ -103,9 +103,17 @@ KOREAN_STOPWORDS = frozenset(
     "재미 즐겨 일상 입장 현실 기능 쓰임 시간 다양성 문제점 실천 해석 영향력 관심사 시각 현상 지닌 디지털 미치 생산 "
     "탐색 마음 감정 질문 함께 있음 모습 사실 습관 핵심 전체 부분 수준 진행 성장 과거 현재 발전 주요 역사 시대 듣거".split()
 )
+# 영어: 성취기준이 기능(듣기·읽기·말하기·쓰기)을 같은 틀의 문장으로 되풀이한다 ('담화나 글에서 …', '말하거나 쓴다').
+# 틀에 든 낱말은 거의 모든 쌍에 겹치므로 버리고, 무엇을 하는지 가리키는 낱말(세부 정보·사건·심정·의도·전개)만 근거로 쓴다.
+ENGLISH_STOPWORDS = frozenset(
+    "담화 말하거 듣거 묻거 요약하거 기술하거 소개하거 이해하거 방식 전략 매체 문장 어구 관점 고쳐 주요 일상생활 우리 "
+    "사람 대상 지식 생각 현상 다양성 핵심 유형 탐색 형식 양식 분야 자료 기초 자신감 존중 행동 세계 사실 적절히 "
+    "가진 스스 종합 디지털 시각 자세 배려 소통 관심사 선정 수정".split()
+)
 GROUP_RULES: dict[str, GroupRules] = {
     "과학": GroupRules(stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3),
     "국어": GroupRules(stopwords=KOREAN_STOPWORDS, cross_min_terms=2),
+    "영어": GroupRules(stopwords=ENGLISH_STOPWORDS, cross_min_terms=2),
 }
 
 

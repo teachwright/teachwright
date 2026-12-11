@@ -13,7 +13,8 @@
  "subjectGroups": [
   "수학",
   "과학",
-  "국어"
+  "국어",
+  "영어"
  ],
  "counts": {
   "수학": {
@@ -35,6 +36,13 @@
    "edges": 57,
    "auto": 4,
    "needs_review": 53,
+   "reviewed": 0
+  },
+  "영어": {
+   "nodes": 270,
+   "edges": 135,
+   "auto": 30,
+   "needs_review": 105,
    "reviewed": 0
   }
  },
@@ -14826,6 +14834,3061 @@
     {
      "type": "grade_order",
      "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-01]",
+   "to": "[12영Ⅰ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-01]",
+   "to": "[12영Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-03]",
+   "to": "[12영Ⅰ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.81,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-03]",
+   "to": "[12영Ⅱ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-03]",
+   "to": "[12영독01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.81,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-04]",
+   "to": "[12영Ⅰ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-04]",
+   "to": "[12영Ⅱ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-06]",
+   "to": "[12영Ⅰ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-06]",
+   "to": "[12영Ⅱ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-01-06]",
+   "to": "[12영독01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-03]",
+   "to": "[12영Ⅰ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계획"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-04]",
+   "to": "[12영Ⅰ-02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-04]",
+   "to": "[12영Ⅱ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감상"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-04]",
+   "to": "[12영Ⅱ-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-04]",
+   "to": "[12영Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-04]",
+   "to": "[12영독02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영1-02-08]",
+   "to": "[12영Ⅱ-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.44,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-01]",
+   "to": "[12영Ⅰ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-01]",
+   "to": "[12영Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-04]",
+   "to": "[12영Ⅰ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-04]",
+   "to": "[12영Ⅱ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-06]",
+   "to": "[12영Ⅰ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-06]",
+   "to": "[12영Ⅱ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-01-06]",
+   "to": "[12영독01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-03]",
+   "to": "[12영Ⅰ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계획"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-04]",
+   "to": "[12영Ⅰ-02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-04]",
+   "to": "[12영Ⅱ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감상"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-04]",
+   "to": "[12영Ⅱ-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-04]",
+   "to": "[12영Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-04]",
+   "to": "[12영독02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공영2-02-09]",
+   "to": "[12영Ⅱ-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-01]",
+   "to": "[12영Ⅰ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-01]",
+   "to": "[12영Ⅱ-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-04]",
+   "to": "[12영Ⅰ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-04]",
+   "to": "[12영Ⅱ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-04]",
+   "to": "[12영독01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-05]",
+   "to": "[12영Ⅰ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-05]",
+   "to": "[12영Ⅱ-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-05]",
+   "to": "[12직영01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.86,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "shared_term",
+     "text": "절차"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-06]",
+   "to": "[12영Ⅰ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-06]",
+   "to": "[12영Ⅱ-01-06]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-01-06]",
+   "to": "[12영독01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-02-02]",
+   "to": "[12영Ⅰ-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-02-03]",
+   "to": "[12영Ⅰ-02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-02-03]",
+   "to": "[12영독02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-02-05]",
+   "to": "[12영Ⅰ-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "서식"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영1-02-05]",
+   "to": "[12영Ⅱ-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "서식"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-01-04]",
+   "to": "[12영Ⅰ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-01-04]",
+   "to": "[12영Ⅱ-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-01-04]",
+   "to": "[12영독01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-01-05]",
+   "to": "[12직영01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.86,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "shared_term",
+     "text": "절차"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-01-06]",
+   "to": "[12영Ⅰ-01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.85,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "shared_term",
+     "text": "전개"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-02-05]",
+   "to": "[12영Ⅰ-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "서식"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10기영2-02-05]",
+   "to": "[12영Ⅱ-02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "서식"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-01-03]",
+   "to": "[12실영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-01-03]",
+   "to": "[12심영01-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-01-03]",
+   "to": "[12영문01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.84,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-02-03]",
+   "to": "[12실영01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-02-03]",
+   "to": "[12심영02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.78,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅰ-02-06]",
+   "to": "[12심영02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "윤리"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-01-03]",
+   "to": "[12실영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-01-03]",
+   "to": "[12심영01-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-01-03]",
+   "to": "[12영문01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-02]",
+   "to": "[12심독02-02]|심화 영어 독해와 작문",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감상"
+    },
+    {
+     "type": "shared_term",
+     "text": "느낌"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-02]",
+   "to": "[12심영02-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감상"
+    },
+    {
+     "type": "shared_term",
+     "text": "느낌"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-02]",
+   "to": "[12영문01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감상"
+    },
+    {
+     "type": "shared_term",
+     "text": "느낌"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-03]",
+   "to": "[12실영01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.78,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-03]",
+   "to": "[12심영01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.87,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "shared_term",
+     "text": "주장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-03]",
+   "to": "[12심영02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.78,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-03]",
+   "to": "[12영발02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.97,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "shared_term",
+     "text": "주장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-07]",
+   "to": "[12심영02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "윤리"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영Ⅱ-02-09]",
+   "to": "[12심영02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-03]",
+   "to": "[12실영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.83,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-03]",
+   "to": "[12심독01-02]|심화 영어 독해와 작문",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "심정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "same_area",
+     "text": "독해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-03]",
+   "to": "[12영문01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.84,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의도"
+    },
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-04]",
+   "to": "[12심독01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "same_area",
+     "text": "독해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-05]",
+   "to": "[12심독01-04]|심화 영어 독해와 작문",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "배경지식"
+    },
+    {
+     "type": "same_area",
+     "text": "독해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독01-06]",
+   "to": "[12심독01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구조"
+    },
+    {
+     "type": "same_area",
+     "text": "독해"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독02-03]",
+   "to": "[12실영01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.74,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12영독02-06]",
+   "to": "[12심독02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "윤리"
+    },
+    {
+     "type": "same_area",
+     "text": "작문"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-01]",
+   "to": "[6영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-02]",
+   "to": "[6영02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대소문자"
+    },
+    {
+     "type": "shared_term",
+     "text": "알파벳"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-03]",
+   "to": "[6영01-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "강세"
+    },
+    {
+     "type": "shared_term",
+     "text": "리듬"
+    },
+    {
+     "type": "shared_term",
+     "text": "억양"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-03]",
+   "to": "[6영01-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "강세"
+    },
+    {
+     "type": "shared_term",
+     "text": "리듬"
+    },
+    {
+     "type": "shared_term",
+     "text": "억양"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-04]",
+   "to": "[6영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영01-09]",
+   "to": "[6영01-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "노래"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영02-01]",
+   "to": "[6영02-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "강세"
+    },
+    {
+     "type": "shared_term",
+     "text": "리듬"
+    },
+    {
+     "type": "shared_term",
+     "text": "억양"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영02-02]",
+   "to": "[6영02-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "대소문자"
+    },
+    {
+     "type": "shared_term",
+     "text": "알파벳"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영02-04]",
+   "to": "[6영02-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그림"
+    },
+    {
+     "type": "shared_term",
+     "text": "동작"
+    },
+    {
+     "type": "shared_term",
+     "text": "실물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영02-05]",
+   "to": "[6영02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4영02-07]",
+   "to": "[6영02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[6영01-02]",
+   "to": "[9영01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6영01-04]",
+   "to": "[9영01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6영01-06]",
+   "to": "[9영01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-02]",
+   "to": "[10공영1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그림"
+    },
+    {
+     "type": "shared_term",
+     "text": "실물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-02]",
+   "to": "[10공영2-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그림"
+    },
+    {
+     "type": "shared_term",
+     "text": "실물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-02]",
+   "to": "[10기영1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그림"
+    },
+    {
+     "type": "shared_term",
+     "text": "실물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-02]",
+   "to": "[10기영2-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.95,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그림"
+    },
+    {
+     "type": "shared_term",
+     "text": "실물"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-06]",
+   "to": "[9영02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-06]",
+   "to": "[9영02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계획"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6영02-06]",
+   "to": "[9영02-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-02]",
+   "to": "[10공영1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-02]",
+   "to": "[10공영2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-02]",
+   "to": "[10기영1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-02]",
+   "to": "[10기영2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.41,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세부"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-04]",
+   "to": "[10공영1-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-04]",
+   "to": "[10공영2-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-04]",
+   "to": "[10기영1-01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-04]",
+   "to": "[10기영2-01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10공영1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10공영2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10기영1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10기영1-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10기영2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-05]",
+   "to": "[10기영2-01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.43,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-06]",
+   "to": "[10공영1-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-06]",
+   "to": "[10기영1-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.79,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-06]",
+   "to": "[10기영1-01-04]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.79,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-06]",
+   "to": "[10기영2-01-03]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.79,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영01-06]",
+   "to": "[10기영2-01-04]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.79,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "필자"
+    },
+    {
+     "type": "shared_term",
+     "text": "화자"
+    },
+    {
+     "type": "same_area",
+     "text": "이해"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-02]",
+   "to": "[10공영1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-02]",
+   "to": "[10공영2-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-02]",
+   "to": "[10기영1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-02]",
+   "to": "[10기영2-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.4,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감정"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-04]",
+   "to": "[10공영1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계획"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-04]",
+   "to": "[10공영2-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "계획"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-05]",
+   "to": "[10기영1-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-05]",
+   "to": "[10기영2-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.36,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-06]",
+   "to": "[10공영1-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-06]",
+   "to": "[10공영2-02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-06]",
+   "to": "[10공영2-02-09]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-06]",
+   "to": "[10기영1-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-06]",
+   "to": "[10기영2-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.34,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-08]",
+   "to": "[12영독02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이메일"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9영02-11]",
+   "to": "[10공영1-02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.44,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상대방"
+    },
+    {
+     "type": "same_area",
+     "text": "표현"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
     }
    ]
   }
