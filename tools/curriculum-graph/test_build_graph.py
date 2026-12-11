@@ -4,6 +4,7 @@
 - 자기 연결·순환이 없고, 모든 간선은 같은 교과(군) 안에서 낮은 학년(군) → 높은 학년(군)이다.
 - 근거(공유 핵심어·영역·핵심 아이디어)가 성취기준 원문에 실제로 있다 (표본 아닌 전체 간선).
 - 사람 검수(reviewed)는 아직 0건이고, 교과별 개수·비율이 기준 안에 든다.
+- 교과(군)별 규칙(GROUP_RULES): 표본 판정에서 틀렸던 연결이 없고, 맞다고 본 연결이 있다.
 """
 from __future__ import annotations
 
@@ -21,9 +22,38 @@ import build_graph as bg  # noqa: E402
 GRAPH = json.loads(bg.OUT.read_text(encoding="utf-8"))
 STANDARDS = {item["id"]: item for item in json.loads(bg.STANDARDS.read_text(encoding="utf-8"))["items"]}
 EDGES = GRAPH["edges"]
-# 고아(연결이 하나도 없는) 성취기준 비율 상한과 노드당 평균 간선 수 범위. 설계 문서 "품질 확인" 참고.
-MAX_ORPHAN_RATIO = 0.35
-MIN_EDGES_PER_NODE, MAX_EDGES_PER_NODE = 0.5, 3.0
+# 교과(군)별 (고아 비율 상한, 노드당 평균 간선 수 하한). 고아 = 연결이 하나도 없는 성취기준. 설계 문서 "교과별 기록" 참고.
+# 수학 밖의 교과(군)는 낱말 근거가 약한 연결을 버리는 쪽으로 규칙을 잡아 고아가 많다 (억지로 잇지 않는다).
+QUALITY_BOUNDS = {
+    "수학": (0.35, 0.5),
+    "과학": (0.60, 0.35),
+    "국어": (0.75, 0.2),
+    "영어": (0.65, 0.4),
+    "사회": (0.60, 0.3),
+}
+MAX_EDGES_PER_NODE = 3.0
+# 교과(군)별 (간선 수, auto 수). 규칙이나 성취기준 데이터를 바꾸면 여기와 설계 문서의 표를 함께 고친다.
+EXPECTED_COUNTS = {
+    "수학": (364, 38),
+    "과학": (205, 0),
+    "국어": (57, 4),
+    "영어": (135, 30),
+    "사회": (160, 0),
+}
+# 표본을 읽어 맞다고 본 연결 (선수, 후속, 근거 낱말).
+KNOWN_GOOD = {
+    "과학": ("[4과13-01]", "[9과07-04]", "위상변화"),
+    "국어": ("[9국04-06]", "[10공국2-04-02]", "맞춤법"),
+    "영어": ("[4영02-02]", "[6영02-03]", "알파벳"),
+    "사회": ("[6사03-01]", "[9사(일사)06-01]", "헌법"),
+}
+# 규칙을 고치는 동안 표본에서 틀렸다고 본 연결. 최종 규칙에서는 없어야 한다.
+KNOWN_WRONG = {
+    "과학": [("[12물리01-01]", "[12반응01-05]"), ("[10통과2-01-02]", "[12지구03-03]"), ("[12물리02-04]", "[12유전03-03]")],
+    "국어": [("[12독작01-15]", "[12직의01-02]"), ("[10공국1-02-02]", "[12문영01-07]")],
+    "영어": [("[9영02-09]", "[10공영1-02-05]"), ("[4영01-07]", "[6영01-10]")],
+    "사회": [("[9역11-01]", "[12법사02-03]"), ("[4사08-02]", "[12법사01-02]"), ("[6사07-01]", "[9역10-01]")],
+}
 QUALITY_SAMPLE = 50
 QUALITY_SEED = 71  # 설계 문서 "품질 확인" 2차 판정 표본 (1차는 seed 7, 40개)
 # 1차(규칙 1판) 표본에서 틀렸다고 판정한 연결. 2판 규칙에서는 모두 없어야 한다.
@@ -51,7 +81,9 @@ def test_same_input_gives_same_output_regardless_of_order():
 def test_header_and_counts():
     assert GRAPH["kind"] == "prerequisiteGraph" and GRAPH["frameworkId"] == "k-curriculum-2022"
     assert set(GRAPH["methods"]) == {"auto", "needs_review", "reviewed"}
-    assert "수학" in GRAPH["subjectGroups"]
+    assert GRAPH["subjectGroups"] == list(bg.SUBJECT_GROUPS) == list(EXPECTED_COUNTS)
+    assert GRAPH["rulesVersion"] == bg.RULES_VERSION == 3
+    assert {group: (counts["edges"], counts["auto"]) for group, counts in GRAPH["counts"].items()} == EXPECTED_COUNTS
     for group, counts in GRAPH["counts"].items():
         mine = [edge for edge in EDGES if STANDARDS[edge["to"]]["subjectGroup"] == group]
         methods = Counter(edge["method"] for edge in mine)
@@ -165,8 +197,24 @@ def test_orphan_ratio_and_density(group):
     nodes = {key for key, item in STANDARDS.items() if item["subjectGroup"] == group}
     mine = [edge for edge in EDGES if edge["to"] in nodes]
     touched = {edge["from"] for edge in mine} | {edge["to"] for edge in mine}
-    assert len(nodes - touched) / len(nodes) <= MAX_ORPHAN_RATIO
-    assert MIN_EDGES_PER_NODE <= len(mine) / len(nodes) <= MAX_EDGES_PER_NODE
+    max_orphan_ratio, min_edges_per_node = QUALITY_BOUNDS[group]
+    assert len(nodes - touched) / len(nodes) <= max_orphan_ratio
+    assert min_edges_per_node <= len(mine) / len(nodes) <= MAX_EDGES_PER_NODE
+
+
+def test_every_added_group_has_its_own_rules():
+    """수학은 2판 규칙 그대로, 더한 교과(군)는 모두 따로 둔 규칙(흔한 말 목록 등)이 있다."""
+    assert set(bg.GROUP_RULES) == set(bg.SUBJECT_GROUPS) - {"수학"}
+    assert bg.rules_of("수학") == bg.DEFAULT_RULES
+
+
+@pytest.mark.parametrize("group", KNOWN_GOOD)
+def test_judged_sample_edges(group):
+    pairs = {(edge["from"], edge["to"]): edge for edge in EDGES}
+    source, target, term = KNOWN_GOOD[group]
+    assert {"type": "shared_term", "text": term} in pairs[(source, target)]["evidence"]
+    assert not set(pairs) & set(KNOWN_WRONG[group])
+    assert STANDARDS[source]["subjectGroup"] == STANDARDS[target]["subjectGroup"] == group
 
 
 @pytest.mark.parametrize(("token", "expected"), [
@@ -247,3 +295,52 @@ def test_measured_quantity_rule():
     assert bg.quantity_caution(different) == bg.DIFFERENT_QUANTITY + "길이 → 무게"
     assert bg.method_of(different) == "needs_review" and bg.method_of(same) == "auto"
     assert bg.quantity_caution(same) is None
+
+
+def test_group_stopwords_drop_generic_words():
+    """교과(군)별 흔한 말: 과학에서 '영향'·'기술'은 내용 근거가 아니다. 기본 규칙(수학)에는 영향을 주지 않는다."""
+    statement = "과학기술의 발전이 인류 문명에 미친 영향과 광합성을 설명한다."
+    assert "영향" in bg.terms_of(statement) and "광합성" in bg.terms_of(statement)
+    science = bg.terms_of(statement, bg.rules_of("과학").stopwords)
+    assert "영향" not in science and "과학기술" not in science and "광합성" in science
+
+
+def test_cross_area_needs_two_terms_without_a_strong_term():
+    """다른 영역끼리 강하지 않은 낱말 하나만 겹치면, 교과(군)별 규칙(cross_min_terms=2)에서는 잇지 않는다."""
+    early = standard("a", "용액을 관찰한다.", "초5-6", "용해와 물")
+    late = standard("b", "용액을 분류한다.", "중1-3", "물질의 특성")
+    terms = {item.id: bg.terms_of(item.statement) for item in (early, late)}
+    index = (terms, {"용액": 6.0})
+    assert bg.candidate(early, late, index) is not None
+    assert bg.candidate(early, late, index, bg.GroupRules(cross_min_terms=2)) is None
+    both = standard("c", "용액과 용질을 관찰한다.", "초5-6", "용해와 물")
+    both_late = standard("d", "용액과 용질을 분류한다.", "중1-3", "물질의 특성")
+    terms = {item.id: bg.terms_of(item.statement) for item in (both, both_late)}
+    assert bg.candidate(both, both_late, (terms, {"용액": 3.0, "용질": 3.0}), bg.GroupRules(cross_min_terms=2)) is not None
+
+
+def test_single_term_does_not_jump_far():
+    """낱말 하나로는(강한 낱말이어도) single_term_max_gap 단계까지만 건너뛴다 (초3-4 자치 → 진로선택 사적 자치)."""
+    rules = bg.GroupRules(single_term_max_gap=3)
+    elementary = standard("a", "위상변화를 관찰한다.", "초3-4", "밤하늘")
+    middle = standard("b", "위상변화를 관찰한다.", "중1-3", "태양계")
+    elective = standard("c", "위상변화를 추론한다.", "고선택", "천체", category="진로선택")
+    index = index_of(elementary, middle, elective)
+    assert bg.candidate(elementary, elective, index) is not None
+    assert bg.candidate(elementary, elective, index, rules) is None
+    assert bg.candidate(middle, elective, index, rules) is not None
+
+
+def test_strong_term_threshold_per_group():
+    """강한 낱말의 드묾 기준을 올리면, 그보다 흔한 세 글자 낱말 하나로는 영역을 넘어 잇지 못한다."""
+    early = standard("a", "자연환경을 조사한다.", "중1-3", "아시아")
+    late = standard("b", "자연환경을 탐구한다.", "고공통", "문화와 다양성")
+    terms = {item.id: bg.terms_of(item.statement) for item in (early, late)}
+    index = (terms, {"자연환경": 3.7})
+    assert bg.candidate(early, late, index) is not None
+    assert bg.candidate(early, late, index, bg.GroupRules(strong_term_idf=4.0)) is None
+    area_word = standard("c", "조선을 탐구한다.", "고공통", "조선의 성립")
+    early2 = standard("d", "조선을 조사한다.", "중1-3", "옛 사람들")
+    terms = {item.id: bg.terms_of(item.statement) for item in (early2, area_word)}
+    assert bg.candidate(early2, area_word, (terms, {"조선": 3.85})) is not None
+    assert bg.candidate(early2, area_word, (terms, {"조선": 3.85}), bg.GroupRules(area_term_idf=3.9)) is None

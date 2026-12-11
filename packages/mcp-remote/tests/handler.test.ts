@@ -54,7 +54,14 @@ describe('선수학습 그래프도 원격에 싣는다', () => {
     expect(BUNDLED_GRAPH.edgeCount).toBe(localGraph.edgeCount);
     expect(BUNDLED_GRAPH.info.subjectGroups).toEqual(localGraph.info.subjectGroups);
     const local = attachPrerequisiteGraph(loadCurriculum(), localGraph);
-    for (const args of [{ code: '[9수01-02]' }, { code: '[6수01-12]', direction: 'both', depth: 2 }]) {
+    const calls = [
+      { code: '[9수01-02]' }, { code: '[6수01-12]', direction: 'both', depth: 2 },
+      { code: '[9과07-04]', direction: 'both', depth: 2 },
+      { code: '[10공국2-04-02]', direction: 'both', depth: 2 },
+      { code: '[6영02-03]', direction: 'both', depth: 2 },
+      { code: '[9사(일사)06-01]', direction: 'both', depth: 2 },
+    ];
+    for (const args of calls) {
       expect(callTool(curriculum, 'find_prerequisites', args)).toEqual(callTool(local, 'find_prerequisites', args));
     }
   });
