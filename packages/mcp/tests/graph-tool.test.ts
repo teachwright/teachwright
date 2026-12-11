@@ -41,7 +41,7 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
     expect(data.direction).toBe('prerequisites');
     expect(data.successors).toBeUndefined();
     const gcd = data.prerequisites.find((item: any) => item.code === '[6수01-04]');
-    expect(gcd).toMatchObject({ depth: 1, via: '[9수01-02]', gradeGroup: '초5-6', schoolLevel: '초등학교', method: 'auto' });
+    expect(gcd).toMatchObject({ depth: 1, via: '[9수01-02]', gradeGroup: '초5-6', schoolLevel: '초등학교', method: 'needs_review' });
     expect(gcd.statement).toContain('최대공약수');
     expect(gcd.evidence).toContainEqual({ type: 'shared_term', text: '최대공약수' });
     expect(gcd.sourceDocument).toContain('초등학교 교육과정');

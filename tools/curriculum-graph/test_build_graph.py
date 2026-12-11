@@ -22,9 +22,15 @@ GRAPH = json.loads(bg.OUT.read_text(encoding="utf-8"))
 STANDARDS = {item["id"]: item for item in json.loads(bg.STANDARDS.read_text(encoding="utf-8"))["items"]}
 EDGES = GRAPH["edges"]
 # 고아(연결이 하나도 없는) 성취기준 비율 상한과 노드당 평균 간선 수 범위. 설계 문서 "품질 확인" 참고.
-MAX_ORPHAN_RATIO = 0.45
+MAX_ORPHAN_RATIO = 0.35
 MIN_EDGES_PER_NODE, MAX_EDGES_PER_NODE = 0.5, 3.0
-QUALITY_SAMPLE = 40
+QUALITY_SAMPLE = 50
+QUALITY_SEED = 71  # 설계 문서 "품질 확인" 2차 판정 표본 (1차는 seed 7, 40개)
+# 1차(규칙 1판) 표본에서 틀렸다고 판정한 연결. 2판 규칙에서는 모두 없어야 한다.
+FIRST_ROUND_WRONG = [
+    ("[9수01-09]", "[12미적Ⅱ-03-01]"), ("[10공수2-02-04]", "[12직수04-02]"), ("[9수03-12]", "[12직수03-02]"),
+    ("[9수03-12]", "[12직수03-01]"), ("[9수02-03]", "[12경수02-06]"), ("[9수02-03]", "[10공수1-01-02]"),
+]
 
 
 def squash(text: str) -> str:
@@ -60,7 +66,7 @@ def test_edges_point_forward_within_a_subject_group():
         source, target = STANDARDS[edge["from"]], STANDARDS[edge["to"]]
         assert edge["from"] != edge["to"]
         assert source["subjectGroup"] == target["subjectGroup"]
-        assert bg.GRADE_ORDER[source["gradeGroup"]] < bg.GRADE_ORDER[target["gradeGroup"]]
+        assert bg.level_of(source["gradeGroup"], source["category"]) < bg.level_of(target["gradeGroup"], target["category"])
         assert edge["relation"] == "prerequisite" and edge["method"] in {"auto", "needs_review"}
         assert 0 < edge["confidence"] <= 1
         assert (edge["from"], edge["to"]) not in seen
@@ -99,7 +105,8 @@ def test_every_evidence_is_in_the_official_text():
             elif item["type"] == "shared_core_idea":
                 assert item["text"] in source["coreIdeaIds"] and item["text"] in target["coreIdeaIds"]
             else:
-                assert item["text"] == f"{source['gradeGroup']} → {target['gradeGroup']}"
+                expected = [bg.level_label(item["gradeGroup"], item["category"]) for item in (source, target)]
+                assert item["text"] == " → ".join(expected)
 
 
 def test_auto_edges_need_same_domain_evidence():
@@ -107,9 +114,23 @@ def test_auto_edges_need_same_domain_evidence():
         assert any(item["type"] in {"same_area", "shared_core_idea"} for item in edge["evidence"]), edge
 
 
+def test_auto_edges_are_short_and_multi_term():
+    """auto 는 바로 다음 학년(군)끼리, 공유 낱말 둘 이상."""
+    for edge in (edge for edge in EDGES if edge["method"] == "auto"):
+        source, target = STANDARDS[edge["from"]], STANDARDS[edge["to"]]
+        gap = bg.level_of(target["gradeGroup"], target["category"]) - bg.level_of(source["gradeGroup"], source["category"])
+        assert gap <= bg.AUTO_MAX_GRADE_GAP, edge
+        assert sum(item["type"] == "shared_term" for item in edge["evidence"]) >= bg.AUTO_MIN_TERMS, edge
+
+
+def test_first_round_wrong_edges_are_gone():
+    pairs = {(edge["from"], edge["to"]) for edge in EDGES}
+    assert not pairs & set(FIRST_ROUND_WRONG)
+
+
 def test_random_quality_sample_has_checkable_evidence():
-    """설계 문서의 사람 판정 표본과 같은 표본 (seed 7). 근거 낱말이 두 원문에 다 있는지 자동으로 다시 본다."""
-    sample = random.Random(7).sample(EDGES, QUALITY_SAMPLE)
+    """설계 문서의 사람 판정 표본과 같은 표본 (seed 71, 50개). 근거 낱말이 두 원문에 다 있는지 자동으로 다시 본다."""
+    sample = random.Random(QUALITY_SEED).sample(EDGES, QUALITY_SAMPLE)
     for edge in sample:
         terms = [item["text"] for item in edge["evidence"] if item["type"] == "shared_term"]
         assert all(term in squash(STANDARDS[edge["from"]]["statement"]) for term in terms)
@@ -141,3 +162,52 @@ def test_compound_terms_need_one_whole_word():
     idf = {"지수": 3.0, "미지수": 3.0, "지수법칙": 3.0, "연립방정식": 3.0, "방정식": 2.0}
     assert bg.shared_terms(a, b, terms, idf) == ()
     assert bg.shared_terms(a, c, terms, idf) == ("연립방정식",)
+
+
+def standard(code: str, statement: str, grade: str, area: str = "x", ideas: tuple[str, ...] = (), category: str = "") -> bg.Standard:
+    return bg.Standard(code, code, statement, "수학", "수학", area, grade, frozenset(ideas), category)
+
+
+def index_of(*items: bg.Standard) -> bg.Index:
+    terms = {item.id: bg.terms_of(item.statement) for item in items}
+    return terms, {term: 4.0 for words in terms.values() for term in words}
+
+
+def test_compound_head_counts_only_within_the_same_domain():
+    """우리말 합성어는 뒤가 중심어다: 분수 ↔ 단위분수 는 같은 영역이면 잇고, 영역이 다르면 버린다."""
+    early = standard("a", "단위분수와 진분수를 안다.", "초3-4", "수와 연산", ("ci:1",))
+    late = standard("b", "분수를 약분한다.", "초5-6", "수와 연산", ("ci:1",))
+    other = standard("c", "분수를 약분한다.", "초5-6", "도형과 측정", ("ci:9",))
+    assert bg.candidate(early, late, index_of(early, late, other)) is not None
+    assert bg.candidate(early, other, index_of(early, late, other)) is None
+
+
+def test_compound_front_part_is_not_evidence():
+    """최대 ↔ 최대공약수 처럼 앞쪽으로만 겹치면 뜻이 달라지므로 같은 영역이어도 버린다."""
+    early = standard("a", "최대공약수를 구한다.", "중1-3", "수와 연산", ("ci:1",))
+    late = standard("b", "최대값을 탐구한다. 최대 를 구한다.", "고공통", "수와 연산", ("ci:1",))
+    assert bg.candidate(early, late, index_of(early, late)) is None
+
+
+def test_single_common_word_does_not_skip_grades():
+    """드물지 않은 낱말 하나만 겹치면 바로 다음 학년(군)끼리만 잇는다."""
+    early = standard("a", "길이를 잰다.", "초1-2", "도형과 측정", ("ci:1",))
+    next_ = standard("b", "길이를 비교한다.", "초3-4", "도형과 측정", ("ci:1",))
+    far = standard("c", "길이를 비교한다.", "중1-3", "도형과 측정", ("ci:1",))
+    assert bg.candidate(early, next_, index_of(early, next_, far)) is not None
+    assert bg.candidate(early, far, index_of(early, next_, far)) is None
+
+
+def test_area_name_word_bridges_areas():
+    """영역 이름이 바뀌는 곳(중학교 → 고등학교)에서는 영역 이름에 든 드문 낱말(확률)을 강한 근거로 본다."""
+    middle = standard("a", "확률을 구한다.", "중1-3", "자료와 가능성", ("ci:1",))
+    high = standard("b", "확률을 설명한다.", "고선택", "확률", category="일반선택")
+    unrelated = standard("c", "확률을 설명한다.", "고선택", "통계", category="일반선택")
+    assert bg.candidate(middle, high, index_of(middle, high, unrelated)) is not None
+    assert bg.candidate(middle, unrelated, index_of(middle, high, unrelated)) is None
+
+
+def test_high_school_electives_have_two_levels():
+    assert bg.level_of("고선택", "일반선택") < bg.level_of("고선택", "진로선택") == bg.level_of("고선택", "융합선택")
+    assert bg.level_of("고공통", "공통") < bg.level_of("고선택", "일반선택")
+    assert bg.level_label("고선택", "진로선택") == "고선택(진로선택)" and bg.level_label("중1-3", "공통") == "중1-3"
