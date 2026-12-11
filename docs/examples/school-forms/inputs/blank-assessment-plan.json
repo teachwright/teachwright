@@ -1,0 +1,21 @@
+{
+  "title": "(교과) 수행평가 계획",
+  "doc_title": "수행평가 계획 (빈 양식 예시)",
+  "blocks": [
+    {"type": "paragraph", "text": "(학교 이름)  (학년도) (학기)", "align": "right"},
+    {"type": "heading", "text": "1. 평가 개요", "level": 2},
+    {"type": "table", "header": ["영역", "성취기준", "평가 방법", "시기", "반영 비율"], "widths": [1, 3, 2, 1, 1], "rows": [
+      ["", "", "", "", ""],
+      ["", "", "", "", ""]
+    ]},
+    {"type": "heading", "text": "2. 채점 기준", "level": 2},
+    {"type": "table", "header": ["수준", "기준", "점수"], "widths": [1, 5, 1], "rows": [
+      ["상", "", ""],
+      ["중", "", ""],
+      ["하", "", ""]
+    ]},
+    {"type": "heading", "text": "3. 유의 사항", "level": 2},
+    {"type": "paragraph", "text": "(유의 사항)"},
+    {"type": "paragraph", "text": "※ 이 양식은 Teachwright 예시용으로 직접 만든 것이며 실제 학교 양식이 아닙니다.", "size": "small"}
+  ]
+}
