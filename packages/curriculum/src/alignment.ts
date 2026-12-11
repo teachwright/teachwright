@@ -8,6 +8,7 @@ import { COGNITIVE_VERB_STEMS, VERB_LEVEL_LABELS, findVerbsInNormalized, highest
 import { extractKeywords } from './alignment-keywords.js';
 import { acceptsUnknown, codeKey, codeMatches, foldWidth, knownPrefixes } from './code-scan.js';
 import type { Curriculum } from './curriculum.js';
+import { looksLikeOtherEditionCode } from './document-check.js';
 import { CurriculumInputError } from './errors.js';
 import { PairFilter, normalizeCode, normalizeText, squash } from './text.js';
 import type { CoreIdea, Standard } from './types.js';
@@ -476,7 +477,7 @@ export function checkAlignment(curriculum: Curriculum, input: AlignmentInput): A
       code,
       status: 'unknownCode',
       ...(similar.length > 0 ? { similarCodes: similar } : {}),
-      signals: [{ type: 'unknownCode', severity: 'check', message: `성취기준 코드 '${code}'을(를) 데이터에서 찾지 못했습니다. 코드를 다시 확인해 주세요. 없는 성취기준을 지어내지 마세요.` }],
+      signals: [{ type: 'unknownCode', severity: 'check', message: `성취기준 코드 '${code}'을(를) 데이터에서 찾지 못했습니다.${looksLikeOtherEditionCode(curriculum, code) ? ' 2015 개정 등 다른 개정판의 코드일 수 있습니다 (이 데이터는 2022 개정만 담고 있습니다).' : ''} 코드를 다시 확인해 주세요. 없는 성취기준을 지어내지 마세요.` }],
     }];
   });
   const hasLevels = curriculum.hasAchievementLevels();

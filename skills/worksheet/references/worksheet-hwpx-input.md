@@ -134,6 +134,8 @@ SKILL.md 6절에서 `scripts/make_worksheet.py`의 입력 JSON을 쓸 때 본다
 
 `scripts/fixtures/convert2/`에는 변환 2판의 f04·f10·f09·f13 원본 입력을 보관한다. 목표 쪽 수는 각각 1·1·2·1이다. 앞선 한글 실측은 각각 2·2·2·1이었으므로 수정본의 실측을 새로 해야 한다. 자동 시험의 어림 일치만으로 실제 쪽 수가 확인됐다고 보고하지 않는다.
 
+저장소 개발자용 명령이다. 교사 작업에서는 쓰지 않는다.
+
 ```powershell
 # 저장소 루트에서 기존 시험·기준 해시·새 회귀 시험
 python -m pytest skills/worksheet/scripts -q

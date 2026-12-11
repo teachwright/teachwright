@@ -95,7 +95,7 @@ describe('findLevelEvidence', () => {
           if (!data || seen.has(standard.code)) continue;
           seen.add(standard.code);
           for (const level of data.levels) {
-            const ok = findLevelEvidence(curriculum, { code: standard.code, evidence: level.statement }).closest[0] === level.level;
+            const ok = findLevelEvidence(curriculum, { code: standard.code, subject: standard.subject, evidence: level.statement }).closest[0] === level.level;
             const duplicated = data.levels.some((other) => other.level !== level.level && plain(other.statement) === plain(level.statement));
             total += 1;
             if (ok) hit += 1;

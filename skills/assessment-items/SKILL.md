@@ -1,8 +1,8 @@
 ---
 name: assessment-items
-description: 형성평가, 단원평가, 정기시험(지필평가·정기고사) 문항을 출제하고 정답·해설, 서술형 채점기준표, 문항정보표(이원목적분류표)를 만든다. 문항·정답·문항정보표가 필요한 평가는 이 스킬이 맡고, 수업 중에 쓰는 한 장짜리 형성평가지·복습지는 worksheet 스킬이 맡는다. 총 문항 수, 몇 지선다, 서답형·서술형 문항 수를 교사에게 확인하고, 모든 문항을 직접 풀어 정답을 검증한다. 결과는 한글(hwpx) 문제지(2단 편집 가능)·정답 및 채점기준·문항정보표로 내고, 학교 양식(hwpx)을 주면 그 파일에 내용을 채운다. "문제 내 줘", "시험 문제", "형성평가", "단원평가", "중간고사", "기말고사", "지필평가 출제", "서술형 문항", "문항정보표", "이원목적분류표"라고 할 때 사용. 대화가 "문항:"으로 시작하거나 "문항 스킬"이라고 부르면 이 스킬을 쓴다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 결과는 채팅 글이 아니라 한글(hwpx) 파일로 만들어 낸다. 형성평가, 단원평가, 정기시험(지필평가·정기고사) 문항을 출제하고 정답·해설, 서술형 채점기준표, 문항정보표(이원목적분류표)를 만든다. 문항·정답·문항정보표가 필요한 평가는 이 스킬이 맡고, 수업 중에 쓰는 한 장짜리 형성평가지·복습지는 worksheet 스킬이 맡는다. 총 문항 수, 몇 지선다, 서답형·서술형 문항 수를 교사에게 확인하고, 모든 문항을 직접 풀어 정답을 검증한다. 결과는 한글(hwpx) 문제지(2단 편집 가능)·정답 및 채점기준·문항정보표로 내고, 학교 양식(hwpx)을 주면 그 파일에 내용을 채운다. "문제 내 줘", "시험 문제", "형성평가", "단원평가", "중간고사", "기말고사", "지필평가 출제", "서술형 문항", "문항정보표", "이원목적분류표"라고 할 때 사용. 대화가 "문항:"으로 시작하거나 "문항 스킬"이라고 부르면 이 스킬을 쓴다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: the deliverable is .hwpx files, never chat text only (unless the teacher asked for text only): fill assets/exam_form.hwpx with `python scripts/fill_exam.py`, make the answer key and the item table with `python scripts/make_hwpx.py`, run `python scripts/make_hwpx.py --check FILE.hwpx` on every file, and answer only after all files exist and pass; if a script fails, report its error and stop instead of building the file another way; never invent achievement standard codes or sources; answer in Korean.
 
 # 평가 문항 출제
 
@@ -119,6 +119,8 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_원안�
 python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생용.hwpx --student
 ```
 
+**만든 뒤 확인(반드시).** 파일을 모두 만든 뒤 파일마다 `python scripts/make_hwpx.py --check 파일.hwpx`를 돌려 "통과"를 받는다. 통과하지 못한 파일은 고쳐 다시 만들고, 고칠 수 없으면 `references/script-failure.md`대로 알린다. 7절의 "만든 파일 목록"에는 검사를 통과한 파일만 적는다. 파일 없이 문항을 채팅 글로만 내지 않는다(교사가 글만 원한 경우는 예외).
+
 `fill_exam.py` 알림 처리, `answer`·`points`, 모르는 값, 쪽 수는 `references/exam-file-making.md`의 "원안지 채우기 요점"을 따른다.
 
 **원안지가 아닌 문제지** (교사가 원안지가 아닌 꼴을 따로 원할 때, 원안지에 맞는 틀이 없을 때만): `references/exam-paper-plain.md`대로 `scripts/make_hwpx.py`로 짠다. 머리 표, 신원 표, 단 편집, 쪽 번호, 문항 작성 규칙이 그 문서에 있다. 그때도 양식이 없으면 묻지 않고 2단을 기본값으로 쓴다(정기시험·단원평가·형성평가 모두).
@@ -137,7 +139,7 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생�
 1. 문항 구성 요약 (총 문항 수, 유형별 문항 수, 배점 합계, 난이도 분포)
 2. 문항 미리보기
 3. 검증 결과 (고친 문항이 있을 때), 최종 정답 번호 분포
-4. 만든 파일 목록
+4. 만든 파일 목록 (6절의 `--check`를 통과한 파일)
 5. 쪽 수 안내: "한글에서 열어 쪽 수와 단 나뉨, 문항이 쪽이나 단을 넘지 않는지 확인하고 '총 ○쪽'을 채워 주세요." (정기시험 머리 표를 쓸 때)
 6. 정기시험일 때만 한 줄 안내: "최종 검토는 교과협의회 절차에 따라 진행해 주세요."
 7. 정기시험일 때 `references/checklists/item-quality.md`의 "사람 확인 목록"을 적는다. AI가 확인할 수 없는 일이다.
