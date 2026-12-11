@@ -237,7 +237,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
     }, ['query']),
     run(curriculum, args) {
       const filters = filtersFrom(curriculum, args);
-      const result = curriculum.search(String(args.query), { ...filters, limit: Number(args.limit), offset: Number(args.offset) });
+      const result = curriculum.search(String(args.query), { ...filters, limit: Number(args.limit), offset: Number(args.offset), expand: true });
       return {
         query: result.query,
         matchMode: result.matchMode,
