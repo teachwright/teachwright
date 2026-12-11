@@ -40,7 +40,8 @@ SUBJECT_PREFIXES_2015 = frozenset("""
 12베 12한문 12철학 12논리 12심리 12교육 12종교 12진로 12보건 12환경 12실경 12논술
 """.split())
 LEVEL_BY_GRADE = {"2": "elementary", "4": "elementary", "6": "elementary", "9": "middle", "10": "high", "12": "high"}
-DEFAULT_NOTICES = ("교육부 고시 제2022-33호",)
+DEFAULT_NOTICES = ("교육부 고시 제2022-33호", "국가교육위원회 고시 제2024-3호")
+JSON_ORIGIN = "저장소 데이터(data/kr/2022 JSON)"
 # hwpx 글(hp:t) 안에서 빈칸 구실을 하는 요소 (탭·줄 바꿈·고정 폭 빈칸)
 SPACE_ELEMENTS = frozenset(["tab", "lineBreak", "nbSpace", "fwSpace"])
 LINE_BREAKS = re.compile(r"\r\n|\r|\n")
@@ -64,6 +65,9 @@ class Catalog:
     data_prefixes: frozenset[str]
     notices: tuple[str, ...]
     level_sources: dict[str, str] = field(default_factory=dict)
+    # complete: 2022 성취기준을 모두 담았나 (아니면 여기 없는 코드를 "없는 코드"라 하지 않고 "확인 필요"로 둔다)
+    complete: bool = True
+    origin: str = JSON_ORIGIN   # 보고서에 적는 "점검 자료"
 
     @property
     def prefixes(self) -> frozenset[str]:

@@ -71,14 +71,34 @@
 두 벌이 어긋나지 않게 시험에 TS 쪽과 같은 예(대괄호 안 공백, 전각, 일정 괄호 "(12월 01-05)" 오탐, 붙여 쓴 2015 약칭)를 넣고, 숫자는 JS 처럼 0-9 만 본다(`re.ASCII`).
 "[9과05-01~03]"·"[9과05-01, 05-02]" 같은 범위 표기는 TS 와 같이 첫 코드만 잡는다(뒤 코드는 덧붙은 코드 경고로 드러난다).
 
-데이터는 `--data`, 환경 변수 `TEACHWRIGHT_DATA`, 저장소의 `data/kr/2022`(스크립트에서 `../../data/kr/2022`) 순으로 찾는다.
-스킬 묶음(dist)에는 데이터(약 11MB)가 들어가지 않으므로 스킬에서 쓰려면 아래 "다음 단계"가 필요하다.
+### 조회 자료 (2026-12-11 조율 세션 결정)
+
+새 데이터 파일은 싣지 않는다. 스킬 묶음에는 이미 성취기준 원문 마크다운(`references/curriculum/2022`, 원본 `shared/curriculum/2022`)이 들어 있으니 그것을 읽는다.
+`evidence_chain_sources.py` 가 아래에서 **먼저 있는 하나**를 고르고, 어느 자료로 점검했는지 화면과 보고서 출처 칸에 "점검 자료: …" 한 줄로 적는다.
+
+| 차례 | 자료 | 찾는 곳 | 없는 코드 |
+|---|---|---|---|
+| 1 | MCP 조회 결과 | `--lookup 결과.json` (`get_standard` 결과를 그대로 저장, 여러 개면 목록) | 조회한 코드만 담으므로 "확인 필요"(정보) |
+| 2 | 저장소 데이터 | `--data`, `TEACHWRIGHT_DATA`, 저장소의 `data/kr/2022` | "2022 데이터에 없는 코드"(오류) |
+| 3 | 스킬 묶음 원문 | 스크립트 옆 `../references/curriculum/2022` (INDEX.md + 과목 md) | 같음 |
+| 4 | 없음 | — | 코드만 점검. 원문 요약 칸은 "(원문 확인 필요)", 학교급은 코드 앞 숫자로 |
+
+- 명시한 `--lookup`·`--data` 가 없거나 형식이 틀리면 오류로 멈춘다. 나머지 후보는 있는 것만 쓴다.
+- 마크다운은 성취기준 문장·학교급·과목을 담고 별책 이름·성취수준 출처는 없다. 그래서 출처 칸에는 고시 번호(INDEX.md 의 "원문:" 줄)만 적는다.
+- 시험으로 4,451행 모두에서 마크다운과 JSON 의 문장·학교급이 같고, 같은 입력의 점검 결과도 같음을 대조한다.
+- 묶음 확인:
+  - `tools/build.py` 로 만든 `dist/claude-ai/rubric.zip` 을 풀고, (아직 스킬에 연결되지 않아 실리지 않은) `evidence_chain*.py` 만 `rubric/scripts/` 에 넣었다.
+  - 저장소 데이터와 `TEACHWRIGHT_DATA` 없이 돌리니 "점검 자료: 스킬 묶음 성취기준 원문"으로 저장소 JSON 과 같은 결과가 나왔다.
+  - `references` 를 뺀 묶음에서는 코드만 점검했다.
+  - 세 경우 모두 한글 2024 에서 1쪽.
+  - 같은 확인을 시험(`test_evidence_chain_sources.py` 의 BundleTest, 임시 폴더에 묶음 구조를 흉내 냄)으로도 둔다.
 
 ## 다음 단계 (이번 묶음에서 하지 않음)
 
 1. **스킬 연결**(SKILL.md 는 b3 소유라 이번에 고치지 않음): 루브릭·평가 문항·세특 스킬 끝에 "단원 문서가 모였으면 `python scripts/evidence_chain.py --design … --rubric … --items … --record … -o 근거사슬.hwpx`" 한 줄을 넣는다. SKILL.md 가 `scripts/evidence_chain.py` 를 언급하면 `tools/build.py` 가 import 를 따라 `evidence_chain_*.py`·`make_hwpx*.py` 를 함께 싣는다.
-2. **데이터 싣기**: 스킬 묶음에 `standards.json` 의 코드·문장·학교급·출처만 뽑은 작은 파일을 넣거나, MCP 의 `get_standards` 결과를 `--lookup` JSON 으로 받는 안(C)을 고른다.
-3. **성취수준 근거 더하기**: 세특 칸에 `find_level_evidence` 의 가까운 수준 후보를 함께 보이기(C 안의 JSON 입력으로).
+2. **성취수준 근거 더하기**: 세특 칸에 `find_level_evidence` 의 가까운 수준 후보를 함께 보이기(`--lookup` 처럼 MCP 결과 JSON 입력으로).
+
+(데이터 싣기는 위 "조회 자료"로 정했다.)
 
 ## 사용법
 
@@ -86,10 +106,13 @@
 python shared/scripts/evidence_chain.py --design 단원설계.hwpx --rubric 루브릭.hwpx --items 문항.hwpx --record 세특.txt --school-level middle -o 근거사슬.hwpx
 ```
 
+스킬 묶음 안에서는 `python scripts/evidence_chain.py …`(같은 옵션)로 부르며, MCP 로 조회한 결과가 있으면 `--lookup 조회.json` 을 더한다.
+
 화면에는 이렇게 나온다(예시):
 
 ```
 완료: 근거사슬.hwpx
+점검 자료: 저장소 데이터(data/kr/2022 JSON)
 코드 4개 · 오류 4 · 경고 1 · 정보 1
 [오류] [9과99-01] 2022 데이터에 없는 코드 (루브릭 4줄) — 고시 출처를 댈 수 없음.
 [오류] [9과05-01] 단원 설계에 있으나 세특에서 끊김

@@ -36,6 +36,8 @@ def cell_text(cell: dict) -> str:
 
 
 def _summary_text(row: dict) -> str:
+    if row.get("verified") is None and not row["known"]:
+        return "(원문 확인 필요)"
     if not row["known"]:
         return "(2022 데이터에 없음)"
     statement = row["statement"]
@@ -122,7 +124,8 @@ def _findings_blocks(result: dict) -> list[dict]:
 def _source_blocks(result: dict) -> list[dict]:
     books = list(dict.fromkeys(row["source"] for row in result["rows"] if row["source"]))
     levels = list(dict.fromkeys(row["level_source"] for row in result["rows"] if row["level_source"]))
-    lines = [f"성취기준: {' · '.join(result['notices'])}" + (f" {', '.join(books)}" if books else "")]
+    lines = [f"점검 자료: {result.get('data_origin', '')}",
+             f"성취기준: {' · '.join(result['notices'])}" + (f" {', '.join(books)}" if books else "")]
     if levels:
         lines.append(f"성취수준: {'; '.join(levels)}")
     return [{"type": "heading", "text": "출처", "level": 2},
