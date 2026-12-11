@@ -42,7 +42,7 @@
   "scripts": {
     "copy-data": "node scripts/copy-data.mjs",
     "build": "node scripts/copy-data.mjs && tsc -p tsconfig.build.json",
-    "test": "node scripts/copy-data.mjs && vitest run",
+    "test": "node scripts/copy-data.mjs && vitest run --exclude tests/document-check-perf.test.ts && vitest run tests/document-check-perf.test.ts",
     "prepack": "npm run build"
   },
   "devDependencies": {

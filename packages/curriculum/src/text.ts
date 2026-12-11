@@ -34,7 +34,12 @@ export const abbreviationOfCode = (key: string): string => /^\d{1,2}([가-힣]+(
  * "12독회Ⅰ-01-01" 과 "12독회Ⅰ01-01" 을 같게 본다. 이 꼴로 찾아도 되는 성취기준은 Curriculum 이 고른다.
  */
 export function romanHyphenFreeCode(code: string): string {
-  return normalizeCode(code).replace(/(?<=[ivx])-(?=\d)/g, '');
+  return withoutRomanHyphen(normalizeCode(code));
+}
+
+/** 이미 normalizeCode 를 거친 코드에서 로마 숫자 뒤 하이픈을 뺀다 (normalizeCode 를 두 번 하지 않으려고 따로 둔다). */
+export function withoutRomanHyphen(normalized: string): string {
+  return normalized.replace(/(?<=[ivx])-(?=\d)/g, '');
 }
 
 /** 검색어를 낱말로 나눈다. 비교는 띄어쓰기를 없앤 꼴로 한다. */
