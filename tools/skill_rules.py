@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -76,21 +77,31 @@ def skill(name: str) -> str:
     return read(f"skills/{name}/SKILL.md")
 
 
-# SKILL.md 본문 바이트 상한(test_skill_body_limit.py) 때문에 세부 규칙을 옮겨 둔 스킬 안 참고 문서.
-# 옮긴 규칙이 그대로 있는지 보는 시험은 skill_full()로 SKILL.md 와 이 문서를 함께 읽는다.
-MOVED_DETAIL_DOCS = {
-    "assessment-items": ("item-writing-rules.md", "exam-file-making.md", "exam-composition.md"),
-    "rubric": ("rubric-request-details.md", "rubric-form-json.md"),
-    "lesson-plan": ("lesson-plan-details.md", "lesson-plan-form-input.md"),
-    "subject-record": ("subject-record-details.md",),
-    "behavior-record": ("behavior-record-details.md",),
-    "worksheet": ("worksheet-design-rules.md",),
-    "class-slides": ("visual-design.md", "app-slides.md", "subject-flow.md", "image-sources.md"),
-}
+# 스킬 참고 문서: SKILL.md 가 `references/<이름>.md` 로 가리키는 그 스킬 폴더의 문서와, 그 문서가 다시 가리키는
+# 같은 폴더의 문서. SKILL.md 본문을 핵심 규칙만 남기려고 세부 규칙을 옮겨 둔 곳이다.
+# 옮긴 규칙이 그대로 있는지 보는 시험은 skill_full()로 SKILL.md 와 이 문서들을 함께 읽는다.
+# 가리키지 않는 문서는 넣지 않으므로, "SKILL.md 나 그 스킬이 가리키는 문서 안에 규칙이 있다"는 뜻은 그대로다.
+_REFERENCE_LINK = re.compile(r"references/([A-Za-z0-9_.-]+\.md)")
+
+
+def skill_docs(name: str) -> tuple[str, ...]:
+    """SKILL.md 에서 따라갈 수 있는 그 스킬 폴더의 참고 문서 이름들 (찾은 순서)."""
+    folder = ROOT / "skills" / name / "references"
+    found: list[str] = []
+    queue = [skill(name)]
+    while queue:
+        for doc in _REFERENCE_LINK.findall(queue.pop(0)):
+            if doc not in found and (folder / doc).is_file():
+                found.append(doc)
+                queue.append((folder / doc).read_text(encoding="utf-8"))
+    return tuple(found)
+
+
+MOVED_DETAIL_DOCS = {name: skill_docs(name) for name in ALL_SKILLS}
 
 
 def skill_full(name: str) -> str:
-    """SKILL.md 뒤에 그 스킬이 세부 규칙을 옮겨 둔 참고 문서를 이어 붙인 글."""
+    """SKILL.md 뒤에 그 스킬이 가리키는 스킬 폴더의 참고 문서를 이어 붙인 글."""
     parts = [skill(name)]
     parts += [read(f"skills/{name}/references/{doc}") for doc in MOVED_DETAIL_DOCS.get(name, ())]
     return "\n\n".join(parts)

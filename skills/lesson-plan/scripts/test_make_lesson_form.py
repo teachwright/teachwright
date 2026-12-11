@@ -281,6 +281,7 @@ SKILL = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="u
 
 # 입력 형식 요점은 SKILL.md 본문 상한 때문에 references/lesson-plan-form-input.md 로 옮겼다.
 FORM_INPUT = (Path(__file__).resolve().parents[1] / "references" / "lesson-plan-form-input.md").read_text(encoding="utf-8")
+DETAILS = (Path(__file__).resolve().parents[1] / "references" / "lesson-plan-details.md").read_text(encoding="utf-8")
 
 
 def test_skill_example_of_evaluation_builds(tmp_path):
@@ -291,10 +292,15 @@ def test_skill_example_of_evaluation_builds(tmp_path):
 
 
 def test_skill_layout_values_exist_and_elementary_uses_integrated():
+    # 활동표 형식 안내는 SKILL.md 9절이나, 9절이 가리키는 세부 문서(lesson-plan-details.md)와
+    # 그 문서가 가리키는 입력 형식 문서(lesson-plan-form-input.md)에 있다
     section = SKILL[SKILL.index("## 9. 파일 만들기"):SKILL.index("## 10. 출력 순서")]
+    assert "references/lesson-plan-details.md" in section
+    assert "references/lesson-plan-form-input.md" in DETAILS
+    section += "\n" + DETAILS + "\n" + FORM_INPUT
     named = set(re.findall(r'"layout": "(\w+)"', section))
     assert named and named <= set(make_lesson_form.LAYOUTS)
-    elementary = next(line for line in section.splitlines() if line.startswith("- 초등"))
+    elementary = next(line for line in section.splitlines() if line.startswith("- 초등") and '"layout"' in line)
     assert '"layout": "integrated"' in elementary
     assert all(f"`{key}`" in elementary for key in make_lesson_form.INTEGRATED_KEYS)
 

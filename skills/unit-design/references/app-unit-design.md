@@ -123,3 +123,7 @@ SKILL.md 9절의 "만든 파일 목록" 자리에 hwpx 파일과 함께 아래�
 3. 고치는 법 한 줄: "화면의 글을 바로 고치실 수 있고, '3차시 활동을 바꿔 줘'처럼 말씀하셔도 고쳐 드립니다. 한글 파일은 따로 바뀌지 않으니, 고친 내용을 한글 파일에도 넣으려면 '한글 파일도 다시 만들어 줘'라고 해 주세요."
 
 교사가 캔버스를 고쳐 달라고 하면 입력 JSON도 같이 고친다. 교사가 한글 파일을 다시 달라고 하면 그 JSON으로 `scripts/make_unit_design.py`를 다시 돌린다.
+
+## 단원 설계 캔버스 (unit-design SKILL.md 7절에서 옮김)
+
+**클로드 앱 디자인 기능이 있을 때(claude.ai).** hwpx와 함께 같은 내용, 같은 청록 디자인의 캔버스를 만든다. 형식·쪽 나눔·부품·출력은 `references/app-unit-design.md`, 마크업은 `references/app-unit-design-example.md`를 그대로 따른다. 교사가 원하는 양식을 줬으면 hwpx는 그 양식에 채우고, 캔버스도 그 양식의 칸 이름·순서·표 짜임에 맞춘다(`references/app-unit-design.md`). 교사가 한글 파일만 원할 때는 캔버스를 만들지 않는다. 디자인 기능이 없는 환경(Claude Code, Codex 등)에서는 hwpx만 만든다.
