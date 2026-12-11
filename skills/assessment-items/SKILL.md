@@ -128,6 +128,8 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생�
 
 - 결과물은 한글 hwpx로 낸다. 학교는 워드를 쓰지 않으므로 .docx로 만들지 않고, hwp가 아니라 hwpx로 저장한다.
 
+단원 결과물을 다 만든 뒤 교사가 원하면 근거 사슬 보고서를 만든다: `references/evidence-chain.md`.
+
 ## 7. 출력 순서
 
 `references/answer-order.md`를 따른다. 책임 안내와 "기본값으로 정한 내용"이 맨 위에 오고, 기본값 목록에 쓴 구성은 아래 1번에서 다시 쓰지 않는다. 아래 번호는 본문 자리의 순서다.

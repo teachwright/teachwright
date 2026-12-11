@@ -93,10 +93,22 @@
   - 세 경우 모두 한글 2024 에서 1쪽.
   - 같은 확인을 시험(`test_evidence_chain_sources.py` 의 BundleTest, 임시 폴더에 묶음 구조를 흉내 냄)으로도 둔다.
 
-## 다음 단계 (이번 묶음에서 하지 않음)
+## 스킬 연결 (b10, 2026-12-11)
 
-1. **스킬 연결**(SKILL.md 는 b3 소유라 이번에 고치지 않음): 루브릭·평가 문항·세특 스킬 끝에 "단원 문서가 모였으면 `python scripts/evidence_chain.py --design … --rubric … --items … --record … -o 근거사슬.hwpx`" 한 줄을 넣는다. SKILL.md 가 `scripts/evidence_chain.py` 를 언급하면 `tools/build.py` 가 import 를 따라 `evidence_chain_*.py`·`make_hwpx*.py` 를 함께 싣는다.
-2. **성취수준 근거 더하기**: 세특 칸에 `find_level_evidence` 의 가까운 수준 후보를 함께 보이기(`--lookup` 처럼 MCP 결과 JSON 입력으로).
+- 루브릭·평가 문항·교과 세특·단원 설계 SKILL.md 에는 "단원 결과물을 다 만든 뒤 교사가 원하면 근거 사슬 보고서를 만든다: `references/evidence-chain.md`." 한 줄만 둔다.
+  실행 방법·조회 순서·결과 읽기는 `shared/evidence-chain.md` 한 곳에 쓴다(묶음에서는 `references/evidence-chain.md`).
+  루브릭은 SKILL.md 상한(15,500바이트) 여유가 없어, 바로 앞 줄과 같은 뜻으로 겹치던 "5~7번의 세부 점검 항목" 줄을 뺐다.
+- `tools/build.py` 는 그 문서의 `scripts/evidence_chain.py` 언급과 import 를 따라 다섯 스크립트를 네 묶음에 싣는다(claude.ai 파일 수 109·138·117·154, 상한 200).
+- Gemini 웹 가벼운 판은 hwpx 를 만들 수 없으므로 `tools/gemini_lite.py` 의 `LITE_ALWAYS_DROP` 로 근거 사슬 파일을 늘 뺀다.
+  본체만 빠지고 보조 모듈과 안내가 남아 문항 99개·세특 98개로 한도에 닿았기 때문이다.
+  세특은 근거 사슬을 따라 원래 없던 `make_hwpx` 계열이 실리므로, 생성기가 빠진 가벼운 판에서는 그 짝 파일(라이선스·안내·점검)도 함께 뺀다(`HWPX_WRITER_COMPANIONS`).
+  결과(가벼운 판): 루브릭 81·문항 94·세특 95·단원 설계 86개(한도 99).
+- 안내 문서는 `script-failure.md` 를 언급하지 않는다. 언급하면 파일을 만들지 않는 세특 스킬에도 실려 `test_skill_consistency` 의 정책과 어긋난다. 같은 규칙(흉내 내지 않고 오류를 알린 뒤 멈춤)을 문장으로 적었다.
+- 시험 `tools/test_evidence_chain_wiring.py`: 안내 한 줄, 묶음에 실림, 다른 스킬에는 없음, 가벼운 판에서 빠짐, 네 묶음을 임시 폴더에 풀어 저장소 데이터 없이 돌리면 "점검 자료: 스킬 묶음 성취기준 원문".
+
+## 다음 단계
+
+1. **성취수준 근거 더하기**: 세특 칸에 `find_level_evidence` 의 가까운 수준 후보를 함께 보이기(`--lookup` 처럼 MCP 결과 JSON 입력으로).
 
 (데이터 싣기는 위 "조회 자료"로 정했다.)
 

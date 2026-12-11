@@ -117,8 +117,6 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 점검 1~7번(성취기준 연결, 숫자, 수준 구분, 요소 겹침, 과제가 평가로 맞는가, 학업성적관리규정 기준, AI 항목)은 다 만든 뒤 `references/rubric-request-details.md`의 "5절 점검 1~7번 본문"과 "5절 점검 5~7번"을 읽고 하나씩 본다.
 
-5~7번의 세부 점검 항목은 `references/rubric-request-details.md`의 "5절 점검 5~7번"을 따른다.
-
 초등 표의 열과 평가계획의 차시 표는 `references/rubric-request-details.md`의 "5절 초등·평가계획 표"를 따른다.
 
 ## 6. 파일 만들기
@@ -128,6 +126,8 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 | `채점기준표.hwpx` | 학교 양식이 없으면 `python scripts/make_rubric_form.py 기준표.json 채점기준표.hwpx` (기본 양식). 학교 평가계획서·채점기준표 양식(hwpx)을 받았으면 `references/form-fill.md` 순서대로 `scripts/fill_hwpx.py`로 그 파일에 채운다 |
 
 기본 양식(수행평가 세부 계획)의 짜임과 입력 `기준표.json`의 요점(`base`, `levels`, 기준 문장)은 만들기 전에 `references/rubric-form-json.md`를 읽고 따른다.
+
+단원 결과물을 다 만든 뒤 교사가 원하면 근거 사슬 보고서를 만든다: `references/evidence-chain.md`.
 
 ## 7. 출력 순서
 

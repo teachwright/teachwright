@@ -122,6 +122,8 @@ python scripts/make_unit_design.py 단원설계.json 단원설계.hwpx
 
 넘길 표의 칸과 스킬별 요청 예, 넘길 때 지킬 것, 학교 운영 계획과의 관계는 `references/unit-design-details.md`의 "다음 단계 표"를 읽고 그대로 쓴다.
 
+단원 결과물을 다 만든 뒤 교사가 원하면 근거 사슬 보고서를 만든다: `references/evidence-chain.md`.
+
 ## 9. 출력 순서
 
 1. 기본값으로 정한 내용 (질문 없이 진행했거나 1절의 기본값을 썼을 때)
