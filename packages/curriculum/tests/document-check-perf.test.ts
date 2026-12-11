@@ -6,10 +6,16 @@ import type { Standard } from '../src/types.js';
 /*
  * 원격 서버(Cloudflare Worker 무료)는 요청 하나에 CPU 10ms 를 준다. 이 PC 에서 고친 뒤 최악의 글이 약 10~20ms 이므로,
  * 시험 기준은 다른 PC·동시 실행·vitest 부담을 감안해 넉넉히 50ms 로 둔다 (고치기 전에는 없는 코드 많은 글이 약 10초였다).
- * 한 번 잰 값은 흔들리므로 데운 뒤 다섯 번 재어 가운데 값을 본다.
+ *
+ * 흔들림을 줄이는 방법 (원인: npm test 가 다른 시험 파일 11개와 함께 돌면 CPU 를 다퉈, 벽시계로 잰 값이 따로 돌릴 때 약 18ms 에서 50~75ms 로 늘었다.
+ * 고치기 전에는 12번 중 10번이 떨어졌다):
+ * - 벽시계(performance.now) 대신 이 프로세스가 쓴 CPU 시간(process.cpuUsage)으로 잰다. 다른 프로세스에 CPU 를 빼앗겨 기다린 시간은 세지 않는다.
+ *   Worker 의 한도도 CPU 시간이라 목적에 더 맞다.
+ * - 데운 뒤 아홉 번 재어 가운데 값을 본다.
+ * - package.json 의 test 스크립트가 이 파일만 따로(다른 시험이 끝난 뒤) 돌린다.
  */
 const BUDGET_MS = 50;
-const RUNS = 5;
+const RUNS = 9;
 
 let curriculum: Curriculum;
 let standards: Standard[];
@@ -24,9 +30,10 @@ function medianMs(text: string): number {
   checkDocument(curriculum, { text });
   const times: number[] = [];
   for (let run = 0; run < RUNS; run += 1) {
-    const start = performance.now();
+    const start = process.cpuUsage();
     checkDocument(curriculum, { text });
-    times.push(performance.now() - start);
+    const used = process.cpuUsage(start);
+    times.push((used.user + used.system) / 1000);
   }
   return times.sort((x, y) => x - y)[Math.floor(RUNS / 2)]!;
 }

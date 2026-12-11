@@ -3,7 +3,7 @@ import { CurriculumInputError } from './errors.js';
 import type { CurriculumPack } from './pack-data.js';
 import { limitLookups, planQuery, type QueryPlan } from './query-expansion.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
-import { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
+import { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash, withoutRomanHyphen } from './text.js';
 import type {
   AchievementLevelsData, AreaAchievementLevels, Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
   SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail, TeachingAssessment,
@@ -227,7 +227,8 @@ export class Curriculum {
     const exact = this.byId.get(codeOrId.trim());
     if (exact) return [exact];
     const [codePart = '', subjectPart] = codeOrId.split('|');
-    const matches = this.byCode.get(normalizeCode(codePart)) ?? this.byRomanHyphenFreeCode.get(romanHyphenFreeCode(codePart)) ?? [];
+    const normalized = normalizeCode(codePart);
+    const matches = this.byCode.get(normalized) ?? this.byRomanHyphenFreeCode.get(withoutRomanHyphen(normalized)) ?? [];
     if (subjectPart === undefined) return [...matches];
     const wanted = squash(subjectPart);
     return matches.filter((standard) => squash(standard.subject) === wanted);
