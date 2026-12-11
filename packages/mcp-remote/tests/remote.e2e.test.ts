@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -19,6 +19,8 @@ const LOCAL_CLI = fileURLToPath(new URL('../../mcp/dist/cli.js', import.meta.url
 const STARTUP_TIMEOUT_MS = 90_000;
 /** Cloudflare Workers 무료 요금제의 압축 후 크기 한도 (3MB). */
 const WORKER_GZIP_LIMIT_BYTES = 3_000_000;
+/** 데이터가 늘 때를 위한 여유. 여유가 이보다 줄면 시험이 실패해 크기 대책을 먼저 세우게 한다. */
+const WORKER_GZIP_MARGIN_BYTES = 100 * 1024;
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -150,17 +152,25 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
 });
 
 describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
-  it('성취수준 데이터가 번들에 들어가고, 압축 크기가 무료 한도(3MB) 안에 든다', () => {
+  it('성취수준 데이터가 번들에 들어가고, 모든 모듈의 압축 크기가 무료 한도(3MB)보다 100 KiB 이상 작다', () => {
     const outdir = mkdtempSync(join(tmpdir(), 'teachwright-bundle-'));
     try {
       const built = spawnSync(process.execPath, [WRANGLER, 'deploy', '--dry-run', '--outdir', outdir], {
         cwd: PACKAGE_DIR, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1' }, encoding: 'utf8',
       });
       expect(built.status, built.stderr).toBe(0);
-      const bundle = readFileSync(join(outdir, 'index.js'));
-      expect(bundle.toString('utf8')).toContain('k-curriculum-2022');
-      expect(bundle.toString('utf8')).toMatch(/ncic-\d/);
-      expect(gzipSync(bundle).length).toBeLessThan(WORKER_GZIP_LIMIT_BYTES);
+      // 교육과정 JSON 은 글 모듈(wrangler.jsonc 의 rules)로 index.js 옆에 따로 나온다. 올리는 것은 .map 과 README 를 뺀 전부다
+      const modules = readdirSync(outdir).filter((name) => name.endsWith('.js') || name.endsWith('.json'));
+      expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(6);
+      const text = modules.map((name) => readFileSync(join(outdir, name), 'utf8')).join('\n');
+      expect(text).toContain('k-curriculum-2022');
+      expect(text).toMatch(/ncic-\d/);
+      expect(text).toContain('국가교육위원회 고시 제2024-1호');
+      expect(readFileSync(join(outdir, 'index.js'), 'utf8')).not.toMatch(/\\uc131\\ucde8/);  // '성취'가 \u 꼴로 묶이지 않았다
+      const gzipped = modules.reduce((sum, name) => sum + gzipSync(readFileSync(join(outdir, name))).length, 0);
+      expect(gzipped).toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
+      const reported = Number(/gzip: ([\d.]+) KiB/.exec(built.stdout)?.[1]);  // wrangler 가 올릴 때 재는 크기
+      expect(reported * 1024).toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }

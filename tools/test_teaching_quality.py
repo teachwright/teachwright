@@ -418,7 +418,7 @@ class CurriculumReadmeTest(unittest.TestCase):
     def test_file_count_matches_the_folder(self):
         count = sum(1 for path in (ROOT / "shared" / "curriculum" / "2022").rglob("*.md") if path.name != "INDEX.md")
         text = read("shared/curriculum/README.md")
-        self.assertIn(f"과목 264개, 파일 {count}개 |", text)
+        self.assertIn(f"과목 323개, 파일 {count}개 |", text)
         self.assertNotIn("파일 148개", text)
 
 

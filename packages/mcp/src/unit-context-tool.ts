@@ -109,7 +109,7 @@ export function levelsOverview(curriculum: Curriculum, subject: Subject, standar
   }
   const withLevels = standards.filter((standard) => curriculum.standardLevelsFor(standard) !== undefined);
   if (withLevels.length === 0) {
-    return { available: false, notice: `이 성취기준들의 성취수준 데이터가 없습니다 (2022 개정 초·중·고 가운데 고등학교 외국어·국제 계열 선택과목 등 일부는 없음). ${DO_NOT_INVENT}` };
+    return { available: false, notice: `이 성취기준들의 성취수준 데이터가 없습니다 (2022 개정 초·중·고 모든 과목에 있으나, 원 자료에 없는 성취기준 몇 개는 없음). ${DO_NOT_INVENT}` };
   }
   const codes = new Set(standards.map((standard) => standard.code));
   const info = curriculum.achievementLevelsInfo();

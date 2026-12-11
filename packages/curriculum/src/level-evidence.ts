@@ -52,7 +52,7 @@ export interface LevelEvidenceResult {
 export interface LevelEvidenceInput { code: string; evidence: string; subject?: string }
 
 const NOTICE = '기록과 성취수준 문장의 표현을 규칙으로 맞춰 본 근거입니다. 성취수준 판정은 교사가 합니다.';
-const NO_LEVELS_NOTICE = `이 성취기준은 성취수준 데이터가 없습니다(초등학교·중학교·고등학교 가운데 고등학교 외국어·국제 계열 선택과목 등 일부는 없음). ${NOTICE}`;
+const NO_LEVELS_NOTICE = `이 성취기준은 성취수준 데이터가 없습니다(2022 개정 초·중·고 모든 과목에 있으나, 원 자료에 수준 진술이 없는 성취기준 몇 개는 없음). ${NOTICE}`;
 const MAX_EVIDENCE_SENTENCES = 3;
 const MAX_SENTENCE_CHARS = 200;
 const NEGATIVE_NOTICE = '부정 서술은 수준 판단 근거로 쓰기 어렵습니다. 어려워함·못함·부족함·미흡 같은 말이 든 문장은 근거에서 뺐습니다.';

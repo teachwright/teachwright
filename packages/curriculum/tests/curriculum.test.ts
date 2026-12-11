@@ -169,7 +169,7 @@ describe('낱말 검색', () => {
 
 describe('과목·학년·영역 탐색', () => {
   it('학교급과 교과(군)로 과목을 나열한다', () => {
-    expect(curriculum.listSubjects()).toHaveLength(264);
+    expect(curriculum.listSubjects()).toHaveLength(323);
     expect(curriculum.listSubjects({ schoolLevel: 'middle' })).toHaveLength(24);
     const highMath = curriculum.listSubjects({ schoolLevel: 'high', subjectGroup: '수학' });
     expect(highMath).toHaveLength(13);
@@ -290,7 +290,7 @@ describe('성취수준 (선택 묶음)', () => {
     const info = curriculum.achievementLevelsInfo();
     expect(info?.license.name).toContain('공공누리 제2유형');
     expect(info?.license.attribution).toContain('한국교육과정평가원');
-    expect(info?.sources).toHaveLength(61);
+    expect(info?.sources).toHaveLength(71);
   });
 
   it('초등학교(3수준)·중학교(5수준) 성취기준도 성취수준을 준다', () => {

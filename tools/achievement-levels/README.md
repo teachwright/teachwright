@@ -100,7 +100,7 @@ sha256sum *.hwp   # sources.json 의 sha256 과 같아야 한다
 | 777 | 4. 환경과 성취수준 (중학교).hwp | 1725499928897.hwp | `a786792b5e880eb97a101e480b13bb88c949ccc4f5b21a17a8e9370c16e9ebcf` |
 | 778 | 5. 진로와 직업 성취수준 (중학교).hwp | 1725499973711.hwp | `af93bb1fb608be01b91b6b072ab14a445499144987720be043d3edc7965cdb9e` |
 
-넣지 않은 외국어·국제 계열(`sources.json` 의 `excluded`, 이유는 데이터 README):
+고등학교 외국어·국제 계열 (2025-12-22 게시, 2026-12-11 추가; 성취기준은 먼저 `tools/foreign-intl` 로 고시 원문에서 들여왔다):
 
 | post | 첨부 | fileName | sha256 |
 |---|---|---|---|
@@ -127,7 +127,7 @@ sha256sum *.hwp   # sources.json 의 sha256 과 같아야 한다
 ### 3. 변환과 검사
 
 ```bash
-python -I tools/achievement-levels/convert.py --input hwpx --report report.json   # hwpx 폴더에 61개 문서가 모두 있어야 한다
+python -I tools/achievement-levels/convert.py --input hwpx --report report.json   # hwpx 폴더에 71개 문서가 모두 있어야 한다
 python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된 파일과 같은지만
 ```
 
@@ -140,6 +140,7 @@ python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된
 - 두 수준을 한 칸에 묶은 수준 칸(`A B`, `C D`, `A, B` 꼴)은 그 진술문을 두 수준에 똑같이 붙인다. 지금 데이터에서는 중학교 영어(771)에만 쓰였다(고등학교 문서의 같은 꼴 칸은 평가 도구 표에 있어 읽지 않는다).
 - 영역별 표에서 진술문 칸이 빈 곳은 넣지 않고 보고서 `problems` 에 남긴다(생활 독일어 5영역 E수준 가치·태도 한 곳).
 - 원문 오탈자는 `sources.json` 의 `textFixes`(문서별 `from` → `to`, 이유)로만 고친다. 쓰이지 않은 고침은 오류다. 코드의 라틴 로마 숫자(`II`)는 자동으로 `Ⅱ` 로 바꾸고 보고서 `codeFixes` 에 남긴다.
+- 원문 코드(`[12독회Ⅰ01-01]`)가 `standards.json` 에 없고, 마지막 `00-00` 앞에 하이픈을 넣은 꼴(`[12독회Ⅰ-01-01]`, 고시 별책23 제2외국어의 표기)이 있으면 그 코드로 맞춘다(`resolve_code`). 둘 다 없으면 그대로 두어 오류가 된다. 맞춘 곳은 보고서 `codeAliases` 에 남는다.
 
 다음 가운데 하나라도 있으면 **파일을 쓰지 않는다**(`errors`).
 
@@ -149,7 +150,15 @@ python -I tools/achievement-levels/convert.py --input hwpx --check   # 저장된
 - `textFixes` 가운데 쓰이지 않은 것이 있음
 - 영역별 성취수준을 과목·성취기준에 잇지 못함, id 가 겹침, 입력 파일이 없음
 
-`report.json` 에는 이 밖에 `missing`(다룬 과목의 성취기준 가운데 성취수준이 없는 코드; 원 자료에 없다고 확인한 것은 `sources.json` 의 `knownMissing`), `codeFixes`, `textFixes`, `standardTextDiffs`(원 자료의 성취기준 문장이 고시 데이터와 다른 곳), `areaNameDiffs`(영역 이름이 다른 곳)가 남는다.
+`report.json` 에는 이 밖에 `missing`(다룬 과목의 성취기준 가운데 성취수준이 없는 코드; 원 자료에 없다고 확인한 것은 `sources.json` 의 `knownMissing`), `codeFixes`, `textFixes`, `codeAliases`, `standardTextDiffs`(원 자료의 성취기준 문장이 고시 데이터와 다른 곳), `areaNameDiffs`(영역 이름이 다른 곳)가 남는다.
+
+## 검사 결과 (2026-12-11, 외국어·국제 계열을 더한 71개 자료)
+
+- 과목 323(`subjects.json` 전부), 성취기준별 5,161, 영역별 927, 진술문 35,619, 오류 0, 문제 1(아래의 빈 칸)
+- 외국어·국제 계열 10개 자료(1847~1856): 59과목, 성취기준별 716, 영역별 0(원 자료에 영역별 표가 없음), 진술문 3,580. 고시 원문에서 들인 성취기준 716개가 **하나도 빠짐없이** 성취수준을 가진다(시험 `test_stored_foreign_intl_track_is_complete`). 코드 맞춤(`codeAliases`) 361곳.
+- 이 10개 자료의 성취기준 문장이 고시와 낱말까지 다른 곳 8곳(데이터 README). 가운뎃점·띄어쓰기 차이는 빼고 센 것이다.
+- 앞의 61개 자료 결과(아래)는 항목 하나하나가 같다. 빠진 성취기준 6개도 같다.
+- 이 10개 자료는 PDF판 대조를 하지 않았다.
 
 ## 검사 결과 (2026-12-11, 초·중·고 61개 자료)
 

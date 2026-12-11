@@ -185,7 +185,11 @@ class RepositoryTest(unittest.TestCase):
         code, out = call_main(["--check"])
         self.assertEqual(code, 0, out)
         self.assertIn("과목 249개: name+codes 245, codes 3, name 1, none 0", out)
-        self.assertIn("이어지지 않은 과목 0개 (전체 264개)", out)
+        # 외국어·국제 계열 선택 과목 59개는 2015 개정 별책 원문이라 교수⋅학습 및 평가를 아직 옮기지 않았다
+        self.assertIn("이어지지 않은 과목 59개 (전체 323개)", out)
+        unlinked = out.split("이어지지 않은 과목 59개 (전체 323개): ")[1].split("\n")[0].split(", ")
+        self.assertEqual(len(unlinked), 59)
+        self.assertTrue(all(s.startswith(("high:외국어계열전문:", "high:국제계열전문:")) for s in unlinked), unlinked)
 
 
 if __name__ == "__main__":

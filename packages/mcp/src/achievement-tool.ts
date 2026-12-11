@@ -21,7 +21,7 @@ export const MAX_LEVEL_CODES = 10;
 /** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다. */
 export const MAX_LEVELS_RESPONSE_CHARS = 40_000;
 
-const SCOPE = '성취수준 데이터는 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교(공통·선택과목)에 있습니다 (고등학교 외국어·국제 계열 선택과목 등 일부는 없음).';
+const SCOPE = '성취수준 데이터는 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교(공통·선택과목, 외국어·국제 계열 포함) 모든 과목에 있습니다 (원 자료에 없는 성취기준 몇 개는 없음).';
 const DO_NOT_INVENT = '성취수준을 지어내지 마세요.';
 type Levelled = Parameters<typeof levelsSource>[1][number];
 
@@ -261,7 +261,7 @@ export const ACHIEVEMENT_LEVELS_TOOL: ToolDefinition = {
   requires: 'achievementLevels',
   description: [
     '성취기준별 성취수준(A~E, 초등학교와 일부 과목 A~C)의 수준별 진술문과 영역별 성취수준을 한국교육과정평가원 자료 원문 그대로 가져온다. 평가 기준·수준별 피드백을 만들 때 쓴다.',
-    '2022 개정 교육과정 초등학교·중학교·고등학교(공통·선택과목)가 있음. 고등학교 외국어·국제 계열 선택과목 등 일부는 없으며, 없으면 없다고 답하니 성취수준을 지어내지 않는다.',
+    '2022 개정 교육과정 초등학교·중학교·고등학교(공통·선택과목, 외국어·국제 계열 포함) 모든 과목이 있음. 원 자료에 없는 성취기준 몇 개는 없으며, 없으면 없다고 답하니 성취수준을 지어내지 않는다.',
     `성취기준 코드(code 하나 또는 codes 최대 ${MAX_LEVEL_CODES}개)로 찾거나, 과목(subject 또는 subject_id)과 영역(area)으로 찾는다. 과목 이름이 여러 학교급에 있으면(예: 과학) school_level 로 고르고, grade_group(예: 초3-4)을 주면 그 학년군 성취기준만 준다. 영역별 성취수준은 include_area_levels 를 켜면 준다.`,
     '결과마다 학교급(schoolLevel)·학년군(gradeGroup)·수준 체계(levelScale: 초등은 A~C)를 함께 준다.',
     '답마다 achievementLevelsSource(출처, 출처 표시 문구)가 붙는다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.',

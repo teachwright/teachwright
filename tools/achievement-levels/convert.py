@@ -382,13 +382,26 @@ def match_standard(raw: RawStandard, matches: list[dict]) -> dict | None:
     return None
 
 
+def resolve_code(code: str, ref: Reference) -> str:
+    """성취수준 문서 코드를 standards.json 코드로. 교육과정 원문이 과목 약칭 뒤에 하이픈을 쓰면
+    ([12독회Ⅰ-01-01]) 하이픈 없이 쓴 성취수준 문서 코드([12독회Ⅰ01-01])를 그 코드로 맞춘다."""
+    if code in ref.standards:
+        return code
+    match = re.match(r"^\[(.*?[^0-9\-])([0-9]{2}-[0-9]{2})\]$", code)
+    hyphenated = f"[{match.group(1)}-{match.group(2)}]" if match else None
+    return hyphenated if hyphenated in ref.standards else code
+
+
 def build_items(parsed: ParseResult, source: dict, publisher: str, ref: Reference, report: dict) -> list[dict]:
     """한 문서의 뽑은 결과를 항목으로 만들고, 어긋난 점을 report 에 적는다."""
     src = _source_ref(source, publisher)
     items: list[dict] = []
     subject_of_prefix: dict[str, str] = {}
     for raw in parsed.standards:
-        matches = ref.standards.get(raw.code, [])
+        code = resolve_code(raw.code, ref)
+        if code != raw.code:
+            report["codeAliases"].append({"source": source["id"], "document": raw.code, "standards.json": code})
+        matches = ref.standards.get(code, [])
         std = match_standard(raw, matches)
         if std is None:
             report["errors"].append(f"{raw.code}: standards.json 에 {len(matches)}개 있음 ({raw.chapter})")
@@ -402,7 +415,7 @@ def build_items(parsed: ParseResult, source: dict, publisher: str, ref: Referenc
         items.append({
             "id": f"al:{std.get('id', raw.code)}",
             "type": "standardLevels",
-            "standardCode": raw.code,
+            "standardCode": std["code"],
             "subjectId": std["subjectId"],
             "sourceSubject": raw.subject_name or raw.chapter,
             "levelScale": scale,
@@ -499,7 +512,7 @@ def apply_text_fixes(blocks: list, fixes: list[dict]) -> tuple[list, list[int]]:
 
 
 def new_report() -> dict:
-    return {"errors": [], "problems": [], "codeFixes": [], "textFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "subjectsWithoutLevels": [], "documents": []}
+    return {"errors": [], "problems": [], "codeFixes": [], "codeAliases": [], "textFixes": [], "standardTextDiffs": [], "areaNameDiffs": [], "missing": [], "subjectsWithoutLevels": [], "documents": []}
 
 
 def convert(input_dir: Path, manifest: dict, ref: Reference) -> tuple[list[dict], dict]:

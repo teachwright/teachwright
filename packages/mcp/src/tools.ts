@@ -304,7 +304,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
     name: 'list_subjects',
     title: '과목 목록',
     description: [
-      '2022 개정 교육과정의 과목 목록(264개)을 학교급, 교과(군), 과목 구분, 학년(군)으로 좁혀 보여 준다. 과목마다 id, 학년(군), 구분, 성취기준 수가 있다.',
+      '2022 개정 교육과정의 과목 목록(323개)을 학교급, 교과(군), 과목 구분, 학년(군)으로 좁혀 보여 준다. 과목마다 id, 학년(군), 구분, 성취기준 수가 있다.',
       '입력 없이 부르면 학교급별 교과(군) 요약만 준다 (전체 목록은 길어서). 과목 이름이나 id를 확인한 뒤 get_subject 를 쓴다.',
       'List subjects of the Korean 2022 national curriculum.',
     ].join('\n'),
@@ -318,7 +318,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
       const filters = filtersFrom(curriculum, args);
       if (Object.keys(filters).length === 0) {
         return {
-          notice: '전체 과목은 264개입니다. school_level 이나 subject_group 을 주면 과목 목록을 받습니다.',
+          notice: '전체 과목은 323개입니다. school_level 이나 subject_group 을 주면 과목 목록을 받습니다.',
           totalSubjects: curriculum.listSubjects().length,
           schoolLevels: curriculum.framework.schoolLevels.map((level) => ({
             schoolLevel: level.label,

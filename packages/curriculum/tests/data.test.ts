@@ -13,13 +13,30 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'
 describe('한국 2022 데이터 (data/kr/2022)', () => {
   const pack = loadPack({ country: 'kr', version: '2022', dataDir: repoData });
 
-  it('원본과 같은 개수를 담고 있다', () => {
-    expect(pack.standards).toHaveLength(4451);
-    expect(new Set(pack.standards.map((item) => item.code)).size).toBe(4440);
-    expect(new Set(pack.standards.map((item) => item.id)).size).toBe(4451);
-    expect(pack.subjects).toHaveLength(264);
+  it('원본과 같은 개수를 담고 있다 (greatsong 4,451행 + 외국어·국제 계열 원문 716행)', () => {
+    expect(pack.standards).toHaveLength(5167);
+    expect(new Set(pack.standards.map((item) => item.code)).size).toBe(5156);
+    expect(new Set(pack.standards.map((item) => item.id)).size).toBe(5167);
+    expect(pack.subjects).toHaveLength(323);
     expect(pack.coreIdeas).toHaveLength(1133);
-    expect(pack.subjects.reduce((sum, subject) => sum + subject.standardCount, 0)).toBe(4451);
+    expect(pack.subjects.reduce((sum, subject) => sum + subject.standardCount, 0)).toBe(5167);
+  });
+
+  it('외국어·국제 계열 59과목은 2015 개정 별책23·24 원문에서 왔고 모두 고등학교 진로 선택이다', () => {
+    const track = pack.standards.filter((item) => ['외국어계열전문', '국제계열전문'].includes(item.subjectGroup));
+    expect(track).toHaveLength(716);
+    expect(new Set(track.map((item) => item.subjectId)).size).toBe(59);
+    expect(new Set(track.map((item) => item.source.book))).toEqual(new Set(['별책23(2015-74호)', '별책24(2024-1호)']));
+    for (const item of track) {
+      expect([item.schoolLevel, item.gradeGroup, item.category, item.explanation]).toEqual(['high', '고선택', '진로선택', null]);
+      expect(item.code).toMatch(/^\[12/);
+    }
+    const codes = new Set(track.map((item) => item.code));
+    expect(codes.has('[12스회Ⅱ-01-01]') && codes.has('[12전스-05-04]')).toBe(true);  // 원문 오기를 고친 코드
+    expect([...codes].some((code) => code.startsWith('[12스문'))).toBe(false);  // 2015 개정 문화 과목은 들여오지 않는다
+    const source = pack.framework.sources.find((item) => item.id === 'foreign-intl-track');
+    expect(source?.attribution).toContain('교육부 고시 제2015-74호');
+    expect(source?.attribution).toContain('국가교육위원회 고시 제2024-1호');
   });
 
   it('두 과목에 겹치는 코드 11개는 id에 과목 이름을 붙여 구분한다', () => {
@@ -66,10 +83,10 @@ describe('한국 2022 데이터 (data/kr/2022)', () => {
     for (const item of [...pack.standards, ...pack.coreIdeas]) {
       expect(item.origin).toBe('official');
       expect(item.reviewed).toBe(false);
-      expect(item.source.book).toMatch(/^별책\d+$/);
+      expect(item.source.book).toMatch(/^별책\d+(\(\d{4}-\d+호\))?$/);
       expect(item.curriculumVersion).toBe('2022');
     }
-    expect(pack.framework.notices.map((notice) => notice.id)).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호']);
+    expect(pack.framework.notices.map((notice) => notice.id)).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
     expect(pack.framework.sources[0]?.license).toBe('CC BY 4.0');
   });
 
@@ -97,10 +114,13 @@ describe('교수⋅학습 및 평가 선택 묶음 (data/kr/2022/teaching-assess
     expect(new Set(items.map((item) => item.source.book)).size).toBe(18);
   });
 
-  it('과목 264개가 모두 원문 과목 하나에 이어지고, 이은 근거가 적혀 있다', () => {
+  it('2022 개정 별책의 과목 264개가 모두 원문 과목 하나에 이어지고, 이은 근거가 적혀 있다 (외국어·국제 계열 59과목은 교수⋅학습 원문을 아직 옮기지 않음)', () => {
     const linked = new Map<string, number>();
     for (const item of items) for (const id of item.subjectIds) linked.set(id, (linked.get(id) ?? 0) + 1);
-    expect(pack.subjects.filter((subject) => linked.get(subject.id) !== 1).map((subject) => subject.id)).toEqual([]);
+    const unlinked = pack.subjects.filter((subject) => linked.get(subject.id) !== 1);
+    expect(unlinked).toHaveLength(59);
+    expect(new Set(unlinked.map((subject) => subject.subjectGroup))).toEqual(new Set(['외국어계열전문', '국제계열전문']));
+    for (const subject of unlinked) expect(linked.has(subject.id)).toBe(false);
     const counts = (basis: string): number => items.filter((item) => item.subjectLink === basis).length;
     expect([counts('name+codes'), counts('codes'), counts('name'), counts('none')]).toEqual([245, 3, 1, 0]);
     expect(items.filter((item) => item.subjectLink === 'codes').map((item) => item.subjectTitle)).toEqual(['영어 I', '실과 (초등학교)', '생물의 유전']);
@@ -118,7 +138,7 @@ describe('교수⋅학습 및 평가 선택 묶음 (data/kr/2022/teaching-assess
 describe('성취수준 선택 묶음 (data/kr/2022/achievement-levels)', () => {
   it('엔진이 읽은 개수가 파일의 counts 와 같고, 패키지 사본이 원본과 같다 (이용 조건 README 포함)', () => {
     const pack = loadPack({ country: 'kr', version: '2022', dataDir: repoData });
-    expect(pack.achievementLevels?.standardLevels).toHaveLength(4445);
+    expect(pack.achievementLevels?.standardLevels).toHaveLength(5161);
     expect(pack.achievementLevels?.areaLevels).toHaveLength(927);
     const packaged = fileURLToPath(new URL('../data/kr/2022/achievement-levels', import.meta.url));
     for (const file of ['levels.json', 'schema.json', 'README.md']) {

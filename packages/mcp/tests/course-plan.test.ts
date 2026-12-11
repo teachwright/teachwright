@@ -60,7 +60,7 @@ describe('get_course_plan_context', () => {
     expect(data.teachingAssessmentSource.documents).toEqual([
       { id: 'ta:social:003', book: '별책7', subjectTitle: '한국사1, 한국사2', origin: 'official', reviewed: false, subjectLink: 'name+codes' },
     ]);
-    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호']);
+    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
   });
 
   it('원문 줄을 한 글자도 고치지 않고 싣는다 (JSON 원천과 같다)', () => {
@@ -155,18 +155,25 @@ describe('get_course_plan_context', () => {
       }
     }
     expect(tooLarge).toBeGreaterThan(0);
-    expect(tooLarge).toBeLessThan(40);  // 264과목 × 2(해설) × 2(엔진) 가운데 큰 과목 몇 개만 나눠 불러야 한다
+    expect(tooLarge).toBeLessThan(40);  // 323과목 × 2(해설) × 2(엔진) 가운데 큰 과목 몇 개만 나눠 불러야 한다
   });
 
-  it('과목 264개 모두 교수⋅학습과 평가가 있고, 고려 사항이 없는 과목은 없다고 알린다 (평가 뒤에 딸려 온 다른 절은 싣지 않는다)', () => {
+  it('2022 개정 별책 과목 264개 모두 교수⋅학습과 평가가 있고, 고려 사항이 없는 과목은 없다고 알린다 (평가 뒤에 딸려 온 다른 절은 싣지 않는다)', () => {
     const noConsiderations: string[] = [];
+    const track: string[] = [];
     for (const subject of curriculum.listSubjects()) {
       const part = (section: string): any => run({ subject_id: subject.id, sections: [section] }).data[section];
+      if (['외국어계열전문', '국제계열전문'].includes(subject.subjectGroup)) {  // 2015 개정 별책 원문: 교수⋅학습 및 평가를 아직 옮기지 않았다
+        track.push(subject.id);
+        expect(part('teaching').available, subject.id).toBe(false);
+        continue;
+      }
       expect(part('teaching').available, subject.id).toBe(true);
       expect(part('assessment').available, subject.id).toBe(true);
       if (part('considerations').available !== true) noConsiderations.push(subject.id);
     }
     expect(noConsiderations).toEqual(['high:영어:세계 문화와 영어']);
+    expect(track).toHaveLength(59);
     expect(run({ subject_id: 'high:영어:세계 문화와 영어', sections: ['considerations'] }).data.considerations.notice).toContain('지어내지 말고');
     const german = sourceItems.find((item) => item.subjectTitle === '생활 독일어')!;
     expect(german.trailing[0]).toBe('가. 내용 체계');
