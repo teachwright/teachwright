@@ -6,6 +6,7 @@
 - 근거(공유 핵심어·해설 낱말·영역·핵심 아이디어)가 성취기준 원문·해설·핵심 아이디어 문장에 실제로 있다 (표본 아닌 전체 간선).
 - 사람 검수(reviewed)는 아직 0건이고, 교과별 개수·비율이 기준 안에 든다.
 - 교과(군)별 규칙(GROUP_RULES): 표본 판정에서 틀렸던 연결이 없고, 맞다고 본 연결이 있다.
+- 과목 사이 연결(crossSubjectEdges): 다른 교과(군)끼리, 낮은 학년(군) → 높은 학년(군)으로만, 다리 낱말이 두 원문에 있다.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ GRAPH = json.loads(bg.OUT.read_text(encoding="utf-8"))
 STANDARDS = {item["id"]: item for item in json.loads(bg.STANDARDS.read_text(encoding="utf-8"))["items"]}
 CORE_IDEAS = bg.read_core_ideas()
 EDGES = GRAPH["edges"]
+CROSS = GRAPH["crossSubjectEdges"]
 NEW_RULES = {bg.RULE_EXPLANATION, bg.RULE_CORE_IDEA, bg.RULE_UNIT, bg.RULE_SEQUENCE}
 # 교과(군)별 (고아 비율 상한, 노드당 평균 간선 수 하한). 고아 = 연결이 하나도 없는 성취기준. 설계 문서 "교과별 기록" 참고.
 # 수학 밖의 교과(군)는 낱말 근거가 약한 연결을 버리는 쪽으로 규칙을 잡아 고아가 많다 (억지로 잇지 않는다).
@@ -87,6 +89,23 @@ NEW_WRONG = [
     ("[4국04-05]", "[6국04-03]"),   # 국어를 '소중히' (explanation)
     ("[9역04-03]", "[12세사02-01]"),  # 오스만 '제국' → 몽골 '제국' (unit)
 ]
+# 과목 사이 연결: 있어야 하는 것 (선수, 후속, 다리 낱말, 낱말이 후속의 해설에만 있는가)
+CROSS_LINKS = [
+    ("[6수04-03]", "[9과19-01]", "그래프", False),        # 그래프로 나타내고 해석 → 운동을 그래프로 나타내고 해석
+    ("[6과10-02]", "[9수02-07]", "속력", True),           # 속력 → 정비례·반비례 (해설: 속력과 거리)
+    ("[4수04-01]", "[6사10-02]", "그래프", True),         # 막대그래프 → 기후 그래프
+    ("[9사(일사)10-03]", "[12경수01-02]", "환율", False), # 환율 → 환율과 관련된 문제
+    ("[9수04-07]", "[12융탐02-05]", "표준편차", False),
+    ("[9국01-08]", "[12과사02-02]", "토론", False),
+    ("[9국03-08]", "[10공영1-02-01]", "독자", True),      # 독자를 고려하여 고쳐 쓰기 → 독자의 이해도를 높이는 표현
+]
+# 과목 사이 규칙을 고치는 동안 틀렸다고 본 연결. 없어야 한다.
+CROSS_WRONG = [
+    ("[10공수2-01-04]", "[12융탐02-04]"),  # 원의 방정식의 그래프 → 막대그래프·히스토그램
+    ("[9국03-06]", "[12심독01-09]"),       # 글을 '독자'와 공유 → 능숙한 '독자'가 되기 (읽는 사람)
+    ("[6수02-03]", "[12지구03-04]"),       # 비율 → 성간 물질의 비율
+    ("[6수04-02]", "[9과19-01]"),          # 띠그래프·원그래프 → 운동 그래프 (그래프를 따로 쓴 [6수04-03] 만 잇는다)
+]
 QUALITY_SAMPLE = 50
 QUALITY_SEED = 71  # 설계 문서 "품질 확인" 2차 판정 표본 (1차는 seed 7, 40개)
 # 1차(규칙 1판) 표본에서 틀렸다고 판정한 연결. 2판 규칙에서는 모두 없어야 한다.
@@ -117,6 +136,8 @@ def test_header_and_counts():
     assert GRAPH["subjectGroups"] == list(bg.SUBJECT_GROUPS) == list(EXPECTED_COUNTS)
     assert GRAPH["rulesVersion"] == bg.RULES_VERSION == 4
     assert GRAPH["rules"] == bg.RULE_NOTES and set(GRAPH["rules"]) == NEW_RULES
+    assert GRAPH["relations"] == bg.RELATION_NOTES and set(GRAPH["relations"]) == {"prerequisite", "cross_subject"}
+    assert list(GRAPH)[-2:] == ["edges", "crossSubjectEdges"]
     assert {group: (counts["edges"], counts["auto"]) for group, counts in GRAPH["counts"].items()} == EXPECTED_COUNTS
     for group, counts in GRAPH["counts"].items():
         mine = [edge for edge in EDGES if STANDARDS[edge["to"]]["subjectGroup"] == group]
@@ -152,7 +173,7 @@ def test_edges_point_forward_within_a_subject_group():
 def test_no_cycles():
     graph = defaultdict(list)
     indegree = Counter()
-    for edge in EDGES:
+    for edge in EDGES + CROSS:  # 과목 사이 연결까지 합쳐도 순환이 없다
         graph[edge["from"]].append(edge["to"])
         indegree[edge["to"]] += 1
     nodes = set(graph) | set(indegree)
@@ -540,3 +561,99 @@ def test_sequence_rule_drops_parallel_and_common_single_terms():
 def test_read_core_ideas():
     ideas = bg.read_core_ideas()
     assert all(isinstance(key, str) and isinstance(value, str) and value for key, value in ideas.items()) and len(ideas) > 50
+
+
+def test_cross_subject_edges_are_separate_and_point_up_the_grades():
+    """과목 사이 연결: 다른 교과(군)끼리, 낮은 학년(군) → 높은 학년(군), relation cross_subject, 모두 needs_review."""
+    inside = {(edge["from"], edge["to"]) for edge in EDGES}
+    seen = set()
+    for edge in CROSS:
+        source, target = STANDARDS[edge["from"]], STANDARDS[edge["to"]]
+        assert source["subjectGroup"] != target["subjectGroup"]
+        assert (source["subjectGroup"], target["subjectGroup"]) in bg.CROSS_BRIDGES
+        assert bg.GRADE_ORDER[source["gradeGroup"]] < bg.GRADE_ORDER[target["gradeGroup"]], edge
+        assert edge["relation"] == bg.CROSS_RELATION and edge["method"] == "needs_review" and "rule" not in edge
+        assert 0 < edge["confidence"] <= 1
+        pair = (edge["from"], edge["to"])
+        assert pair not in seen and pair not in inside
+        seen.add(pair)
+    assert all(edge["relation"] == "prerequisite" for edge in EDGES)
+    pairs = Counter(f'{STANDARDS[edge["from"]]["subjectGroup"]} → {STANDARDS[edge["to"]]["subjectGroup"]}' for edge in CROSS)
+    assert GRAPH["crossSubjectCounts"] == {"edges": len(CROSS), "pairs": dict(sorted(pairs.items()))}
+    assert GRAPH["crossSubjectCounts"]["pairs"] == {
+        "과학 → 수학": 2, "국어 → 과학": 2, "국어 → 수학": 1, "국어 → 영어": 39, "사회 → 수학": 6, "수학 → 과학": 9, "수학 → 사회": 4,
+    }
+
+
+def test_cross_subject_evidence_is_in_the_official_text():
+    """다리 낱말이 선수 문장에 있고, 후속의 문장(note 없음)이나 해설(note)에 있다. 다리 낱말 목록에 든 낱말이다."""
+    for edge in CROSS:
+        source, target = STANDARDS[edge["from"]], STANDARDS[edge["to"]]
+        shared, order = edge["evidence"]
+        assert shared["type"] == "shared_term" and order["type"] == "grade_order"
+        words = [entry.split("@")[0] for entry in bg.CROSS_BRIDGES[(source["subjectGroup"], target["subjectGroup"])]]
+        assert shared["text"] in words
+        assert shared["text"] in squash(source["statement"]), edge
+        if shared.get("note") == bg.NOTE_EXPLANATION:
+            assert shared["text"] in squash(target["explanation"]) and shared["text"] not in squash(target["statement"]), edge
+        else:
+            assert "note" not in shared and shared["text"] in squash(target["statement"]), edge
+        expected = [bg.level_label(item["gradeGroup"], item["category"]) for item in (source, target)]
+        assert order == {"type": "grade_order", "text": " → ".join(expected)}
+
+
+def test_judged_cross_subject_links():
+    found = {(edge["from"], edge["to"]): edge["evidence"][0] for edge in CROSS}
+    for source, target, term, explained in CROSS_LINKS:
+        expected = {"type": "shared_term", "text": term, **({"note": bg.NOTE_EXPLANATION} if explained else {})}
+        assert found.get((source, target)) == expected, (source, target)
+    assert not set(found) & set(CROSS_WRONG)
+
+
+def subject(code: str, statement: str, group: str, grade: str, area: str = "x", explanation: str = "") -> bg.Standard:
+    return bg.Standard(code, code, statement, group, group, area, grade, frozenset(), "", explanation)
+
+
+def test_cross_subject_rule(monkeypatch):
+    monkeypatch.setattr(bg, "CROSS_BRIDGES", {("수학", "과학"): ("그래프", "막대그래프", "평균@탐구")})
+    math = [
+        subject("m1", "자료를 막대그래프로 나타낸다.", "수학", "초3-4"),
+        subject("m2", "자료를 띠그래프로 나타낸다.", "수학", "초5-6"),
+        subject("m3", "자료를 적절한 그래프로 나타낸다.", "수학", "초5-6"),
+        subject("m4", "함수의 그래프를 그린다.", "수학", "중1-3"),
+        subject("m5", "평균을 구한다.", "수학", "초5-6"),
+    ]
+    science = [
+        subject("s1", "운동을 그래프로 나타낸다.", "과학", "중1-3"),
+        subject("s2", "온도 변화를 설명한다.", "과학", "중1-3", explanation="시간-온도 그래프를 활용한다."),
+        subject("s3", "자료를 정리한다.", "과학", "고선택", explanation="막대그래프, 분산형 그래프 등을 쓴다."),
+        subject("s4", "평균 기온을 조사한다.", "과학", "고선택", "탐구"),
+        subject("s5", "평균 속력을 구한다.", "과학", "고선택", "운동"),
+        subject("s6", "물체를 관찰한다.", "과학", "초3-4"),
+    ]
+    edges = bg.cross_subject_edges(math + science, ("수학", "과학"))
+    found = {(edge["from"], edge["to"]): edge for edge in edges}
+    # 같은 학년(군)의 m4 는 잇지 않고, 그래프를 따로 쓴 m3 만 (띠그래프만 쓴 m2 는 뺌). 좁은 낱말(막대그래프)로 이어지면 넓은 낱말로 또 잇지 않는다.
+    assert set(found) == {("m3", "s1"), ("m3", "s2"), ("m1", "s3"), ("m5", "s4")}
+    assert found[("m3", "s1")]["evidence"] == [{"type": "shared_term", "text": "그래프"}, {"type": "grade_order", "text": "초5-6 → 중1-3"}]
+    assert found[("m3", "s2")]["evidence"][0] == {"type": "shared_term", "text": "그래프", "note": bg.NOTE_EXPLANATION}
+    assert found[("m1", "s3")]["evidence"][0]["text"] == "막대그래프"
+    assert all(edge["relation"] == "cross_subject" and edge["method"] == "needs_review" for edge in edges)
+    assert bg.cross_subject_edges(math, ("수학", "과학")) == []  # 한쪽 교과(군)가 없으면 잇지 않는다
+
+
+def test_cross_subject_bridge_must_be_used_first_by_the_earlier_subject(monkeypatch):
+    """후속 교과(군)가 먼저(또는 같은 학년(군)에) 쓰는 낱말은 선수 개념으로 볼 수 없어 생성기가 멈춘다."""
+    monkeypatch.setattr(bg, "CROSS_BRIDGES", {("수학", "과학"): ("통계",)})
+    math = [subject("m1", "통계를 활용한다.", "수학", "중1-3")]
+    science = [subject("s1", "통계 자료를 조사한다.", "과학", "초5-6"), subject("s2", "통계를 해석한다.", "과학", "고선택")]
+    with pytest.raises(SystemExit, match="통계"):
+        bg.cross_subject_edges(math + science, ("수학", "과학"))
+
+
+def test_main_check_and_write(tmp_path, capsys):
+    out = tmp_path / "graph.json"
+    assert bg.main(["--check", "--out", str(out)]) == 1
+    assert bg.main(["--out", str(out)]) == 0 and "과목 사이" in capsys.readouterr().out
+    assert bg.main(["--check", "--out", str(out)]) == 0
+    assert out.read_text(encoding="utf-8") == bg.OUT.read_text(encoding="utf-8")

@@ -16,6 +16,10 @@
   "unit": "드문 낱말 하나를 함께 쓰고, 두 영역(단원)의 다른 성취기준끼리도 낱말을 함께 쓴다",
   "sequence": "같은 과목·영역·학년(군) 안에서 낱말을 함께 쓰는 앞 코드 → 뒤 코드"
  },
+ "relations": {
+  "prerequisite": "같은 교과(군) 안의 선수 → 후속 (edges)",
+  "cross_subject": "다른 교과(군)의 선수 개념 → 후속. 과목 사이 연결 (crossSubjectEdges). 모두 needs_review"
+ },
  "subjectGroups": [
   "수학",
   "과학",
@@ -58,6 +62,18 @@
    "auto": 0,
    "needs_review": 307,
    "reviewed": 0
+  }
+ },
+ "crossSubjectCounts": {
+  "edges": 63,
+  "pairs": {
+   "과학 → 수학": 2,
+   "국어 → 과학": 2,
+   "국어 → 수학": 1,
+   "국어 → 영어": 39,
+   "사회 → 수학": 6,
+   "수학 → 과학": 9,
+   "수학 → 사회": 4
   }
  },
  "edges": [
@@ -41366,6 +41382,1129 @@
     {
      "type": "grade_order",
      "text": "중1-3 → 고공통"
+    }
+   ]
+  }
+ ],
+ "crossSubjectEdges": [
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12세영01-10]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12심독01-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12심독02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12심영01-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12심영02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-01-01]",
+   "to": "[12영발01-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "청중",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[12영Ⅰ-02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-03]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-05]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-09]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국02-02]",
+   "to": "[9영02-10]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[12영Ⅰ-02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-03]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-05]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-09]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-01]",
+   "to": "[9영02-10]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문단",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[12융탐02-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "막대그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6사02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-01]",
+   "to": "[6사10-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6사02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-02]",
+   "to": "[6사10-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4수04-03]",
+   "to": "[12융탐02-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "막대그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과10-02]",
+   "to": "[9수02-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "속력",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과10-03]",
+   "to": "[9수02-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "속력",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[12융탐02-05]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "평균"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-01]",
+   "to": "[12지시03-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "평균"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9과03-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6수04-03]",
+   "to": "[9과19-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.33,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "그래프"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12과사02-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12기환02-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12수과01-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[10공영2-01-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[10기영2-02-03]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[12심독01-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[12심독02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[12심영01-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[12심영02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-05]",
+   "to": "[10공영2-01-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[10공영1-02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[10공영1-02-08]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[12심독02-01]|심화 영어 독해와 작문",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[12심독02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[12영Ⅱ-02-08]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-06]",
+   "to": "[12영독02-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[10공영1-02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[10공영1-02-08]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[12심독02-01]|심화 영어 독해와 작문",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[12심독02-06]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[12영Ⅱ-02-08]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-08]",
+   "to": "[12영독02-07]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-02]",
+   "to": "[12경수02-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수요"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-02]",
+   "to": "[12경수02-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수요"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-03]",
+   "to": "[12경수02-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수요"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)09-03]",
+   "to": "[12경수02-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수요"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)10-03]",
+   "to": "[12경수01-02]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "환율"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9사(일사)10-03]",
+   "to": "[12직수02-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.67,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "환율",
+     "note": "후속 성취기준 해설"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12전자03-01]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-06]",
+   "to": "[12전자03-04]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.54,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "확률"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9수04-07]",
+   "to": "[12융탐02-05]",
+   "relation": "cross_subject",
+   "method": "needs_review",
+   "confidence": 0.62,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "표준편차"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
     }
    ]
   }

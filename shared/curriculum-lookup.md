@@ -6,7 +6,7 @@
 
 - `references/curriculum-transition.md`: 학년별 적용 교육과정 판별표와 코드 형식
 - `references/curriculum/`: 원문에서 옮긴 성취기준 데이터 (교과별 파일). 데이터가 있는 교과 목록은 `references/curriculum/README.md`의 "현재 상태" 표를 본다.
-- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 과목 전체의 성취기준과 교수⋅학습 및 평가를 한 번에 주는 `get_course_plan_context`, 초안을 점검하는 `check_alignment`, 초·중·고 성취수준을 주는 `get_achievement_levels`, 다 쓴 문서의 코드와 문장을 점검하는 `check_document`, 학생 기록에서 성취수준 근거를 찾는 `find_level_evidence`, 성취기준의 선수·후속 성취기준을 찾는 `find_prerequisites`(지금은 수학·과학·국어·영어·사회, 사람 검수 전 참고용)
+- teachwright 교육과정 도구(있을 때): `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, 단원 맥락을 한 번에 주는 `get_unit_context`, 과목 전체의 성취기준과 교수⋅학습 및 평가를 한 번에 주는 `get_course_plan_context`, 초안을 점검하는 `check_alignment`, 초·중·고 성취수준을 주는 `get_achievement_levels`, 다 쓴 문서의 코드와 문장을 점검하는 `check_document`, 학생 기록에서 성취수준 근거를 찾는 `find_level_evidence`, 성취기준의 선수·후속 성취기준을 찾는 `find_prerequisites`(지금은 수학·과학·국어·영어·사회, 사람 검수 전 참고용. 결과의 `relation` 이 `cross_subject` 이면 다른 교과와 이어진 과목 사이 연결이고, `rule` 이 붙었으면 빈 곳을 채우려고 더한 연결이다. 둘 다 검수가 필요하다고 함께 알린다)
 
 ## 조회 방법 고르기: 도구 먼저, 없으면 파일
 

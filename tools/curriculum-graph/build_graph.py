@@ -35,6 +35,12 @@
   (비례식 → 정비례: "비례", 대응 → 함수: "대응 관계를 나타내는 함수"). 낱말 겹침이 없는 개념 사슬을 잇는다.
 - unit (영역 낱말): 드문 낱말 하나만 겹치지만, 두 영역(단원)의 다른 성취기준끼리도 드문 낱말을 함께 쓴다 (과학·사회: 단원 대응).
 - sequence (같은 학년(군) 안 코드 순서): 같은 과목·영역·학년(군) 안에서 낱말을 함께 쓰는 앞 코드 → 뒤 코드 (함수 → 일차함수).
+
+4판: 과목 사이 연결 (crossSubjectEdges, relation 은 cross_subject, 모두 needs_review)
+- 선수 교과(군)의 개념어(CROSS_BRIDGES 의 다리 낱말)를 후속 교과(군) 성취기준의 문장이나 해설이 쓴다
+  (수학 '그래프' → 과학 "운동을 그래프로 나타내고", 과학 '속력' → 수학 정비례 해설 "속력과 거리").
+- 낮은 학년(군) → 높은 학년(군)으로만 잇는다. 같은 학년(군)끼리는 어느 쪽이 먼저인지 데이터에 없어 잇지 않는다.
+- 다리 낱말은 선수 교과(군)가 후속 교과(군)보다 먼저 쓰는 낱말이어야 한다 (아니면 생성기가 멈춘다).
 """
 from __future__ import annotations
 
@@ -204,6 +210,29 @@ GROUP_RULES: dict[str, GroupRules] = {
         unit_stopwords=frozenset("자연환경 인문환경 기업 한반 공급 경관 분포 자원 요건 인구 혁명 교통 종교 유럽 소비 소비자 제국 근대".split()),
     ),
 }
+
+
+# 과목 사이 연결(4판)에 쓰는 다리 낱말: (선수 교과(군), 후속 교과(군)) → 선수 교과의 개념어.
+# 후속 교과의 성취기준 문장이나 해설이 그 낱말을 실제로 쓰는 것만 골랐다 (우리 데이터 안에서 확인. 밖의 자료는 쓰지 않음).
+# 낱말만 겹치고 뜻이 다른 것(이상 기체 '방정식', 길이 '수축', 소수 '의견', 성간 물질의 '비율', 데이터의 '타당성')과
+# 어느 교과의 개념인지 가릴 수 없는 말(사건·그림·윤리)은 뺐다. 선수 교과가 후속 교과보다 먼저 쓰지 않는 낱말은 넣을 수 없다
+# (통계·설득, 국어 → 사회 토론: 넣으면 생성기가 멈춘다).
+# '낱말@영역|영역' 은 후속 성취기준이 그 영역일 때만 잇는다 (독자: 글을 쓰는 영역에서만. 읽는 사람으로서의 '독자'는 다른 뜻).
+CROSS_BRIDGES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("수학", "과학"): ("그래프", "막대그래프", "평균", "표준편차", "확률"),
+    ("과학", "수학"): ("속력",),
+    ("수학", "사회"): ("그래프",),
+    ("사회", "수학"): ("환율", "수요"),
+    ("국어", "과학"): ("토론",),
+    ("국어", "수학"): ("토론",),
+    ("국어", "영어"): ("독자@표현|작문", "문단@표현|작문", "타당성", "신뢰성", "청중"),
+}
+CROSS_RELATION = "cross_subject"
+RELATION_NOTES = {
+    "prerequisite": "같은 교과(군) 안의 선수 → 후속 (edges)",
+    CROSS_RELATION: "다른 교과(군)의 선수 개념 → 후속. 과목 사이 연결 (crossSubjectEdges). 모두 needs_review",
+}
+CROSS_MAX = 2                 # 후속 성취기준 하나에 다리 낱말 하나로 잇는 선수 성취기준 수 상한
 
 
 def rules_of(group: str) -> GroupRules:
@@ -733,6 +762,59 @@ def build_group(
     return sorted(edges, key=lambda edge: (str(edge["from"]), str(edge["to"])))
 
 
+def cross_subject_edges(standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS) -> list[dict[str, object]]:
+    """과목 사이 연결: 선수 교과(군)의 개념어(CROSS_BRIDGES)를 후속 교과(군) 성취기준의 문장이나 해설이 쓴다.
+    낮은 학년(군) → 높은 학년(군)으로만(같은 학년(군)끼리는 순서를 알 수 없어 잇지 않는다), 낱말을 쓴 가장 가까운 학년(군)에서
+    CROSS_MAX 개까지. 모두 needs_review 이고 relation 은 cross_subject 다."""
+    members = {group: sorted((item for item in standards if item.subject_group == group), key=lambda item: item.id) for group in groups}
+    edges: dict[tuple[str, str], dict[str, object]] = {}
+    for (early, late), bridge in sorted(CROSS_BRIDGES.items()):
+        if not members.get(early) or not members.get(late):
+            continue
+        rules = rules_of(early)
+        own = {item.id: terms_of(item.statement, rules.stopwords, rules.phrases) for item in members[early]}
+        stated = {item.id: terms_of(item.statement, frozenset(), rules.phrases) for item in members[late]}
+        explained = {item.id: terms_of(item.explanation, frozenset(), rules.phrases) for item in members[late]}
+        words = [entry.split("@")[0] for entry in bridge]
+        for entry in bridge:
+            term, _, only = entry.partition("@")
+            areas = frozenset(only.split("|")) if only else None
+            longer = [other for other in words if other != term and term in other]
+            sources = [item for item in members[early] if anchored(term, own[item.id])]
+            users = [
+                item for item in members[late]
+                if (anchored(term, stated[item.id]) or anchored(term, explained[item.id])) and (areas is None or item.area in areas)
+            ]
+            first = min((GRADE_ORDER[item.grade_group] for item in sources), default=99)
+            if not users or first >= min(GRADE_ORDER[item.grade_group] for item in users):
+                raise SystemExit(f"다리 낱말 '{term}': {early} 가 {late} 보다 먼저 쓰지 않아 {early} 의 선수 개념으로 볼 수 없습니다.")
+            idf = math.log(len(members[early]) / max(1, sum(term in own[item.id] for item in members[early])))
+            for target in users:
+                in_statement = anchored(term, stated[target.id])
+                # 더 좁은 다리 낱말(막대그래프)로 이어지는 후속은 넓은 낱말(그래프)로 또 잇지 않는다.
+                if any(anchored(other, stated[target.id] | explained[target.id]) for other in longer):
+                    continue
+                grade = GRADE_ORDER[target.grade_group]
+                lower = [item for item in sources if GRADE_ORDER[item.grade_group] < grade]
+                if not lower:
+                    continue
+                near = max(GRADE_ORDER[item.grade_group] for item in lower)
+                nearest = [item for item in lower if GRADE_ORDER[item.grade_group] == near]
+                # 그 낱말을 따로 쓴 선수가 있으면 그것만 (그래프 ← '적절한 그래프로 나타내고'. 띠그래프·원그래프만 쓴 것은 뺌).
+                exact = [item for item in nearest if term in own[item.id]]
+                picked = sorted(exact or nearest, key=lambda item: (len(own[item.id]), item.id))[:CROSS_MAX]
+                for source in picked:
+                    shared = {"type": "shared_term", "text": term}
+                    if not in_statement:
+                        shared["note"] = NOTE_EXPLANATION
+                    edges.setdefault((source.id, target.id), {
+                        "from": source.id, "to": target.id, "relation": CROSS_RELATION, "method": "needs_review",
+                        "confidence": round(min(1.0, max(idf, 0.8) / (2 * AUTO_SCORE)), 2),
+                        "evidence": [shared, {"type": "grade_order", "text": f"{source.level} → {target.level}"}],
+                    })
+    return [edges[key] for key in sorted(edges)]
+
+
 def build(
     standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS, core_ideas: dict[str, str] | None = None,
 ) -> dict[str, object]:
@@ -750,6 +832,9 @@ def build(
             "nodes": len(members), "edges": len(group_edges),
             "auto": methods["auto"], "needs_review": methods["needs_review"], "reviewed": methods["reviewed"],
         }
+    crossing = cross_subject_edges(standards, groups)
+    group_of = {item.id: item.subject_group for item in standards}
+    pairs = Counter(f"{group_of[str(edge['from'])]} → {group_of[str(edge['to'])]}" for edge in crossing)
     return {
         "schemaVersion": SCHEMA_VERSION,
         "frameworkId": "k-curriculum-2022",
@@ -763,9 +848,13 @@ def build(
             "reviewed": "사람이 검수한 연결",
         },
         "rules": RULE_NOTES,
+        "relations": RELATION_NOTES,
         "subjectGroups": list(groups),
         "counts": counts,
+        "crossSubjectCounts": {"edges": len(crossing), "pairs": dict(sorted(pairs.items()))},
         "edges": edges,
+        # 과목 사이 연결은 따로 둔다: edges 만 읽는 옛 코드(3판까지)는 같은 교과(군) 안 연결만 그대로 본다.
+        "crossSubjectEdges": crossing,
     }
 
 
@@ -785,7 +874,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if same else 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8", newline="\n")
-    print(f"저장: {args.out} (간선 {len(json.loads(text)['edges'])}개)")
+    saved = json.loads(text)
+    print(f"저장: {args.out} (간선 {len(saved['edges'])}개, 과목 사이 {len(saved['crossSubjectEdges'])}개)")
     return 0
 
 
