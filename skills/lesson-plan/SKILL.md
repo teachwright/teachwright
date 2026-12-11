@@ -1,8 +1,8 @@
 ---
 name: lesson-plan
-description: 초·중·고 모든 교과의 수업지도안(교수·학습 과정안)을 작성한다. 약안·세안, 한 차시 또는 여러 차시, 공개수업용 지도안을 교육청 서식 구조(머리 정보표, 단계별 교수·학습 활동표, 평가 계획, 판서 계획)와 학교급별 차시 시간에 맞춰 만들고, 결과는 늘 한글(hwpx) 파일로 낸다. "지도안", "수업지도안", "교수학습과정안", "차시 계획", "공개수업 준비", "수업 설계해 줘"라고 할 때 사용. 성취기준 조회("성취기준 찾아 줘", "[9과01-01] 뭐야", "2022 개정 적용 학년")와 교사 프로필 설정("프로필 설정", "새 학년도 준비")도 맡는다. 학년·학기 진도표와 교수학습 및 평가 운영 계획(교과진도평가계획)은 course-plan 스킬이 맡는다(단원 전체를 차시별 지도안으로 쓰는 일은 맡는다). 단원 설계(백워드·개념기반·GRASPS 수행과제 설계)는 unit-design 스킬이 맡는다. 수행평가 평가계획은 rubric 스킬이 맡는다. 대화가 "지도안:"으로 시작하거나 "지도안 스킬"이라고 부르면 이 스킬을 쓴다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 초·중·고 모든 교과의 수업지도안(교수·학습 과정안)을 작성한다. 약안·세안, 한 차시 또는 여러 차시, 공개수업용 지도안을 교육청 서식 구조(머리 정보표, 단계별 교수·학습 활동표, 평가 계획, 판서 계획)와 학교급별 차시 시간에 맞춰 만들고, 결과는 늘 한글(hwpx) 파일로 낸다. "지도안", "수업지도안", "교수학습과정안", "차시 계획", "공개수업 준비", "수업 설계해 줘"라고 할 때 사용. 성취기준 조회("성취기준 찾아 줘", "[9과01-01] 뭐야", "2022 개정 적용 학년")와 교사 프로필 설정("프로필 설정", "새 학년도 준비")도 맡는다. 학년·학기 진도표와 교수학습 및 평가 운영 계획(교과진도평가계획)은 course-plan 스킬이 맡는다(단원 전체를 차시별 지도안으로 쓰는 일은 맡는다). 단원 설계(백워드·개념기반·GRASPS 수행과제 설계)는 unit-design 스킬이 맡는다. 수행평가 평가계획은 rubric 스킬이 맡는다. 대화가 "지도안:"으로 시작하거나 "지도안 스킬"이라고 부르면 이 스킬을 쓴다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: the deliverable is the result file made with the scripts under scripts/, not chat text (unless the teacher asked for text only); make it, check it, and answer only after the file exists; if a script fails, report its error and stop instead of building the file another way; never invent achievement standard codes or sources; answer in Korean.
 
 # 수업지도안 작성
 
@@ -161,6 +161,8 @@ python scripts/make_lesson_form.py 지도안.json 지도안.hwpx
 입력 형식, 활동 한 행, 평가하는 장면, 식과 소요시간은 만들기 전에 `references/lesson-plan-details.md`의 "9절 입력 형식 세부"를 읽고 따른다.
 
 **기본 양식으로 담기 어려울 때**는 `references/lesson-plan-wide-form.md`를 쓴다. 언제 쓰는지와 순서는 `references/lesson-plan-details.md`의 "요약 줄"을 따른다.
+
+**만든 뒤 확인(반드시).** 생성기가 낸 `점검:`·경고 줄을 8절 점검과 함께 보고, 고칠 것이 있으면 입력을 고쳐 다시 만든다. 마지막 파일은 `python scripts/make_hwpx.py --check 지도안.hwpx`로 "통과"를 받은 뒤 답한다. 통과하지 못하고 고칠 수 없으면 `references/script-failure.md`대로 알린다.
 
 ## 10. 출력 순서
 
