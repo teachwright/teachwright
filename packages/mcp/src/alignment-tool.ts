@@ -1,7 +1,7 @@
 /**
  * check_alignment: 교사가 만든 글과 성취기준의 정렬을 규칙으로 점검하는 도구.
  * 점검은 엔진(@teachwright/curriculum 의 checkAlignment)이 하고, 여기서는 입력을 넘기고 결과를 그대로 돌려준다.
- * 성취수준과 견주는 부분은 엔진에 성취수준 묶음이 있을 때만 돈다 (원격 Worker 에서는 저절로 빠진다).
+ * 성취수준과 견주는 부분은 엔진에 성취수준 묶음이 있을 때만 돈다 (로컬 서버와 원격 Worker 모두 이 묶음을 싣는다).
  */
 import { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment, type AlignmentKind } from '@teachwright/curriculum/core';
 

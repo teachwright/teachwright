@@ -66,7 +66,7 @@ describe('check_alignment', () => {
   it('상한: 글 2만 자, 코드 10개를 넘으면 입력 검사에서 한국어로 거절한다', () => {
     const long = run('check_alignment', { text: '가'.repeat(20_001), codes: ['9과01-01'] });
     expect(long.isError).toBe(true);
-    expect(long.text).toBe("오류: 'text' 값이 너무 깁니다 (최대 20000자).");
+    expect(long.text).toContain("'text' 값이 너무 깁니다 (20001자, 최대 20000자)");
     const many = run('check_alignment', { text: LESSON, codes: Array.from({ length: 11 }, (_, index) => `9과01-${String(index + 1).padStart(2, '0')}`) });
     expect(many.isError).toBe(true);
     expect(many.text).toContain("'codes' 값이 너무 많습니다 (11개, 최대 10개)");

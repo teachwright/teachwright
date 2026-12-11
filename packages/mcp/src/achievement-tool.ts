@@ -8,7 +8,8 @@ import {
 } from '@teachwright/curriculum/core';
 
 import {
-  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, checkSubjectSchoolLevel, capResponse, flag, levelLabel, schema, schoolLevelId, subjectView, text,
+  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, checkSubjectSchoolLevel, capResponse, flag, levelLabel, schema, schoolLevelId, subjectNotFoundMessage, subjectView, text,
+  unknownCodeMessage,
   type ToolDefinition,
 } from './tools.js';
 import { levelsSource } from './levels-source.js';
@@ -35,7 +36,7 @@ export function levelScope(curriculum: Curriculum, args: ToolArguments): { schoo
     throw new ToolInputError(`'grade_group' 값 '${gradeGroup}'을(를) 알 수 없습니다. 쓸 수 있는 값: ${curriculum.framework.gradeGroups.map((item) => item.id).join(', ')}`);
   }
   if (schoolLevel && schoolLevel !== group.schoolLevel) {
-    throw new ToolInputError(`'grade_group' ${gradeGroup} 은(는) ${levelLabel(curriculum, group.schoolLevel)} 학년군이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다.`);
+    throw new ToolInputError(`'grade_group' ${gradeGroup} 은(는) ${levelLabel(curriculum, group.schoolLevel)} 학년군이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다. 둘 중 하나를 고치거나 빼 주세요.`);
   }
   return { schoolLevel: group.schoolLevel, gradeGroup };
 }
@@ -112,7 +113,7 @@ function byCodes(curriculum: Curriculum, codes: readonly string[], withAreas: bo
       results.push({
         code,
         status: 'unknownCode',
-        notice: `성취기준 코드 '${code}'을(를) 찾지 못했습니다. ${DO_NOT_INVENT}`,
+        notice: `${unknownCodeMessage(curriculum, code)} ${DO_NOT_INVENT}`,
         ...(similar.length ? { similarCodes: similar } : {}),
       });
       continue;
@@ -166,10 +167,7 @@ function resolveLevelSubject(curriculum: Curriculum, args: ToolArguments): Level
   const name = String(args.subject);
   const { schoolLevel } = levelScope(curriculum, args);
   const found = curriculum.findSubjects(name, schoolLevel ? { schoolLevel } : {});
-  if (found.length === 0) {
-    const where = schoolLevel ? ` (${levelLabel(curriculum, schoolLevel)})` : '';
-    throw new ToolInputError(`'${name}' 과목을 찾지 못했습니다${where}. list_subjects 로 과목 이름을 확인해 주세요.`);
-  }
+  if (found.length === 0) throw new ToolInputError(subjectNotFoundMessage(curriculum, name, schoolLevel));
   const withLevels = found.filter((subject) => hasLevels(curriculum, subject));
   if (withLevels.length === 1) return { subject: withLevels[0]! };
   if (withLevels.length === 0) {
@@ -217,14 +215,20 @@ function bySubject(curriculum: Curriculum, args: ToolArguments, withAreas: boole
   const inSubject = (curriculum.getSubject(subject.id)?.areas ?? []).flatMap((area) => area.standards);
   const all = gradeGroup ? inSubject.filter((standard) => standard.gradeGroup === gradeGroup) : inSubject;
   if (all.length === 0) {
-    throw new ToolInputError(`'${subject.name}' 과목에는 ${String(gradeGroup)} 성취기준이 없습니다. 이 과목의 학년군: ${subject.gradeGroups.join(', ')}`);
+    throw new ToolInputError(`'${subject.name}' 과목에는 ${String(gradeGroup)} 성취기준이 없습니다. 이 과목의 학년군: ${subject.gradeGroups.join(', ')}. grade_group 을 고르거나 빼 주세요.`);
   }
   let selected = all;
   if (args.area !== undefined) {
     const wanted = areaKey(args.area)!;
+    const inArea = (standard: Standard, codes: ReadonlySet<string>): boolean => squash(standard.area ?? '').includes(wanted) || codes.has(standard.code);
     const codesInArea = new Set(areaLevels.filter((area) => squash(area.area ?? '').includes(wanted)).flatMap((area) => area.standardCodes));
-    selected = all.filter((standard) => squash(standard.area ?? '').includes(wanted) || codesInArea.has(standard.code));
+    selected = all.filter((standard) => inArea(standard, codesInArea));
     if (selected.length === 0) {
+      // 영역은 있는데 고른 학년군에 그 영역의 성취기준이 없는 경우는 영역이 없다고 하지 않고 어느 학년군에 있는지 알린다.
+      const elsewhere = [...new Set(inSubject.filter((standard) => inArea(standard, codesInArea)).map((standard) => standard.gradeGroup))];
+      if (gradeGroup !== undefined && elsewhere.length > 0) {
+        throw new ToolInputError(`'${subject.name}' 과목의 '${String(args.area)}' 영역은 ${gradeGroup} 에는 없고 ${elsewhere.join(', ')} 에 있습니다. grade_group 을 ${elsewhere.join(' 또는 ')} 로 바꾸거나 빼 주세요.`);
+      }
       throw new ToolInputError(
         `'${subject.name}' 과목에 '${String(args.area)}' 영역이 없습니다. 있는 영역: ${subject.areas.map((area) => area.name ?? '(영역 없음)').join(', ')}`,
       );
@@ -316,14 +320,14 @@ export const ACHIEVEMENT_LEVELS_TOOL: ToolDefinition = {
       throw new ToolInputError('code·codes(코드로 찾기)와 subject·subject_id(과목으로 찾기)는 함께 쓸 수 없습니다. 하나만 주세요.');
     }
     if (codes.length > 0) {
-      if (args.area !== undefined) throw new ToolInputError("'area' 는 subject 나 subject_id 와 함께 씁니다.");
+      if (args.area !== undefined) throw new ToolInputError("'area' 는 subject 나 subject_id 와 함께 씁니다. 과목을 함께 주거나 area 를 빼 주세요.");
       if (args.school_level !== undefined || args.grade_group !== undefined) {
-        throw new ToolInputError("'school_level'·'grade_group' 은 subject 나 subject_id 와 함께 씁니다 (코드에는 학교급이 들어 있음).");
+        throw new ToolInputError("'school_level'·'grade_group' 은 subject 나 subject_id 와 함께 씁니다 (코드에는 학교급이 들어 있음). 과목을 함께 주거나 이 인자를 빼 주세요.");
       }
       return byCodes(curriculum, codes, withAreas);
     }
     if (!bySubjectAsked) {
-      throw new ToolInputError("성취기준 코드('code' 또는 'codes')나 과목('subject' 또는 'subject_id') 중 하나가 필요합니다.");
+      throw new ToolInputError("성취기준 코드('code' 또는 'codes')나 과목('subject' 또는 'subject_id') 중 하나가 필요합니다. 코드를 모르면 search_curriculum 으로 찾고, 과목 이름을 모르면 list_subjects 로 확인해 주세요.");
     }
     return bySubject(curriculum, args, withAreas);
   },

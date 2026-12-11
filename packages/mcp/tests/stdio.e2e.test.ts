@@ -181,7 +181,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     const { result, error } = await client.request('tools/call', { name: 'search_curriculum', arguments: { query: '' } });
     expect(error).toBeUndefined();
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toBe("오류: 'query' 값이 비어 있습니다.");
+    expect(result.content[0].text).toContain("오류: 'query' 값이 비어 있습니다. 내용을 넣어 주세요.");
   });
 
   it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
