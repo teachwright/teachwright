@@ -9,10 +9,11 @@ from privacy_map import load_roster, pseudonymize, scan
 DATA = json.loads((Path(__file__).with_name("testdata") / "privacy_accuracy.json").read_text(encoding="utf-8"))
 ROSTER = load_roster("\n".join(f"{name},{pseudo}" for name, pseudo in DATA["roster"]))
 
-# 기준선(2026-12-11): 이름 137상황 중 누락 7(모두 줄임말 '이는→인' 4·'이를→일' 3, 전부 '확인 필요'로 알림),
-# 비이름 105상황 중 오탐 24(일반 22 = 흔한 낱말과 이름이 같은 명단 학생, 낱말 안 2 = 한결같이·하늘다람쥐), 일반 문장 오탐 0
-MISSED_MAX, SILENT_MISSED_MAX = 7, 0
-FALSE_PLAIN_MAX, FALSE_INSIDE_MAX, FALSE_COLLIDE_MAX = 0, 2, 22
+# 기준선(2026-12-11 첫 측정): 누락 7(줄임말 '이는→인' 4·'이를→일' 3), 오탐 24(같은 낱말 22, 낱말 안 2 = 한결같이·하늘다람쥐).
+# 2026-12-11 개선 뒤: 짧은 조사는 뒤가 한글이 아니거나 조사일 때만, 흔한 낱말 이름 뒤 '같이'는 알림만,
+# 줄임말 인·일은 받침 있는 이름 뒤 + 다음 글자가 한글이 아닐 때만 → 누락 0, 낱말 안 오탐 0. 같은 낱말 22는 구조상 그대로
+MISSED_MAX, SILENT_MISSED_MAX = 0, 0
+FALSE_PLAIN_MAX, FALSE_INSIDE_MAX, FALSE_COLLIDE_MAX = 0, 0, 22
 
 
 def _missed():
