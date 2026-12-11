@@ -225,8 +225,9 @@
     "rules": 37,
     "list": "packages/curriculum/scripts/spacing-fixes.json",
     "postFixes": {
-      "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름)",
-      "script": "tools/standards_audit.py"
+      "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름, 해설 앞의 [코드] 되살리기)",
+      "script": "tools/standards_audit.py",
+      "explanationPrefixes": "tools/standards_explanation_prefixes.json"
     }
   },
   "counts": {

@@ -48,9 +48,10 @@ TWO_ABBREVIATIONS = {"middle:사회:사회"}
 # 흔한 중국어 간체 전용 글자 (일본어·한자 정자와 겹치지 않는 것만)
 SIMPLIFIED = set("们这个为么时说过对开发现车东门问间长电见观书买卖听读写马鸟鱼鸡龙齿气处务习总产业专义乐")
 HWP_TRACES = re.compile(r"[\x0b\x1f​‌‍﻿  ]|\[그림[^\]]*\]|\[표 ?\d*\]|<\s*/?\s*(?:img|br|p)\s*>")
-# 앞부분에 있던 [코드]가 지워져 조사(은·는·의…)로 시작하는 해설. 원문(NCIC)과 대조하지 못해 고치지 못했다. 늘어나면 시험이 막는다.
+# 앞부분에 있던 [코드]가 지워져 조사(은·는·의…)로 시작하는 해설. 원문(NCIC 고시 별책)과 글자 단위로 대조해 모두 되살렸다(EXPLANATION_PREFIXES). 다시 생기면 시험이 막는다.
 DANGLING_START = re.compile(r"^[은는가을를에의로과와] ")
-KNOWN_DANGLING_START = 314
+KNOWN_DANGLING_START = 0
+PREFIXES_FILE = Path(__file__).resolve().parent / "standards_explanation_prefixes.json"
 
 # 바로잡기 목록 (원천 greatsong 데이터를 이 저장소에서 다시 만들 수 없어 결과 파일에 직접 적용한다)
 AREA_FIXES = (  # (과목 id, 코드 앞부분, 비어 있던 영역 → 같은 영역 번호의 나머지 행이 쓰는 이름)
@@ -79,11 +80,29 @@ def fix_text(text: str | None) -> str | None:
     return text
 
 
-def fixed_standards(items: list[dict]) -> list[dict]:
+def load_prefixes(path: Path = PREFIXES_FILE) -> dict[str, dict[str, str]]:
+    """해설 id -> {문단 번호: 고시 원문에서 확인한 앞의 [코드] 부분}."""
+    return json.loads(path.read_text(encoding="utf-8"))["prefixes"]
+
+
+def restore_prefixes(text: str | None, prefixes: dict[str, str]) -> str | None:
+    """조사로 시작하는 문단 앞에 원문의 [코드]를 붙인다. 이미 붙어 있으면 그대로 둔다."""
+    if not text or not prefixes:
+        return text
+    paragraphs = text.split("\n")
+    for index, prefix in prefixes.items():
+        if int(index) < len(paragraphs) and DANGLING_START.match(paragraphs[int(index)]):
+            paragraphs[int(index)] = prefix + paragraphs[int(index)]
+    return "\n".join(paragraphs)
+
+
+def fixed_standards(items: list[dict], prefixes: dict[str, dict[str, str]] | None = None) -> list[dict]:
     """바로잡은 새 목록 (원래 목록은 건드리지 않는다)."""
+    prefixes = load_prefixes() if prefixes is None else prefixes
     out = []
     for item in items:
-        new = {**item, "statement": fix_text(item["statement"]), "explanation": fix_text(item["explanation"])}
+        explanation = restore_prefixes(fix_text(item["explanation"]), prefixes.get(item["id"], {}))
+        new = {**item, "statement": fix_text(item["statement"]), "explanation": explanation}
         for subject_id, prefix, area in AREA_FIXES:
             if item["subjectId"] == subject_id and item["code"].startswith(prefix) and item["area"] is None:
                 new["area"] = area
@@ -329,7 +348,7 @@ def report(items: list[dict], results: dict[str, tuple[Issues, dict]]) -> int:
         if info:
             print(f"\n[{name}] 참고 {info}")
     dangling = check_dangling_start(items)
-    print(f"\n알려진 남은 문제: 앞의 [코드]가 지워져 조사로 시작하는 해설 {len(dangling)}개 (원문 대조 필요, 기대 {KNOWN_DANGLING_START})")
+    print(f"\n알려진 남은 문제: 앞의 [코드]가 지워져 조사로 시작하는 해설 {len(dangling)}개 (기대 {KNOWN_DANGLING_START})")
     return 1 if bad or len(dangling) != KNOWN_DANGLING_START else 0
 
 
@@ -348,8 +367,9 @@ def build_outputs(data: Path = DATA) -> dict[str, str]:
     framework = load("framework.json", data)
     framework["counts"]["areas"] = sum(len(s["areas"]) for s in new_subjects)
     framework["textCorrections"]["postFixes"] = {
-        "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름)",
+        "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름, 해설 앞의 [코드] 되살리기)",
         "script": "tools/standards_audit.py",
+        "explanationPrefixes": "tools/standards_explanation_prefixes.json",
     }
     return {
         "standards.json": _lines("standards", items),
