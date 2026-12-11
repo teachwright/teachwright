@@ -35,7 +35,7 @@ export const BUNDLED_PACK: PackData = {
  * 선수학습 그래프 (graph/prerequisites.json, 성취기준 원문으로 규칙에 따라 만든 연결). 압축 후 수 KiB 라 번들에 함께 싣는다.
  * 크기 기준: Worker gzip 3,072 KiB 에서 100 KiB 넘게 남아야 한다 (tests/remote.e2e.test.ts).
  */
-export const BUNDLED_GRAPH: PrerequisiteGraph = prerequisiteGraphFromData(prerequisites);
+export const BUNDLED_GRAPH: PrerequisiteGraph = prerequisiteGraphFromData(jsonModule(prerequisites));
 
 /** Worker 가 쓰는 엔진: 묶은 데이터로 만들고 선수학습 그래프를 붙인다. */
 export function bundledCurriculum(): Curriculum {

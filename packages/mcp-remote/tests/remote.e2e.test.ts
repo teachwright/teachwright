@@ -169,7 +169,7 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       expect(built.status, built.stderr).toBe(0);
       // 교육과정 JSON 은 글 모듈(wrangler.jsonc 의 rules)로 index.js 옆에 따로 나온다. 올리는 것은 .map 과 README 를 뺀 전부다
       const modules = readdirSync(outdir).filter((name) => name.endsWith('.js') || name.endsWith('.json'));
-      expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(6);
+      expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(7);
       const text = modules.map((name) => readFileSync(join(outdir, name), 'utf8')).join('\n');
       expect(text).toContain('k-curriculum-2022');
       expect(text).toMatch(/ncic-\d/);

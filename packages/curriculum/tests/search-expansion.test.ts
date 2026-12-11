@@ -158,10 +158,10 @@ describe('재현율@10 기준선 (eval/queries.json, 질의 100개 중 확인용
   const holdout = (results: typeof plain) => summarize(results.filter((result) => result.split === 'holdout'));
   const dev = (results: typeof plain) => summarize(results.filter((result) => result.split === 'dev'));
 
-  it('지금 검색(기준선, 2026-12-11)은 전체 0.605, 개발 0.629, 확인용 0.549 이다', () => {
-    expect(summarize(plain).recall).toBeCloseTo(0.605, 2);
-    expect(dev(plain).recall).toBeCloseTo(0.629, 2);
-    expect(holdout(plain).recall).toBeCloseTo(0.549, 2);
+  it('지금 검색(기준선, 2026-12-11)은 전체 0.597, 개발 0.622, 확인용 0.538 이다 (외국어·국제 59과목을 넣은 뒤)', () => {
+    expect(summarize(plain).recall).toBeCloseTo(0.597, 2);
+    expect(dev(plain).recall).toBeCloseTo(0.622, 2);
+    expect(holdout(plain).recall).toBeCloseTo(0.538, 2);
   });
 
   it('확장 검색은 전체·개발·확인용 모두 기준선보다 0.05 이상 오른다', () => {
