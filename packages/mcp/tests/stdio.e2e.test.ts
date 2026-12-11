@@ -186,7 +186,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
     expect(client.nonJsonLines).toEqual([]);
-    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 5167개, 과목 323개, 성취수준 실음, 선수학습 그래프 실음(수학·과학)');
+    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 5167개, 과목 323개, 성취수준 실음, 선수학습 그래프 실음(수학·과학·국어)');
   });
 });
 
@@ -198,7 +198,7 @@ describe('--no-achievement-levels (성취수준 없이)', () => {
       client.notify('notifications/initialized');
       const { result } = await client.request('tools/list', {});
       expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'check_document', 'find_prerequisites']);
-      expect(client.stderr.join('')).toContain('(성취기준 5167개, 과목 323개, 선수학습 그래프 실음(수학·과학)');
+      expect(client.stderr.join('')).toContain('(성취기준 5167개, 과목 323개, 선수학습 그래프 실음(수학·과학·국어)');
     } finally {
       await client.close();
     }

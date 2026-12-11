@@ -63,6 +63,7 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
 
   it.each([
     ['과학', '[9과07-04]', '[4과13-01]', '위상변화'],
+    ['국어', '[10공국2-04-02]', '[9국04-06]', '맞춤법'],
   ])('%s 성취기준도 선수 성취기준을 근거와 함께 준다 (%s ← %s)', (group, code, prerequisite, term) => {
     const { isError, data } = run({ code });
     expect(isError).toBe(false);

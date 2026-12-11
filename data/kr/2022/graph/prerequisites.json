@@ -12,7 +12,8 @@
  },
  "subjectGroups": [
   "수학",
-  "과학"
+  "과학",
+  "국어"
  ],
  "counts": {
   "수학": {
@@ -27,6 +28,13 @@
    "edges": 205,
    "auto": 0,
    "needs_review": 205,
+   "reviewed": 0
+  },
+  "국어": {
+   "nodes": 257,
+   "edges": 57,
+   "auto": 4,
+   "needs_review": 53,
    "reviewed": 0
   }
  },
@@ -13265,6 +13273,1559 @@
     {
      "type": "grade_order",
      "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-02-01]",
+   "to": "[12화언01-12]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.96,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "논증"
+    },
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-04-03]",
+   "to": "[12화언01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.88,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "shared_term",
+     "text": "어휘"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-04-03]",
+   "to": "[12화언01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "shared_term",
+     "text": "문법"
+    },
+    {
+     "type": "shared_term",
+     "text": "어휘"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-04-03]",
+   "to": "[12화언01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.88,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "shared_term",
+     "text": "어휘"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-05-02]",
+   "to": "[12문영01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "형상화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국1-05-02]",
+   "to": "[12문학01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "갈래"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-03-01]",
+   "to": "[12독작01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "작문"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-03-01]",
+   "to": "[12독작01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "작문"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-03-01]",
+   "to": "[12독작01-15]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "작문"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-05-01]",
+   "to": "[12문학01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "한국"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-05-01]",
+   "to": "[12문학01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "한국"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10공국2-05-01]",
+   "to": "[12문학01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "한국"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화언01-12]",
+   "to": "[12매의01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[2국03-02]",
+   "to": "[4국03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2국04-03]",
+   "to": "[4국04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[2국05-03]",
+   "to": "[4국05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:017"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:018"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:019"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:020"
+    },
+    {
+     "type": "grade_order",
+     "text": "초1-2 → 초3-4"
+    }
+   ]
+  },
+  {
+   "from": "[4국01-06]",
+   "to": "[6국01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:003"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:004"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-04]",
+   "to": "[6국03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국03-04]",
+   "to": "[6국03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국04-03]",
+   "to": "[6국04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국04-03]",
+   "to": "[6국04-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국04-04]",
+   "to": "[6국04-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.38,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국04-04]",
+   "to": "[6국04-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.38,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국05-01]",
+   "to": "[6국05-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "same_area",
+     "text": "문학"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:017"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:018"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:019"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:020"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4국06-01]",
+   "to": "[9국06-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인터넷"
+    },
+    {
+     "type": "same_area",
+     "text": "매체"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:021"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:022"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:023"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국01-04]",
+   "to": "[9국01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "면담"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:003"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:004"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국01-06]",
+   "to": "[9국01-07]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "의견"
+    },
+    {
+     "type": "shared_term",
+     "text": "토의"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:001"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:002"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:003"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:004"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국02-03]",
+   "to": "[9국02-04]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "적절성"
+    },
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:007"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:008"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국02-03]",
+   "to": "[9국02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:005"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:006"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:007"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:008"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국03-04]",
+   "to": "[9국03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국03-04]",
+   "to": "[9국03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국03-06]",
+   "to": "[9국03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국03-06]",
+   "to": "[9국03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.45,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "독자"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:009"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:010"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:011"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:012"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국04-01]",
+   "to": "[9국04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문자"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국04-04]",
+   "to": "[9국04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국04-06]",
+   "to": "[9국04-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.39,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "문장"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:013"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:014"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:015"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:016"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국05-03]",
+   "to": "[12독작01-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사건"
+    },
+    {
+     "type": "shared_term",
+     "text": "인물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6국06-02]",
+   "to": "[9국02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신뢰성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국06-03]",
+   "to": "[9국03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "복합양식"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국06-03]",
+   "to": "[9국06-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수용자"
+    },
+    {
+     "type": "same_area",
+     "text": "매체"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:021"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:022"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:023"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6국06-03]",
+   "to": "[9국06-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.56,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "수용자"
+    },
+    {
+     "type": "same_area",
+     "text": "매체"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:021"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:022"
+    },
+    {
+     "type": "shared_core_idea",
+     "text": "ci:korean:023"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-03]",
+   "to": "[10공국1-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.38,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "담화"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-06]",
+   "to": "[10공국2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "청중"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[10공국1-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "논증"
+    },
+    {
+     "type": "same_area",
+     "text": "듣기⋅말하기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12독토01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12독토01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국01-08]",
+   "to": "[12독토01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "토론"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[10공국1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-04]",
+   "to": "[10공국2-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "복합양식"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-05]",
+   "to": "[10공국1-02-01]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 0.96,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "논증"
+    },
+    {
+     "type": "shared_term",
+     "text": "타당성"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국02-06]",
+   "to": "[10공국2-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화제"
+    },
+    {
+     "type": "same_area",
+     "text": "읽기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국03-07]",
+   "to": "[10공국2-03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "복합양식"
+    },
+    {
+     "type": "same_area",
+     "text": "쓰기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국04-06]",
+   "to": "[10공국2-04-02]",
+   "relation": "prerequisite",
+   "method": "auto",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "맞춤법"
+    },
+    {
+     "type": "shared_term",
+     "text": "한글"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국04-07]",
+   "to": "[10공국1-04-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.49,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "어휘"
+    },
+    {
+     "type": "same_area",
+     "text": "문법"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9국06-03]",
+   "to": "[12문영01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "영상"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국06-03]",
+   "to": "[12문영01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.52,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "영상"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9국06-06]",
+   "to": "[12화언01-12]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.61,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "공정성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
     }
    ]
   }

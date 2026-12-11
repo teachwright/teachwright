@@ -70,6 +70,7 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['find_prerequisites', { code: '[9수01-02]' }],
   ['find_prerequisites', { code: '[6수01-12]', direction: 'both', depth: 2, include_needs_review: false }],
   ['find_prerequisites', { code: '[9과07-04]', direction: 'both', depth: 2 }],
+  ['find_prerequisites', { code: '[10공국2-04-02]', direction: 'both', depth: 2 }],
   ['list_subjects', {}],
   ['list_subjects', { school_level: '초등학교' }],
   ['get_subject', { subject: '통합사회', school_level: '고등학교' }],

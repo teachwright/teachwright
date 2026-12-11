@@ -45,7 +45,7 @@ OUT = DATA / "graph" / "prerequisites.json"
 RULES_VERSION = 3
 SCHEMA_VERSION = 1
 # 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
-SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학")
+SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어")
 
 GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
 # 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
@@ -95,8 +95,17 @@ SCIENCE_STOPWORDS = frozenset(
     # 뜻이 여럿이라 낱말만으로는 줄기를 가릴 수 없는 말 (힘의 평형 ↔ 화학 평형 ↔ 생태계 평형, 생물의 진화 ↔ 별의 진화)
     "평형 진화 자원 생명체".split()
 )
+# 국어: 영역(듣기⋅말하기·읽기·쓰기·문법·문학·매체)이 초1-2 부터 고공통까지 같아 같은 영역 근거는 흔하다.
+# 성취기준이 활동·태도 낱말(생각·관점·소통·공동체)로 쓰여 그런 낱말의 겹침은 내용의 선후를 말해 주지 못한다.
+KOREAN_STOPWORDS = frozenset(
+    "자료 매체 작품 관점 공동체 소통 분야 생각 효과 국어생활 양상 전략 형성 대상 의도 다룬 환경 상대 이유 세계 방식 "
+    "인간 책임감 영향 고쳐 절차 구조 대안 형식 관습 지식 느낌 자신감 흐름 점검 반응 진로 드러나 유형 책임 권리 담긴 "
+    "재미 즐겨 일상 입장 현실 기능 쓰임 시간 다양성 문제점 실천 해석 영향력 관심사 시각 현상 지닌 디지털 미치 생산 "
+    "탐색 마음 감정 질문 함께 있음 모습 사실 습관 핵심 전체 부분 수준 진행 성장 과거 현재 발전 주요 역사 시대 듣거".split()
+)
 GROUP_RULES: dict[str, GroupRules] = {
     "과학": GroupRules(stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3),
+    "국어": GroupRules(stopwords=KOREAN_STOPWORDS, cross_min_terms=2),
 }
 
 
