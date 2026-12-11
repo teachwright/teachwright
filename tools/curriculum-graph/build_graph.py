@@ -44,7 +44,7 @@ import math
 import re
 import sys
 from collections import Counter, defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -182,16 +182,17 @@ SOCIAL_STOPWORDS = frozenset(
     # 뜻이 여럿인 말 (분단과 통일 ↔ 후삼국 통일, 자아 정체성 ↔ 장소의 정체성, 민주 항쟁 ↔ 민주 국가)
     "통일 정체성 민주".split()
 )
-# 1단계(수학)에서는 다른 교과(군)의 4판 규칙을 꺼 둔다.
-OFF = {"use_explanations": False, "use_units": False, "use_sequence": False}
 GROUP_RULES: dict[str, GroupRules] = {
     "수학": MATH_RULES,
     "과학": GroupRules(
         stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3, explained_min_terms=2, use_units=True,
-        unit_stopwords=frozenset("생명 순환 입자 원소 태양 천체 질량 우주 수소 화석".split()),
+        unit_stopwords=frozenset("생명 순환 입자 원소 태양 천체 질량 우주 수소 화석 식물 동물 농도".split()),
         sequence_stopwords=frozenset("관측 천체 생명 연직 전자 암석 행성".split()),
     ),
-    "국어": GroupRules(stopwords=KOREAN_STOPWORDS, cross_min_terms=2, explained_same_domain_only=True, sequence_min_terms=2),
+    "국어": GroupRules(
+        stopwords=KOREAN_STOPWORDS, cross_min_terms=2, explained_same_domain_only=True, sequence_min_terms=2,
+        explanation_stopwords=frozenset("연관 작품들 자세 소중히".split()),
+    ),
     "영어": GroupRules(
         stopwords=ENGLISH_STOPWORDS, cross_min_terms=2,
         explanation_stopwords=frozenset("계획 배경지식 주장".split()), sequence_stopwords=frozenset("산물 장르 학문".split()),
@@ -206,8 +207,7 @@ GROUP_RULES: dict[str, GroupRules] = {
 
 
 def rules_of(group: str) -> GroupRules:
-    rules = GROUP_RULES.get(group, DEFAULT_RULES)
-    return rules if group == "수학" else replace(rules, **OFF)
+    return GROUP_RULES.get(group, DEFAULT_RULES)
 
 
 def level_of(grade_group: str, category: str) -> int:
