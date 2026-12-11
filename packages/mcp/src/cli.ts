@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { loadCurriculum, type PackLocation } from '@teachwright/curriculum';
+import { loadCurriculum, loadPrerequisiteGraph, type PackLocation } from '@teachwright/curriculum';
 
-import { SERVER_NAME, SERVER_VERSION, createServer } from './server.js';
+import { SERVER_NAME, SERVER_VERSION, attachPrerequisiteGraph, createServer } from './server.js';
 
 const HELP = `${SERVER_NAME} ${SERVER_VERSION}
 교육과정(성취기준, 핵심 아이디어)을 MCP 도구로 내놓는 서버입니다. 표준 입출력(stdio)으로 통신합니다.
@@ -45,11 +45,15 @@ async function main(): Promise<void> {
   if (parsed === 'version') { process.stdout.write(`${SERVER_VERSION}\n`); return; }
 
   const curriculum = loadCurriculum(parsed);
+  // 선수학습 그래프(graph/prerequisites.json)가 있으면 붙인다. 없으면 find_prerequisites 만 빠진다.
+  const graph = loadPrerequisiteGraph(parsed);
+  if (graph) attachPrerequisiteGraph(curriculum, graph);
   const server = createServer(curriculum);
   await server.connect(new StdioServerTransport());
   const { counts, title } = curriculum.framework;
   const levels = curriculum.hasAchievementLevels() ? ', 성취수준 실음' : '';
-  say(`${SERVER_NAME} ${SERVER_VERSION} 준비됨: ${title} (성취기준 ${counts.standards}개, 과목 ${counts.subjects}개${levels})`);
+  const graphNote = graph ? `, 선수학습 그래프 실음(${graph.info.subjectGroups.join('·')})` : '';
+  say(`${SERVER_NAME} ${SERVER_VERSION} 준비됨: ${title} (성취기준 ${counts.standards}개, 과목 ${counts.subjects}개${levels}${graphNote})`);
 }
 
 main().catch((error: unknown) => {

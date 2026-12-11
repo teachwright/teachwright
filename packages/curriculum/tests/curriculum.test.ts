@@ -290,11 +290,24 @@ describe('성취수준 (선택 묶음)', () => {
     const info = curriculum.achievementLevelsInfo();
     expect(info?.license.name).toContain('공공누리 제2유형');
     expect(info?.license.attribution).toContain('한국교육과정평가원');
-    expect(info?.sources).toHaveLength(41);
+    expect(info?.sources).toHaveLength(61);
   });
 
-  it('중학교 성취기준과 원 자료에 없는 성취기준은 성취수준이 없다', () => {
-    expect(curriculum.standardLevelsFor(curriculum.getStandard('[9과01-01]')[0]!)).toBeUndefined();
+  it('초등학교(3수준)·중학교(5수준) 성취기준도 성취수준을 준다', () => {
+    const elementary = curriculum.standardLevelsFor(curriculum.getStandard('[2국01-01]')[0]!);
+    expect(elementary).toMatchObject({ subjectId: 'elementary:국어:국어', levelScale: 'ABC' });
+    expect(elementary?.levels.map((item) => item.level)).toEqual(['A', 'B', 'C']);
+    expect(elementary?.levels[0]?.statement).toBe('중요한 내용이나 일이 일어난 순서를 정확하게 파악하며 듣고, 중요한 내용이나 일이 일어난 순서가 명확히 드러나게 말할 수 있다.');
+    expect(elementary?.source.id).toBe('ncic-761-12');
+    const middle = curriculum.standardLevelsFor(curriculum.getStandard('[9과01-01]')[0]!);
+    expect(middle).toMatchObject({ subjectId: 'middle:과학:과학', levelScale: 'ABCDE' });
+    expect(middle?.levels[0]?.statement).toBe('일상생활의 문제를 인식하여 탐구 문제를 발견하고 과학적 탐구 방법으로 지속적인 탐구를 수행하여 결론을 도출하며, 과학적인 해결 방안을 제안할 수 있다.');
+    expect(middle?.source.id).toBe('ncic-767');
+    expect(curriculum.areaLevelsFor(curriculum.getStandard('[9과01-01]')[0]!).map((area) => area.id)).toEqual(['al:area:9과-01']);
+  });
+
+  it('원 자료에 없는 성취기준은 성취수준이 없다', () => {
+    expect(curriculum.standardLevelsFor(curriculum.getStandard('[9생독05-04]')[0]!)).toBeUndefined();
     expect(curriculum.standardLevelsFor(curriculum.getStandard('[12심리02-04]')[0]!)).toBeUndefined();
   });
 
@@ -302,7 +315,9 @@ describe('성취수준 (선택 묶음)', () => {
     const { standardLevels, areaLevels } = curriculum.subjectAchievementLevels('high:사회:한국사1');
     expect(standardLevels.length).toBe(curriculum.getSubject('high:사회:한국사1')!.subject.standardCount);
     expect(areaLevels.length).toBeGreaterThan(0);
-    expect(curriculum.subjectAchievementLevels('middle:과학:과학')).toEqual({ standardLevels: [], areaLevels: [] });
+    const middle = curriculum.subjectAchievementLevels('middle:과학:과학');
+    expect(middle.standardLevels.length).toBe(curriculum.getSubject('middle:과학:과학')!.subject.standardCount);
+    expect(middle.areaLevels.length).toBeGreaterThan(0);
   });
 
   it('성취수준 없이도 엔진이 그대로 돈다 (읽지 않기, 데이터 객체에 안 넣기)', () => {

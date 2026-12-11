@@ -355,6 +355,27 @@ def test_stored_korean_history_is_complete(stored: dict, reference) -> None:
     assert first["levels"][0]["statement"] == "고대 국가의 형성과 성장 과정을 역사적 맥락에서 종합적으로 파악할 수 있다."
 
 
+def test_every_subject_has_levels(stored: dict, reference) -> None:
+    """subjects.json 의 모든 과목에 성취수준이 있다 (장 하나를 통째로 놓치면 여기서 걸린다)."""
+    assert conv.find_subjects_without_levels(stored["items"], reference) == []
+
+
+def test_standard_table_before_section_marker_is_read(tmp_path: Path, manifest_path: Path, ref_dir: Path) -> None:
+    """성취기준 표가 '1 성취기준별 성취수준' 머리표보다 앞에 놓인 장도 읽는다 (국어 선택 독서와 작문)."""
+    d = tmp_path / "early"
+    d.mkdir()
+    write_hwpx(d / "1_111.hwpx", "".join([
+        para(t("Ⅳ시험사1 성취수준")),
+        standard_table("10시사1-01-01", "첫째 성취기준", FIVE),
+        sec("1", "성취기준별 성취수준"),
+        sec("2", "예시 평가 도구"),
+        standard_table("10시사1-02-01", "평가 도구 안 표가 아님, 머리 줄이 같아도 장마다 한 번", FIVE),
+    ]))
+    items, report = conv.convert(d, json.loads(manifest_path.read_text(encoding="utf-8")), conv.load_reference(ref_dir))
+    assert report["errors"] == []
+    assert [i["id"] for i in items if i["type"] == "standardLevels"] == ["al:[10시사1-01-01]"]
+
+
 def test_no_missing_standards_for_covered_subjects(stored: dict, reference) -> None:
     """빠진 것은 원문에 없다고 sources.json 에 적어 둔 것뿐."""
     manifest = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
@@ -444,3 +465,99 @@ def test_match_standard_and_fix_code() -> None:
     assert conv.match_standard(raw, []) is None
     assert conv.fix_code("12영II-01-01") == "12영Ⅱ-01-01"
     assert conv.fix_code("10한사1-01-01") == "10한사1-01-01"
+
+
+# ------------------------------------------------------------ 초등학교·중학교 문서 꼴
+
+
+def _lower_ref(tmp_path: Path) -> Path:
+    d = tmp_path / "lref"
+    d.mkdir()
+    rows = [
+        {"code": "[2시국01-01]", "subjectId": "elementary:국어:시험국", "subject": "시험국", "statement": "국 하나", "area": "듣기"},
+        {"code": "[2시수01-01]", "subjectId": "elementary:수학:시험수", "subject": "시험수", "statement": "수 하나", "area": "수"},
+        {"code": "[9시험01-01]", "subjectId": "middle:시험:시험", "subject": "시험", "statement": "중 하나", "area": "첫 영역"},
+    ]
+    (d / "standards.json").write_text(json.dumps({"items": rows}, ensure_ascii=False), encoding="utf-8")
+    (d / "subjects.json").write_text(json.dumps({"items": [{"id": r["subjectId"]} for r in rows]}, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def _elementary_body() -> str:
+    """초등 꼴: 'Ⅲ교과별 성취수준' 뒤 '1 | 교과' 표로 교과가 바뀌고, '가.'·'나.' 문단으로 절이 바뀌며 '…평가 도구' 문단에서 끝난다."""
+    return "".join([
+        para(t("2022 개정 교육과정에 따른초등학교 1~2학년군 성취수준")),
+        sec("3", "성취기준별 성취수준 개발"),
+        para(t("Ⅲ교과별 성취수준")),
+        sec("1", "시험국"),
+        para(t("가. 성취기준별 성취수준")),
+        standard_table("2시국01-01", "국 하나", ["국 A", "국 B", "국 C"], letters="ABC"),
+        para(t("나. 영역별 성취수준")),
+        para(t("(1) 듣기")),
+        table(3, 2, *[c for i, s in enumerate("ABC") for c in (cell(i, 0, para(t(s))), cell(i, 1, para(t(f"듣기 {s}"))))]),
+        para(t("다. 수행평가 예시 평가 도구")),
+        table(2, 2, cell(0, 0, para(t("A"))), cell(0, 1, para(t("평가 도구 칸, 무시")))),
+        sec("2", "시험수"),
+        para(t("가. 성취기준별 성취수준")),
+        standard_table("2시수01-01", "수 하나", ["수 A", "수 B", "수 C"], letters="ABC"),
+    ])
+
+
+def _middle_body() -> str:
+    """중학교 꼴: 'Ⅲ성취수준' 뒤 고등과 같은 절 표. 수준 칸 'A B'·'D E' 는 두 수준을 묶은 칸, 영역별 표에 빈 진술문 칸이 하나 있다."""
+    std = table(4, 3,
+                cell(0, 0, para(t("성취기준"))), cell(0, 1, para(t("성취기준별 성취수준")), cs=2),
+                cell(1, 0, para(t("[9시험01-01] ")), para(t("중 하나")), rs=3),
+                cell(1, 1, para(t("A B"))), cell(1, 2, para(t("중 위"))),
+                cell(2, 1, para(t("C"))), cell(2, 2, para(t("중 가운데"))),
+                cell(3, 1, para(t("D E"))), cell(3, 2, para(t("중 아래"))))
+    area = [cell(0, 0, para(t("영역"))), cell(0, 1, para(t("영역별 성취수준")), cs=3), cell(1, 0, para(t("첫 영역")), rs=10)]
+    for i, letter in enumerate("ABCDE"):
+        area.append(cell(1 + 2 * i, 1, para(t(letter)), rs=2))
+        area.append(cell(1 + 2 * i, 2, para(t("지식･이해"))))
+        area.append(cell(1 + 2 * i, 3, para(t(f"{letter} 지식"))))
+        area.append(cell(2 + 2 * i, 2, para(t("가치･태도"))))
+        area.append(cell(2 + 2 * i, 3, para(t("" if letter == "E" else f"{letter} 태도"))))
+    return "".join([
+        para(t("2022 개정 교육과정에 따른중학교 시험 성취수준")),
+        para(t("Ⅲ성취수준")),
+        sec("1", "성취기준별 성취수준"),
+        std,
+        sec("2", "영역별 성취수준"),
+        table(11, 4, *area),
+    ])
+
+
+def test_elementary_and_middle_document_shapes(tmp_path: Path, manifest_path: Path) -> None:
+    d = tmp_path / "lin"
+    d.mkdir()
+    write_hwpx(d / "1_111.hwpx", _elementary_body())
+    write_hwpx(d / "2_222.hwpx", _middle_body())
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["sources"].append({**manifest["sources"][0], "id": "ncic-2-m", "post": 2, "fileName": "222.hwp"})
+    items, report = conv.convert(d, manifest, conv.load_reference(_lower_ref(tmp_path)))
+    assert report["errors"] == [] and report["missing"] == []
+    by_id = {i["id"]: i for i in items}
+    korean = by_id["al:[2시국01-01]"]
+    assert korean["subjectId"] == "elementary:국어:시험국" and korean["sourceSubject"] == "시험국" and korean["levelScale"] == "ABC"
+    assert by_id["al:[2시수01-01]"]["sourceSubject"] == "시험수"
+    listening = by_id["al:area:2시국-01"]
+    assert [lv["statement"] for lv in listening["levels"]] == ["듣기 A", "듣기 B", "듣기 C"]   # 평가 도구 표는 읽지 않는다
+    middle = by_id["al:[9시험01-01]"]
+    assert middle["source"]["id"] == "ncic-2-m" and middle["levelScale"] == "ABCDE"
+    assert [(lv["level"], lv["statement"]) for lv in middle["levels"]] == [
+        ("A", "중 위"), ("B", "중 위"), ("C", "중 가운데"), ("D", "중 아래"), ("E", "중 아래")]
+    area = by_id["al:area:9시험-01"]
+    assert area["levelScale"] == "ABCDE" and len(area["levels"]) == 9
+    assert [lv["category"] for lv in area["levels"] if lv["level"] == "E"] == ["지식·이해"]
+    assert any("빈 영역별 진술문 칸" in p for p in report["problems"])
+
+
+def test_level_letters() -> None:
+    assert conv.level_letters("A") == ["A"]
+    assert conv.level_letters(" P ") == ["P"]
+    assert conv.level_letters("A B") == ["A", "B"]
+    assert conv.level_letters("C, D") == ["C", "D"]
+    assert conv.level_letters("AB") == []
+    assert conv.level_letters("A 학생") == []
+    assert conv.level_letters("") == []
