@@ -21,7 +21,7 @@ const graphs = new WeakMap<Curriculum, PrerequisiteGraph>();
 
 /** 엔진에 선수학습 그래프를 붙인다. 간선의 성취기준이 엔진에 모두 있어야 한다. 같은 엔진을 돌려준다. */
 export function attachPrerequisiteGraph(curriculum: Curriculum, graph: PrerequisiteGraph): Curriculum {
-  for (const edge of graph.edges) {
+  for (const edge of [...graph.edges, ...graph.crossSubjectEdges]) {
     for (const id of [edge.from, edge.to]) {
       if (!curriculum.getStandardById(id)) {
         throw new CurriculumDataError(`선수학습 그래프의 성취기준 '${id}' 가 성취기준 데이터에 없습니다.`);
@@ -60,9 +60,11 @@ function stepView(curriculum: Curriculum, step: GraphStep): Record<string, unkno
     ...standardView(curriculum, standard),
     depth: step.depth,
     via: via.code,
+    relation: edge.relation,
     method: edge.method,
     confidence: edge.confidence,
     evidence: edge.evidence,
+    ...(edge.rule ? { rule: edge.rule } : {}),
   };
 }
 
@@ -93,6 +95,9 @@ function graphInfo(graph: PrerequisiteGraph): Record<string, unknown> {
     rulesVersion: graph.info.rulesVersion,
     subjectGroups: graph.info.subjectGroups,
     methods: graph.info.methods,
+    ...(graph.info.rules ? { rules: graph.info.rules } : {}),
+    ...(graph.info.relations ? { relations: graph.info.relations } : {}),
+    crossSubjectEdges: graph.crossSubjectEdges.length,
     reviewedEdges: counts.reduce((sum, item) => sum + item.reviewed, 0),
   };
 }
@@ -112,9 +117,12 @@ function run(curriculum: Curriculum, args: ToolArguments): Record<string, unknow
   const direction = String(args.direction) as (typeof DIRECTIONS)[number];
   const depth = Number(args.depth);
   const includeNeedsReview = args.include_needs_review !== false;
-  const keep = (edge: GraphEdge): boolean => includeNeedsReview || edge.method !== 'needs_review';
+  const includeCrossSubject = args.include_cross_subject !== false;
+  const keep = (edge: GraphEdge): boolean => (
+    (includeNeedsReview || edge.method !== 'needs_review') && (includeCrossSubject || edge.relation !== 'cross_subject')
+  );
   const sides: GraphDirection[] = direction === 'both' ? ['prerequisites', 'successors'] : [direction];
-  const payload: Record<string, unknown> = { standard: view, direction, depth, includeNeedsReview };
+  const payload: Record<string, unknown> = { standard: view, direction, depth, includeNeedsReview, includeCrossSubject };
   let total = 0;
   for (const side of sides) {
     const { items, truncated } = walkView(curriculum, graph, standard, side, depth, keep);
@@ -135,8 +143,10 @@ export const PREREQUISITES_TOOL: ToolDefinition = {
   requires: 'prerequisiteGraph',
   description: [
     '성취기준 코드 하나의 선수(앞 학년·학교급에서 먼저 배우는) 성취기준이나 후속 성취기준을 찾는다. 진단평가·보충 학습·단원 연계를 설계할 때 쓴다.',
-    `같은 교과(군) 안에서 낮은 학년(군) → 높은 학년(군)으로만 잇는다. depth(최대 ${MAX_GRAPH_DEPTH})만큼 거슬러 올라가거나 내려간다.`,
-    '결과마다 근거(evidence: 공유 핵심어, 같은 영역, 같은 핵심 아이디어, 학년 순서)와 만든 방식(method: auto 규칙 자동, needs_review 검수 필요, reviewed 사람 검수)을 준다.',
+    `같은 교과(군) 안에서(relation: prerequisite) 낮은 학년(군) → 높은 학년(군)으로 잇는다. 같은 학년(군) 안에서는 같은 과목·영역의 앞 코드 → 뒤 코드로만 잇는다 (rule: sequence). depth(최대 ${MAX_GRAPH_DEPTH})만큼 거슬러 올라가거나 내려간다.`,
+    '결과마다 근거(evidence: 공유 핵심어, 같은 영역, 같은 핵심 아이디어, 학년 순서. note 는 근거가 나온 곳)와 만든 방식(method: auto 규칙 자동, needs_review 검수 필요, reviewed 사람 검수)을 준다.',
+    'rule 이 붙은 결과는 빈 곳을 채우려고 더한 연결이다 (explanation 해설 낱말, core_idea 핵심 아이디어 낱말, unit 영역 낱말, sequence 같은 학년(군) 안 코드 순서. 뜻은 답의 graph.rules). 모두 needs_review 다.',
+    '과목 사이 연결(relation: cross_subject)도 함께 준다: 다른 교과(군)의 선수 개념이 이 성취기준의 문장이나 해설에 쓰인 것 (수학 그래프 → 과학 운동 그래프, 과학 속력 → 수학 정비례). 낮은 학년(군) → 높은 학년(군)으로만 잇고 모두 needs_review 다. 결과의 subjectGroup 이 물은 성취기준과 다르다. include_cross_subject 를 끄면 뺀다.',
     '연결은 성취기준 원문만으로 규칙에 따라 만든 참고용이며 사람 검수 전이다. 근거와 method 를 함께 밝히고, needs_review 연결은 확인이 필요하다고 알린다.',
     '그래프가 있는 교과(군)는 답의 graph.subjectGroups 에 나온다. 없는 교과(군)의 성취기준을 물으면 연결을 지어내지 않고 아직 없다고 알린다.',
     'Find prerequisite / follow-up Korean 2022 curriculum standards (rule-based, with evidence).',
@@ -146,6 +156,7 @@ export const PREREQUISITES_TOOL: ToolDefinition = {
     direction: text('찾을 쪽: prerequisites(선수), successors(후속), both(양쪽)', { enum: DIRECTIONS, default: 'prerequisites' }),
     depth: { type: 'integer', description: `몇 단계까지 따라갈지 (1~${MAX_GRAPH_DEPTH})`, minimum: 1, maximum: MAX_GRAPH_DEPTH, default: 1 },
     include_needs_review: flag('검수가 필요한(needs_review) 연결도 따라갈지', true),
+    include_cross_subject: flag('다른 교과(군)와 이어진 과목 사이 연결(cross_subject)도 따라갈지. 모두 needs_review 라 include_needs_review 를 끄면 함께 빠진다', true),
   }, ['code']),
   run,
 };

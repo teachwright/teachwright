@@ -5,11 +5,13 @@
     python -I tools/curriculum-graph/build_graph.py            # 만들어 저장
     python -I tools/curriculum-graph/build_graph.py --check    # 저장된 파일과 같은지만 확인
 
-입력은 data/kr/2022/standards.json(고시 원문) 하나다. 다른 그래프·학습맵 자료는 쓰지 않는다.
+입력은 data/kr/2022/standards.json(고시 원문: 성취기준 문장·해설)과 core-ideas.json(핵심 아이디어 문장)이다.
+다른 그래프·학습맵 자료는 쓰지 않는다.
 같은 입력이면 늘 같은 출력이 나온다 (시각·난수 없음, 정렬 고정).
 
 연결 규칙 (자세한 이유는 설계 문서)
-- 같은 교과(군) 안에서, 낮은 학년(군) 성취기준 A → 높은 학년(군) 성취기준 B 로만 잇는다 (순환·자기 연결이 생길 수 없다).
+- 같은 교과(군) 안에서, 낮은 학년(군) 성취기준 A → 높은 학년(군) 성취기준 B 로 잇는다.
+  같은 학년(군) 안에서는 같은 과목·영역의 코드 순서(앞 → 뒤)로만 잇는다 (4판). 그래서 순환·자기 연결이 생길 수 없다.
 - A 와 B 의 성취기준 문장에 함께 나오는 내용 낱말(공유 핵심어)이 있어야 한다. 낱말마다 그 교과(군)에서의 드묾(IDF)을 더해 점수로 쓴다.
 - B 마다 점수 기준을 넘는 A 중 가장 가까운 학년(군)의 것만, 점수 높은 순으로 몇 개만 남긴다 (먼 학년으로 건너뛰는 중복 연결을 줄인다).
   같은 영역(핵심 아이디어) 후보가 있는 학년(군)을 먼저 찾고, 없을 때만 다른 영역 후보를 쓴다.
@@ -24,7 +26,21 @@
 - method: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상 + 점수 충분 + caution 없음이면 auto,
   아니면 needs_review. reviewed 는 사람이 검수한 것만 (지금은 없음).
 - 교과(군)마다 성취기준을 쓰는 방식이 달라 흔한 말 목록과 몇몇 기준을 따로 둔다 (GROUP_RULES, 3판).
-  수학은 2판 그대로다. 다른 교과(군)는 다른 영역끼리 이을 때 강한 낱말이 없으면 공유 낱말이 둘 이상이어야 한다.
+  다른 교과(군)는 다른 영역끼리 이을 때 강한 낱말이 없으면 공유 낱말이 둘 이상이어야 한다.
+
+4판: 빈 곳 채우기 (위 "문장 규칙"으로 만든 간선은 그대로 두고, 아래 규칙으로 더한다. 더한 간선은 모두 needs_review 이고
+간선에 rule 을, 근거에 note 를 적는다)
+- explanation (해설 낱말): 후속 성취기준의 해설이 선수 성취기준 문장의 드문 낱말을 쓴다 ("초등학교에서 학습한 평균").
+- core_idea (핵심 아이디어 낱말): 두 성취기준이 같은 핵심 아이디어에 붙어 있고, 그 핵심 아이디어 문장에 든 낱말을 한쪽씩 쓴다
+  (비례식 → 정비례: "비례", 대응 → 함수: "대응 관계를 나타내는 함수"). 낱말 겹침이 없는 개념 사슬을 잇는다.
+- unit (영역 낱말): 드문 낱말 하나만 겹치지만, 두 영역(단원)의 다른 성취기준끼리도 드문 낱말을 함께 쓴다 (과학·사회: 단원 대응).
+- sequence (같은 학년(군) 안 코드 순서): 같은 과목·영역·학년(군) 안에서 낱말을 함께 쓰는 앞 코드 → 뒤 코드 (함수 → 일차함수).
+
+4판: 과목 사이 연결 (crossSubjectEdges, relation 은 cross_subject, 모두 needs_review)
+- 선수 교과(군)의 개념어(CROSS_BRIDGES 의 다리 낱말)를 후속 교과(군) 성취기준의 문장이나 해설이 쓴다
+  (수학 '그래프' → 과학 "운동을 그래프로 나타내고", 과학 '속력' → 수학 정비례 해설 "속력과 거리").
+- 낮은 학년(군) → 높은 학년(군)으로만 잇는다. 같은 학년(군)끼리는 어느 쪽이 먼저인지 데이터에 없어 잇지 않는다.
+- 다리 낱말은 선수 교과(군)가 후속 교과(군)보다 먼저 쓰는 낱말이어야 한다 (아니면 생성기가 멈춘다).
 """
 from __future__ import annotations
 
@@ -40,9 +56,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "kr" / "2022"
 STANDARDS = DATA / "standards.json"
+CORE_IDEAS = DATA / "core-ideas.json"
 OUT = DATA / "graph" / "prerequisites.json"
 
-RULES_VERSION = 3
+RULES_VERSION = 4
 SCHEMA_VERSION = 1
 # 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
 SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어", "영어", "사회")
@@ -65,6 +82,25 @@ MAX_DF_RATIO = 0.08        # 교과(군) 성취기준의 8% 넘게 나오는 낱
 MIN_TERM_LENGTH = 2
 # 측정하는 양. 두 성취기준이 서로 다른 양을 다루면(길이의 덧셈 → 무게의 덧셈) 같은 계산 줄기여도 엄밀한 선수 관계가
 # 아니므로 auto 로 두지 않고 근거에 caution 을 남긴다 (조율 세션 결정).
+# 4판에서 더한 규칙 (빈 곳 채우기). 모두 needs_review 이고, 간선의 rule 로 어느 규칙이 이었는지 밝힌다.
+RULE_EXPLANATION = "explanation"  # 후속 성취기준의 해설이 선수 성취기준의 낱말을 쓴다 (평균 → 대푯값: "초등학교에서 학습한 평균")
+RULE_CORE_IDEA = "core_idea"      # 같은 핵심 아이디어 문장에 든 낱말을 한쪽씩 쓴다 (대응 → 함수: "대응 관계를 나타내는 함수")
+RULE_UNIT = "unit"                # 드문 낱말 하나를 함께 쓰고, 두 영역(단원)의 다른 성취기준끼리도 드문 낱말을 함께 쓴다 (단원 대응)
+RULE_SEQUENCE = "sequence"        # 같은 과목·영역·학년(군) 안에서 코드 순서로 앞 → 뒤 (함수 → 일차함수)
+# 그래프 머리말에 싣는 설명 (간선의 rule 값 → 뜻). rule 이 없는 간선은 성취기준 문장끼리 낱말이 겹친 연결이다.
+RULE_NOTES = {
+    RULE_EXPLANATION: "후속 성취기준의 해설이 선수 성취기준의 낱말을 쓴다",
+    RULE_CORE_IDEA: "같은 핵심 아이디어 문장에 든 낱말을 한쪽씩 쓴다 (낱말이 달라도 이어지는 개념)",
+    RULE_UNIT: "드문 낱말 하나를 함께 쓰고, 두 영역(단원)의 다른 성취기준끼리도 낱말을 함께 쓴다",
+    RULE_SEQUENCE: "같은 과목·영역·학년(군) 안에서 낱말을 함께 쓰는 앞 코드 → 뒤 코드",
+}
+NOTE_EXPLANATION = "후속 성취기준 해설"
+NOTE_UNIT = "같은 영역의 다른 성취기준"
+NOTE_SEQUENCE = "같은 학년(군) 안 코드 순서"
+UNIT_MAX = 2               # 영역(단원) 낱말 규칙으로 더하는 선수 연결 수 상한
+EXPLAINED_MAX = 2          # 성취기준 하나에 해설 낱말 규칙으로 더하는 선수 연결 수 상한
+IDEA_MAX = 2               # 핵심 아이디어 낱말 규칙으로 더하는 선수 연결 수 상한
+SEQUENCE_MAX = 2           # 같은 학년(군) 안 코드 순서 규칙으로 더하는 선수 연결 수 상한
 MEASURED_QUANTITIES = ("길이", "시각", "시간", "들이", "무게", "넓이", "부피", "각도")
 DIFFERENT_QUANTITY = "측정 대상이 다름: "
 
@@ -78,8 +114,35 @@ class GroupRules:
     strong_term_idf: float = STRONG_TERM_IDF  # 세 글자 이상 낱말이 강한 근거가 되는 드묾
     area_term_idf: float = AREA_TERM_IDF      # 영역 이름에 든 낱말이 강한 근거가 되는 드묾
     single_term_max_gap: int = 99             # 공유 낱말이 하나뿐일 때(강한 낱말이어도) 건너뛸 수 있는 단계 수
+    phrases: tuple[str, ...] = ()             # 띄어 쓴 한 낱말 (경우의 수). 붙여서 한 낱말로 본다 (4판)
+    # 4판 (빈 곳 채우기)
+    use_explanations: bool = True             # 해설 낱말 규칙을 쓸지
+    explained_term_idf: float = 3.6           # 해설 낱말 규칙에 쓰는 낱말의 드묾 하한
+    explained_max_gap: int = 1                # 해설 낱말 규칙으로 건너뛸 수 있는 단계 수
+    explained_min_terms: int = 1              # 해설 낱말 규칙에 필요한 근거 낱말 수 (해설 낱말 + 문장끼리 겹친 낱말)
+    explained_same_domain_only: bool = False  # 해설 낱말 규칙을 같은 영역(핵심 아이디어)끼리만 쓸지
+    explanation_stopwords: frozenset[str] = frozenset()  # 해설에서만 흔한 말 (개수·사물 …)
+    use_core_ideas: bool = False              # 핵심 아이디어 낱말 규칙을 쓸지 (성취기준에 핵심 아이디어가 붙은 교과만)
+    idea_stopwords: frozenset[str] = frozenset()  # 핵심 아이디어 문장에서 근거로 쓰지 않는 말
+    use_units: bool = False                   # 영역(단원) 낱말 규칙을 쓸지 (영역이 단원 이름인 교과: 과학·사회)
+    unit_term_idf: float = 3.6                # 그 규칙에 쓰는 낱말의 드묾 하한
+    unit_stopwords: frozenset[str] = frozenset()  # 그 규칙에서 근거로 쓰지 않는 말
+    use_sequence: bool = True                 # 같은 학년(군) 안 코드 순서 규칙을 쓸지
+    sequence_term_idf: float = 3.6            # 그 규칙에서 낱말 하나로 이을 때 낱말의 드묾 하한
+    sequence_stopwords: frozenset[str] = frozenset()  # 그 규칙에서 낱말 하나로는 근거가 못 되는 말
+    sequence_min_terms: int = 1               # 그 규칙에 필요한 공유 낱말 수
 
 
+# 수학: 성취기준에 핵심 아이디어가 붙어 있어(초·중) 핵심 아이디어 낱말 규칙을 쓴다.
+MATH_RULES = GroupRules(
+    phrases=("경우의 수",),
+    sequence_stopwords=frozenset("절차 미지수 인공지능 텍스트".split()),
+    use_core_ideas=True,
+    # 핵심 아이디어 문장의 낱말 가운데 근거로 쓰지 않는 말: 넓은 말(자료·사건), 문장 속에 우연히 쓰이는 말
+    # (자연수: '자연수를 소인수분해', '(자연수)÷(자연수)'), 선후가 아니라 나란한 갈래(평면도형·입체도형).
+    idea_stopwords=frozenset("자료 수집 일어날 문자 분류 기반 대상 현상 탐구 절차 사물 측정 통계 집단 미래 자연수 평면도형 입체도형".split()),
+    explanation_stopwords=frozenset("개수 사물 길이 방향 그림 간단히 있음 최대 최소 cm 구체물 x축 y축 자연수 실수배 곱셈 나눗셈".split()),
+)
 DEFAULT_RULES = GroupRules()
 # 과학: 영역이 단원 이름이라 학년 사이에 같은 영역이 거의 없다. 그래서 거의 모든 쌍이 "다른 영역"이고,
 # 탐구·태도·과학과 사회를 말하는 넓은 낱말(영향·기술·발전·현상 …)이 겹쳐 엉뚱하게 이어지기 쉽다.
@@ -126,13 +189,50 @@ SOCIAL_STOPWORDS = frozenset(
     "통일 정체성 민주".split()
 )
 GROUP_RULES: dict[str, GroupRules] = {
-    "과학": GroupRules(stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3),
-    "국어": GroupRules(stopwords=KOREAN_STOPWORDS, cross_min_terms=2),
-    "영어": GroupRules(stopwords=ENGLISH_STOPWORDS, cross_min_terms=2),
+    "수학": MATH_RULES,
+    "과학": GroupRules(
+        stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3, explained_min_terms=2, use_units=True,
+        unit_stopwords=frozenset("생명 순환 입자 원소 태양 천체 질량 우주 수소 화석 식물 동물 농도".split()),
+        sequence_stopwords=frozenset("관측 천체 생명 연직 전자 암석 행성".split()),
+    ),
+    "국어": GroupRules(
+        stopwords=KOREAN_STOPWORDS, cross_min_terms=2, explained_same_domain_only=True, sequence_min_terms=2,
+        explanation_stopwords=frozenset("연관 작품들 자세 소중히".split()),
+    ),
+    "영어": GroupRules(
+        stopwords=ENGLISH_STOPWORDS, cross_min_terms=2,
+        explanation_stopwords=frozenset("계획 배경지식 주장".split()), sequence_stopwords=frozenset("산물 장르 학문".split()),
+    ),
     "사회": GroupRules(
-        stopwords=SOCIAL_STOPWORDS, cross_min_terms=2, strong_term_idf=4.0, area_term_idf=3.9, single_term_max_gap=3,
+        stopwords=SOCIAL_STOPWORDS, cross_min_terms=2, strong_term_idf=4.0, area_term_idf=3.9, single_term_max_gap=3, use_units=True,
+        explanation_stopwords=frozenset("기업 글로벌 분포 인구 사회생활 주체들 소비 전략 시장 사회현상".split()),
+        sequence_stopwords=frozenset("근대 제국 요건 공존 혁명 사회현상 경관".split()),
+        unit_stopwords=frozenset("자연환경 인문환경 기업 한반 공급 경관 분포 자원 요건 인구 혁명 교통 종교 유럽 소비 소비자 제국 근대".split()),
     ),
 }
+
+
+# 과목 사이 연결(4판)에 쓰는 다리 낱말: (선수 교과(군), 후속 교과(군)) → 선수 교과의 개념어.
+# 후속 교과의 성취기준 문장이나 해설이 그 낱말을 실제로 쓰는 것만 골랐다 (우리 데이터 안에서 확인. 밖의 자료는 쓰지 않음).
+# 낱말만 겹치고 뜻이 다른 것(이상 기체 '방정식', 길이 '수축', 소수 '의견', 성간 물질의 '비율', 데이터의 '타당성')과
+# 어느 교과의 개념인지 가릴 수 없는 말(사건·그림·윤리)은 뺐다. 선수 교과가 후속 교과보다 먼저 쓰지 않는 낱말은 넣을 수 없다
+# (통계·설득, 국어 → 사회 토론: 넣으면 생성기가 멈춘다).
+# '낱말@영역|영역' 은 후속 성취기준이 그 영역일 때만 잇는다 (독자: 글을 쓰는 영역에서만. 읽는 사람으로서의 '독자'는 다른 뜻).
+CROSS_BRIDGES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("수학", "과학"): ("그래프", "막대그래프", "평균", "표준편차", "확률"),
+    ("과학", "수학"): ("속력",),
+    ("수학", "사회"): ("그래프",),
+    ("사회", "수학"): ("환율", "수요"),
+    ("국어", "과학"): ("토론",),
+    ("국어", "수학"): ("토론",),
+    ("국어", "영어"): ("독자@표현|작문", "문단@표현|작문", "타당성", "신뢰성", "청중"),
+}
+CROSS_RELATION = "cross_subject"
+RELATION_NOTES = {
+    "prerequisite": "같은 교과(군) 안의 선수 → 후속 (edges)",
+    CROSS_RELATION: "다른 교과(군)의 선수 개념 → 후속. 과목 사이 연결 (crossSubjectEdges). 모두 needs_review",
+}
+CROSS_MAX = 2                 # 후속 성취기준 하나에 다리 낱말 하나로 잇는 선수 성취기준 수 상한
 
 
 def rules_of(group: str) -> GroupRules:
@@ -182,6 +282,7 @@ class Standard:
     grade_group: str
     core_ideas: frozenset[str]
     category: str = ""
+    explanation: str = ""
 
     @property
     def rank(self) -> int:
@@ -199,9 +300,15 @@ def read_standards(path: Path = STANDARDS) -> list[Standard]:
             id=item["id"], code=item["code"], statement=item["statement"], subject_group=item["subjectGroup"],
             subject=item["subject"], area=item.get("area") or "", grade_group=item["gradeGroup"],
             core_ideas=frozenset(item.get("coreIdeaIds") or ()), category=item.get("category") or "",
+            explanation=item.get("explanation") or "",
         )
         for item in items
     ]
+
+
+def read_core_ideas(path: Path = CORE_IDEAS) -> dict[str, str]:
+    """핵심 아이디어 id → 문장 (고시 원문)."""
+    return {item["id"]: item["statement"] for item in json.loads(path.read_text(encoding="utf-8"))["items"]}
 
 
 TOKEN = re.compile(r"[가-힣A-Za-z0-9Ⅰ-Ⅻ]+")
@@ -220,7 +327,9 @@ def stem(token: str, extra_stopwords: frozenset[str] = frozenset()) -> str | Non
     return None if token in STOPWORDS or token in extra_stopwords else token
 
 
-def terms_of(statement: str, extra_stopwords: frozenset[str] = frozenset()) -> frozenset[str]:
+def terms_of(statement: str, extra_stopwords: frozenset[str] = frozenset(), phrases: tuple[str, ...] = ()) -> frozenset[str]:
+    for phrase in phrases:  # '경우의 수' → '경우의수' (낱말 하나로. 근거를 원문과 맞출 때는 띄어쓰기를 빼고 본다)
+        statement = statement.replace(phrase, squash(phrase))
     return frozenset(term for term in (stem(token, extra_stopwords) for token in TOKEN.findall(statement)) if term)
 
 
@@ -236,6 +345,11 @@ class Candidate:
     score: float
     # 공유 핵심어 가운데 두 문장 모두에서 따로 쓰인 낱말 (합성어 속에만 있지 않은 것)
     whole: tuple[str, ...]
+    # 4판: 이은 규칙 ("" 는 성취기준 문장 규칙), 후속 해설에서 찾은 낱말, 핵심 아이디어 (id, 선수 쪽 낱말, 후속 쪽 낱말)
+    rule: str = ""
+    explained: tuple[str, ...] = ()
+    idea: tuple[str, str, str] | None = None
+    support: tuple[str, ...] = ()  # 영역(단원) 낱말 규칙: 두 영역의 다른 성취기준끼리 함께 쓰는 낱말
 
 
 def sub_terms(term: str, vocabulary: dict[str, float]) -> set[str]:
@@ -266,14 +380,22 @@ def term_idf(standards: list[Standard], terms: dict[str, frozenset[str]], max_df
 def evidence_of(candidate: Candidate) -> list[dict[str, str]]:
     a, b = candidate.source, candidate.target
     evidence = [{"type": "shared_term", "text": term} for term in candidate.terms]
+    evidence += [{"type": "shared_term", "text": term, "note": NOTE_EXPLANATION} for term in candidate.explained]
+    evidence += [{"type": "shared_term", "text": term, "note": NOTE_UNIT} for term in candidate.support]
     if a.area and a.area == b.area:
         evidence.append({"type": "same_area", "text": a.area})
     for idea in sorted(a.core_ideas & b.core_ideas):
-        evidence.append({"type": "shared_core_idea", "text": idea})
+        item = {"type": "shared_core_idea", "text": idea}
+        if candidate.idea and candidate.idea[0] == idea:
+            item["note"] = f"{candidate.idea[1]} → {candidate.idea[2]}"
+        evidence.append(item)
     caution = quantity_caution(candidate)
     if caution:
         evidence.append({"type": "caution", "text": caution})
-    evidence.append({"type": "grade_order", "text": f"{a.level} → {b.level}"})
+    order = {"type": "grade_order", "text": f"{a.level} → {b.level}"}
+    if candidate.rule == RULE_SEQUENCE:
+        order["note"] = NOTE_SEQUENCE
+    evidence.append(order)
     return evidence
 
 
@@ -343,6 +465,14 @@ def candidate(source: Standard, target: Standard, index: Index, rules: GroupRule
         same_domain(source, target) and any(headed_on_both(term, terms[source.id], terms[target.id]) for term in shared)
     ):
         return None
+    return judged(source, target, shared, whole, idf, rules)
+
+
+def judged(
+    source: Standard, target: Standard, shared: tuple[str, ...], whole: tuple[str, ...], idf: dict[str, float],
+    rules: GroupRules, **more: object,
+) -> Candidate | None:
+    """공유 낱말(shared)과 그 가운데 따로 쓰인 낱말(whole)로 점수·기준을 따진다. 문장 규칙과 해설 낱말 규칙이 함께 쓴다."""
     score = round(sum(idf[term] for term in shared), 4)
     strong_term = any(
         (len(term) >= STRONG_TERM_LENGTH and idf[term] >= rules.strong_term_idf)
@@ -358,7 +488,7 @@ def candidate(source: Standard, target: Standard, index: Index, rules: GroupRule
     if not same and not strong_term and len(shared) < rules.cross_min_terms:
         return None  # 교과(군)별 규칙: 다른 영역끼리는 강한 낱말이 없으면 공유 낱말이 이만큼은 있어야 한다 ('기술·산업')
     needed = MIN_SCORE if same or strong_term else CROSS_MIN_SCORE
-    return Candidate(source, target, shared, score, whole) if score >= needed else None
+    return Candidate(source, target, shared, score, whole, **more) if score >= needed else None  # type: ignore[arg-type]
 
 
 def top(found: list[Candidate]) -> list[Candidate]:
@@ -381,7 +511,7 @@ def prerequisites_of(
 
 
 def edge_of(item: Candidate, method: str | None = None) -> dict[str, object]:
-    return {
+    edge: dict[str, object] = {
         "from": item.source.id,
         "to": item.target.id,
         "relation": "prerequisite",
@@ -389,6 +519,196 @@ def edge_of(item: Candidate, method: str | None = None) -> dict[str, object]:
         "confidence": round(min(1.0, item.score / (2 * AUTO_SCORE)), 2),
         "evidence": evidence_of(item),
     }
+    if item.rule:
+        edge["rule"] = item.rule  # 4판에서 더한 규칙만 적는다 (문장 규칙은 적지 않아 3판 간선과 모양이 같다)
+    return edge
+
+
+def explained_candidate(
+    source: Standard, target: Standard, index: Index, explained: dict[str, frozenset[str]], rules: GroupRules,
+) -> Candidate | None:
+    """해설 낱말 규칙: 후속(target)의 해설이 선수(source) 문장의 드문 낱말을 쓴다 (문장에는 없는 낱말).
+    문장끼리 겹치는 낱말이 있으면 점수에 더한다. 기준(같은 영역 2.5 / 다른 영역 5.0, 낱말 하나면 바로 다음 단계)은 문장 규칙과 같다."""
+    terms, idf = index
+    found = tuple(sorted(
+        term for term in terms[source.id] & explained[target.id]
+        if term not in terms[target.id] and idf.get(term, 0.0) >= rules.explained_term_idf
+    ))
+    if not found or target.rank - source.rank > rules.explained_max_gap:
+        return None
+    if rules.explained_same_domain_only and not same_domain(source, target):
+        return None
+    shared = tuple(term for term in shared_terms(source, target, terms, idf) if not any(term in other for other in found))
+    judge = judged(source, target, tuple(sorted(shared + found)), found, idf, rules)
+    if judge is None or len(shared) + len(found) < rules.explained_min_terms:
+        return None
+    return Candidate(source, target, shared, judge.score, judge.whole, RULE_EXPLANATION, found)
+
+
+def explained_edges(
+    standards: list[Standard], by_rank: dict[int, list[Standard]], index: Index, rules: GroupRules, taken: set[tuple[str, str]],
+) -> list[Candidate]:
+    """성취기준마다 해설 낱말 규칙 후보를 가장 가까운 단계(같은 영역 먼저)에서 EXPLAINED_MAX 개까지."""
+    stop = rules.stopwords | rules.explanation_stopwords
+    explained = {item.id: terms_of(item.explanation, stop, rules.phrases) for item in standards}
+    chosen: list[Candidate] = []
+    for target in sorted(standards, key=lambda item: item.id):
+        if not explained[target.id]:
+            continue
+        lower = sorted((rank for rank in by_rank if rank < target.rank), reverse=True)
+        found = {
+            rank: [
+                item for item in (explained_candidate(s, target, index, explained, rules) for s in by_rank[rank])
+                if item and (item.source.id, target.id) not in taken
+            ]
+            for rank in lower
+        }
+        near = next(([c for c in found[rank] if same_domain(c.source, target)] for rank in lower
+                     if any(same_domain(c.source, target) for c in found[rank])), None)
+        picked = near if near is not None else next((found[rank] for rank in lower if found[rank]), [])
+        chosen.extend(sorted(picked, key=lambda c: (-c.score, c.source.id))[:EXPLAINED_MAX])
+    return chosen
+
+
+def anchored(term: str, words: frozenset[str]) -> bool:
+    """핵심 아이디어 문장의 낱말 term 을 성취기준이 쓰는가 (따로, 또는 합성어의 앞·뒤로: 비례 ↔ 비례식·정비례)."""
+    return any(word == term or word.startswith(term) or word.endswith(term) for word in words)
+
+
+def idea_edges(
+    standards: list[Standard], index: Index, rules: GroupRules, core_ideas: dict[str, str], taken: set[tuple[str, str]],
+) -> list[Candidate]:
+    """핵심 아이디어 낱말 규칙: 두 성취기준이 같은 핵심 아이디어에 붙어 있고, 그 핵심 아이디어 문장의 낱말을 한쪽씩 쓴다.
+
+    - 같은 낱말(비례: 비례식 → 정비례): 그 낱말을 쓰는 성취기준이 있는 가장 가까운 아래 단계와 잇는다.
+    - 다른 낱말(대응 → 함수: "대응 관계를 나타내는 함수"): 후속은 그 낱말을 따로 쓰는 첫 성취기준(그 단계에서 그 개념을
+      들여오는 곳)이어야 한다. 가장 가까운 아래 단계, 그리고 같은 단계 안에서는 같은 과목의 코드가 앞선 것과 잇는다.
+    아래 단계에서 IDEA_MAX 개, 같은 단계 안에서 IDEA_MAX 개까지. 낱말 점수가 없으므로 점수는 최저 기준(MIN_SCORE)이다.
+    """
+    terms, _ = index
+    stop = rules.stopwords | rules.idea_stopwords
+    picked: dict[str, dict[str, Candidate]] = defaultdict(dict)
+    for idea in sorted({idea for item in standards for idea in item.core_ideas if idea in core_ideas}):
+        words = terms_of(core_ideas[idea], stop)
+        members = sorted((item for item in standards if idea in item.core_ideas), key=lambda item: item.id)
+        anchors = {item.id: frozenset(word for word in words if anchored(word, terms[item.id])) for item in members}
+        usage = Counter(word for found in anchors.values() for word in found)
+        entry: dict[tuple[int, str], str] = {}  # (단계, 낱말) → 그 낱말을 따로 쓰는 첫 성취기준
+        for item in members:
+            for word in anchors[item.id]:
+                if word in terms[item.id]:
+                    entry.setdefault((item.rank, word), item.id)
+        for target in members:
+            intro = sorted(word for word in anchors[target.id] if entry.get((target.rank, word)) == target.id)
+            below: dict[int, list[tuple[tuple[int, int, str], Candidate]]] = defaultdict(list)
+            beside: list[Candidate] = []
+            for source in members:
+                if not anchors[source.id] or not anchors[target.id] or (source.rank, source.id) >= (target.rank, target.id):
+                    continue
+                same = sorted(anchors[source.id] & anchors[target.id], key=lambda word: (usage[word], word))
+                other = sorted(anchors[source.id] - anchors[target.id], key=lambda word: (usage[word], word))
+                if source.rank < target.rank and same:
+                    pair, kind = (same[0], same[0]), 0
+                elif intro and other and (source.rank < target.rank or source.subject == target.subject):
+                    pair, kind = (other[0], intro[0]), 1
+                else:
+                    continue
+                item = Candidate(source, target, (), MIN_SCORE, (), RULE_CORE_IDEA, (), (idea, *pair))
+                if source.rank < target.rank:
+                    below[source.rank].append(((kind, usage[pair[0]], source.id), item))
+                else:
+                    beside.append(item)
+            near = sorted(below[max(below)], key=lambda found: found[0])[:IDEA_MAX] if below else []
+            for item in [found[1] for found in near] + beside[::-1][:IDEA_MAX]:  # 같은 단계는 가까운 앞 코드부터
+                if (item.source.id, target.id) not in taken:
+                    picked[target.id].setdefault(item.source.id, item)
+    return [item for target_id in sorted(picked) for item in picked[target_id].values()]
+
+
+def unit_edges(
+    standards: list[Standard], by_rank: dict[int, list[Standard]], index: Index, rules: GroupRules, taken: set[tuple[str, str]],
+) -> list[Candidate]:
+    """영역(단원) 낱말 규칙: 영역이 단원 이름인 교과(과학·사회)에서, 드문 낱말 하나만 함께 쓰는 두 성취기준을
+    두 단원이 서로 대응할 때만 잇는다. 대응 = 두 단원의 다른 성취기준끼리도 (그 낱말 말고) 드문 낱말을 함께 쓴다.
+    (전기 회로의 전선 → 기압·기단·전선 은 두 단원이 '전선' 말고 겹치는 낱말이 없어 잇지 않는다.
+     빛의 반사 → 반사와 굴절의 원리 는 두 단원이 '거울·렌즈'도 함께 써서 잇는다.)
+    가장 가까운 아래 단계에서 UNIT_MAX 개까지."""
+    terms, idf = index
+
+    def rare(term: str) -> bool:
+        return idf.get(term, 0.0) >= rules.unit_term_idf and term not in rules.unit_stopwords
+
+    unit_terms: dict[tuple[str, str, int], set[str]] = defaultdict(set)
+    for item in standards:
+        unit_terms[(item.subject, item.area, item.rank)].update(term for term in terms[item.id] if rare(term))
+    chosen: list[Candidate] = []
+    for target in sorted(standards, key=lambda item: item.id):
+        if not target.area:
+            continue
+        mine = unit_terms[(target.subject, target.area, target.rank)]
+        for rank in sorted((rank for rank in by_rank if rank < target.rank), reverse=True):
+            if target.rank - rank > rules.single_term_max_gap:
+                break
+            found = []
+            for source in by_rank[rank]:
+                whole = tuple(sorted(term for term in terms[source.id] & terms[target.id] if rare(term)))
+                if not whole or not source.area or (source.id, target.id) in taken:
+                    continue
+                both = unit_terms[(source.subject, source.area, source.rank)] & mine
+                support = tuple(sorted(
+                    (term for term in both if not any(term in other or other in term for other in whole)),
+                    key=lambda term: (-idf[term], term),
+                ))[:2]
+                if support:
+                    score = round(sum(idf[term] for term in whole), 4)
+                    found.append(Candidate(source, target, whole, score, whole, RULE_UNIT, support=support))
+            if found:
+                chosen.extend(sorted(found, key=lambda c: (-c.score, c.source.id))[:UNIT_MAX])
+                break
+    return chosen
+
+
+def sequence_worthy(item: Candidate, index: Index, rules: GroupRules) -> bool:
+    """같은 학년(군) 안에서 이을 만한가. 같은 단원의 성취기준은 낱말이 쉽게 겹치므로 문장 규칙보다 조인다.
+    - 측정 대상이 다르면(시간의 덧셈 → 무게의 덧셈) 나란한 내용이므로 잇지 않는다.
+    - 공유 낱말이 하나뿐이면 그 낱말이 드물거나(직선·자료·그래프는 빠짐), 앞 성취기준이 그 낱말을 따로 쓰고
+      뒤 성취기준이 그 합성어를 써야 한다 (방정식 → 일차방정식, 함수 → 일차함수: 일반 → 특수).
+    """
+    terms, idf = index
+    if quantity_caution(item) is not None:
+        return False
+    if len(item.terms) >= 2:
+        return True
+    if rules.sequence_min_terms > 1:
+        return False
+    term = item.terms[0]
+    if term in rules.sequence_stopwords:
+        return False
+    if item.whole:
+        return idf[term] >= rules.sequence_term_idf
+    return term in terms[item.source.id] and headed_by(term, terms[item.target.id])  # 앞이 일반(함수), 뒤가 특수(일차함수)
+
+
+def sequence_edges(
+    standards: list[Standard], index: Index, rules: GroupRules, taken: set[tuple[str, str]],
+) -> list[Candidate]:
+    """같은 학년(군) 안 코드 순서 규칙: 같은 과목·영역·단계에서 코드가 앞선 성취기준 → 뒤 성취기준.
+    문장 규칙(공유 낱말, 같은 영역 기준)을 넘어야 한다. 가까운 앞 코드부터 SEQUENCE_MAX 개까지."""
+    rooms: dict[tuple[str, str, int], list[Standard]] = defaultdict(list)
+    for item in standards:
+        if item.area:
+            rooms[(item.subject, item.area, item.rank)].append(item)
+    chosen: list[Candidate] = []
+    for key in sorted(rooms):
+        members = sorted(rooms[key], key=lambda item: item.id)
+        for position, target in enumerate(members):
+            found = []
+            for source in reversed(members[:position]):
+                item = candidate(source, target, index, rules)
+                if item and (source.id, target.id) not in taken and sequence_worthy(item, index, rules):
+                    found.append(Candidate(source, target, item.terms, item.score, item.whole, RULE_SEQUENCE))
+            chosen.extend(found[:SEQUENCE_MAX])
+    return chosen
 
 
 def recover_orphans(
@@ -412,9 +732,13 @@ def recover_orphans(
     return recovered
 
 
-def build_group(standards: list[Standard], rules: GroupRules = DEFAULT_RULES) -> list[dict[str, object]]:
-    """한 교과(군)의 간선. 입력 순서와 상관없이 같은 결과가 나오게 정렬한다."""
-    terms = {item.id: terms_of(item.statement, rules.stopwords) for item in standards}
+def build_group(
+    standards: list[Standard], rules: GroupRules = DEFAULT_RULES, core_ideas: dict[str, str] | None = None,
+) -> list[dict[str, object]]:
+    """한 교과(군)의 간선. 입력 순서와 상관없이 같은 결과가 나오게 정렬한다.
+    문장 규칙(3판까지)으로 먼저 잇고, 그 뒤 4판 규칙(해설 낱말 → 핵심 아이디어 낱말 → 같은 학년(군) 안 코드 순서)으로
+    빈 곳을 더한다. 4판 규칙으로 더한 간선은 모두 needs_review 다."""
+    terms = {item.id: terms_of(item.statement, rules.stopwords, rules.phrases) for item in standards}
     index: Index = (terms, term_idf(standards, terms, rules.max_df_ratio))
     by_rank: dict[int, list[Standard]] = defaultdict(list)
     for item in standards:
@@ -424,38 +748,113 @@ def build_group(standards: list[Standard], rules: GroupRules = DEFAULT_RULES) ->
         chosen.extend(prerequisites_of(target, by_rank, index, rules))
     edges = [edge_of(item) for item in chosen]
     edges += [edge_of(item, "needs_review") for item in recover_orphans(standards, by_rank, chosen, index, rules)]
+    taken = {(str(edge["from"]), str(edge["to"])) for edge in edges}
+    added: list[Candidate] = []
+    if rules.use_explanations:
+        added += explained_edges(standards, by_rank, index, rules, taken)
+    if rules.use_core_ideas and core_ideas:
+        added += idea_edges(standards, index, rules, core_ideas, taken | {(c.source.id, c.target.id) for c in added})
+    if rules.use_units:
+        added += unit_edges(standards, by_rank, index, rules, taken | {(c.source.id, c.target.id) for c in added})
+    if rules.use_sequence:
+        added += sequence_edges(standards, index, rules, taken | {(c.source.id, c.target.id) for c in added})
+    edges += [edge_of(item, "needs_review") for item in added]
     return sorted(edges, key=lambda edge: (str(edge["from"]), str(edge["to"])))
 
 
-def build(standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS) -> dict[str, object]:
+def cross_subject_edges(standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS) -> list[dict[str, object]]:
+    """과목 사이 연결: 선수 교과(군)의 개념어(CROSS_BRIDGES)를 후속 교과(군) 성취기준의 문장이나 해설이 쓴다.
+    낮은 학년(군) → 높은 학년(군)으로만(같은 학년(군)끼리는 순서를 알 수 없어 잇지 않는다), 낱말을 쓴 가장 가까운 학년(군)에서
+    CROSS_MAX 개까지. 모두 needs_review 이고 relation 은 cross_subject 다."""
+    members = {group: sorted((item for item in standards if item.subject_group == group), key=lambda item: item.id) for group in groups}
+    edges: dict[tuple[str, str], dict[str, object]] = {}
+    for (early, late), bridge in sorted(CROSS_BRIDGES.items()):
+        if not members.get(early) or not members.get(late):
+            continue
+        rules = rules_of(early)
+        own = {item.id: terms_of(item.statement, rules.stopwords, rules.phrases) for item in members[early]}
+        stated = {item.id: terms_of(item.statement, frozenset(), rules.phrases) for item in members[late]}
+        explained = {item.id: terms_of(item.explanation, frozenset(), rules.phrases) for item in members[late]}
+        words = [entry.split("@")[0] for entry in bridge]
+        for entry in bridge:
+            term, _, only = entry.partition("@")
+            areas = frozenset(only.split("|")) if only else None
+            longer = [other for other in words if other != term and term in other]
+            sources = [item for item in members[early] if anchored(term, own[item.id])]
+            users = [
+                item for item in members[late]
+                if (anchored(term, stated[item.id]) or anchored(term, explained[item.id])) and (areas is None or item.area in areas)
+            ]
+            first = min((GRADE_ORDER[item.grade_group] for item in sources), default=99)
+            if not users or first >= min(GRADE_ORDER[item.grade_group] for item in users):
+                raise SystemExit(f"다리 낱말 '{term}': {early} 가 {late} 보다 먼저 쓰지 않아 {early} 의 선수 개념으로 볼 수 없습니다.")
+            idf = math.log(len(members[early]) / max(1, sum(term in own[item.id] for item in members[early])))
+            for target in users:
+                in_statement = anchored(term, stated[target.id])
+                # 더 좁은 다리 낱말(막대그래프)로 이어지는 후속은 넓은 낱말(그래프)로 또 잇지 않는다.
+                if any(anchored(other, stated[target.id] | explained[target.id]) for other in longer):
+                    continue
+                grade = GRADE_ORDER[target.grade_group]
+                lower = [item for item in sources if GRADE_ORDER[item.grade_group] < grade]
+                if not lower:
+                    continue
+                near = max(GRADE_ORDER[item.grade_group] for item in lower)
+                nearest = [item for item in lower if GRADE_ORDER[item.grade_group] == near]
+                # 그 낱말을 따로 쓴 선수가 있으면 그것만 (그래프 ← '적절한 그래프로 나타내고'. 띠그래프·원그래프만 쓴 것은 뺌).
+                exact = [item for item in nearest if term in own[item.id]]
+                picked = sorted(exact or nearest, key=lambda item: (len(own[item.id]), item.id))[:CROSS_MAX]
+                for source in picked:
+                    shared = {"type": "shared_term", "text": term}
+                    if not in_statement:
+                        shared["note"] = NOTE_EXPLANATION
+                    edges.setdefault((source.id, target.id), {
+                        "from": source.id, "to": target.id, "relation": CROSS_RELATION, "method": "needs_review",
+                        "confidence": round(min(1.0, max(idf, 0.8) / (2 * AUTO_SCORE)), 2),
+                        "evidence": [shared, {"type": "grade_order", "text": f"{source.level} → {target.level}"}],
+                    })
+    return [edges[key] for key in sorted(edges)]
+
+
+def build(
+    standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS, core_ideas: dict[str, str] | None = None,
+) -> dict[str, object]:
+    core_ideas = read_core_ideas() if core_ideas is None else core_ideas
     edges: list[dict[str, object]] = []
     counts: dict[str, dict[str, int]] = {}
     for group in groups:
         members = [item for item in standards if item.subject_group == group]
         if not members:
             raise SystemExit(f"교과(군) '{group}' 의 성취기준이 없습니다.")
-        group_edges = build_group(members, rules_of(group))
+        group_edges = build_group(members, rules_of(group), core_ideas)
         edges.extend(group_edges)
         methods = Counter(str(edge["method"]) for edge in group_edges)
         counts[group] = {
             "nodes": len(members), "edges": len(group_edges),
             "auto": methods["auto"], "needs_review": methods["needs_review"], "reviewed": methods["reviewed"],
         }
+    crossing = cross_subject_edges(standards, groups)
+    group_of = {item.id: item.subject_group for item in standards}
+    pairs = Counter(f"{group_of[str(edge['from'])]} → {group_of[str(edge['to'])]}" for edge in crossing)
     return {
         "schemaVersion": SCHEMA_VERSION,
         "frameworkId": "k-curriculum-2022",
         "kind": "prerequisiteGraph",
         "rulesVersion": RULES_VERSION,
         "generator": "tools/curriculum-graph/build_graph.py",
-        "notice": "성취기준 원문(고시)의 공유 핵심어·영역·학년(군) 순서로 규칙에 따라 자동으로 만든 참고용 연결입니다. 사람 검수 전이며, 수업 설계 판단은 교사가 합니다.",
+        "notice": "성취기준 원문(고시)의 공유 핵심어·해설·영역·핵심 아이디어·학년(군) 순서로 규칙에 따라 자동으로 만든 참고용 연결입니다. 사람 검수 전이며, 수업 설계 판단은 교사가 합니다.",
         "methods": {
             "auto": "규칙으로 자동 연결 (같은 영역·핵심 아이디어 + 바로 다음 학년(군) + 공유 핵심어 둘 이상)",
-            "needs_review": "규칙상 약한 연결. 사람 검수 필요 (다른 영역, 학년(군)을 건너뜀, 공유 핵심어 하나 등)",
+            "needs_review": "규칙상 약한 연결. 사람 검수 필요 (다른 영역, 학년(군)을 건너뜀, 공유 핵심어 하나, rule 이 적힌 연결 등)",
             "reviewed": "사람이 검수한 연결",
         },
+        "rules": RULE_NOTES,
+        "relations": RELATION_NOTES,
         "subjectGroups": list(groups),
         "counts": counts,
+        "crossSubjectCounts": {"edges": len(crossing), "pairs": dict(sorted(pairs.items()))},
         "edges": edges,
+        # 과목 사이 연결은 따로 둔다: edges 만 읽는 옛 코드(3판까지)는 같은 교과(군) 안 연결만 그대로 본다.
+        "crossSubjectEdges": crossing,
     }
 
 
@@ -475,7 +874,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if same else 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8", newline="\n")
-    print(f"저장: {args.out} (간선 {len(json.loads(text)['edges'])}개)")
+    saved = json.loads(text)
+    print(f"저장: {args.out} (간선 {len(saved['edges'])}개, 과목 사이 {len(saved['crossSubjectEdges'])}개)")
     return 0
 
 

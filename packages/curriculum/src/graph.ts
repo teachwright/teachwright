@@ -2,6 +2,9 @@
  * 성취기준 선수학습 그래프 (`@teachwright/curriculum/graph`). node:fs 를 쓰지 않아 Workers 에서도 쓴다.
  * 데이터는 tools/curriculum-graph/build_graph.py 가 성취기준 원문만으로 만든 data/<나라>/<판>/graph/prerequisites.json 이다.
  * 간선은 선수(from) → 후속(to) 이고, 근거(evidence)와 만든 방식(method)이 붙는다.
+ * 4판(빈 곳 채우기)에서 더한 간선에는 이은 규칙(rule)이, 그 근거에는 덧붙임(note)이 붙는다. 둘 다 없어도 되는 값이다.
+ * 과목 사이 연결(4판)은 edges 가 아니라 crossSubjectEdges 에 따로 있고 relation 이 cross_subject 다.
+ * edges 만 읽는 옛 코드는 같은 교과(군) 안 연결만 그대로 본다.
  */
 import { CurriculumDataError } from './errors.js';
 
@@ -10,12 +13,20 @@ export const PREREQUISITE_GRAPH_FILE = 'graph/prerequisites.json';
 
 export const GRAPH_METHODS = ['auto', 'needs_review', 'reviewed'] as const;
 export type GraphMethod = (typeof GRAPH_METHODS)[number];
+/** prerequisite: 같은 교과(군) 안의 선수 → 후속. cross_subject: 다른 교과(군)의 선수 개념 → 후속 (과목 사이). */
+export const GRAPH_RELATIONS = ['prerequisite', 'cross_subject'] as const;
+export type GraphRelation = (typeof GRAPH_RELATIONS)[number];
 export const GRAPH_EVIDENCE_TYPES = ['shared_term', 'same_area', 'shared_core_idea', 'grade_order', 'caution'] as const;
 export type GraphEvidenceType = (typeof GRAPH_EVIDENCE_TYPES)[number];
+
+/** 4판에서 더한 간선의 rule 값. 그래프 머리말의 rules 에 뜻이 실린다. 모르는 값이 와도 읽는다 (새 규칙이 더해질 수 있다). */
+export const GRAPH_RULES = ['explanation', 'core_idea', 'unit', 'sequence'] as const;
 
 export interface GraphEvidence {
   type: GraphEvidenceType;
   text: string;
+  /** 근거가 어디서 나왔는지 (후속 성취기준 해설, 같은 영역의 다른 성취기준, 같은 학년(군) 안 코드 순서, 핵심 아이디어 낱말 '대응 → 함수'). */
+  note?: string;
 }
 
 export interface GraphEdge {
@@ -23,11 +34,14 @@ export interface GraphEdge {
   from: string;
   /** 후속 성취기준 id */
   to: string;
-  relation: 'prerequisite';
+  /** edges 의 간선은 prerequisite, crossSubjectEdges 의 간선은 cross_subject */
+  relation: GraphRelation;
   method: GraphMethod;
   /** 0~1. 공유 핵심어 점수를 줄인 값 (규칙 안에서의 상대적 세기일 뿐 확률이 아니다) */
   confidence: number;
   evidence: GraphEvidence[];
+  /** 4판에서 더한 간선만: 이은 규칙 (GRAPH_RULES). 없으면 성취기준 문장끼리 낱말이 겹친 연결. 있으면 method 는 needs_review 다. */
+  rule?: string;
 }
 
 export interface GraphGroupCounts {
@@ -46,9 +60,18 @@ export interface GraphData {
   generator: string;
   notice: string;
   methods: Record<GraphMethod, string>;
+  /** rule 값 → 뜻 (4판부터). */
+  rules?: Record<string, string>;
   subjectGroups: string[];
   counts: Record<string, GraphGroupCounts>;
+  /** 같은 교과(군) 안 연결 (relation: prerequisite) */
   edges: GraphEdge[];
+  /** relation 값 → 뜻 (4판부터) */
+  relations?: Record<string, string>;
+  /** 과목 사이 연결 수: 전체와 '수학 → 과학' 같은 쌍별 (4판부터) */
+  crossSubjectCounts?: { edges: number; pairs: Record<string, number> };
+  /** 과목 사이 연결 (relation: cross_subject, 모두 needs_review). 없으면 과목 사이 연결이 없는 그래프다 (3판까지) */
+  crossSubjectEdges?: GraphEdge[];
 }
 
 export type GraphDirection = 'prerequisites' | 'successors';
@@ -61,13 +84,13 @@ export interface GraphStep {
   edge: GraphEdge;
 }
 
-export type GraphInfo = Omit<GraphData, 'edges'>;
+export type GraphInfo = Omit<GraphData, 'edges' | 'crossSubjectEdges'>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const fail = (message: string): never => { throw new CurriculumDataError(`선수학습 그래프 데이터가 맞지 않습니다: ${message}`); };
 
-function readEdge(value: unknown, index: number, standardIds: ReadonlySet<string> | undefined): GraphEdge {
-  const where = `edges[${index}]`;
+function readEdge(value: unknown, index: number, standardIds: ReadonlySet<string> | undefined, relation: GraphRelation = 'prerequisite'): GraphEdge {
+  const where = `${relation === 'prerequisite' ? 'edges' : 'crossSubjectEdges'}[${index}]`;
   if (!isRecord(value)) return fail(`${where} 가 객체가 아닙니다.`);
   const { from, to, method, confidence, evidence } = value;
   if (typeof from !== 'string' || typeof to !== 'string') return fail(`${where} 의 from·to 가 글자가 아닙니다.`);
@@ -75,15 +98,19 @@ function readEdge(value: unknown, index: number, standardIds: ReadonlySet<string
   for (const id of [from, to]) {
     if (standardIds && !standardIds.has(id)) fail(`${where} 의 성취기준 '${id}' 가 성취기준 데이터에 없습니다.`);
   }
-  if (value.relation !== 'prerequisite') fail(`${where} 의 relation 은 prerequisite 여야 합니다.`);
+  if (value.relation !== relation) fail(`${where} 의 relation 은 ${relation} 여야 합니다.`);
+  if (relation === 'cross_subject' && method !== 'needs_review') fail(`${where}: 과목 사이 연결은 needs_review 여야 합니다.`);
   if (!GRAPH_METHODS.includes(method as GraphMethod)) fail(`${where} 의 method '${String(method)}' 를 알 수 없습니다.`);
   if (typeof confidence !== 'number' || !(confidence > 0 && confidence <= 1)) fail(`${where} 의 confidence 는 0 초과 1 이하여야 합니다.`);
   if (!Array.isArray(evidence) || evidence.length === 0) return fail(`${where} 에 근거(evidence)가 없습니다.`);
   for (const item of evidence) {
     if (!isRecord(item) || !GRAPH_EVIDENCE_TYPES.includes(item.type as GraphEvidenceType) || typeof item.text !== 'string') {
-      fail(`${where} 의 근거 형식이 맞지 않습니다.`);
+      return fail(`${where} 의 근거 형식이 맞지 않습니다.`);
     }
+    if (item.note !== undefined && typeof item.note !== 'string') fail(`${where} 의 근거 덧붙임(note)이 글자가 아닙니다.`);
   }
+  if (value.rule !== undefined && (typeof value.rule !== 'string' || value.rule === '')) fail(`${where} 의 rule 이 글자가 아닙니다.`);
+  if (value.rule !== undefined && method !== 'needs_review') fail(`${where}: rule 이 적힌 간선은 needs_review 여야 합니다.`);
   return value as unknown as GraphEdge;
 }
 
@@ -112,15 +139,19 @@ function assertAcyclic(edges: readonly GraphEdge[]): void {
 
 export class PrerequisiteGraph {
   readonly info: GraphInfo;
+  /** 같은 교과(군) 안 연결 (3판까지와 같은 뜻). 과목 사이 연결은 여기 없다. */
   readonly edges: readonly GraphEdge[];
+  /** 과목 사이 연결. prerequisitesOf·successorsOf·walk 는 이것도 함께 준다 (relation 으로 구별). */
+  readonly crossSubjectEdges: readonly GraphEdge[];
   private readonly incoming = new Map<string, GraphEdge[]>();
   private readonly outgoing = new Map<string, GraphEdge[]>();
 
   constructor(data: GraphData) {
-    const { edges, ...info } = data;
+    const { edges, crossSubjectEdges = [], ...info } = data;
     this.info = info;
     this.edges = edges;
-    for (const item of edges) {
+    this.crossSubjectEdges = crossSubjectEdges;
+    for (const item of [...edges, ...crossSubjectEdges]) {
       this.incoming.set(item.to, [...(this.incoming.get(item.to) ?? []), item]);
       this.outgoing.set(item.from, [...(this.outgoing.get(item.from) ?? []), item]);
     }
@@ -135,7 +166,7 @@ export class PrerequisiteGraph {
     return this.info.subjectGroups.includes(subjectGroup);
   }
 
-  /** 바로 앞 단계(선수) 간선. */
+  /** 바로 앞 단계(선수) 간선. 같은 교과(군) 안 연결 다음에 과목 사이 연결(relation: cross_subject)이 온다. */
   prerequisitesOf(id: string): readonly GraphEdge[] {
     return this.incoming.get(id) ?? [];
   }
@@ -177,7 +208,13 @@ export function prerequisiteGraphFromData(input: unknown, standardIds?: Readonly
   if (!isRecord(input) || input.kind !== 'prerequisiteGraph') return fail("kind 가 'prerequisiteGraph' 가 아닙니다.");
   if (!Array.isArray(input.edges) || !Array.isArray(input.subjectGroups)) return fail('edges·subjectGroups 가 배열이 아닙니다.');
   if (!isRecord(input.counts) || !isRecord(input.methods) || typeof input.notice !== 'string') return fail('counts·methods·notice 가 없습니다.');
+  if (input.crossSubjectEdges !== undefined && !Array.isArray(input.crossSubjectEdges)) return fail('crossSubjectEdges 가 배열이 아닙니다.');
   const edges = input.edges.map((item, index) => readEdge(item, index, standardIds));
-  assertAcyclic(edges);
-  return new PrerequisiteGraph({ ...(input as unknown as GraphData), edges });
+  const crossSubjectEdges = (input.crossSubjectEdges ?? []).map((item, index) => readEdge(item, index, standardIds, 'cross_subject'));
+  const inside = new Set(edges.map((item) => `${item.from}\n${item.to}`));
+  for (const item of crossSubjectEdges) {
+    if (inside.has(`${item.from}\n${item.to}`)) fail(`과목 사이 연결 '${item.from}' → '${item.to}' 가 edges 에도 있습니다.`);
+  }
+  assertAcyclic([...edges, ...crossSubjectEdges]);
+  return new PrerequisiteGraph({ ...(input as unknown as GraphData), edges, crossSubjectEdges });
 }
