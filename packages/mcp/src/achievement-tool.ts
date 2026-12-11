@@ -3,7 +3,7 @@
  * 엔진에 성취수준 묶음이 실렸을 때만 tools/list 에 나온다 (requires). 원격 Worker 도 이 묶음을 함께 싣는다.
  */
 import {
-  squash,
+  normalizeCode, squash,
   type AreaAchievementLevels, type Curriculum, type Standard, type StandardAchievementLevels, type Subject,
 } from '@teachwright/curriculum/core';
 
@@ -64,6 +64,7 @@ function noDataView(curriculum: Curriculum, standard: Standard): Record<string, 
     code: standard.code,
     status: 'noData',
     subject: standard.subject,
+    subjectId: standard.subjectId,
     schoolLevel: levelLabel(curriculum, standard.schoolLevel),
     gradeGroup: standard.gradeGroup,
     notice: `이 코드의 성취수준 데이터가 없습니다. ${SCOPE} ${DO_NOT_INVENT}`,
@@ -118,9 +119,11 @@ function byCodes(curriculum: Curriculum, codes: readonly string[], withAreas: bo
     }
     for (const standard of standards) {
       const levels = curriculum.standardLevelsFor(standard);
-      if (!levels) { results.push(noDataView(curriculum, standard)); continue; }
-      results.push(foundView(curriculum, standard, levels));
-      used.push(levels);
+      // 고시 코드와 다른 꼴로 물었으면(성취수준 자료의 [12독회Ⅰ01-01] 등) 물은 꼴을 함께 적는다.
+      const asked = normalizeCode(code.split('|')[0] ?? '') === normalizeCode(standard.code) ? {} : { requestedCode: code };
+      results.push({ ...(levels ? foundView(curriculum, standard, levels) : noDataView(curriculum, standard)), ...asked });
+      if (levels) used.push(levels);
+      // 성취기준별 성취수준이 원 자료에 없어도 그 영역의 영역별 성취수준은 있을 수 있다.
       if (withAreas) for (const area of curriculum.areaLevelsFor(standard)) areas.set(area.id, area);
     }
   }
@@ -130,7 +133,11 @@ function byCodes(curriculum: Curriculum, codes: readonly string[], withAreas: bo
     mode: 'codes',
     requested: codes.length,
     foundCount,
-    ...(foundCount === 0 ? { notice: `요청한 코드의 성취수준 데이터가 없습니다. ${SCOPE} ${DO_NOT_INVENT}` } : {}),
+    ...(foundCount === 0 ? {
+      notice: areas.size > 0
+        ? `요청한 코드의 성취기준별 성취수준은 원 자료에 없고, 그 성취기준이 든 영역의 영역별 성취수준(areaLevels)만 있습니다. ${DO_NOT_INVENT}`
+        : `요청한 코드의 성취수준 데이터가 없습니다. ${SCOPE} ${DO_NOT_INVENT}`,
+    } : {}),
     results,
     ...(withAreas ? { areaLevels: [...areas.values()].map(areaView) } : {}),
     achievementLevelsSource: levelsSource(curriculum, used),
@@ -249,11 +256,28 @@ function bySubject(curriculum: Curriculum, args: ToolArguments, withAreas: boole
     ...(withAreas ? { areaLevels: areas.map(areaView) } : {}),
     achievementLevelsSource: levelsSource(curriculum, used),
   };
-  return capped(curriculum, payload, 'area 에 영역 이름을 넣어 영역별로 나눠 불러 주세요.', {
+  return capped(curriculum, payload, splitAdvice(args, subject, gradeGroup, withAreas), {
     subject: view,
     areas: subject.areas.map((area) => ({ name: area.name, standardCount: area.standardCount })),
+    ...(subject.gradeGroups.length > 1 ? { gradeGroups: subject.gradeGroups } : {}),
     achievementLevelsSource: levelsSource(curriculum, []),
   });
+}
+
+/**
+ * 과목 답이 너무 클 때 어떻게 나눠 부를지. 영역으로 나눠도 큰 곳(초등 수학 도형과 측정: 세 학년군 57개)이 있어
+ * 그다음은 학년군(grade_group)으로 나누게 한다. 안내대로 부르면 상한 안의 답에 닿는다.
+ */
+function splitAdvice(args: ToolArguments, subject: Subject, gradeGroup: string | undefined, withAreas: boolean): string {
+  const groups = subject.gradeGroups.length > 1 ? subject.gradeGroups : [];
+  if (args.area === undefined) {
+    return 'area 에 영역 이름을 넣어 영역별로 나눠 불러 주세요.' +
+      (groups.length ? ` 영역으로 나눠도 크면 grade_group(${groups.join(', ')})도 함께 주세요.` : '');
+  }
+  if (gradeGroup === undefined && groups.length) {
+    return `이 영역도 큽니다. area 와 함께 grade_group(${groups.join(', ')})을 주어 학년군별로 나눠 불러 주세요.`;
+  }
+  return withAreas ? 'include_area_levels 를 끄거나 codes 로 몇 개씩 나눠 불러 주세요.' : 'codes 로 몇 개씩 나눠 불러 주세요.';
 }
 
 export const ACHIEVEMENT_LEVELS_TOOL: ToolDefinition = {

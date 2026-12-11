@@ -24,7 +24,7 @@ export { CurriculumDataError, CurriculumInputError } from './errors.js';
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
 export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';
 export type { ExpandableSearchOptions } from './curriculum.js';
-export { normalizeCode, normalizeText, splitTerms, squash } from './text.js';
+export { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
 export type * from './types.js';
 
 /** 메모리에 있는 JSON 값으로 엔진을 만든다. 형식이 맞지 않으면 CurriculumDataError 를 낸다. */

@@ -67,6 +67,11 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['get_standard', { code: '없는코드99-99' }],
   ['check_document', { text: '[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]', subject: '과학', school_level: '중학교', coverage: true }],
   ['get_achievement_levels', { codes: ['[10한사1-01-01]', '[10한사1-01-02]'], include_area_levels: true }],
+  // 성취수준 자료의 하이픈 없는 외국어 계열 코드, 잇지 않고 제안만 하는 2015 개정 꼴, 원 자료에 없는 코드, 칸 오기를 고친 코드
+  ['get_achievement_levels', { codes: ['[12독회Ⅰ01-01]', '12심영Ⅰ-01-01', '[12영Ⅰ01-01]', '[9생독05-04]', '[12인경04-01]'] }],
+  // 영역으로 나눠도 큰 과목은 학년군까지 나눠 부르게 안내한다
+  ['get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정' }],
+  ['get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정', grade_group: '초3-4' }],
   ['find_prerequisites', { code: '[9수01-02]' }],
   ['find_prerequisites', { code: '[6수01-12]', direction: 'both', depth: 2, include_needs_review: false }],
   ['find_prerequisites', { code: '[9과07-04]', direction: 'both', depth: 2 }],
