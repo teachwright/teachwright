@@ -1,4 +1,4 @@
-"""학생부 문장 점검기: 기재 금지 소재, 부정 서술, 속마음 맺음, 어색한 말, 형식 문제를 찾는다.
+"""학생부 문장 점검기: 기재 금지 소재, 부정 서술, 속마음 맺음, 어색한 말, 형식 문제, 한자·외국 문자를 찾는다.
 
 글을 고치지 않고 문제 목록만 낸다. 찾은 낱말은 '확인할 곳'이다. 내용 단원(예: 물 부족 문제)처럼
 문맥상 괜찮은 경우도 걸릴 수 있으므로 마지막 판단은 교사와 `record-common-rules.md`가 한다.
@@ -85,6 +85,12 @@ NEW_ROLE = re.compile(r"맡|까지 확장|범위를 확대|새로")
 # ── 형식: 줄바꿈, 특수문자, 번호 매기기 (공통 규칙 7장·8장) ──
 ALLOWED_MARKS = set(" .,()-·")   # 가운뎃점은 STYLE이 따로 알린다
 NUMBERING = re.compile(r"(?:^|\s)\d+[.)]\s")
+# ── 한자·외국 문자 (2026-12-11 Codex 시험: 행특에 중국어 간체 "积极"이 섞임) ──
+# 학생부 문장은 한글로 쓴다. 한국 한자(KS X 1001, CP949에 있음)와 그 밖의 한자(중국어 간체 등)를 나누어 알린다
+HAN_RANGES = ((0x2E80, 0x2FDF), (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3134F))
+HANGUL_LETTER_RANGES = ((0x1100, 0x11FF), (0x3130, 0x318F), (0xA960, 0xA97F), (0xAC00, 0xD7A3), (0xD7B0, 0xD7FF))
+KANA_RANGES = ((0x3040, 0x30FF), (0x31F0, 0x31FF), (0xFF66, 0xFF9F))
+NON_KOREAN_HAN = "중국어 간체 등 한국 한자가 아닌 글자"
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
 
 MESSAGES = {
@@ -98,10 +104,11 @@ MESSAGES = {
     "superlative": "최상급 표현을 관찰한 행동과 기간으로 바꿔 주세요.",
     "time": "시점 표현이 그 전의 부족을 짐작하게 합니다. 새로 맡은 역할이나 넓힌 활동일 때만 써 주세요.",
     "format": "줄바꿈, 특수문자, 번호 매기기를 빼고 한 문단으로 써 주세요.",
+    "foreign": "한자나 외국 글자가 섞였습니다. 학생부 문장은 한글로 써 주세요(이름·용어도 한글로).",
 }
 LABELS = {"prohibited": "기재 금지 소재", "negative": "부정 서술", "style": "어색한 말", "inner": "속마음 맺음",
           "wish": "덕담 맺음", "evaluations": "평가어 나열", "trait_start": "성격으로 시작", "superlative": "최상급",
-          "time": "시점 표현", "format": "형식"}
+          "time": "시점 표현", "format": "형식", "foreign": "한자·외국 문자"}
 
 _PROHIBITED = tuple((kind, re.compile(pattern)) for kind, pattern in PROHIBITED_KINDS)
 _NEGATIVE = re.compile(NEGATIVE)
@@ -171,6 +178,46 @@ def _sentence_issues(text: str, spans: list[tuple[int, int]]) -> list[dict]:
     return issues
 
 
+def _in(code: int, ranges: tuple[tuple[int, int], ...]) -> bool:
+    return any(low <= code <= high for low, high in ranges)
+
+
+def foreign_kind(ch: str) -> str | None:
+    """한글·영문 밖의 글자 종류. 한글, 영문(ASCII), 숫자, 기호면 None."""
+    code = ord(ch)
+    if code < 0x80 or _in(code, HANGUL_LETTER_RANGES):
+        return None
+    if _in(code, HAN_RANGES):
+        try:
+            ch.encode("cp949")      # 한국 한자(KS X 1001)는 CP949에 있고, 중국어 간체·일본 신자체는 대개 없다
+        except UnicodeEncodeError:
+            return NON_KOREAN_HAN
+        return "한자"
+    if _in(code, KANA_RANGES):
+        return "일본 문자"
+    if unicodedata.category(ch)[0] == "L":
+        return "외국 문자"
+    return None
+
+
+def _foreign_issues(text: str, spans: list[tuple[int, int]]) -> list[dict]:
+    """이어진 한자·외국 글자를 한 덩어리로 알린다 (예: '积极' 한 건)."""
+    kinds = [foreign_kind(ch) for ch in text]
+    issues, index = [], 0
+    while index < len(text):
+        if kinds[index] is None:
+            index += 1
+            continue
+        end = index
+        while end < len(text) and kinds[end] is not None:
+            end += 1
+        run = kinds[index:end]
+        kind = NON_KOREAN_HAN if NON_KOREAN_HAN in run else run[0]   # 간체가 하나라도 있으면 간체로 알린다
+        issues.append(_issue("foreign", text, index, end, spans, kind))
+        index = end
+    return issues
+
+
 def _whole_issues(text: str, spans: list[tuple[int, int]]) -> list[dict]:
     issues = []
     evaluations = list(EVALUATION.finditer(text))
@@ -191,7 +238,8 @@ def lint(text: str) -> list[dict]:
     """학생 한 명의 글에서 찾은 문제 목록 (자리 순). 글은 앞뒤 공백을 지우고 완성형으로 맞춘 뒤 본다."""
     text = unicodedata.normalize("NFC", text.replace("\r\n", "\n")).strip()
     spans = sentence_spans(text)
-    issues = _word_issues(text, spans) + _sentence_issues(text, spans) + _whole_issues(text, spans)
+    issues = (_word_issues(text, spans) + _sentence_issues(text, spans) + _whole_issues(text, spans)
+              + _foreign_issues(text, spans))
     return sorted(issues, key=lambda issue: (issue["start"], issue["code"]))
 
 
