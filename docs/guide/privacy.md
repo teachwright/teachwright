@@ -18,7 +18,8 @@ AI 서비스 → 스킬 스크립트 (한글·PPT 파일 만들기) → 아래 2
 | 로컬 | 교사 PC 안의 프로그램(stdio) | 서버 코드에 인터넷 접속이 없어, 받은 글을 PC 밖으로 보내지 않음 |
 | 원격 | `https://mcp.teachwright.dev/mcp` | 글을 받는 세 도구에는 **가명으로 보내야 함** |
 
-- 도구 11개 가운데 8개는 검색어·성취기준 코드·과목 이름(200자 이하)만 받습니다.
+- 도구 12개 가운데 9개는 검색어·성취기준 코드·과목 이름(200자 이하)만 받습니다.
+- 12번째 도구 `find_prerequisites`(선수·후속 성취기준 찾기)는 성취기준 코드만 받고 성취기준 원문만 다룹니다. 개인정보는 받지 않습니다.
 - 글을 받는 도구는 셋입니다: `check_document`(문서, 원격 2만 자·로컬 6만 자), `check_alignment`(교사 글, 2만 자), `find_level_evidence`(학생 활동 기록, 5천 자).
 - 원격 서버 코드(`packages/mcp-remote`)는 받은 글을 저장하지 않고 기록(log)에도 쓰지 않습니다. 데이터베이스·KV·R2, 세션, 인증, 쿠키를 쓰지 않습니다.
 - 서버는 Cloudflare Workers 위에서 돌고 관측 기능(`observability`)이 켜져 있습니다. 서버 코드에는 기록을 찍는 줄이 없지만, Cloudflare가 요청마다 호출 기록을 자동으로 남깁니다: 요청 주소·방법·헤더(접속 IP가 든 `cf-connecting-ip` 포함 가능), 응답 상태, 처리 시간. **요청 본문(검색어·점검할 글)은 남지 않습니다.** 기록은 최대 7일 보관됩니다([Cloudflare Workers Logs 문서](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), 2026-12-11 확인).
