@@ -561,3 +561,40 @@ def test_level_letters() -> None:
     assert conv.level_letters("AB") == []
     assert conv.level_letters("A 학생") == []
     assert conv.level_letters("") == []
+
+
+def test_resolve_code_matches_hyphenated_curriculum_code() -> None:
+    """외국어 계열 원문은 [12독회Ⅰ-01-01], 성취수준 문서는 [12독회Ⅰ01-01]. 하이픈 꼴이 데이터에 있을 때만 맞춘다."""
+    ref = conv.Reference({"[12독회Ⅰ-01-01]": [{}], "[12국경01-01]": [{}]}, frozenset())
+    assert conv.resolve_code("[12독회Ⅰ01-01]", ref) == "[12독회Ⅰ-01-01]"
+    assert conv.resolve_code("[12국경01-01]", ref) == "[12국경01-01]"
+    assert conv.resolve_code("[12없음01-01]", ref) == "[12없음01-01]"
+    assert conv.resolve_code("[10한사1-01-01]", ref) == "[10한사1-01-01]"
+
+
+def test_hyphenated_code_is_stored_as_the_curriculum_code(tmp_path: Path, manifest_path: Path) -> None:
+    d = tmp_path / "data"
+    d.mkdir()
+    base = {"subjectId": "high:외국어계열전문:시험어 회화Ⅰ", "explanation": None, "area": None}
+    standards = [{**base, "id": "[12시회Ⅰ-01-01]", "code": "[12시회Ⅰ-01-01]", "statement": "첫째 성취기준"}]
+    (d / "standards.json").write_text(json.dumps({"items": standards}, ensure_ascii=False), encoding="utf-8")
+    (d / "subjects.json").write_text(json.dumps({"items": [{"id": base["subjectId"]}]}, ensure_ascii=False), encoding="utf-8")
+    hwpx = tmp_path / "hwpx"
+    hwpx.mkdir()
+    write_hwpx(hwpx / "1_111.hwpx", para(t("Ⅲ시험어 회화Ⅰ 성취수준")) + sec("1", "성취기준별 성취수준")
+               + standard_table("12시회Ⅰ01-01", "첫째 성취기준", FIVE))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    items, report = conv.convert(hwpx, manifest, conv.load_reference(d))
+    assert report["errors"] == []
+    assert [(i["id"], i["standardCode"]) for i in items] == [("al:[12시회Ⅰ-01-01]", "[12시회Ⅰ-01-01]")]
+    assert report["codeAliases"] == [{"source": "ncic-1", "document": "[12시회Ⅰ01-01]", "standards.json": "[12시회Ⅰ-01-01]"}]
+
+
+def test_stored_foreign_intl_track_is_complete(stored: dict, reference) -> None:
+    """외국어·국제 계열 59과목(성취수준 문서 10개)의 성취기준 716개가 모두 성취기준별 성취수준을 가진다."""
+    groups = ("high:외국어계열전문:", "high:국제계열전문:")
+    want = {row["id"] for rows in reference.standards.values() for row in rows if row["subjectId"].startswith(groups)}
+    have = {i["id"][3:] for i in stored["items"] if i["type"] == "standardLevels" and i["subjectId"].startswith(groups)}
+    assert have == want and len(want) == 716
+    sources = {i["source"]["id"] for i in stored["items"] if i["subjectId"].startswith(groups)}
+    assert sources == {f"ncic-{post}" for post in range(1847, 1857)}

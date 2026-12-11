@@ -11,5 +11,8 @@
   // 공식 주소. 이 영역(teachwright.dev)이 배포하는 계정에 있어야 한다. 다른 계정에서 시험 배포하려면 이 줄을 빼고 workers.dev 주소를 쓴다.
   "routes": [{ "pattern": "mcp.teachwright.dev", "custom_domain": true }],
   "observability": { "enabled": true },
+  // 교육과정 JSON 은 글(Text) 모듈로 올린다. JS 로 묶으면 esbuild 가 한글을 모두 \uXXXX 로 바꿔 압축 크기가
+  // 약 540 KiB 커진다 (2026-12-11 측정: gzip 2,956 KiB → 무료 한도 3MB 에 바짝 붙음). src/data.ts 가 시작할 때 JSON.parse 한다.
+  "rules": [{ "type": "Text", "globs": ["**/data/kr/**/*.json"], "fallthrough": false }],
   "dev": { "port": 8787, "ip": "127.0.0.1" }
 }

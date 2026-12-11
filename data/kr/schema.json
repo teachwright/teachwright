@@ -13,7 +13,7 @@
       "required": ["book", "document"],
       "additionalProperties": false,
       "properties": {
-        "book": { "type": "string", "description": "원문이 실린 별책 (예: 별책9)", "pattern": "^별책[0-9]+$" },
+        "book": { "type": "string", "description": "원문이 실린 별책 (예: 별책9). 2022 개정 고시가 아닌 별책은 고시 번호를 붙인다 (예: 별책23(2015-74호))", "pattern": "^별책[0-9]+(\\([0-9]{4}-[0-9]+호\\))?$" },
         "document": { "type": ["string", "null"], "description": "원문 문서 제목 (예: [별책9] 과학과 교육과정)" },
         "page": { "type": ["integer", "null"], "minimum": 1, "description": "원문 쪽 번호. 모르면 null" },
         "file": { "type": "string", "description": "옮겨 온 파일" }

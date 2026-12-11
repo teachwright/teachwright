@@ -1,6 +1,6 @@
 # teachwright-mcp
 
-교육과정(성취기준, 핵심 아이디어)을 AI 에이전트에게 근거와 함께 내주는 MCP 서버다. 표준 입출력(stdio)으로 통신하고, 첫 데이터는 한국 2022 개정 교육과정(초·중·고 성취기준 4,451행, 과목 264개, 핵심 아이디어 1,133개)이다.
+교육과정(성취기준, 핵심 아이디어)을 AI 에이전트에게 근거와 함께 내주는 MCP 서버다. 표준 입출력(stdio)으로 통신하고, 첫 데이터는 한국 2022 개정 교육과정(초·중·고 성취기준 5,167행, 과목 323개, 핵심 아이디어 1,133개)이다.
 
 - 읽기만 한다. 파일을 쓰거나 인터넷에 접속하지 않는다. 데이터는 패키지에 들어 있다.
 - 모든 답에 출처(`source`: 고시 번호, 데이터 출처, 라이선스)가 붙는다.
@@ -21,7 +21,7 @@
 | `get_unit_context` | 단원 설계 맥락을 한 번에: 과목, 영역, 성취기준(원문·해설), 이어진 핵심 아이디어, 성취수준 개요(있는지와 개수) | `subject` 또는 `subject_id` 또는 `codes`(최대 10개) 중 하나, `school_level`, `area`(없으면 영역 목록만), `include_explanation`(기본 켬) |
 | `get_course_plan_context` | 교과진도평가계획에 쓸 과목 전체 맥락을 한 번에: 영역별 성취기준, 핵심 아이디어, 영역별 '성취기준 적용 시 고려 사항', 교수⋅학습의 방향·방법, 평가의 방향·방법(고시 원문 그대로), 성취수준 개요 | `subject` 또는 `subject_id` 중 하나, `school_level`, `sections`(`standards`·`considerations`·`teaching`·`assessment`·`levels` 중 골라서, 없으면 전부), `include_explanation`(기본 끔) |
 | `check_alignment` | 교사가 쓴 글(지도안, 문항, 루브릭, 세특 초안)과 성취기준의 정렬을 규칙으로 점검해 **참고용 신호**를 준다 | `text`(필수, 최대 20,000자, 학생 이름은 가명으로), `codes`(최대 10개, 없으면 글 안의 코드를 찾음), `kind`(`lesson`·`items`·`rubric`·`record`·`other`) |
-| `get_achievement_levels` | 성취기준별 성취수준(A~E, 초등학교와 일부 과목 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **2022 개정 초·중·고** (고등학교 외국어·국제 계열 등 일부는 없음) | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `school_level`·`grade_group`·`area`, `include_area_levels` |
+| `get_achievement_levels` | 성취기준별 성취수준(A~E, 초등학교와 일부 과목 A~C)의 수준별 진술문, 요청하면 영역별 성취수준. **2022 개정 초·중·고** 모든 과목 (원 자료에 없는 성취기준 몇 개는 없음) | `code`(하나) 또는 `codes`(최대 10개), 또는 `subject`·`subject_id`와 `school_level`·`grade_group`·`area`, `include_area_levels` |
 | `check_document` | 교사가 쓴 문서(평가계획서, 지도안, 세특 초안 등)의 성취기준 코드와 문장을 2022 개정 데이터에 견주어 점검한다: 없는 코드, 원문과 다른 문장, 과목·학교급 섞임, 중복, 빠진 성취기준. 모두 줄 번호와 함께 | `text`(필수, 최대 60,000자, 학생 이름은 가명으로), `subject`, `school_level`, `coverage`(켜면 `subject` 의 빠진 성취기준) |
 | `find_prerequisites` | 성취기준 하나의 선수·후속 성취기준을 학년(군) 순서로 찾는다. 결과마다 근거(공유 핵심어·영역·핵심 아이디어), `method`(`auto`·`needs_review`·`reviewed`), 고시 출처가 붙는다. 규칙으로 만든 참고용 연결이고 사람 검수 전이다. **지금은 수학만** | `code`(필수), `direction`(`prerequisites`·`successors`·`both`, 기본 선수), `depth`(1~3, 기본 1), `include_needs_review`(기본 켬) |
 | `find_level_evidence` | 학생 활동 기록에서 성취기준 하나의 성취수준(A~E)마다 맞는 표현·근거 문장·점수와 가장 가까운 수준 후보를 보인다. **등급을 정하지 않는다.** 2022 개정 초·중·고 | `code`(필수), `evidence`(필수, 최대 5,000자, 학생 이름은 가명으로), `subject` |
@@ -175,8 +175,8 @@
 
 ### 성취수준 (`get_achievement_levels`)
 
-- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 4,445개, 영역별 927개: 초등 611·131, 중학교 711·149, 고등 3,123·647). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
-- 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목이 있다. 고등학교 외국어·국제 계열 과목이나 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
+- 데이터: `data/kr/2022/achievement-levels/` (성취기준별 5,161개, 영역별 927개: 초등 611·131, 중학교 711·149, 고등 3,839·647). 한국교육과정평가원 자료를 옮긴 것이다. 그래서 코드·교육과정 데이터와 따로 묶고, 답마다 `achievementLevelsSource`(원 자료 이름·주소, 출처 표시 문구, `reviewed`)를 붙인다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.
+- 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목(외국어·국제 계열 포함)이 있다. 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`.
 - 결과마다 `schoolLevel`(초등학교·중학교·고등학교), `gradeGroup`(학년군), `levelScale`(초등은 `ABC`)을 준다.
 - 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초3-4`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록을 주고 `area`로 나눠 부르라고 안내한다.
 - `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels`에 수준 체계와 수준별 진술문(`levelScale`, `levels`, `sourceId`, `reviewed`)을 함께 주고, 답 맨 위에 `achievementLevelsSource`를 붙인다. `include_achievement_levels: false`면 전처럼 한 줄 안내만 준다. 영역별 성취수준은 `get_achievement_levels`로 본다.

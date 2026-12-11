@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -167,12 +167,18 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
         cwd: PACKAGE_DIR, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NO_COLOR: '1' }, encoding: 'utf8',
       });
       expect(built.status, built.stderr).toBe(0);
-      const bundle = readFileSync(join(outdir, 'index.js'));
-      expect(bundle.toString('utf8')).toContain('k-curriculum-2022');
-      expect(bundle.toString('utf8')).toMatch(/ncic-\d/);
-      const gzipBytes = gzipSync(bundle).length;
-      expect(gzipBytes, `압축 크기 ${gzipBytes} 바이트: 한도 ${WORKER_GZIP_LIMIT_BYTES} 에서 여유 ${WORKER_GZIP_MARGIN_BYTES} 바이트를 남겨야 합니다`)
-        .toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
+      // 교육과정 JSON 은 글 모듈(wrangler.jsonc 의 rules)로 index.js 옆에 따로 나온다. 올리는 것은 .map 과 README 를 뺀 전부다
+      const modules = readdirSync(outdir).filter((name) => name.endsWith('.js') || name.endsWith('.json'));
+      expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(7);
+      const text = modules.map((name) => readFileSync(join(outdir, name), 'utf8')).join('\n');
+      expect(text).toContain('k-curriculum-2022');
+      expect(text).toMatch(/ncic-\d/);
+      expect(text).toContain('국가교육위원회 고시 제2024-1호');
+      expect(readFileSync(join(outdir, 'index.js'), 'utf8')).not.toMatch(/\\uc131\\ucde8/);  // '성취'가 \u 꼴로 묶이지 않았다
+      const gzipped = modules.reduce((sum, name) => sum + gzipSync(readFileSync(join(outdir, name))).length, 0);
+      expect(gzipped).toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
+      const reported = Number(/gzip: ([\d.]+) KiB/.exec(built.stdout)?.[1]);  // wrangler 가 올릴 때 재는 크기
+      expect(reported * 1024).toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }

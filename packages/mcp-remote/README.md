@@ -41,15 +41,15 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - `createMcpHandler` API: <https://developers.cloudflare.com/agents/api-reference/mcp-handler-api/> (`@modelcontextprotocol/server` v2, `agents`, `zod` 필요. v1 전송 옵션은 거부)
 - 공식 SDK의 웹 표준 전송: `node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.d.ts` ("works on any runtime that supports Web Standards: Node.js 18+, Cloudflare Workers ..."; "If not provided, session management is disabled (stateless mode)")
 
-## 크기와 시간 (2026-12-10 측정, 무료 요금제 기준)
+## 크기와 시간 (2026-12-10 측정, 무료 요금제 기준; 묶음 크기는 2026-12-11 다시 잼)
 
 운영은 Cloudflare **무료 요금제**(요청당 CPU 10 ms, 하루 100,000 요청)로 한다.
 
 | 항목 | 값 | 상한 (Cloudflare 문서) |
 |---|---|---|
-| 번들 (압축 전, `Total Upload`) | **15,257 KiB** (약 14.9 MiB. 교수⋅학습 및 평가를 넣기 전 7,286 KiB) | 64 MiB (무료·유료 같음) |
-| 번들 (gzip) | **1,784 KiB** (넣기 전 763 KiB) | "압축 크기 상한 없음" (참고값). 예전 무료 요금제 기준인 gzip 3 MiB로 보아도 58%다 |
-| 시작 시간 (`wrangler check startup`, 이 PC, 3번) | 219~248 ms (넣기 전 170~235 ms) | 1초 |
+| 번들 (압축 전, `Total Upload`) | **20,969 KiB** (2026-12-11, 성취수준·외국어·국제 계열 포함, JSON 은 글 모듈) | 64 MiB (무료·유료 같음) |
+| 번들 (gzip) | **2,415 KiB** (2026-12-11. 글 모듈로 바꾸기 전에는 2,956 KiB) | 무료 요금제 3 MB 를 기준으로 삼고, 시험이 여유 100 KiB 이상을 요구한다(`tests/remote.e2e.test.ts`) |
+| 시작 시간 (`wrangler check startup`, 이 PC) | 226 ms (2026-12-11, 글 모듈. 2026-12-10 교수⋅학습을 넣은 뒤 219~248 ms) | 1초 |
 | 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
 
 출처: <https://developers.cloudflare.com/workers/platform/limits/> ("Worker size (uncompressed) 64 MiB", "There is no compressed size limit", "A Worker must parse and execute its global scope ... within 1 second", 무료 요청 하루 100,000건).
@@ -58,7 +58,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 색인을 미리 만들어 번들에 넣지 않은 까닭: 만드는 데 40 ms 안팎이고, 시작 시간의 나머지 대부분은 7 MB 스크립트를 읽는 시간이다. 색인을 번들에 넣으면 번들이 수 MB 커져 읽는 시간이 그만큼 는다.
 - 검색 낱말(중복 뺀 것)은 **10개까지**다. 검색 시간이 낱말 수에 비례해서, 흔한 한 글자 낱말 100개짜리 질의는 8~12 ms가 걸렸다(무료 요금제 상한 위험). 넘으면 한국어 오류로 답한다.
 - 교수⋅학습 및 평가 JSON(4.4 MB, 고시 원문)을 2026-12-10에 더했다. 번들이 압축 전 8 MiB, gzip 1 MiB 늘고 시작 시간은 이 PC에서 10~50 ms 늘었다. gzip 3 MiB를 기준으로 삼아도 1.2 MiB가 남아 원격에 넣었다. 성취수준(7.4 MB)도 2026-12-10에 사용자 결정으로 넣었다. 번들 gzip 크기는 `npm run build -w packages/mcp-remote` 뒤 약 2.5 MiB로 무료 한도(3 MB) 안이다.
-- 압축 전 크기가 원본 JSON(약 8.8 MB)보다 큰 것은 번들러가 한글을 `\uXXXX`로 바꿔 쓰기 때문이다. 상한과 거리가 멀어 그대로 둔다.
+- **교육과정 JSON 은 글(Text) 모듈로 묶는다** (2026-12-11). JS 로 묶으면 번들러가 한글을 모두 `\uXXXX` 로 바꿔(약 440만 곳) 압축 전 34 MB, gzip 2,956 KiB 가 되어, 외국어·국제 계열 성취기준과 성취수준을 더하자 3 MB 에 44 KiB 만 남았다. `wrangler.jsonc` 의 `rules`(`**/data/kr/**/*.json` → `Text`)로 JSON 6개를 UTF-8 그대로 따로 올리고, `src/data.ts` 가 시작할 때 `JSON.parse` 한다(이 PC에서 약 40 ms, 엔진 만들기 60~90 ms). vitest(Node)에서는 같은 import 가 객체로 들어오므로 둘 다 받는다(`jsonModule`). 성취수준 진술문을 떼어 따로 불러오는 방법은 쓰지 않았다(도구 동작이 바뀌지 않게).
 - `nodejs_compat`을 쓰지 않는다. 엔진을 파일 시스템 없는 진입점 `@teachwright/curriculum/core`(`curriculumFromData`)로 불러오며, 번들에 `node:` 모듈이 없다.
 
 요청 하나의 시간 (Node 24에서 묶은 Worker 번들을 직접 불러 200번씩 잼, ms, 중앙값/95%/최대. "HTTP 전체"는 Request → Response, SDK 처리와 JSON 만들기 포함. 최대값의 튀는 값은 GC):

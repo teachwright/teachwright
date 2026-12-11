@@ -39,7 +39,7 @@ describe('모든 답에 출처가 붙는다', () => {
   it.each(calls)('%s', (name, input) => {
     const { isError, data } = run(name, input);
     expect(isError).toBe(false);
-    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호']);
+    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
     expect(data.source.dataSource).toBe('greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)');
     expect(data.source.license).toBe('CC BY 4.0');
   });
@@ -96,7 +96,7 @@ describe('get_standard', () => {
 
 describe('list_subjects 와 get_subject', () => {
   it('입력이 없으면 요약을, 조건이 있으면 과목 목록을 준다', () => {
-    expect(run('list_subjects').data.totalSubjects).toBe(264);
+    expect(run('list_subjects').data.totalSubjects).toBe(323);
     const { data } = run('list_subjects', { school_level: '고등학교', subject_group: '수학' });
     expect(data.count).toBe(13);
     expect(data.subjects[0].id).toMatch(/^high:수학:/);
@@ -214,7 +214,7 @@ describe('get_achievement_levels', () => {
 
   it('도구 설명에 초·중·고가 있다고 적고 "고등학교만"이라고 하지 않는다', () => {
     const tool = TOOLS.find((item) => item.name === 'get_achievement_levels')!;
-    expect(tool.description).toContain('2022 개정 교육과정 초등학교·중학교·고등학교(공통·선택과목)가 있음');
+    expect(tool.description).toContain('2022 개정 교육과정 초등학교·중학교·고등학교(공통·선택과목, 외국어·국제 계열 포함) 모든 과목이 있음');
     expect(tool.description).not.toContain('만 있음');
     expect(tool.description).toContain('elementary, middle and high school');
     const evidence = TOOLS.find((item) => item.name === 'find_level_evidence')!;

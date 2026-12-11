@@ -5,6 +5,8 @@
 //   --standards <파일>  greatsong/k-curriculum-2022 v3.0.1 의 data/standards.json (CC BY 4.0)
 //   --core-ideas <파일> 핵심 아이디어의 원천. 기본값은 저장소의 data/kr/2022/core-ideas.json
 //                       (문장·과목 제목·영역·출처는 그대로 두고, 과목 연결 subjectIds 만 다시 계산한다)
+//   --extra <파일>      greatsong 데이터에 없는 과목의 성취기준 (greatsong 과 같은 행 형식).
+//                       기본값은 tools/foreign-intl/standards.json (외국어·국제 계열 선택 과목, 고시 원문에서 뽑음)
 //   --kit <폴더>        (선택) 2022/**/*.md 가 든 shared/curriculum 폴더. 주면 변환 결과와 글자 단위로 대조한다.
 //                       이 저장소의 md 는 tools/import_curriculum.py 가 JSON 에서 만든 생성물이다.
 //   --out <폴더>        결과를 쓸 곳. 기본값은 저장소의 data/kr
@@ -38,6 +40,8 @@ const UPSTREAM = {
 const NOTICES = [
   { id: '교육부 고시 제2022-33호', issuer: '교육부', date: '2022-12-22', title: '초·중등학교 교육과정' },
   { id: '국가교육위원회 고시 제2024-3호', issuer: '국가교육위원회', date: null, title: null },
+  { id: '교육부 고시 제2015-74호', issuer: '교육부', date: '2015-09-23', title: '초·중등학교 교육과정 [별책23] 외국어 계열 전문 교과 (2022 개정 외국어·국제 계열 선택 과목에 적용)' },
+  { id: '국가교육위원회 고시 제2024-1호', issuer: '국가교육위원회', date: '2024-08-16', title: '초·중등학교 교육과정 [별책24] 국제 계열 전문 교과 (2022 개정 외국어·국제 계열 선택 과목에 적용)' },
 ];
 const SCHOOL_LEVELS = { 초등학교: 'elementary', 중학교: 'middle', 고등학교: 'high' };
 const LEVEL_ORDER = ['elementary', 'middle', 'high'];
@@ -58,7 +62,7 @@ const CORE_IDEA_FILES = {
   'second-language': '제2외국어', hanmun: '한문', 'middle-electives': '중학교 선택', 'liberal-arts': '고등학교 교양',
   'pe-track': '체육 계열', 'arts-track': '예술 계열',
 };
-const EXPECTED = { rows: 4451, uniqueCodes: 4440, subjects: 264, coreIdeas: 1133 };
+const EXPECTED = { rows: 5167, uniqueCodes: 5156, subjects: 323, coreIdeas: 1133, extraRows: 716 };
 
 class DataError extends Error {}
 
@@ -67,16 +71,17 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const name = argv[i];
     if (name === '--check') args.check = true;
-    else if (['--standards', '--core-ideas', '--kit', '--out'].includes(name)) {
+    else if (['--standards', '--core-ideas', '--extra', '--kit', '--out'].includes(name)) {
       if (argv[i + 1] === undefined) throw new DataError(`${name} 뒤에 경로가 없습니다.`);
       args[name.slice(2)] = resolve(argv[i + 1]);
       i += 1;
     } else throw new DataError(`알 수 없는 옵션: ${name}`);
   }
   if (!args.standards) {
-    throw new DataError('사용법: build-kr-data.mjs --standards <standards.json> [--core-ideas <core-ideas.json>] [--kit <shared/curriculum>] [--out <폴더>] [--check]');
+    throw new DataError('사용법: build-kr-data.mjs --standards <standards.json> [--core-ideas <core-ideas.json>] [--extra <standards.json>] [--kit <shared/curriculum>] [--out <폴더>] [--check]');
   }
   args['core-ideas'] ??= join(REPO_ROOT, 'data', 'kr', '2022', 'core-ideas.json');
+  args.extra ??= join(REPO_ROOT, 'tools', 'foreign-intl', 'standards.json');
   return args;
 }
 
@@ -112,6 +117,17 @@ function readUpstream(path) {
   const rows = JSON.parse(raw.toString('utf8'));
   if (!Array.isArray(rows)) throw new DataError('standards.json 최상위가 배열이 아닙니다.');
   return { rows, sha256 };
+}
+
+/** greatsong 에 없는 과목의 성취기준 (tools/foreign-intl/convert.py 가 고시 원문에서 뽑은 것). */
+function readExtra(path) {
+  const raw = readFileSync(path);
+  const data = JSON.parse(raw.toString('utf8'));
+  if (data?.kind !== 'extraStandards' || !Array.isArray(data.rows) || !Array.isArray(data.sources)) {
+    throw new DataError(`${path}: kind 가 extraStandards 인 파일이 아닙니다.`);
+  }
+  if (data.rows.length !== data.count) throw new DataError(`${path}: count(${data.count})와 행 수(${data.rows.length})가 다릅니다.`);
+  return { ...data, sha256: createHash('sha256').update(raw).digest('hex') };
 }
 
 function checkRow(row) {
@@ -355,7 +371,7 @@ function serializeCollection(kind, items) {
   return `${head},"items":[\n${items.map((item) => JSON.stringify(item)).join(',\n')}\n]}\n`;
 }
 
-function buildFramework({ standards, subjects, coreIdeas, duplicatedCodes, linked, fixes, unmatchedTitles }) {
+function buildFramework({ standards, subjects, coreIdeas, duplicatedCodes, linked, fixes, unmatchedTitles, extra }) {
   const count = (list, pick) => Object.fromEntries(
     [...list.reduce((map, item) => map.set(pick(item), (map.get(pick(item)) ?? 0) + 1), new Map())],
   );
@@ -376,16 +392,26 @@ function buildFramework({ standards, subjects, coreIdeas, duplicatedCodes, linke
         attribution: `${UPSTREAM.name} ${UPSTREAM.version} (${UPSTREAM.license})`,
       },
       {
+        id: 'foreign-intl-track', role: '외국어·국제 계열 선택 과목 성취기준', name: 'NCIC 교육과정 원문 (한글 파일)',
+        version: null, url: 'https://ncic.re.kr/inv/org/list.do', file: 'tools/foreign-intl/standards.json', sha256: extra.sha256,
+        license: '공공저작물 (고시 원문)', licenseUrl: null,
+        attribution: extra.sources.map((source) => `${source.notice} ${source.document}`).join('; '),
+        basis: `${extra.basis.notice}: ${extra.basis.text}`,
+        documents: extra.sources,
+        codeFixes: extra.codeFixes.map(({ subject, from, to, reason }) => ({ subject, from, to, reason })),
+      },
+      {
         id: 'teacher-kit-core-ideas', role: '핵심 아이디어', name: 'claude-teacher shared/curriculum/core-ideas',
         version: null, url: null, file: 'core-ideas/*.md', sha256: null, license: null, licenseUrl: null,
         attribution: '교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮김',
       },
     ],
-    citation: '2022 개정 교육과정 (교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)',
+    citation: '2022 개정 교육과정 (교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0). 외국어·국제 계열 선택 과목: 교육부 고시 제2015-74호 [별책23], 국가교육위원회 고시 제2024-1호 [별책24] 원문',
     notes: [
       "초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.",
       '성취기준 문장은 자동 대조만 거쳤다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.',
       '핵심 아이디어가 이후 고시로 바뀌었는지는 대조하지 못했다.',
+      "외국어·국제 계열 선택 과목(교과군 '외국어계열전문', '국제계열전문')은 총론(국가교육위원회 고시 제2024-3호)에 따라 2015 개정 [별책23]·[별책24] 원문을 쓴다. 성취기준 해설과 핵심 아이디어는 원문에 없어 비워 두었다.",
     ],
     schoolLevels: LEVEL_ORDER.map((id) => ({ id, label: LEVEL_LABELS[id] })),
     gradeGroups: GRADE_GROUPS,
@@ -436,7 +462,8 @@ function main() {
   }
   const fixes = loadSpacingFixes();
   const fixer = makeFixer(fixes);
-  const built = buildStandards(upstream.rows, fixer.fix);
+  const extra = readExtra(args.extra);
+  const built = buildStandards([...upstream.rows, ...extra.rows], fixer.fix);
   const subjects = buildSubjects(built.standards);
   const { coreIdeas, unmatchedTitles } = buildCoreIdeas(args['core-ideas'], subjects);
   const { standards, linked } = linkCoreIdeas(built.standards, coreIdeas);
@@ -446,6 +473,7 @@ function main() {
   if (standards.length !== EXPECTED.rows) problems.push(`성취기준 행 수 ${standards.length} (기대 ${EXPECTED.rows})`);
   if (uniqueCodes !== EXPECTED.uniqueCodes) problems.push(`서로 다른 코드 수 ${uniqueCodes} (기대 ${EXPECTED.uniqueCodes})`);
   if (subjects.length !== EXPECTED.subjects) problems.push(`과목 수 ${subjects.length} (기대 ${EXPECTED.subjects})`);
+  if (extra.rows.length !== EXPECTED.extraRows) problems.push(`덧붙인 성취기준 ${extra.rows.length}행 (기대 ${EXPECTED.extraRows})`);
   if (coreIdeas.length !== EXPECTED.coreIdeas) problems.push(`핵심 아이디어 수 ${coreIdeas.length} (기대 ${EXPECTED.coreIdeas})`);
   const unusedFixes = [...fixer.used].filter(([, count]) => count === 0).map(([wrong]) => wrong);
   if (unusedFixes.length) problems.push(`쓰이지 않은 띄어쓰기 수정: ${unusedFixes.join(' / ')}`);
@@ -457,7 +485,7 @@ function main() {
     problems.push(...compareWithKit(standards, kit));
   }
 
-  const framework = buildFramework({ standards, subjects, coreIdeas, duplicatedCodes: built.duplicatedCodes, linked, fixes, unmatchedTitles });
+  const framework = buildFramework({ standards, subjects, coreIdeas, duplicatedCodes: built.duplicatedCodes, linked, fixes, unmatchedTitles, extra });
   const outputs = {
     'framework.json': `${JSON.stringify(framework, null, 2)}\n`,
     'subjects.json': serializeCollection('subjects', subjects),
@@ -465,6 +493,7 @@ function main() {
     'core-ideas.json': serializeCollection('coreIdeas', coreIdeas),
   };
 
+  log(`덧붙인 성취기준 ${extra.rows.length}행 (${args.extra})`);
   log(`성취기준 ${standards.length}행, 서로 다른 코드 ${uniqueCodes}개, 두 과목에 겹치는 코드 ${built.duplicatedCodes.length}개`);
   log(`과목 ${subjects.length}개, 영역 ${framework.counts.areas}개, 해설 있는 성취기준 ${framework.counts.standardsWithExplanation}개`);
   log(`핵심 아이디어 ${coreIdeas.length}개 (과목과 이어진 것 ${framework.counts.coreIdeasWithSubject}개, 핵심 아이디어가 있는 과목 ${framework.counts.subjectsWithCoreIdeas}개)`);

@@ -41,7 +41,7 @@ describe('check_alignment', () => {
     expect(data.notice).toContain('참고용 신호');
     expect(data.limits.length).toBeGreaterThan(0);
     expect(data.verbTable.origin).toBe('interpretation');
-    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호']);
+    expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
     expect(data.source.dataSource).toBe('greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)');
   });
 

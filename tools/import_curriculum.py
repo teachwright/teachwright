@@ -37,12 +37,18 @@ TEACHING_HEADING = "### 교수⋅학습 및 평가"
 TEACHING_GROUPS = ("teachingLearning", "assessment")  # 가. 교수⋅학습, 나. 평가 (md 에 나오는 순서)
 SOURCE = ("데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0, https://github.com/greatsong/k-curriculum-2022) / "
           "원문: 교육부 고시 제2022-33호 및 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터)")
+# greatsong 에 없는 과목(외국어·국제 계열 선택 과목)은 별책 표기에 고시 번호가 붙는다 (예: 별책23(2015-74호)).
+TRACK_SOURCE = ("원문: {document} (국가교육과정정보센터). 2022 개정 총론(국가교육위원회 고시 제2024-3호)이 "
+                "외국어·국제 계열 선택 과목에 이 원문을 쓰도록 정했다")
+INDEX_TRACK_NOTE = ("교과군 '외국어계열전문'·'국제계열전문'은 교육부 고시 제2015-74호 [별책23]과 "
+                    "국가교육위원회 고시 제2024-1호 [별책24] 원문에서 옮겼다 (총론에 따름)")
 LEVEL_NAMES = {"elementary": "초등학교", "middle": "중학교", "high": "고등학교"}
 STANDARD_FIELDS = ("code", "statement", "schoolLevel", "subjectGroup", "subject")  # 문자열이어야 한다
 OPTIONAL_FIELDS = ("gradeGroup", "category", "area", "explanation")  # 문자열 또는 null
-# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 264개라
-# claude.ai 스킬 제한(200개)을 넘고, 두 과목씩이면 148개라 스킬에 다른 파일을 더할 여유가 없다. 한 과목은 쪼개지 않는다
-MAX_FILE_BYTES = 40 * 1024
+# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 323개라
+# claude.ai 스킬 제한(200개)을 넘는다. 한 과목은 쪼개지 않는다. 40KB 에서 외국어·국제 계열 59과목을 더하자 70개가 되어
+# 파일이 가장 많은 스킬(class-slides)이 200개를 넘었으므로 48KB 로 올려 66개로 맞췄다 (2026-12-11)
+MAX_FILE_BYTES = 48 * 1024
 AMENDMENT_NOTE = ("초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 "
                   "2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.")
 GENERATED = re.compile(r"[emh]\d{3}\.md")
@@ -89,11 +95,19 @@ def group_standards(items: list[dict]) -> dict[tuple[str, str, str], list[dict]]
     return dict(groups)
 
 
+def source_line(items: list[dict]) -> str:
+    """과목 파일의 출처 줄. 별책 표기에 고시 번호가 붙은 과목은 그 원문을 적는다."""
+    source = items[0].get("source") or {}
+    if "(" in str(source.get("book", "")) and source.get("document"):
+        return TRACK_SOURCE.format(document=source["document"])
+    return SOURCE
+
+
 def render_subject(level: str, subject_group: str, subject: str, items: list[dict]) -> str:
     grades = ", ".join(sorted({r.get("gradeGroup") or "" for r in items} - {""}))
     categories = ", ".join(sorted({r.get("category") or "" for r in items} - {""}))
     lines = [f"# 2022 개정 / {LEVEL_NAMES[level]} / {subject_group} / {subject}", "",
-             f"- 학년(군): {grades}", f"- 구분: {categories}", f"- 성취기준 수: {len(items)}", f"- {SOURCE}", ""]
+             f"- 학년(군): {grades}", f"- 구분: {categories}", f"- 성취기준 수: {len(items)}", f"- {source_line(items)}", ""]
     areas: dict[str, list[dict]] = defaultdict(list)
     for item in items:  # 원래 순서를 지키며 영역별로 묶는다
         areas[item.get("area") or "영역 없음"].append(item)
@@ -109,7 +123,7 @@ def render_subject(level: str, subject_group: str, subject: str, items: list[dic
 
 
 def render_index(entries: list[tuple[str, str, str, str, int]]) -> str:
-    lines = ["# 2022 개정 교육과정 성취기준 색인", "", f"- {SOURCE}", f"- 참고: {AMENDMENT_NOTE}", "",
+    lines = ["# 2022 개정 교육과정 성취기준 색인", "", f"- {SOURCE}", f"- {INDEX_TRACK_NOTE}", f"- 참고: {AMENDMENT_NOTE}", "",
              "학교급과 교과로 파일을 찾은 뒤 그 파일만 연다.", ""]
     for level in LEVEL_NAMES:
         lines += [f"## {LEVEL_NAMES[level]}", "", "| 교과군 | 과목 | 파일 | 성취기준 수 |", "|---|---|---|---|"]
