@@ -49,7 +49,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 |---|---|---|
 | 번들 (압축 전, `Total Upload`) | **20,969 KiB** (2026-12-11, 성취수준·외국어·국제 계열 포함, JSON 은 글 모듈) | 64 MiB (무료·유료 같음) |
 | 번들 (gzip) | **2,415 KiB** (2026-12-11. 글 모듈로 바꾸기 전에는 2,956 KiB) | 무료 요금제 3 MB 를 기준으로 삼고, 시험이 여유 100 KiB 이상을 요구한다(`tests/remote.e2e.test.ts`) |
-| 시작 시간 (`wrangler check startup`, 이 PC) | 226 ms (2026-12-11, 글 모듈. 2026-12-10 교수⋅학습을 넣은 뒤 219~248 ms) | 1초 |
+| 시작 시간 (`wrangler check startup`, 이 PC) | 약 230~260 ms (2026-12-11, 글 모듈. 운영 배포 기록 320 ms) | 1초 (시험 예산 800 ms) |
 | 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
 
 출처: <https://developers.cloudflare.com/workers/platform/limits/> ("Worker size (uncompressed) 64 MiB", "There is no compressed size limit", "A Worker must parse and execute its global scope ... within 1 second", 무료 요청 하루 100,000건).
@@ -60,6 +60,27 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 교수⋅학습 및 평가 JSON(4.4 MB, 고시 원문)을 2026-12-10에 더했다. 번들이 압축 전 8 MiB, gzip 1 MiB 늘고 시작 시간은 이 PC에서 10~50 ms 늘었다. gzip 3 MiB를 기준으로 삼아도 1.2 MiB가 남아 원격에 넣었다. 성취수준(7.4 MB)도 2026-12-10에 사용자 결정으로 넣었다. 번들 gzip 크기는 `npm run build -w packages/mcp-remote` 뒤 약 2.5 MiB로 무료 한도(3 MB) 안이다.
 - **교육과정 JSON 은 글(Text) 모듈로 묶는다** (2026-12-11). JS 로 묶으면 번들러가 한글을 모두 `\uXXXX` 로 바꿔(약 440만 곳) 압축 전 34 MB, gzip 2,956 KiB 가 되어, 외국어·국제 계열 성취기준과 성취수준을 더하자 3 MB 에 44 KiB 만 남았다. `wrangler.jsonc` 의 `rules`(`**/data/kr/**/*.json` → `Text`)로 JSON 6개를 UTF-8 그대로 따로 올리고, `src/data.ts` 가 시작할 때 `JSON.parse` 한다(이 PC에서 약 40 ms, 엔진 만들기 60~90 ms). vitest(Node)에서는 같은 import 가 객체로 들어오므로 둘 다 받는다(`jsonModule`). 성취수준 진술문을 떼어 따로 불러오는 방법은 쓰지 않았다(도구 동작이 바뀌지 않게).
 - `nodejs_compat`을 쓰지 않는다. 엔진을 파일 시스템 없는 진입점 `@teachwright/curriculum/core`(`curriculumFromData`)로 불러오며, 번들에 `node:` 모듈이 없다.
+
+### 시작 시간이 늘어난 원인 (2026-12-11, PR별 측정)
+
+각 병합 커밋을 따로 꺼내 `wrangler check startup`(workerd, CPU 프로파일의 Profile window)을 7번 재서 중앙값을 냈다. 이 PC 값이라 운영 값(Worker Startup Time)과 절대값은 다르고(운영이 약 1.5~1.6배), 같은 PC에서 잰 값끼리만 비교한다. 같은 코드도 ±10% 흔들린다.
+
+| 병합 커밋 | 변화 | 시작 시간 (이 PC) | gzip |
+|---|---|---|---|
+| 9dc5186 (기준) | 교수⋅학습 포함, JSON 을 JS 로 묶음 | 321 ms | 2,578 KiB |
+| 0d68690 (#4) | 시험 캐시 | 319 ms | 2,578 KiB |
+| 25d8ab6 (#3) | 초·중 성취수준 데이터 (+성취수준 7.4 MB → 11 MB) | **393 ms (+74)** | 2,848 KiB |
+| 6f74c20 (#5) | 검색 확장 사전 | 367 ms (흔들림 안) | 2,851 KiB |
+| b515346 (#6) | 선수학습 그래프 | 362 ms | 2,862 KiB |
+| 4665545 (#7) | 평가 기준선 | 362 ms | 2,862 KiB |
+| 8bf9eda (#10) | 근거 사슬 | 363 ms | 2,862 KiB |
+| 9c7b19a (#11) | 도입 자료 (코드·데이터 그대로. 409 는 흔들림) | 409 ms | 2,862 KiB |
+| 5325152 (#12) | 59과목 추가 + JSON 을 글 모듈로 | **264 ms (-145)** | 2,426 KiB |
+
+- 늘어난 원인은 성취수준 데이터(#3)가 거의 전부다. 검색 사전(#5)·그래프(#6) 등은 흔들림 안이다. 운영에서 652 ms 까지 간 것은 JSON 을 JS 문자열로 묶은 상태에서 데이터가 늘었기 때문이고, #12 의 글 모듈이 이를 되돌렸다(운영 320 ms).
+- 지금(5325152) 시작 약 230~260 ms 의 구성: 번들·글 모듈을 올리고 읽는 시간 약 95 ms(데이터 크기에 비례), `JSON.parse` 약 23 ms, 엔진 만들기 약 70 ms(검색 색인 40 ms, 글 정리 `squash` 17 ms), 그 밖에 SDK·검증 라이브러리 초기화와 GC.
+- **데이터를 처음 쓸 때 읽는 지연 로드는 쓰지 않는다.** 무료 요금제는 요청당 CPU 가 10 ms 인데, 성취수준 `JSON.parse` 만 25 ms(데운 Node 기준, workerd 첫 호출은 더 느림), 검색 색인 만들기는 약 40 ms 라서 첫 요청이 한도를 넘는다. 시작 시간은 1초 한도에서 4배 가까이 남지만 요청 한도는 남지 않으므로, 비용을 시작 쪽에 두는 지금 구조가 맞다. `squash` 의 정규식 한 번 줄이기 같은 작은 고침도 재 보았지만 PC 흔들림(±10%)보다 작아 넣지 않았다.
+- 다시 늘지 않게 `tests/startup.test.ts` 가 엔진 만들기(중앙값 500 ms 안)와 `wrangler check startup`(중앙값 800 ms 안)을 지킨다.
 
 요청 하나의 시간 (Node 24에서 묶은 Worker 번들을 직접 불러 200번씩 잼, ms, 중앙값/95%/최대. "HTTP 전체"는 Request → Response, SDK 처리와 JSON 만들기 포함. 최대값의 튀는 값은 GC):
 
