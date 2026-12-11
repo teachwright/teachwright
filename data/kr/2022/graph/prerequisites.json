@@ -17,8 +17,8 @@
   "수학": {
    "nodes": 435,
    "edges": 364,
-   "auto": 41,
-   "needs_review": 323,
+   "auto": 38,
+   "needs_review": 326,
    "reviewed": 0
   }
  },
@@ -3881,7 +3881,7 @@
    "from": "[2수03-13]",
    "to": "[4수03-14]",
    "relation": "prerequisite",
-   "method": "auto",
+   "method": "needs_review",
    "confidence": 0.8,
    "evidence": [
     {
@@ -3907,6 +3907,10 @@
     {
      "type": "shared_core_idea",
      "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 시간"
     },
     {
      "type": "grade_order",
@@ -3918,7 +3922,7 @@
    "from": "[2수03-13]",
    "to": "[4수03-19]",
    "relation": "prerequisite",
-   "method": "auto",
+   "method": "needs_review",
    "confidence": 0.8,
    "evidence": [
     {
@@ -3944,6 +3948,10 @@
     {
      "type": "shared_core_idea",
      "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 들이"
     },
     {
      "type": "grade_order",
@@ -3955,7 +3963,7 @@
    "from": "[2수03-13]",
    "to": "[4수03-23]",
    "relation": "prerequisite",
-   "method": "auto",
+   "method": "needs_review",
    "confidence": 0.8,
    "evidence": [
     {
@@ -3981,6 +3989,10 @@
     {
      "type": "shared_core_idea",
      "text": "ci:math:010"
+    },
+    {
+     "type": "caution",
+     "text": "측정 대상이 다름: 길이 → 무게"
     },
     {
      "type": "grade_order",

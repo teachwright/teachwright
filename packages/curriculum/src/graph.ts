@@ -10,7 +10,7 @@ export const PREREQUISITE_GRAPH_FILE = 'graph/prerequisites.json';
 
 export const GRAPH_METHODS = ['auto', 'needs_review', 'reviewed'] as const;
 export type GraphMethod = (typeof GRAPH_METHODS)[number];
-export const GRAPH_EVIDENCE_TYPES = ['shared_term', 'same_area', 'shared_core_idea', 'grade_order'] as const;
+export const GRAPH_EVIDENCE_TYPES = ['shared_term', 'same_area', 'shared_core_idea', 'grade_order', 'caution'] as const;
 export type GraphEvidenceType = (typeof GRAPH_EVIDENCE_TYPES)[number];
 
 export interface GraphEvidence {

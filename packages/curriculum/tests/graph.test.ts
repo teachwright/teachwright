@@ -30,6 +30,15 @@ describe('선수학습 그래프 읽기', () => {
     }
   });
 
+  it('측정 대상이 다른 연결은 caution 근거를 달고 needs_review 다', () => {
+    const lengthToWeight = graph.edges.find((item) => item.from === '[2수03-13]' && item.to === '[4수03-23]');
+    expect(lengthToWeight).toMatchObject({ method: 'needs_review' });
+    expect(lengthToWeight!.evidence).toContainEqual({ type: 'caution', text: '측정 대상이 다름: 길이 → 무게' });
+    const caution = { from: '[6수01-04]', to: '[9수01-02]', relation: 'prerequisite', method: 'needs_review', confidence: 0.5,
+      evidence: [{ type: 'shared_term', text: '덧셈' }, { type: 'caution', text: '측정 대상이 다름: 길이 → 무게' }] };
+    expect(prerequisiteGraphFromData(tiny([caution])).edgeCount).toBe(1);
+  });
+
   it('그래프 파일이 없는 데이터 폴더에서는 null', () => {
     const empty = mkdtempSync(join(tmpdir(), 'tw-graph-'));
     try {

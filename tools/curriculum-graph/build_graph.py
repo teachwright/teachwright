@@ -20,7 +20,8 @@
   영역이 달라도 같은 영역 기준으로 잇는다.
   그런 낱말 없이 하나만 겹치면 바로 다음 학년(군)끼리만 잇는다.
 - 연결이 하나도 없는 성취기준은, 규칙을 넘었지만 상한에 밀린 후속 하나와 잇는다 (기준은 낮추지 않음, needs_review).
-- method: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상 + 점수 충분이면 auto,
+- 측정하는 양이 서로 다르면(길이의 덧셈 → 무게의 덧셈) 근거에 caution('측정 대상이 다름')을 남기고 auto 로 두지 않는다.
+- method: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상 + 점수 충분 + caution 없음이면 auto,
   아니면 needs_review. reviewed 는 사람이 검수한 것만 (지금은 없음).
 """
 from __future__ import annotations
@@ -60,6 +61,10 @@ AUTO_MAX_GRADE_GAP = 1     # auto 는 바로 다음 학년(군)끼리만 (건너
 AUTO_MIN_TERMS = 2         # auto 는 공유 낱말이 둘 이상 (낱말 하나만 겹치면 needs_review)
 MAX_DF_RATIO = 0.08        # 교과(군) 성취기준의 8% 넘게 나오는 낱말은 흔한 말로 보고 버린다
 MIN_TERM_LENGTH = 2
+# 측정하는 양. 두 성취기준이 서로 다른 양을 다루면(길이의 덧셈 → 무게의 덧셈) 같은 계산 줄기여도 엄밀한 선수 관계가
+# 아니므로 auto 로 두지 않고 근거에 caution 을 남긴다 (조율 세션 결정).
+MEASURED_QUANTITIES = ("길이", "시각", "시간", "들이", "무게", "넓이", "부피", "각도")
+DIFFERENT_QUANTITY = "측정 대상이 다름: "
 
 
 def level_of(grade_group: str, category: str) -> int:
@@ -193,8 +198,29 @@ def evidence_of(candidate: Candidate) -> list[dict[str, str]]:
         evidence.append({"type": "same_area", "text": a.area})
     for idea in sorted(a.core_ideas & b.core_ideas):
         evidence.append({"type": "shared_core_idea", "text": idea})
+    caution = quantity_caution(candidate)
+    if caution:
+        evidence.append({"type": "caution", "text": caution})
     evidence.append({"type": "grade_order", "text": f"{a.level} → {b.level}"})
     return evidence
+
+
+def without_particle(token: str) -> str:
+    return next((token[: -len(p)] for p in PARTICLES if token.endswith(p) and len(token) > len(p)), token)
+
+
+def quantities_of(item: Standard) -> tuple[str, ...]:
+    """문장에 나오는 측정하는 양. 조사만 떼고 본다 ('무게'는 끝 글자 때문에 풀이말 거르기에 걸리므로 terms_of 를 쓰지 않는다)."""
+    words = {without_particle(token) for token in TOKEN.findall(item.statement)}
+    return tuple(quantity for quantity in MEASURED_QUANTITIES if quantity in words)
+
+
+def quantity_caution(candidate: Candidate) -> str | None:
+    """양쪽 다 측정하는 양을 말하는데 겹치는 양이 없으면 '측정 대상이 다름: 길이 → 무게'."""
+    before, after = quantities_of(candidate.source), quantities_of(candidate.target)
+    if not before or not after or set(before) & set(after):
+        return None
+    return f"{DIFFERENT_QUANTITY}{'·'.join(before)} → {'·'.join(after)}"
 
 
 def same_domain(a: Standard, b: Standard) -> bool:
@@ -208,7 +234,7 @@ def method_of(candidate: Candidate) -> str:
     a, b = candidate.source, candidate.target
     strong = (
         same_domain(a, b) and b.rank - a.rank <= AUTO_MAX_GRADE_GAP and len(candidate.terms) >= AUTO_MIN_TERMS
-        and bool(candidate.whole) and candidate.score >= AUTO_SCORE
+        and bool(candidate.whole) and candidate.score >= AUTO_SCORE and quantity_caution(candidate) is None
     )
     return "auto" if strong else "needs_review"
 

@@ -104,6 +104,11 @@ def test_every_evidence_is_in_the_official_text():
                 assert item["text"] == source["area"] == target["area"]
             elif item["type"] == "shared_core_idea":
                 assert item["text"] in source["coreIdeaIds"] and item["text"] in target["coreIdeaIds"]
+            elif item["type"] == "caution":
+                assert item["text"].startswith(bg.DIFFERENT_QUANTITY), edge
+                before, after = item["text"].removeprefix(bg.DIFFERENT_QUANTITY).split(" → ")
+                assert all(word in squash(source["statement"]) for word in before.split("·"))
+                assert all(word in squash(target["statement"]) for word in after.split("·"))
             else:
                 expected = [bg.level_label(item["gradeGroup"], item["category"]) for item in (source, target)]
                 assert item["text"] == " → ".join(expected)
@@ -121,6 +126,24 @@ def test_auto_edges_are_short_and_multi_term():
         gap = bg.level_of(target["gradeGroup"], target["category"]) - bg.level_of(source["gradeGroup"], source["category"])
         assert gap <= bg.AUTO_MAX_GRADE_GAP, edge
         assert sum(item["type"] == "shared_term" for item in edge["evidence"]) >= bg.AUTO_MIN_TERMS, edge
+
+
+# 길이의 덧셈과 뺄셈 → 시간·들이·무게의 덧셈과 뺄셈: 측정 대상(양)이 달라 auto 가 아니다 (조율 세션 결정).
+DIFFERENT_QUANTITY_EDGES = {
+    ("[2수03-13]", "[4수03-14]"): "길이 → 시간",
+    ("[2수03-13]", "[4수03-19]"): "길이 → 들이",
+    ("[2수03-13]", "[4수03-23]"): "길이 → 무게",
+}
+
+
+def test_different_measured_quantities_are_not_auto():
+    by_pair = {(edge["from"], edge["to"]): edge for edge in EDGES}
+    for pair, quantities in DIFFERENT_QUANTITY_EDGES.items():
+        edge = by_pair[pair]
+        assert edge["method"] == "needs_review", pair
+        assert {"type": "caution", "text": bg.DIFFERENT_QUANTITY + quantities} in edge["evidence"], pair
+    for edge in (edge for edge in EDGES if edge["method"] == "auto"):
+        assert all(item["type"] != "caution" for item in edge["evidence"]), edge
 
 
 def test_first_round_wrong_edges_are_gone():
@@ -211,3 +234,16 @@ def test_high_school_electives_have_two_levels():
     assert bg.level_of("고선택", "일반선택") < bg.level_of("고선택", "진로선택") == bg.level_of("고선택", "융합선택")
     assert bg.level_of("고공통", "공통") < bg.level_of("고선택", "일반선택")
     assert bg.level_label("고선택", "진로선택") == "고선택(진로선택)" and bg.level_label("중1-3", "공통") == "중1-3"
+
+
+def test_measured_quantity_rule():
+    """같은 양이거나 한쪽에 양이 없으면 caution 없음. 양이 서로 다르면 caution 이 붙고 auto 가 아니다."""
+    length = standard("a", "길이의 덧셈과 뺄셈을 할 수 있다.", "초1-2", "도형과 측정", ("ci:1",))
+    weight = standard("b", "무게의 덧셈과 뺄셈을 할 수 있다.", "초3-4", "도형과 측정", ("ci:1",))
+    length2 = standard("c", "길이의 덧셈과 뺄셈을 할 수 있다.", "초3-4", "도형과 측정", ("ci:1",))
+    index = index_of(length, weight, length2)
+    different = bg.candidate(length, weight, index)
+    same = bg.candidate(length, length2, index)
+    assert bg.quantity_caution(different) == bg.DIFFERENT_QUANTITY + "길이 → 무게"
+    assert bg.method_of(different) == "needs_review" and bg.method_of(same) == "auto"
+    assert bg.quantity_caution(same) is None
