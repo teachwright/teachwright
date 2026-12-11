@@ -3,7 +3,7 @@ import { CurriculumInputError } from './errors.js';
 import type { CurriculumPack } from './pack-data.js';
 import { limitLookups, planQuery, type QueryPlan } from './query-expansion.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
-import { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
+import { abbreviationOfCode, normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
 import type {
   AchievementLevelsData, AreaAchievementLevels, Citation, CoreIdea, CoreIdeaGroup, Framework, MatchField, SearchFilters, SearchHit, SearchOptions,
   SearchResult, Standard, StandardAchievementLevels, Subject, SubjectDetail, TeachingAssessment,
@@ -104,6 +104,8 @@ export class Curriculum {
   private readonly subjects: IndexedSubject[];
   private readonly coreIdeas: CoreIdea[];
   private readonly byCode = new Map<string, Standard[]>();
+  /** 성취기준 코드가 쓰는 과목 약칭 ([9과01-01] 의 "과"). 없는 코드가 다른 개정판 코드처럼 보이는지 가릴 때 쓴다. */
+  private readonly codeAbbreviations = new Set<string>();
   /** 로마 숫자 뒤 하이픈을 뺀 코드로 찾는 색인 (BORROWED_BOOK 성취기준만). byCode 에 없을 때만 쓴다. */
   private readonly byRomanHyphenFreeCode = new Map<string, Standard[]>();
   private readonly byId = new Map<string, Standard>();
@@ -135,6 +137,7 @@ export class Curriculum {
     this.subjects = pack.subjects.map((subject) => ({ subject, names: subjectNameVariants(subject.name) }));
     for (const { standard, text } of this.standards) {
       this.byId.set(standard.id, standard);
+      this.codeAbbreviations.add(abbreviationOfCode(text.code));
       const list = this.byCode.get(text.code);
       if (list) list.push(standard);
       else this.byCode.set(text.code, [standard]);
@@ -231,6 +234,11 @@ export class Curriculum {
     if (subjectPart === undefined) return [...matches];
     const wanted = squash(subjectPart);
     return matches.filter((standard) => squash(standard.subject) === wanted);
+  }
+
+  /** 이 데이터의 성취기준 코드가 쓰는 과목 약칭인가 (학년 숫자 뒤 한글, 예: "과", "공수"). */
+  usesCodeAbbreviation(abbreviation: string): boolean {
+    return this.codeAbbreviations.has(abbreviation);
   }
 
   getStandardById(id: string): Standard | undefined {
