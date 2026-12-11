@@ -19,6 +19,8 @@ const LOCAL_CLI = fileURLToPath(new URL('../../mcp/dist/cli.js', import.meta.url
 const STARTUP_TIMEOUT_MS = 90_000;
 /** Cloudflare Workers 무료 요금제의 압축 후 크기 한도 (3MB). */
 const WORKER_GZIP_LIMIT_BYTES = 3_000_000;
+/** 한도까지 남겨 둘 여유. 검색 사전·데이터를 더하다 한도에 바짝 붙는 일을 막는다 (2026-12-11, 검색 재현율 작업). */
+const WORKER_GZIP_MARGIN_BYTES = 100 * 1024;
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -160,7 +162,9 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       const bundle = readFileSync(join(outdir, 'index.js'));
       expect(bundle.toString('utf8')).toContain('k-curriculum-2022');
       expect(bundle.toString('utf8')).toMatch(/ncic-\d/);
-      expect(gzipSync(bundle).length).toBeLessThan(WORKER_GZIP_LIMIT_BYTES);
+      const gzipBytes = gzipSync(bundle).length;
+      expect(gzipBytes, `압축 크기 ${gzipBytes} 바이트: 한도 ${WORKER_GZIP_LIMIT_BYTES} 에서 여유 ${WORKER_GZIP_MARGIN_BYTES} 바이트를 남겨야 합니다`)
+        .toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }
