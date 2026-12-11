@@ -13,9 +13,9 @@ python scripts/fill_exam.py assets/exam_form.hwpx 지시.json 문제지_학생�
 
 1. **원안지에 든 틀** (학교 원안지 두 벌을 본뜬 모양: <보기> 제목이 상자 윗선에 걸리고, 자료 상자는 안쪽 여백이 있고, 선지와 <보기> 줄은 두 줄이 되면 번호 뒤 글에 맞춰 내어쓰기된다):
    - 공통 지문(`passage`): "[1~2] 다음 글을 읽고 물음에 답하시오." + (가) 표지 + 본문
-   - 선지 표 세 가지: `combo_table` + `"layout": "5x1"`(한 줄에 선지 하나), `combo_table` + `"layout": "2x3"`(한 줄에 셋, 두 줄), `short_table`(한 줄에 다섯)
+   - 선지 표 네 가지: `combo_table` + `"layout": "5x1"`(한 줄에 선지 하나), `combo_table` + `"layout": "2x3"`(한 줄에 셋, 두 줄), `combo_table` + `"layout": "3x2"`(한 줄에 둘, ①② / ③④ / ⑤), `short_table`(한 줄에 다섯)
    - <보기>(`bogi`, 2x3 선지 표와 함께 놓인다), 자료 상자(`box`), 서답형(`written`, "서답형 1."로 따로 번호 + 답 쓰는 상자)
-   - 문장형 선지 문단(`paragraphs`), 표형 선지(`grid_table`)는 없다. 문장형 선지는 `combo_table` + `"layout": "5x1"`로 쓴다
+   - 표형 선지(`grid_table`, 머리 칸 + 선지 다섯 줄) 틀도 있다(기본 양식 6번). 문장형 선지 문단(`paragraphs`)은 없다. 문장형 선지는 `combo_table` + `"layout": "5x1"`로 쓴다. 들어 있는 틀은 `python scripts/fill_exam.py --inspect assets/exam_form.hwpx`로 확인한다
    - 그림(`picture`)은 틀 없이 도구가 만든다. 어느 선택형에나 더하고, 순서는 문제 → `picture` → `box` → `table` → `bogi` → 선지다. 쓰는 법은 `scripts/fill_exam_media.py`와 `scripts/fill_exam_grid.py` 상단 설명이다. 도구에 있는 인물 클립아트 대화 장면(`dialogue`)은 쓰지 않는다(위 4절)
      - `"picture": {"file": "그림.png", "width_mm": 60, "caption": "<그림> 설명"}`. PNG, JPG, GIF, BMP를 넣는다
      - (가)(나) 두 장은 목록으로 쓰면 한 줄에 나란히(사이 글자 두 개, 폭을 안 적으면 높이를 맞춤) 놓인다: `"picture": [{"file": "가.png", "caption": "(가)"}, {"file": "나.png", "caption": "(나)"}]`
