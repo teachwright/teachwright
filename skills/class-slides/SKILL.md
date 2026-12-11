@@ -1,8 +1,8 @@
 ---
 name: class-slides
-description: 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라이드로 고정 하우스 스타일의 덱을 만들고, 움직이는 현상은 실시간 시뮬레이션으로, 확인 문제 정답과 핵심어 뜻은 클릭하면 나타나게 한다(.pptx·PDF로 내려받을 수 있고, 내려받은 파일에도 정답이 들어 있음). 지도안이나 교과서·수업 자료를 받아 설명, 확인, 연습, 답이 이어지는 주기로 구성한다. 학습 목표, 핵심어, 개념 도식, 확인 문제, 연습과 답, 활동 안내, 정리 슬라이드를 만들고 발표자 노트에 발문과 답을 넣는다. 교사의 PPT 템플릿을 주면 그 디자인에 채우고, 앱이 없으면 .pptx 생성기(교과별 색, 테마 5종)로 만든다. 교사가 HTML 발표 자료를 원하면 디자인 990종 가운데 하나로 브라우저에서 여는 HTML 한 파일을 만든다(Node.js 18 이상 필요, 없으면 PPT로). 내용이 넘치면 다음 장에 이어 쓰거나 경고로 알려 준다. "수업 PPT", "슬라이드 만들어 줘", "수업 자료 PPT", "발표 자료", "프레젠테이션"이라고 할 때 사용. 대화가 "PPT:"(피피티, 슬라이드)로 시작하거나 "PPT 스킬"이라고 부르면 이 스킬을 쓴다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 수업용 PPT를 만든다. claude.ai에서는 클로드 앱 슬라이드로 고정 하우스 스타일의 덱을 만들고, 움직이는 현상은 실시간 시뮬레이션으로, 확인 문제 정답과 핵심어 뜻은 클릭하면 나타나게 한다(.pptx·PDF로 내려받을 수 있고, 내려받은 파일에도 정답이 들어 있음). 지도안이나 교과서·수업 자료를 받아 설명, 확인, 연습, 답이 이어지는 주기로 구성한다. 학습 목표, 핵심어, 개념 도식, 확인 문제, 연습과 답, 활동 안내, 정리 슬라이드를 만들고 발표자 노트에 발문과 답을 넣는다. 교사의 PPT 템플릿을 주면 그 디자인에 채우고, 앱이 없으면 .pptx 생성기(교과별 색, 테마 5종)로 만든다. 교사가 HTML 발표 자료를 원하면 디자인 990종 가운데 하나로 브라우저에서 여는 HTML 한 파일을 만든다(Node.js 18 이상 필요, 없으면 PPT로). 내용이 넘치면 다음 장에 이어 쓰거나 경고로 알려 준다. "수업 PPT", "슬라이드 만들어 줘", "수업 자료 PPT", "발표 자료", "프레젠테이션"이라고 할 때 사용. 대화가 "PPT:"(피피티, 슬라이드)로 시작하거나 "PPT 스킬"이라고 부르면 이 스킬을 쓴다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: the deliverable is the result file made with the scripts under scripts/, not chat text (unless the teacher asked for text only); make it, check it, and answer only after the file exists; if a script fails, report its error and stop instead of building the file another way; never invent achievement standard codes or sources; answer in Korean.
 
 # 수업용 PPT 제작
 
@@ -79,7 +79,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 **장 수 기본값은 12장 안팎이다.** 교사가 슬라이드 수를 말하지 않으면 12장 안팎으로 만들고, 주기 수는 아래 표를 따른다. 장 수는 정답 장까지 넣어 파일 전체로 센다(앱 슬라이드는 클릭하면 정답이 나타나므로 확인 문제의 정답 장이 없다).
 
 - 상한은 14장이다. 넘으면 이 순서로 줄인다: 연습과 답은 마지막 주기에만 둔다 → 설명은 주기마다 1장으로 → 차시 예고는 요약 장의 노트로 옮긴다 → 새 용어가 2개 이하면 핵심어 장을 빼고 설명 장에서 풀이한다.
-- 그래도 내용 때문에 넘거나(고등학교 주기 3개, 지도안이 정한 활동 수 등) 10장보다 모자라면 억지로 맞추지 않는다. 이때도 16장을 넘기지 않고, "기본값으로 정한 내용"의 장 수 줄에 장 수와 까닭을 한 줄 적는다.
+- 그래도 내용 때문에 넘거나(고등학교 주기 3개, 지도안이 정한 활동 수 등) 10장보다 모자라면 억지로 맞추지 않는다. 이때도 16장을 넘기지 않고(영어 본문 문장 장면만 예외: `references/subject-flow.md` 영어 11), "기본값으로 정한 내용"의 장 수 줄에 장 수와 까닭을 한 줄 적는다.
 
 학교급별 주기 수는 `references/visual-design.md`의 "학교급별 주기"를 따른다.
 

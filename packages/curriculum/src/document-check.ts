@@ -7,7 +7,7 @@ import { acceptsUnknown, codeKey, codeMatches, foldWidth, knownPrefixes } from '
 import type { Curriculum } from './curriculum.js';
 import { CurriculumInputError } from './errors.js';
 import { diffWords, type WordDiff } from './text-diff.js';
-import { normalizeCode, normalizeText, squash } from './text.js';
+import { abbreviationOfCode, normalizeCode, normalizeText, squash } from './text.js';
 import type { Standard } from './types.js';
 
 export { diffWords } from './text-diff.js';
@@ -61,7 +61,7 @@ interface CodeHit {
 
 interface Scope { subjectIds: Set<string> | null; level: string | null }
 
-const abbreviationOf = (key: string): string => /^\d{1,2}([가-힣]+(?:\([가-힣]+\))?)/.exec(key)?.[1] ?? '';
+const abbreviationOf = abbreviationOfCode;
 const prefixOf = (key: string): string => /^\d{1,2}[가-힣]+(?:\([가-힣]+\))?/.exec(key)?.[0] ?? '';
 
 /** 견주기 쉽게 띄어쓰기·문장부호를 없앤 글. */
@@ -143,6 +143,15 @@ function catalogOf(curriculum: Curriculum): CodeCatalog {
   const catalog = { abbreviations, byPrefix };
   catalogs.set(curriculum, catalog);
   return catalog;
+}
+
+/**
+ * 2022 개정 데이터에 없는 코드가 다른 개정판(2015 개정 등) 코드처럼 보이는가: 학년+과목 약칭(예: [10수학01-01] 의 "수학")이
+ * 2022 개정에서 쓰지 않는 약칭이면 참이다. 코드 꼴이 아니면 거짓이다. 코드를 찾지 못했다는 안내에 붙이는 데 쓴다.
+ */
+export function looksLikeOtherEditionCode(curriculum: Curriculum, code: string): boolean {
+  const abbreviation = abbreviationOf(normalizeCode(code.split('|')[0] ?? ''));
+  return abbreviation !== '' && !curriculum.usesCodeAbbreviation(abbreviation);
 }
 
 /** 없는 코드와 비슷한 코드: 앞부분(학년·과목 약칭)이 같은 코드 중 편집 거리가 가까운 것. */

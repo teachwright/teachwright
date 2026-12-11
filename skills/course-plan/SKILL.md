@@ -1,8 +1,8 @@
 ---
 name: course-plan
-description: 초·중·고 교과진도평가계획(교수·학습 및 평가 운영 계획)을 한 과목 한 학기 단위로 한글(hwpx)로 만든다. 학사일정(파일이나 글)과 주당 수업 시수로 주별 진도표의 기간, 공제일수, 예정 시간, 누계를 세고, 고시문의 성취기준과 교수·학습 및 평가 방법으로 진도와 수업·평가 연계의 주안점을 채운다. 평가의 목적, 방향과 방침, 종류와 방법(반영 비율), 성취율과 성취도, 수행평가 세부기준(채점 기준, 기본점수, 학생 유의사항), 결시생 처리, 결과 활용, 원격수업 평가까지 학교 제출 형식으로 쓴다. 초등은 점수와 반영 비율 없이 성취기준별 평가 계획과 단계별 성취수준으로 쓴다. 학업성적관리규정 값은 예시 값으로 채우고 학교 규정으로 바꾸도록 문서와 답변에 표시한다. 학교 양식(hwpx)을 주면 그 파일에 채운다. "교과진도", "교과진도평가계획", "진도표", "교수학습 및 평가 운영 계획", "평가 운영 계획"이라고 할 때 사용. 수행평가 채점기준표만 만들 때는 rubric, 단원 설계는 unit-design, 차시 지도안은 lesson-plan 스킬이 맡는다. 대화가 "교과진도:"로 시작하거나 "교과진도평가계획"이라고 부르면 이 스킬을 쓴다. SKILL.md부터 UTF-8로 읽는다(PowerShell은 Get-Content -Encoding UTF8).
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 초·중·고 교과진도평가계획(교수·학습 및 평가 운영 계획)을 한 과목 한 학기 단위로 한글(hwpx)로 만든다. 학사일정(파일이나 글)과 주당 수업 시수로 주별 진도표의 기간, 공제일수, 예정 시간, 누계를 세고, 고시문의 성취기준과 교수·학습 및 평가 방법으로 진도와 수업·평가 연계의 주안점을 채운다. 평가의 목적, 방향과 방침, 종류와 방법(반영 비율), 성취율과 성취도, 수행평가 세부기준(채점 기준, 기본점수, 학생 유의사항), 결시생 처리, 결과 활용, 원격수업 평가까지 학교 제출 형식으로 쓴다. 초등은 점수와 반영 비율 없이 성취기준별 평가 계획과 단계별 성취수준으로 쓴다. 학업성적관리규정 값은 예시 값으로 채우고 학교 규정으로 바꾸도록 문서와 답변에 표시한다. 학교 양식(hwpx)을 주면 그 파일에 채운다. "교과진도", "교과진도평가계획", "진도표", "교수학습 및 평가 운영 계획", "평가 운영 계획"이라고 할 때 사용. 수행평가 채점기준표만 만들 때는 rubric, 단원 설계는 unit-design, 차시 지도안은 lesson-plan 스킬이 맡는다. 대화가 "교과진도:"로 시작하거나 "교과진도평가계획"이라고 부르면 이 스킬을 쓴다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8).
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: the deliverable is the result file made with the scripts under scripts/, not chat text (unless the teacher asked for text only); make it, check it, and answer only after the file exists; if a script fails, report its error and stop instead of building the file another way; never invent achievement standard codes or sources; answer in Korean.
 
 # 교과진도평가계획
 
@@ -128,6 +128,8 @@ python scripts/make_course_plan.py 교과진도.json 교과진도.hwpx --form �
 
 - **파일 이름**은 `references/course-plan-details.md`의 "요약 줄"을 따른다.
 - 결과물은 한글 hwpx로 낸다. 워드(.docx)나 hwp로 만들지 않는다.
+
+**만든 뒤 확인(반드시).** 생성기가 낸 `점검:`·경고 줄을 7절 점검과 함께 보고, 고칠 것이 있으면 입력을 고쳐 다시 만든다. 마지막 파일은 `python scripts/make_hwpx.py --check 교과진도.hwpx`로 "통과"를 받은 뒤 답한다. 통과하지 못하고 고칠 수 없으면 `references/script-failure.md`대로 알린다.
 
 ## 9. 출력 순서
 

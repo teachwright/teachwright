@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, squash,
+  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, looksLikeOtherEditionCode, normalizeCode, squash,
   type CoreIdea, type Curriculum, type SearchFilters, type Standard, type StandardAchievementLevels, type Subject,
 } from '@teachwright/curriculum/core';
 
@@ -18,6 +18,15 @@ export interface ToolDefinition {
 }
 
 const MAX_TEXT_LENGTH = 200;
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 넘으면 내용 대신 나눠 부르라는 안내를 준다 (모든 도구가 같은 4만 자). */
+export const MAX_LIST_RESPONSE_CHARS = 40_000;
+export const MAX_SUBJECT_RESPONSE_CHARS = 40_000;
+
+const countBy = (names: readonly string[]): Array<{ name: string; subjectCount: number }> => {
+  const counts = new Map<string, number>();
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return [...counts].map(([name, subjectCount]) => ({ name, subjectCount }));
+};
 export const MAX_CANDIDATES = 20;
 
 export const text = (description: string, extra: Partial<PropertySpec> = {}): PropertySpec => (
@@ -43,8 +52,58 @@ export function schoolLevelId(curriculum: Curriculum, value: ToolArguments[strin
   return id;
 }
 
+/** 학년(군)과 학교급을 함께 주었을 때 둘이 맞는지 본다. 어긋나면 어느 값이 어긋났는지 알린다. */
+export function checkGradeGroupLevel(curriculum: Curriculum, args: ToolArguments): void {
+  const schoolLevel = schoolLevelId(curriculum, args.school_level);
+  if (!schoolLevel || args.grade_group === undefined) return;
+  const group = curriculum.framework.gradeGroups.find((item) => item.id === String(args.grade_group));
+  if (group && group.schoolLevel !== schoolLevel) {
+    throw new ToolInputError(`'grade_group' ${String(args.grade_group)} 은(는) ${levelLabel(curriculum, group.schoolLevel)} 학년군이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다. 둘 중 하나를 고치거나 빼 주세요.`);
+  }
+}
+
+/**
+ * 없는 성취기준 코드를 물었을 때의 안내. 비슷한 코드, 다른 개정판(2015 등) 코드일 가능성, 다음에 할 일을 함께 알린다.
+ * "코드|과목" 에서 코드는 있는데 과목이 맞지 않는 경우는 그 코드가 쓰이는 과목을 알린다. 모든 코드 도구가 같은 문구를 쓴다.
+ */
+export function unknownCodeMessage(curriculum: Curriculum, code: string): string {
+  const [codePart = '', subjectPart] = code.split('|');
+  const elsewhere = subjectPart === undefined ? [] : curriculum.getStandard(codePart);
+  if (subjectPart !== undefined && subjectPart.trim() === '' && codePart.trim() !== '') {
+    return `성취기준 코드 '${code.trim()}' 의 '|' 뒤에 과목 이름이 없습니다. '코드|과목' 꼴로 과목 이름을 넣거나, 과목 없이 코드만 넣어 주세요.`;
+  }
+  if (elsewhere.length > 0) {
+    return `성취기준 코드 '${codePart.trim()}' 은(는) ${elsewhere.map((item) => `'${item.subject}'`).join(', ')} 과목의 코드라 '${subjectPart!.trim()}' 과목과 맞지 않습니다. ` +
+      "'코드|과목' 의 과목 이름을 고치거나, 과목 없이 코드만 넣어 주세요.";
+  }
+  const similar = curriculum.suggestCodes(codePart);
+  const other = looksLikeOtherEditionCode(curriculum, codePart)
+    ? ' 2015 개정 등 다른 개정판의 코드일 수 있습니다.' : '';
+  return `성취기준 코드 '${code.trim()}'을(를) 찾지 못했습니다.${similar.length ? ` 비슷한 코드: ${similar.join(', ')}.` : ''}${other} ` +
+    '이 데이터는 2022 개정 교육과정(초·중·고, 직업계 전문 교과 제외)만 담고 있습니다. ' +
+    '코드를 모르면 search_curriculum 으로 낱말을 찾아 코드를 확인하세요. 없는 성취기준을 지어내지 마세요.';
+}
+
+/** 검색 결과가 없을 때의 안내. 코드 꼴 검색어나 없는 과목·교과(군) 이름이면 그 사정을 알린다. */
+function emptySearchNotice(curriculum: Curriculum, query: string, args: ToolArguments): string {
+  const reasons: string[] = [];
+  if (/^\d{1,2}[가-힣]/.test(normalizeCode(query)) && /\d-\d/.test(normalizeCode(query))) {
+    reasons.push(`'${query}' 는 성취기준 코드 꼴인데 2022 개정 데이터에 없습니다.${looksLikeOtherEditionCode(curriculum, query) ? ' 2015 개정 등 다른 개정판의 코드일 수 있습니다.' : ''}`);
+  }
+  if (args.subject !== undefined && curriculum.findSubjects(String(args.subject), {}).length === 0) {
+    reasons.push(`subject '${String(args.subject)}' 과목이 없습니다 (list_subjects 로 과목 이름을 확인하세요).`);
+  }
+  if (args.subject_group !== undefined && !curriculum.listSubjectGroups({}).some((group) => group.name === String(args.subject_group))) {
+    reasons.push(`subject_group '${String(args.subject_group)}' 교과(군)가 없습니다 (list_subjects 를 입력 없이 불러 교과(군) 이름을 확인하세요).`);
+  }
+  const filtered = ['school_level', 'grade_group', 'subject', 'subject_group', 'category'].some((name) => args[name] !== undefined);
+  return `${reasons.length ? `${reasons.join(' ')} ` : ''}찾은 성취기준이 없습니다. ` +
+    `${filtered ? '조건(학교급·학년군·과목·교과·구분)을 줄이거나 ' : ''}낱말을 줄이거나 다른 말로 바꿔 보세요. 없는 성취기준을 지어내지 마세요.`;
+}
+
 function filtersFrom(curriculum: Curriculum, args: ToolArguments): SearchFilters {
   const filters: SearchFilters = {};
+  checkGradeGroupLevel(curriculum, args);
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   if (schoolLevel) filters.schoolLevel = schoolLevel;
   if (args.grade_group !== undefined) filters.gradeGroup = String(args.grade_group);
@@ -161,8 +220,17 @@ export type SubjectChoice = { subject: Subject } | { candidates: Record<string, 
 export function checkSubjectSchoolLevel(curriculum: Curriculum, args: ToolArguments, subject: Subject): void {
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   if (schoolLevel && schoolLevel !== subject.schoolLevel) {
-    throw new ToolInputError(`'subject_id' ${String(args.subject_id)} 은(는) ${levelLabel(curriculum, subject.schoolLevel)} 과목이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다.`);
+    throw new ToolInputError(`'subject_id' ${String(args.subject_id)} 은(는) ${levelLabel(curriculum, subject.schoolLevel)} 과목이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다. 둘 중 하나를 고치거나 빼 주세요.`);
   }
+}
+
+/** 과목 이름으로 과목을 찾지 못했을 때의 안내. 교과(군) 이름을 과목 이름으로 쓴 경우(통합교과 등)는 그렇다고 알린다. */
+export function subjectNotFoundMessage(curriculum: Curriculum, name: string, schoolLevel?: string): string {
+  const where = schoolLevel ? ` (${levelLabel(curriculum, schoolLevel)})` : '';
+  const isGroup = curriculum.listSubjectGroups(schoolLevel ? { schoolLevel } : {}).some((group) => squash(group.name) === squash(name));
+  return `'${name}' 과목을 찾지 못했습니다${where}. ` + (isGroup
+    ? `'${name}' 은(는) 교과(군) 이름입니다. list_subjects 에 subject_group: '${name}' 을 주어 그 교과(군)의 과목 이름이나 id 를 확인한 뒤 다시 불러 주세요.`
+    : 'list_subjects 로 과목 이름을 확인해 주세요 (입력 없이 부르면 교과(군) 목록, school_level 이나 subject_group 을 주면 과목 목록).');
 }
 
 /**
@@ -179,14 +247,12 @@ export function resolveSubject(curriculum: Curriculum, args: ToolArguments): Sub
     checkSubjectSchoolLevel(curriculum, args, detail.subject);
     return { subject: detail.subject };
   }
-  if (args.subject === undefined) throw new ToolInputError("'subject'(과목 이름) 또는 'subject_id'(과목 id) 중 하나가 필요합니다.");
+  if (args.subject === undefined) throw new ToolInputError("'subject'(과목 이름) 또는 'subject_id'(과목 id) 중 하나가 필요합니다. 과목 이름을 모르면 list_subjects 로 확인해 주세요.");
   const name = String(args.subject);
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   const found = curriculum.findSubjects(name, schoolLevel ? { schoolLevel } : {});
   if (found.length === 1) return { subject: found[0]! };
-  if (found.length === 0) {
-    throw new ToolInputError(`'${name}' 과목을 찾지 못했습니다. list_subjects 로 과목 이름을 확인해 주세요.`);
-  }
+  if (found.length === 0) throw new ToolInputError(subjectNotFoundMessage(curriculum, name, schoolLevel));
   const shown = found.slice(0, MAX_CANDIDATES);
   return {
     candidates: {
@@ -243,7 +309,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
         matchMode: result.matchMode,
         ...(result.matchMode === 'any' && result.total > 0
           ? { notice: '모든 낱말이 들어 있는 성취기준이 없어, 낱말이 하나라도 든 것을 보여 줍니다.' } : {}),
-        ...(result.total === 0 ? { notice: '찾은 성취기준이 없습니다. 낱말을 줄이거나 다른 말로 바꿔 보세요. 없는 성취기준을 지어내지 마세요.' } : {}),
+        ...(result.total === 0 ? { notice: emptySearchNotice(curriculum, String(args.query), args) } : {}),
         total: result.total,
         offset: result.offset,
         returned: result.hits.length,
@@ -273,11 +339,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
       const code = String(args.code);
       const found = curriculum.getStandard(code);
       if (found.length === 0) {
-        const suggestions = curriculum.suggestCodes(code);
-        throw new ToolInputError(
-          `성취기준 코드 '${code}'을(를) 찾지 못했습니다.${suggestions.length ? ` 비슷한 코드: ${suggestions.join(', ')}.` : ''} ` +
-          '이 데이터는 2022 개정 교육과정(초·중·고, 직업계 전문 교과 제외)만 담고 있습니다. 없는 성취기준을 지어내지 말고 search_curriculum 으로 찾아 주세요.',
-        );
+        throw new ToolInputError(unknownCodeMessage(curriculum, code));
       }
       const withLevels = args.include_achievement_levels !== false;
       const used = found.flatMap((standard) => {
@@ -337,11 +399,16 @@ export const BASE_TOOLS: ToolDefinition[] = [
         };
       }
       const subjects = curriculum.listSubjects(filters);
-      return {
+      const payload = {
         count: subjects.length,
         ...(subjects.length === 0 ? { notice: '조건에 맞는 과목이 없습니다. 입력 없이 불러 교과(군) 이름을 확인해 보세요.' } : {}),
         subjects: subjects.map((subject) => subjectView(curriculum, subject)),
       };
+      // 고등학교 전체(285개)처럼 길면 과목 대신 교과(군)별 개수를 주고 좁혀 부르게 한다.
+      return capResponse(curriculum, payload, MAX_LIST_RESPONSE_CHARS, 'subject_group(교과군)이나 category(과목 구분), grade_group 을 더 주어 좁혀 다시 불러 주세요.', {
+        count: subjects.length,
+        subjectGroups: countBy(subjects.map((subject) => `${levelLabel(curriculum, subject.schoolLevel)} ${subject.subjectGroup}`)),
+      });
     },
   },
   {
@@ -371,8 +438,9 @@ export const BASE_TOOLS: ToolDefinition[] = [
           `'${subject.name}' 과목에 '${String(args.area)}' 영역이 없습니다. 있는 영역: ${detail.areas.map((area) => area.name ?? '(영역 없음)').join(', ')}`,
         );
       }
-      return {
-        subject: subjectView(curriculum, subject),
+      const view = subjectView(curriculum, subject);
+      const payload = {
+        subject: view,
         areaCount: areas.length,
         areas: areas.map((area) => ({
           name: area.name,
@@ -385,6 +453,10 @@ export const BASE_TOOLS: ToolDefinition[] = [
           })),
         })),
       };
+      return capResponse(curriculum, payload, MAX_SUBJECT_RESPONSE_CHARS, 'area 에 영역 이름을 넣어 영역별로 나눠 부르거나 include_explanation 을 꺼서 줄여 주세요.', {
+        subject: view,
+        areas: areas.map((area) => ({ name: area.name, standardCount: area.standards.length })),
+      });
     },
   },
   {

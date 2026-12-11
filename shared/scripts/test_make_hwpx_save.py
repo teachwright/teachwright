@@ -79,6 +79,20 @@ class SaveCase(unittest.TestCase):
         with self.assertRaises(FileExistsError):       # 이제 이 도구가 만든 hwpx가 아니다
             save_atomically(self.target, lambda path: path.write_bytes(b"x"), existing="own")
 
+    def test_own_mode_also_overwrites_files_made_by_teacher_kit(self):
+        # 이 도구의 옛 이름(teacher-kit) 판이 만든 파일도 이 도구가 만든 파일로 본다
+        build_hwpx({"blocks": [{"type": "paragraph", "text": "처음"}]}, self.target)
+        with zipfile.ZipFile(self.target) as archive:
+            entries = {name: archive.read(name) for name in archive.namelist()}
+        entries["Contents/content.hpf"] = entries["Contents/content.hpf"].replace(
+            b'"lastsaveby" content="text">teachwright<', b'"lastsaveby" content="text">teacher-kit<')
+        self.target.unlink()
+        with zipfile.ZipFile(self.target, "w") as archive:
+            for name, data in entries.items():
+                archive.writestr(name, data)
+        save_atomically(self.target, lambda path: path.write_bytes(b"again"), existing="own")
+        self.assertEqual(self.target.read_bytes(), b"again")
+
     def test_hwpx_check_raises_given_error_with_problems(self):
         check = hwpx_check(RuntimeError, "검사 실패:")
         with self.assertRaises(RuntimeError) as caught:

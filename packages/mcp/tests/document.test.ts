@@ -54,7 +54,8 @@ describe('check_document', () => {
   it('6만 자를 넘는 글은 입력 검사에서 거절한다', () => {
     const long = run({ text: '가'.repeat(60_001) });
     expect(long.isError).toBe(true);
-    expect(long.text).toBe("오류: 'text' 값이 너무 깁니다 (최대 60000자).");
+    expect(long.text).toContain("'text' 값이 너무 깁니다 (60001자, 최대 60000자)");
+    expect(long.text).toContain('다시 불러 주세요');
     expect(run({ text: '가'.repeat(60_000) }).isError).toBe(false);
     expect(run({}).text).toContain("'text' 값이 필요합니다");
   }, 30_000); // 6만 자 두 번 점검: 다른 작업과 겹치면 기본 5초를 넘는다

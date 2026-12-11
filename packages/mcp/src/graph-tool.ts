@@ -6,13 +6,15 @@
 import { CurriculumDataError, type Curriculum, type Standard } from '@teachwright/curriculum/core';
 import type { GraphDirection, GraphEdge, GraphStep, PrerequisiteGraph } from '@teachwright/curriculum/graph';
 
-import { flag, schema, text, type ToolDefinition } from './tools.js';
+import { capResponse, flag, schema, text, unknownCodeMessage, type ToolDefinition } from './tools.js';
 import { ToolInputError, type ToolArguments } from './validate.js';
 
 /** 따라갈 수 있는 가장 깊은 단계. */
 export const MAX_GRAPH_DEPTH = 3;
 /** 한 방향에서 돌려주는 성취기준 수 상한. 넘으면 가까운 것부터 자르고 알린다. */
 export const MAX_GRAPH_RESULTS = 60;
+/** 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON) 상한. 양쪽 3단계처럼 길면 내용 대신 좁혀 부르라는 안내를 준다 (다른 도구와 같은 4만 자). */
+export const MAX_GRAPH_RESPONSE_CHARS = 40_000;
 
 const DIRECTIONS = ['prerequisites', 'successors', 'both'] as const;
 const DO_NOT_INVENT = '선수·후속 관계를 지어내지 마세요.';
@@ -70,10 +72,7 @@ function stepView(curriculum: Curriculum, step: GraphStep): Record<string, unkno
 
 function findStandard(curriculum: Curriculum, code: string): Standard {
   const found = curriculum.getStandard(code);
-  if (found.length === 0) {
-    const similar = curriculum.suggestCodes(code);
-    throw new ToolInputError(`성취기준 코드 '${code}'을(를) 찾지 못했습니다.${similar.length ? ` 비슷한 코드: ${similar.join(', ')}` : ''}`);
-  }
+  if (found.length === 0) throw new ToolInputError(unknownCodeMessage(curriculum, code));
   if (found.length > 1) {
     const ids = found.map((item) => `'${item.code}|${item.subject}'`).join(', ');
     throw new ToolInputError(`코드 '${code}' 는 과목 여러 개에 있습니다. code 에 ${ids} 처럼 과목을 붙여 주세요.`);
@@ -128,13 +127,15 @@ function run(curriculum: Curriculum, args: ToolArguments): Record<string, unknow
     const { items, truncated } = walkView(curriculum, graph, standard, side, depth, keep);
     payload[side] = items;
     total += items.length;
-    if (truncated) payload[`${side}Truncated`] = `가까운 ${MAX_GRAPH_RESULTS}개만 줍니다 (${truncated}개 더 있음). depth 를 줄여 다시 불러 주세요.`;
+    if (truncated) payload[`${side}Truncated`] = `가까운 ${MAX_GRAPH_RESULTS}개만 줍니다 (${truncated}개 더 있음). depth 를 줄이거나 include_cross_subject·include_needs_review 를 꺼서 다시 불러 주세요.`;
   }
   if (total === 0) {
     payload.notice = `이 성취기준에는 그래프에 이어진 ${direction === 'successors' ? '후속' : direction === 'prerequisites' ? '선수' : '선수·후속'} 성취기준이 없습니다. ${DO_NOT_INVENT}`;
   }
   payload.graph = graphInfo(graph);
-  return payload;
+  return capResponse(curriculum, payload, MAX_GRAPH_RESPONSE_CHARS, 'direction 을 prerequisites 나 successors 하나만 주거나 depth 를 줄이거나 include_cross_subject 를 꺼서 다시 불러 주세요.', {
+    standard: view, direction, depth, includeNeedsReview, includeCrossSubject,
+  });
 }
 
 export const PREREQUISITES_TOOL: ToolDefinition = {
@@ -147,6 +148,7 @@ export const PREREQUISITES_TOOL: ToolDefinition = {
     '결과마다 근거(evidence: 공유 핵심어, 같은 영역, 같은 핵심 아이디어, 학년 순서. note 는 근거가 나온 곳)와 만든 방식(method: auto 규칙 자동, needs_review 검수 필요, reviewed 사람 검수)을 준다.',
     'rule 이 붙은 결과는 빈 곳을 채우려고 더한 연결이다 (explanation 해설 낱말, core_idea 핵심 아이디어 낱말, unit 영역 낱말, sequence 같은 학년(군) 안 코드 순서. 뜻은 답의 graph.rules). 모두 needs_review 다.',
     '과목 사이 연결(relation: cross_subject)도 함께 준다: 다른 교과(군)의 선수 개념이 이 성취기준의 문장이나 해설에 쓰인 것 (수학 그래프 → 과학 운동 그래프, 과학 속력 → 수학 정비례). 낮은 학년(군) → 높은 학년(군)으로만 잇고 모두 needs_review 다. 결과의 subjectGroup 이 물은 성취기준과 다르다. include_cross_subject 를 끄면 뺀다.',
+    `한 방향에서 가까운 것부터 ${MAX_GRAPH_RESULTS}개까지 주고 넘으면 잘렸다고 알린다 (depth 를 줄이거나 include_cross_subject 를 끈다). 코드가 두 과목에 쓰이면 '코드|과목' 으로 과목을 밝힌다.`,
     '연결은 성취기준 원문만으로 규칙에 따라 만든 참고용이며 사람 검수 전이다. 근거와 method 를 함께 밝히고, needs_review 연결은 확인이 필요하다고 알린다.',
     '그래프가 있는 교과(군)는 답의 graph.subjectGroups 에 나온다. 없는 교과(군)의 성취기준을 물으면 연결을 지어내지 않고 아직 없다고 알린다.',
     'Find prerequisite / follow-up Korean 2022 curriculum standards (rule-based, with evidence).',

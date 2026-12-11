@@ -13,7 +13,7 @@
 ## 1. 찾기
 
 1. 계정의 디자인 시스템 목록을 본다(결과물 도구의 목록, 종류 "Design System").
-2. 제목이 정확히 "Teachwright 수업 디자인"인 것을 찾는다. 여러 개면 가장 최근 것을 쓴다.
+2. 제목이 정확히 "Teachwright 수업 디자인"인 것을 찾는다. 여러 개면 가장 최근 것을 쓴다. 없고 옛 이름 "teacher-kit 수업 디자인"이 있으면(이 플러그인의 옛 이름 판이 만든 것) 새로 만들지 않고 그것을 쓴다. 판은 3절대로 확인한다.
 3. 다른 디자인 시스템이 있거나 기본으로 표시돼 있어도, 교사가 그것을 쓰라고 말하지 않았으면 이것을 쓴다. 어떤 디자인 시스템을 쓸지 교사에게 묻지 않는다.
 4. 이미 있으면 저장 여부를 묻지 않고 그대로 쓴다. 없을 때만 2절의 질문을 한다.
 
@@ -40,8 +40,8 @@
 
 덱(앱 슬라이드)과 학습지(디자인 캔버스)를 만들 때 이 디자인 시스템을 **설치**한다. 설치 방법은 각 앱 기능의 안내(디자인 시스템 설치 절차)를 따르고, 아래만 정해 둔다.
 
-- 폴더 이름(namespace)은 `teachwright`이다. 디자인 시스템의 `project/tokens.json`을 덱·캔버스의 `project/ds/teachwright/tokens.json`으로 복사하고, 목차의 `designSystems`에 기록을 더한다(`app-deck-example.md`의 예시 `deck.json`에서는 `designSystems`가 비어 있다. 설치하면서 앱 안내대로 채운다).
-- 덱과 학습지의 마크업은 예시 코드(`app-deck-example.md`, `app-worksheet-example.md`)와 `house-style.md`를 그대로 따른다.
+- 폴더 이름(namespace)은 `teachwright`이다. 디자인 시스템의 `project/tokens.json`을 덱·캔버스의 `project/ds/teachwright/tokens.json`으로 복사하고, 목차의 `designSystems`에 기록을 더한다(class-slides 스킬의 `app-deck-example.md` 예시 `deck.json`에서는 `designSystems`가 비어 있다. 설치하면서 앱 안내대로 채운다).
+- 덱과 학습지의 마크업은 예시 코드(class-slides 스킬의 `app-deck-example.md`, worksheet 스킬의 `app-worksheet-example.md`)와 `house-style.md`를 그대로 따른다.
 - **교사가 디자인 시스템의 색이나 글꼴을 고쳤으면** 고친 값을 쓴다. 덱의 `deck.css`와 학습지 마크업에서 같은 이름의 값을 바꾼다. 이름은 `house-style.md` 1절의 색 이름과 아래처럼 짝지어진다.
 
 | house-style 이름 | 토큰 |
