@@ -23,11 +23,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import posixpath
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
@@ -486,10 +488,36 @@ def skill_bytes(files: dict[str, Path]) -> int:
     return sum(path.stat().st_size for path in files.values())
 
 
+NOTICE_FILE = "NOTICE.md"
+NOTICE_HEADER = "\n\n---\n\n아래는 저장소 NOTICE.md 전문입니다 (빌드할 때 LICENSE 끝에 붙였습니다).\n\n"
+
+
+def license_with_notice(license_text: str, notice_text: str | None) -> str:
+    """LICENSE 끝에 NOTICE.md 전문을 붙인 글. NOTICE 가 없으면 LICENSE 그대로.
+
+    LICENSE 가 "NOTICE.md를 보세요"라고 하는데, NOTICE.md 를 따로 넣으면 스킬 파일이 하나 늘어
+    claude.ai 업로드 상한(200개)에 걸리는 스킬이 있다. 그래서 파일을 늘리지 않고 한 파일에 담는다.
+    """
+    if not notice_text:
+        return license_text
+    return license_text.rstrip("\n") + NOTICE_HEADER + notice_text.rstrip("\n") + "\n"
+
+
 def _license_file(root: Path) -> dict[str, Path]:
-    """저장소 LICENSE 를 스킬마다 함께 넣는다 (zip 하나만 받아 가도 라이선스가 따라가게)."""
+    """저장소 LICENSE(+NOTICE.md 전문)를 스킬마다 함께 넣는다 (zip 하나만 받아 가도 라이선스가 따라가게)."""
     license_path = root / "LICENSE"
-    return {"LICENSE": license_path} if _packable(license_path, root) else {}
+    if not _packable(license_path, root):
+        return {}
+    notice_path = root / NOTICE_FILE
+    if not _packable(notice_path, root):
+        return {"LICENSE": license_path}
+    text = license_with_notice(license_path.read_text(encoding="utf-8"), notice_path.read_text(encoding="utf-8"))
+    data = text.encode("utf-8")
+    combined = Path(tempfile.gettempdir()) / "teachwright-build" / hashlib.sha256(data).hexdigest()[:16] / "LICENSE"
+    if not combined.is_file() or combined.read_bytes() != data:
+        combined.parent.mkdir(parents=True, exist_ok=True)
+        combined.write_bytes(data)
+    return {"LICENSE": combined}
 
 
 def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
