@@ -1,0 +1,1247 @@
+{
+ "roster": [
+  [
+   "김하늘",
+   "학생A"
+  ],
+  [
+   "이보람",
+   "학생B"
+  ],
+  [
+   "박서윤",
+   "학생C"
+  ],
+  [
+   "최도현",
+   "학생D"
+  ],
+  [
+   "정민재",
+   "학생E"
+  ],
+  [
+   "강시우",
+   "학생F"
+  ],
+  [
+   "조은채",
+   "학생G"
+  ],
+  [
+   "윤재하",
+   "학생H"
+  ],
+  [
+   "장하준",
+   "학생I"
+  ],
+  [
+   "임수정",
+   "학생J"
+  ],
+  [
+   "한지안",
+   "학생K"
+  ],
+  [
+   "오예린",
+   "학생L"
+  ],
+  [
+   "서태오",
+   "학생M"
+  ],
+  [
+   "신라온",
+   "학생N"
+  ],
+  [
+   "권나래",
+   "학생O"
+  ],
+  [
+   "황보도윤",
+   "학생P"
+  ],
+  [
+   "남궁서진",
+   "학생Q"
+  ],
+  [
+   "문채원",
+   "학생R"
+  ],
+  [
+   "양시현",
+   "학생S"
+  ],
+  [
+   "송이슬",
+   "학생T"
+  ],
+  [
+   "홍다온",
+   "학생U"
+  ],
+  [
+   "배한결",
+   "학생V"
+  ],
+  [
+   "노바다",
+   "학생W"
+  ],
+  [
+   "류가온",
+   "학생X"
+  ]
+ ],
+ "name_cases": [
+  {
+   "text": "김하늘은 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "김하늘",
+   "form": "full"
+  },
+  {
+   "text": "김하늘 학생은 수업 태도가 성실함.",
+   "token": "김하늘",
+   "form": "full"
+  },
+  {
+   "text": "하늘이 실험 결과를 표로 정리함.",
+   "token": "하늘",
+   "form": "given"
+  },
+  {
+   "text": "하늘의 발표 자료가 돋보임.",
+   "token": "하늘",
+   "form": "given"
+  },
+  {
+   "text": "하늘한테 물어보면 알 수 있음.",
+   "token": "하늘",
+   "form": "given"
+  },
+  {
+   "text": "김 하늘은 모둠장을 맡았다.",
+   "token": "김 하늘",
+   "form": "spaced"
+  },
+  {
+   "text": "하늘인 발표를 먼저 했다.",
+   "token": "하늘",
+   "form": "hard"
+  },
+  {
+   "text": "이보람이 발표를 마친 뒤 질문에 답했다.",
+   "token": "이보람",
+   "form": "full"
+  },
+  {
+   "text": "발표자: 이보람",
+   "token": "이보람",
+   "form": "full"
+  },
+  {
+   "text": "보람은 질문을 자주 하며 수업에 참여함.",
+   "token": "보람",
+   "form": "given"
+  },
+  {
+   "text": "보람도 끝까지 과제를 제출함.",
+   "token": "보람",
+   "form": "given"
+  },
+  {
+   "text": "보람처럼 꾸준히 기록하면 좋음.",
+   "token": "보람",
+   "form": "given"
+  },
+  {
+   "text": "보람이가요 정리했어요.",
+   "token": "보람",
+   "form": "hard"
+  },
+  {
+   "text": "담임 교사가 박서윤을 불러 진로 상담을 했다.",
+   "token": "박서윤",
+   "form": "full"
+  },
+  {
+   "text": "(박서윤, 2모둠) 제출 완료",
+   "token": "박서윤",
+   "form": "full"
+  },
+  {
+   "text": "서윤을 칭찬해 주었다.",
+   "token": "서윤",
+   "form": "given"
+  },
+  {
+   "text": "서윤만 결과를 다르게 해석함.",
+   "token": "서윤",
+   "form": "given"
+  },
+  {
+   "text": "서윤님이 도와줌.",
+   "token": "서윤",
+   "form": "given"
+  },
+  {
+   "text": "서윤일 도와 주었다.",
+   "token": "서윤",
+   "form": "hard"
+  },
+  {
+   "text": "최도현과 짝이 되어 실험을 진행함.",
+   "token": "최도현",
+   "form": "full"
+  },
+  {
+   "text": "“최도현”라고 적힌 이름표를 붙였다.",
+   "token": "최도현",
+   "form": "full"
+  },
+  {
+   "text": "도현과 모둠을 이루어 토의함.",
+   "token": "도현",
+   "form": "given"
+  },
+  {
+   "text": "도현아, 이리 와서 확인해 보렴.",
+   "token": "도현",
+   "form": "given"
+  },
+  {
+   "text": "도현랑 같은 모둠이 되었다.",
+   "token": "도현",
+   "form": "given"
+  },
+  {
+   "text": "정민재 학생은 수업 태도가 성실함.",
+   "token": "정민재",
+   "form": "full"
+  },
+  {
+   "text": "정민재님께 안내문을 전달함.",
+   "token": "정민재",
+   "form": "full"
+  },
+  {
+   "text": "민재에게 피드백을 줌.",
+   "token": "민재",
+   "form": "given"
+  },
+  {
+   "text": "민재한테 물어보면 알 수 있음.",
+   "token": "민재",
+   "form": "given"
+  },
+  {
+   "text": "민재(이)가 칠판 앞에 나감.",
+   "token": "민재",
+   "form": "given"
+  },
+  {
+   "text": "정 민재는 모둠장을 맡았다.",
+   "token": "정 민재",
+   "form": "spaced"
+  },
+  {
+   "text": "발표자: 강시우",
+   "token": "강시우",
+   "form": "full"
+  },
+  {
+   "text": "강시우는 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "강시우",
+   "form": "full"
+  },
+  {
+   "text": "시우의 발표 자료가 돋보임.",
+   "token": "시우",
+   "form": "given"
+  },
+  {
+   "text": "시우처럼 꾸준히 기록하면 좋음.",
+   "token": "시우",
+   "form": "given"
+  },
+  {
+   "text": "시우가 실험 결과를 표로 정리함.",
+   "token": "시우",
+   "form": "given"
+  },
+  {
+   "text": "(조은채, 2모둠) 제출 완료",
+   "token": "조은채",
+   "form": "full"
+  },
+  {
+   "text": "조은채가 발표를 마친 뒤 질문에 답했다.",
+   "token": "조은채",
+   "form": "full"
+  },
+  {
+   "text": "은채도 끝까지 과제를 제출함.",
+   "token": "은채",
+   "form": "given"
+  },
+  {
+   "text": "은채님이 도와줌.",
+   "token": "은채",
+   "form": "given"
+  },
+  {
+   "text": "은채는 질문을 자주 하며 수업에 참여함.",
+   "token": "은채",
+   "form": "given"
+  },
+  {
+   "text": "“윤재하”라고 적힌 이름표를 붙였다.",
+   "token": "윤재하",
+   "form": "full"
+  },
+  {
+   "text": "담임 교사가 윤재하를 불러 진로 상담을 했다.",
+   "token": "윤재하",
+   "form": "full"
+  },
+  {
+   "text": "재하만 결과를 다르게 해석함.",
+   "token": "재하",
+   "form": "given"
+  },
+  {
+   "text": "재하랑 같은 모둠이 되었다.",
+   "token": "재하",
+   "form": "given"
+  },
+  {
+   "text": "재하를 칭찬해 주었다.",
+   "token": "재하",
+   "form": "given"
+  },
+  {
+   "text": "재하이가요 정리했어요.",
+   "token": "재하",
+   "form": "hard"
+  },
+  {
+   "text": "장하준님께 안내문을 전달함.",
+   "token": "장하준",
+   "form": "full"
+  },
+  {
+   "text": "장하준과 짝이 되어 실험을 진행함.",
+   "token": "장하준",
+   "form": "full"
+  },
+  {
+   "text": "하준아, 이리 와서 확인해 보렴.",
+   "token": "하준",
+   "form": "given"
+  },
+  {
+   "text": "하준(이)가 칠판 앞에 나감.",
+   "token": "하준",
+   "form": "given"
+  },
+  {
+   "text": "하준과 모둠을 이루어 토의함.",
+   "token": "하준",
+   "form": "given"
+  },
+  {
+   "text": "장 하준은 모둠장을 맡았다.",
+   "token": "장 하준",
+   "form": "spaced"
+  },
+  {
+   "text": "하준인 발표를 먼저 했다.",
+   "token": "하준",
+   "form": "hard"
+  },
+  {
+   "text": "임수정은 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "임수정",
+   "form": "full"
+  },
+  {
+   "text": "임수정 학생은 수업 태도가 성실함.",
+   "token": "임수정",
+   "form": "full"
+  },
+  {
+   "text": "수정한테 물어보면 알 수 있음.",
+   "token": "수정",
+   "form": "given"
+  },
+  {
+   "text": "수정이 실험 결과를 표로 정리함.",
+   "token": "수정",
+   "form": "given"
+  },
+  {
+   "text": "수정에게 피드백을 줌.",
+   "token": "수정",
+   "form": "given"
+  },
+  {
+   "text": "한지안이 발표를 마친 뒤 질문에 답했다.",
+   "token": "한지안",
+   "form": "full"
+  },
+  {
+   "text": "발표자: 한지안",
+   "token": "한지안",
+   "form": "full"
+  },
+  {
+   "text": "지안처럼 꾸준히 기록하면 좋음.",
+   "token": "지안",
+   "form": "given"
+  },
+  {
+   "text": "지안은 질문을 자주 하며 수업에 참여함.",
+   "token": "지안",
+   "form": "given"
+  },
+  {
+   "text": "지안의 발표 자료가 돋보임.",
+   "token": "지안",
+   "form": "given"
+  },
+  {
+   "text": "지안일 도와 주었다.",
+   "token": "지안",
+   "form": "hard"
+  },
+  {
+   "text": "담임 교사가 오예린을 불러 진로 상담을 했다.",
+   "token": "오예린",
+   "form": "full"
+  },
+  {
+   "text": "(오예린, 2모둠) 제출 완료",
+   "token": "오예린",
+   "form": "full"
+  },
+  {
+   "text": "예린님이 도와줌.",
+   "token": "예린",
+   "form": "given"
+  },
+  {
+   "text": "예린을 칭찬해 주었다.",
+   "token": "예린",
+   "form": "given"
+  },
+  {
+   "text": "예린도 끝까지 과제를 제출함.",
+   "token": "예린",
+   "form": "given"
+  },
+  {
+   "text": "서태오와 짝이 되어 실험을 진행함.",
+   "token": "서태오",
+   "form": "full"
+  },
+  {
+   "text": "“서태오”라고 적힌 이름표를 붙였다.",
+   "token": "서태오",
+   "form": "full"
+  },
+  {
+   "text": "태오랑 같은 모둠이 되었다.",
+   "token": "태오",
+   "form": "given"
+  },
+  {
+   "text": "태오와 모둠을 이루어 토의함.",
+   "token": "태오",
+   "form": "given"
+  },
+  {
+   "text": "태오만 결과를 다르게 해석함.",
+   "token": "태오",
+   "form": "given"
+  },
+  {
+   "text": "서 태오는 모둠장을 맡았다.",
+   "token": "서 태오",
+   "form": "spaced"
+  },
+  {
+   "text": "신라온 학생은 수업 태도가 성실함.",
+   "token": "신라온",
+   "form": "full"
+  },
+  {
+   "text": "신라온님께 안내문을 전달함.",
+   "token": "신라온",
+   "form": "full"
+  },
+  {
+   "text": "라온(이)가 칠판 앞에 나감.",
+   "token": "라온",
+   "form": "given"
+  },
+  {
+   "text": "라온에게 피드백을 줌.",
+   "token": "라온",
+   "form": "given"
+  },
+  {
+   "text": "라온아, 이리 와서 확인해 보렴.",
+   "token": "라온",
+   "form": "given"
+  },
+  {
+   "text": "라온이가요 정리했어요.",
+   "token": "라온",
+   "form": "hard"
+  },
+  {
+   "text": "발표자: 권나래",
+   "token": "권나래",
+   "form": "full"
+  },
+  {
+   "text": "권나래는 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "권나래",
+   "form": "full"
+  },
+  {
+   "text": "나래가 실험 결과를 표로 정리함.",
+   "token": "나래",
+   "form": "given"
+  },
+  {
+   "text": "나래의 발표 자료가 돋보임.",
+   "token": "나래",
+   "form": "given"
+  },
+  {
+   "text": "나래한테 물어보면 알 수 있음.",
+   "token": "나래",
+   "form": "given"
+  },
+  {
+   "text": "(황보도윤, 2모둠) 제출 완료",
+   "token": "황보도윤",
+   "form": "full"
+  },
+  {
+   "text": "황보도윤이 발표를 마친 뒤 질문에 답했다.",
+   "token": "황보도윤",
+   "form": "full"
+  },
+  {
+   "text": "도윤은 질문을 자주 하며 수업에 참여함.",
+   "token": "도윤",
+   "form": "given"
+  },
+  {
+   "text": "도윤도 끝까지 과제를 제출함.",
+   "token": "도윤",
+   "form": "given"
+  },
+  {
+   "text": "도윤처럼 꾸준히 기록하면 좋음.",
+   "token": "도윤",
+   "form": "given"
+  },
+  {
+   "text": "“남궁서진”라고 적힌 이름표를 붙였다.",
+   "token": "남궁서진",
+   "form": "full"
+  },
+  {
+   "text": "담임 교사가 남궁서진을 불러 진로 상담을 했다.",
+   "token": "남궁서진",
+   "form": "full"
+  },
+  {
+   "text": "서진을 칭찬해 주었다.",
+   "token": "서진",
+   "form": "given"
+  },
+  {
+   "text": "서진만 결과를 다르게 해석함.",
+   "token": "서진",
+   "form": "given"
+  },
+  {
+   "text": "서진님이 도와줌.",
+   "token": "서진",
+   "form": "given"
+  },
+  {
+   "text": "남 서진은 모둠장을 맡았다.",
+   "token": "남 서진",
+   "form": "spaced"
+  },
+  {
+   "text": "서진인 발표를 먼저 했다.",
+   "token": "서진",
+   "form": "hard"
+  },
+  {
+   "text": "문채원님께 안내문을 전달함.",
+   "token": "문채원",
+   "form": "full"
+  },
+  {
+   "text": "문채원과 짝이 되어 실험을 진행함.",
+   "token": "문채원",
+   "form": "full"
+  },
+  {
+   "text": "채원과 모둠을 이루어 토의함.",
+   "token": "채원",
+   "form": "given"
+  },
+  {
+   "text": "채원아, 이리 와서 확인해 보렴.",
+   "token": "채원",
+   "form": "given"
+  },
+  {
+   "text": "채원랑 같은 모둠이 되었다.",
+   "token": "채원",
+   "form": "given"
+  },
+  {
+   "text": "양시현은 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "양시현",
+   "form": "full"
+  },
+  {
+   "text": "양시현 학생은 수업 태도가 성실함.",
+   "token": "양시현",
+   "form": "full"
+  },
+  {
+   "text": "시현에게 피드백을 줌.",
+   "token": "시현",
+   "form": "given"
+  },
+  {
+   "text": "시현한테 물어보면 알 수 있음.",
+   "token": "시현",
+   "form": "given"
+  },
+  {
+   "text": "시현(이)가 칠판 앞에 나감.",
+   "token": "시현",
+   "form": "given"
+  },
+  {
+   "text": "시현일 도와 주었다.",
+   "token": "시현",
+   "form": "hard"
+  },
+  {
+   "text": "송이슬이 발표를 마친 뒤 질문에 답했다.",
+   "token": "송이슬",
+   "form": "full"
+  },
+  {
+   "text": "발표자: 송이슬",
+   "token": "송이슬",
+   "form": "full"
+  },
+  {
+   "text": "이슬의 발표 자료가 돋보임.",
+   "token": "이슬",
+   "form": "given"
+  },
+  {
+   "text": "이슬처럼 꾸준히 기록하면 좋음.",
+   "token": "이슬",
+   "form": "given"
+  },
+  {
+   "text": "이슬이 실험 결과를 표로 정리함.",
+   "token": "이슬",
+   "form": "given"
+  },
+  {
+   "text": "이슬이가요 정리했어요.",
+   "token": "이슬",
+   "form": "hard"
+  },
+  {
+   "text": "담임 교사가 홍다온을 불러 진로 상담을 했다.",
+   "token": "홍다온",
+   "form": "full"
+  },
+  {
+   "text": "(홍다온, 2모둠) 제출 완료",
+   "token": "홍다온",
+   "form": "full"
+  },
+  {
+   "text": "다온도 끝까지 과제를 제출함.",
+   "token": "다온",
+   "form": "given"
+  },
+  {
+   "text": "다온님이 도와줌.",
+   "token": "다온",
+   "form": "given"
+  },
+  {
+   "text": "다온은 질문을 자주 하며 수업에 참여함.",
+   "token": "다온",
+   "form": "given"
+  },
+  {
+   "text": "홍 다온은 모둠장을 맡았다.",
+   "token": "홍 다온",
+   "form": "spaced"
+  },
+  {
+   "text": "다온인 발표를 먼저 했다.",
+   "token": "다온",
+   "form": "hard"
+  },
+  {
+   "text": "배한결과 짝이 되어 실험을 진행함.",
+   "token": "배한결",
+   "form": "full"
+  },
+  {
+   "text": "“배한결”라고 적힌 이름표를 붙였다.",
+   "token": "배한결",
+   "form": "full"
+  },
+  {
+   "text": "한결만 결과를 다르게 해석함.",
+   "token": "한결",
+   "form": "given"
+  },
+  {
+   "text": "한결랑 같은 모둠이 되었다.",
+   "token": "한결",
+   "form": "given"
+  },
+  {
+   "text": "한결을 칭찬해 주었다.",
+   "token": "한결",
+   "form": "given"
+  },
+  {
+   "text": "노바다 학생은 수업 태도가 성실함.",
+   "token": "노바다",
+   "form": "full"
+  },
+  {
+   "text": "노바다님께 안내문을 전달함.",
+   "token": "노바다",
+   "form": "full"
+  },
+  {
+   "text": "바다야, 이리 와서 확인해 보렴.",
+   "token": "바다",
+   "form": "given"
+  },
+  {
+   "text": "바다(이)가 칠판 앞에 나감.",
+   "token": "바다",
+   "form": "given"
+  },
+  {
+   "text": "바다와 모둠을 이루어 토의함.",
+   "token": "바다",
+   "form": "given"
+  },
+  {
+   "text": "발표자: 류가온",
+   "token": "류가온",
+   "form": "full"
+  },
+  {
+   "text": "류가온은 모둠 활동에서 자료 조사를 맡았다.",
+   "token": "류가온",
+   "form": "full"
+  },
+  {
+   "text": "가온한테 물어보면 알 수 있음.",
+   "token": "가온",
+   "form": "given"
+  },
+  {
+   "text": "가온이 실험 결과를 표로 정리함.",
+   "token": "가온",
+   "form": "given"
+  },
+  {
+   "text": "가온에게 피드백을 줌.",
+   "token": "가온",
+   "form": "given"
+  }
+ ],
+ "outside_cases": [
+  {
+   "text": "표지안이 발표를 맡았다."
+  },
+  {
+   "text": "나도겸이 발표를 맡았다."
+  },
+  {
+   "text": "마세린이 발표를 맡았다."
+  },
+  {
+   "text": "추하람이 발표를 맡았다."
+  },
+  {
+   "text": "피서아가 발표를 맡았다."
+  },
+  {
+   "text": "방도율이 발표를 맡았다."
+  },
+  {
+   "text": "탁이준이 발표를 맡았다."
+  },
+  {
+   "text": "공유나가 발표를 맡았다."
+  },
+  {
+   "text": "표지안님께 안내문을 전달함."
+  },
+  {
+   "text": "나도겸님께 안내문을 전달함."
+  },
+  {
+   "text": "마세린님께 안내문을 전달함."
+  },
+  {
+   "text": "추하람님께 안내문을 전달함."
+  }
+ ],
+ "nonname_cases": [
+  {
+   "text": "김치를 담그는 과정을 조사함.",
+   "category": "plain"
+  },
+  {
+   "text": "이등변삼각형의 성질을 확인함.",
+   "category": "plain"
+  },
+  {
+   "text": "박수를 치며 격려함.",
+   "category": "plain"
+  },
+  {
+   "text": "최대공약수를 구하는 방법을 배움.",
+   "category": "plain"
+  },
+  {
+   "text": "정사각형의 넓이를 구함.",
+   "category": "plain"
+  },
+  {
+   "text": "강수량이 많은 지역을 찾음.",
+   "category": "plain"
+  },
+  {
+   "text": "조사 결과를 표로 정리함.",
+   "category": "plain"
+  },
+  {
+   "text": "윤리적 판단의 기준을 이야기함.",
+   "category": "plain"
+  },
+  {
+   "text": "장마철에는 습도가 높다.",
+   "category": "plain"
+  },
+  {
+   "text": "임진강 유역의 지형을 살핌.",
+   "category": "plain"
+  },
+  {
+   "text": "한글의 창제 원리를 설명함.",
+   "category": "plain"
+  },
+  {
+   "text": "오존층이 얇아지는 까닭을 조사함.",
+   "category": "plain"
+  },
+  {
+   "text": "서술형 문항에 답을 씀.",
+   "category": "plain"
+  },
+  {
+   "text": "신호등의 색을 관찰함.",
+   "category": "plain"
+  },
+  {
+   "text": "권리와 의무의 관계를 토의함.",
+   "category": "plain"
+  },
+  {
+   "text": "문학 작품의 갈래를 구분함.",
+   "category": "plain"
+  },
+  {
+   "text": "양서류와 파충류를 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "송편을 빚는 명절 풍습을 알아봄.",
+   "category": "plain"
+  },
+  {
+   "text": "홍수 피해를 줄이는 방법을 찾음.",
+   "category": "plain"
+  },
+  {
+   "text": "배추 모종을 심고 관찰함.",
+   "category": "plain"
+  },
+  {
+   "text": "노랑 물감과 파랑 물감을 섞음.",
+   "category": "plain"
+  },
+  {
+   "text": "류머티즘 같은 낱말은 낯설다.",
+   "category": "plain"
+  },
+  {
+   "text": "서울과 부산의 기온을 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "강원도 홍천에서 현장 체험을 함.",
+   "category": "plain"
+  },
+  {
+   "text": "한강 둔치에서 자전거를 탐.",
+   "category": "plain"
+  },
+  {
+   "text": "이천 쌀과 안성 배를 소개함.",
+   "category": "plain"
+  },
+  {
+   "text": "진주성과 수원 화성을 견학함.",
+   "category": "plain"
+  },
+  {
+   "text": "제주도 한라산의 화산 지형을 조사함.",
+   "category": "plain"
+  },
+  {
+   "text": "경주 불국사로 수학여행을 다녀옴.",
+   "category": "plain"
+  },
+  {
+   "text": "체육대회에서 이어달리기를 함.",
+   "category": "plain"
+  },
+  {
+   "text": "한마음 축제 준비 모임을 가짐.",
+   "category": "plain"
+  },
+  {
+   "text": "소풍 장소를 투표로 정함.",
+   "category": "plain"
+  },
+  {
+   "text": "독서 토론 대회에 참가함.",
+   "category": "plain"
+  },
+  {
+   "text": "과학의 날 행사에서 로켓을 날림.",
+   "category": "plain"
+  },
+  {
+   "text": "학부모 공개 수업 안내문을 보냄.",
+   "category": "plain"
+  },
+  {
+   "text": "졸업 앨범 사진을 찍음.",
+   "category": "plain"
+  },
+  {
+   "text": "광합성에 필요한 조건을 실험함.",
+   "category": "plain"
+  },
+  {
+   "text": "수증기가 물로 변하는 것을 응결이라 한다.",
+   "category": "plain"
+  },
+  {
+   "text": "삼각형의 내각의 합은 180도이다.",
+   "category": "plain"
+  },
+  {
+   "text": "신라와 백제의 문화를 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "조선 시대의 신분 제도를 정리함.",
+   "category": "plain"
+  },
+  {
+   "text": "민주주의의 원리를 토의함.",
+   "category": "plain"
+  },
+  {
+   "text": "한국 전쟁 이후의 사회 변화를 살핌.",
+   "category": "plain"
+  },
+  {
+   "text": "황사가 심한 날의 생활 수칙을 정함.",
+   "category": "plain"
+  },
+  {
+   "text": "남극과 북극의 환경을 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "3학년 2반 15번 학생의 과제 안내",
+   "category": "plain"
+  },
+  {
+   "text": "2026학년도 1학기 평가 계획",
+   "category": "plain"
+  },
+  {
+   "text": "정수와 유리수의 덧셈을 연습함.",
+   "category": "plain"
+  },
+  {
+   "text": "최소 공배수를 이용해 문제를 풂.",
+   "category": "plain"
+  },
+  {
+   "text": "양의 수와 음의 수를 구분함.",
+   "category": "plain"
+  },
+  {
+   "text": "전자 기기의 사용 시간을 줄임.",
+   "category": "plain"
+  },
+  {
+   "text": "문장 부호의 쓰임을 익힘.",
+   "category": "plain"
+  },
+  {
+   "text": "남쪽 지방은 겨울에도 따뜻하다.",
+   "category": "plain"
+  },
+  {
+   "text": "곱셈과 나눗셈의 관계를 설명함.",
+   "category": "plain"
+  },
+  {
+   "text": "온도계로 물의 온도를 측정함.",
+   "category": "plain"
+  },
+  {
+   "text": "식물의 뿌리와 줄기의 구실을 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "도서관에서 책을 빌려 독후감을 씀.",
+   "category": "plain"
+  },
+  {
+   "text": "급식 시간에 질서를 지킴.",
+   "category": "plain"
+  },
+  {
+   "text": "미술 시간에 수채화를 그림.",
+   "category": "plain"
+  },
+  {
+   "text": "음악 시간에 리코더를 연주함.",
+   "category": "plain"
+  },
+  {
+   "text": "방과 후 코딩 교실에 참여함.",
+   "category": "plain"
+  },
+  {
+   "text": "민요의 가락과 장단을 익힘.",
+   "category": "plain"
+  },
+  {
+   "text": "지구의 자전과 공전을 모형으로 설명함.",
+   "category": "plain"
+  },
+  {
+   "text": "분수의 크기를 비교함.",
+   "category": "plain"
+  },
+  {
+   "text": "시장에서 물건을 사고파는 역할극을 함.",
+   "category": "plain"
+  },
+  {
+   "text": "환경 보호 포스터를 그림.",
+   "category": "plain"
+  },
+  {
+   "text": "학급 회의에서 규칙을 정함.",
+   "category": "plain"
+  },
+  {
+   "text": "하늘이 맑아서 야외 수업을 함.",
+   "category": "collide"
+  },
+  {
+   "text": "하늘은 푸르고 구름은 하얗다.",
+   "category": "collide"
+  },
+  {
+   "text": "하늘을 올려다보며 별을 관찰함.",
+   "category": "collide"
+  },
+  {
+   "text": "보람을 느낀 순간을 글로 씀.",
+   "category": "collide"
+  },
+  {
+   "text": "보람은 노력한 만큼 따라온다.",
+   "category": "collide"
+  },
+  {
+   "text": "수정은 꽃가루가 암술머리에 붙는 일이다.",
+   "category": "collide"
+  },
+  {
+   "text": "수정이 끝난 꽃은 열매를 맺는다.",
+   "category": "collide"
+  },
+  {
+   "text": "이슬이 맺히는 아침을 관찰함.",
+   "category": "collide"
+  },
+  {
+   "text": "이슬은 밤에 식은 공기에서 생긴다.",
+   "category": "collide"
+  },
+  {
+   "text": "나래를 펴는 새의 모습을 그림.",
+   "category": "collide"
+  },
+  {
+   "text": "한결 나아진 글씨체를 칭찬함.",
+   "category": "collide"
+  },
+  {
+   "text": "한결은 변함없는 마음을 뜻한다.",
+   "category": "collide"
+  },
+  {
+   "text": "바다는 지구 표면의 대부분을 차지한다.",
+   "category": "collide"
+  },
+  {
+   "text": "바다를 보호하는 방법을 토의함.",
+   "category": "collide"
+  },
+  {
+   "text": "바다에서 소금을 얻는 과정을 배움.",
+   "category": "collide"
+  },
+  {
+   "text": "하늘과 땅 사이의 공간을 그림.",
+   "category": "collide"
+  },
+  {
+   "text": "수정을 마친 계획서를 제출함.",
+   "category": "collide"
+  },
+  {
+   "text": "보람이 있는 일을 찾아 봉사함.",
+   "category": "collide"
+  },
+  {
+   "text": "서쪽 하늘에 노을이 졌다고 썼다.",
+   "category": "collide"
+  },
+  {
+   "text": "이슬은 풀잎 끝에 맺힌 물방울이다.",
+   "category": "collide"
+  },
+  {
+   "text": "바다에 사는 생물을 조사함.",
+   "category": "collide"
+  },
+  {
+   "text": "한결 쉬워진 문제를 풀었다고 적음.",
+   "category": "collide"
+  },
+  {
+   "text": "하늘색 물감으로 밑그림을 칠함.",
+   "category": "inside"
+  },
+  {
+   "text": "밤하늘의 별자리를 관찰함.",
+   "category": "inside"
+  },
+  {
+   "text": "보람찬 하루였다고 적음.",
+   "category": "inside"
+  },
+  {
+   "text": "수정액으로 틀린 곳을 고침.",
+   "category": "inside"
+  },
+  {
+   "text": "바다거북의 한살이를 조사함.",
+   "category": "inside"
+  },
+  {
+   "text": "한결같이 노력하는 모습이 좋다.",
+   "category": "inside"
+  },
+  {
+   "text": "이슬비가 내리는 날 우산을 챙김.",
+   "category": "inside"
+  },
+  {
+   "text": "하늘다람쥐를 도감에서 찾음.",
+   "category": "inside"
+  },
+  {
+   "text": "바다낚시 체험을 다녀옴.",
+   "category": "inside"
+  },
+  {
+   "text": "가을하늘이 높고 푸르다.",
+   "category": "inside"
+  },
+  {
+   "text": "파란하늘 그림을 그림.",
+   "category": "inside"
+  },
+  {
+   "text": "나래새 군락을 관찰함.",
+   "category": "inside"
+  },
+  {
+   "text": "하늘공원에서 억새를 구경함.",
+   "category": "inside"
+  },
+  {
+   "text": "보람상자에 칭찬 쪽지를 넣음.",
+   "category": "inside"
+  },
+  {
+   "text": "바다사자의 생김새를 그림.",
+   "category": "inside"
+  },
+  {
+   "text": "수정체는 눈의 렌즈 구실을 한다.",
+   "category": "inside"
+  }
+ ]
+}

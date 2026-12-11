@@ -16,7 +16,7 @@ scripts/ws-hwpx-pages.py(예상 쪽 수 도구)와 생성기(make_worksheet._fin
 from contextlib import contextmanager
 
 from make_worksheet_base import (ACTIVITY_CAPACITY, PX_PER_PT, activity_height, activity_row_heights, activity_units,
-                                 wrapped_lines, _without_fonts)
+                                 keep_chain, wrapped_lines, _without_fonts)
 
 MM, PX = 283.465, 75
 PAGE_W, PAGE_H = 59528, 84186          # A4 HWPUNIT
@@ -145,7 +145,7 @@ def units_at(block: dict, width: float) -> list:
     if block.get("keep_together"):
         gap = block.get("gap_px", [6, 6])
         return [sum(table_rows4(block, width)) + (sum(gap) if isinstance(gap, (list, tuple)) else gap * 2) + 1.34]
-    rows = activity_row_heights(block, width, accurate=True)
+    rows = activity_row_heights(block, width, accurate=True, fit=True)
     if len(rows) == 1 or sum(rows) <= 200:
         return [height]
     from make_hwpx_cells import layout_table
@@ -202,10 +202,7 @@ def flow(blocks: list, capacity: float, side: int, gen4: bool = False) -> tuple[
             count, used = count + 1, 0.0
             continue
         u = block_units(block, side, gen4)
-        reserve = 0
-        if block.get("keep_with_next") and i + 1 < len(blocks) and blocks[i + 1]["type"] != "page_break":
-            reserve = block_units(blocks[i + 1], side, gen4)[0]
-        if used and sum(u) + reserve <= capacity and used + sum(u) + reserve > capacity:
+        if used and used + keep_chain(blocks, i, lambda b: block_units(b, side, gen4)) > capacity:
             count, used = count + 1, 0.0
         for h in u:
             if used and used + h > capacity:

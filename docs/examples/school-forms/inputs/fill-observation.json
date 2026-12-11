@@ -1,0 +1,20 @@
+{
+  "fills": [
+    {"table": 1, "row": 2, "col": 1, "text": "○○중학교"},
+    {"table": 1, "row": 2, "col": 2, "text": "2학년 3반"},
+    {"table": 1, "row": 2, "col": 3, "text": "학생A"},
+    {"table": 1, "row": 2, "col": 4, "text": "홍길동"},
+    {"table": 2, "row": 2, "col": 1, "text": "4. 15."},
+    {"table": 2, "row": 2, "col": 2, "text": "모둠 실험 설계"},
+    {"table": 2, "row": 2, "col": 3, "text": "같게 할 변인으로 물의 온도를 먼저 제안하고, 모둠원이 놓친 수초 크기도 맞추자고 말함."},
+    {"table": 2, "row": 2, "col": 4, "text": "설계 근거를 글로 적게 하기"},
+    {"table": 2, "row": 3, "col": 1, "text": "4. 22."},
+    {"table": 2, "row": 3, "col": 2, "text": "실험 결과 발표"},
+    {"table": 2, "row": 3, "col": 3, "text": "기포 수가 예상과 다르자 측정 시간을 다시 재어 보자고 제안함."},
+    {"table": 2, "row": 3, "col": 4, "text": "오차 원인 찾기 질문"},
+    {"table": 2, "row": 4, "col": 1, "text": "5. 6."},
+    {"table": 2, "row": 4, "col": 2, "text": "모형 설명"},
+    {"table": 2, "row": 4, "col": 3, "text": "녹말과 포도당의 이동을 화살표로 그려 학생B에게 설명함."},
+    {"table": 2, "row": 4, "col": 4, "text": "용어 정확히 쓰기"}
+  ]
+}

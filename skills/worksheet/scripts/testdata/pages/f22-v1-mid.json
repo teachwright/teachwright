@@ -1,0 +1,250 @@
+{
+ "subject": "가가 나나 · 나나나",
+ "unit": "다다다다 라라라라라",
+ "title": "라라라라라 마마 바",
+ "frame_name": "기본 학습지",
+ "align": "left",
+ "date": true,
+ "pages": 2,
+ "closing": "none",
+ "score": true,
+ "activities": [
+  {
+   "title": "자자 차차차 카카",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "**1. 차차차 카카카카**\n가. 카카카카 타타타타타 파파 하하하 가가가가 나\n나. 타타타타타 파파 하하하 가가가가 나나나나나가"
+    },
+    {
+     "kind": "text",
+     "text": "**2. 카카카카 타타타**\n가. 타타타타타 파파 하하하 가가가가 나나나나나가\n나. 파파 하하하 가가가가 나나나나나 다다 라라라"
+    }
+   ]
+  },
+  {
+   "title": "차차차 카카카카가",
+   "parts": [
+    {
+     "kind": "grid",
+     "header": [
+      "핵심어",
+      "뜻 쓰기",
+      "핵심어",
+      "뜻 쓰기"
+     ],
+     "widths": [
+      16,
+      34,
+      16,
+      34
+     ],
+     "rows": [
+      [
+       "카카카카",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       },
+       "타타타타",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       }
+      ],
+      [
+       "파파 하",
+       {
+        "answer": "교사용정답",
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       },
+       {
+        "answer": null,
+        "lines": 1
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "카카카카 타타타타타 파파",
+   "parts": [
+    {
+     "kind": "space",
+     "label": "타타타타타 파파 하하하 가가가가\n(파파 하하하 가가가가 나나나나나)",
+     "lines": 3
+    },
+    {
+     "kind": "text",
+     "text": "**타타타타타 파파가**"
+    },
+    {
+     "kind": "card",
+     "label": "파파 하",
+     "text": "1. 가가가가 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자"
+    },
+    {
+     "kind": "lines",
+     "count": 2,
+     "answer": "교사용정답\n채점: 교사용정답"
+    },
+    {
+     "kind": "text",
+     "text": "**파파 하하하 가가**"
+    },
+    {
+     "kind": "card",
+     "label": "하하하가",
+     "text": "2. 나나나나나 다다 라라라 마마마마 바바바바바 사사 아아아 자자자자 차"
+    },
+    {
+     "kind": "lines",
+     "count": 2,
+     "answer": "교사용정답\n채점: 교사용정답",
+     "fill": true
+    }
+   ]
+  },
+  {
+   "title": "이해 확인",
+   "parts": [
+    {
+     "kind": "columns",
+     "widths": [
+      50,
+      50
+     ],
+     "cols": [
+      [
+       {
+        "kind": "question",
+        "number": 1,
+        "item": {
+         "kind": "선택형",
+         "text": "가가가가 나나나나나 다다 라라라 마마마마 바바",
+         "options": [
+          "나나나나나 다",
+          "다다 라라라가",
+          "라라라 마마마",
+          "마마마마 바바"
+         ],
+         "cols": 2,
+         "answer": 1,
+         "explain": "교사용정답"
+        }
+       },
+       {
+        "kind": "question",
+        "number": 2,
+        "item": {
+         "kind": "선택형",
+         "text": "나나나나나 다다 라라라 마마마마 바바바바바 사",
+         "options": [
+          "다다 라라라가",
+          "라라라 마마마",
+          "마마마마 바바",
+          "바바바바바 사"
+         ],
+         "cols": 2,
+         "answer": 1,
+         "explain": "교사용정답"
+        }
+       }
+      ],
+      [
+       {
+        "kind": "question",
+        "number": 3,
+        "item": {
+         "kind": "단답형",
+         "text": "나나나나나 다다 라라라 마마마마 바바바바바 사사가",
+         "answer": "교사용정답",
+         "explain": "교사용정답"
+        }
+       },
+       {
+        "kind": "question",
+        "number": 4,
+        "item": {
+         "kind": "단답형",
+         "text": "다다 라라라 마마마마 바바바바바 사사 아아아 자자",
+         "answer": "교사용정답",
+         "explain": "교사용정답"
+        }
+       },
+       {
+        "kind": "question",
+        "number": 5,
+        "item": {
+         "kind": "O·X",
+         "text": "다다 라라라 마마마마 바바바바바 사사 아아아",
+         "answer": "O",
+         "explain": "교사용정답"
+        }
+       },
+       {
+        "kind": "question",
+        "number": 6,
+        "item": {
+         "kind": "O·X",
+         "text": "라라라 마마마마 바바바바바 사사 아아아 자자",
+         "answer": "O",
+         "explain": "교사용정답"
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "question",
+     "number": 7,
+     "item": {
+      "kind": "서술형",
+      "text": "라라라 마마마마 바바바바바 사사 아아아 자자자자 차차차차차 카카 타타타 파파파파가",
+      "lines": 3,
+      "answer": "교사용정답",
+      "point": "교사용정답"
+     }
+    }
+   ],
+   "page_break_before": true
+  },
+  {
+   "title": "라라라 마마마마가",
+   "parts": [
+    {
+     "kind": "check",
+     "items": [
+      "마마마마 바바바바바 사사 아아아 자자자자 차차",
+      "바바바바바 사사 아아아 자자자자 차차차차차 카",
+      "사사 아아아 자자자자 차차차차차 카카 타타타가"
+     ]
+    }
+   ]
+  }
+ ],
+ "theme": {
+  "id": "v1",
+  "name": "기본 남색",
+  "main": "#1f3c74",
+  "sub": "#2563eb",
+  "tint": "#dfe7f3",
+  "line": "#c9d6ea",
+  "accent": "#ffd84d",
+  "font_title": "맑은 고딕",
+  "font_body": "맑은 고딕",
+  "head": "band",
+  "section": "band",
+  "table_head": "dark",
+  "number": "box_outline",
+  "scale": 1.0,
+  "line_px": 30,
+  "line_width": 0.12,
+  "margin_line": null
+ }
+}

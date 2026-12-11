@@ -7,8 +7,9 @@ SKILL.md 는 zip 맨 위에 있어야 한다. .py·.sh·.js 는 올릴 수 있�
 그래서 스킬마다 원본에서 다음을 뺀 가벼운 판을 만든다. 원본 SKILL.md 는 건드리지 않고 zip 안의 SKILL.md 에만 환경 안내를 붙인다.
 
   1. 올릴 수 없는 형식 (압축 파일·.hwpx·.ps1·글꼴·그림 원본 등)과 1MB 넘는 파일
-  2. 위에서 뺀 파일을 쓰거나, 뺀 스크립트를 가져다 쓰는 스크립트
-  3. 그래도 100개를 넘으면 쓸모가 낮은 순서(LITE_TIERS)로 파일 수가 맞을 때까지 더 뺀다
+  2. 이 환경에서 쓸 수 없는 기능의 파일 (LITE_ALWAYS_DROP: 근거 사슬 보고서)
+  3. 위에서 뺀 파일을 쓰거나, 뺀 스크립트를 가져다 쓰는 스크립트
+  4. 그래도 100개를 넘으면 쓸모가 낮은 순서(LITE_TIERS)로 파일 수가 맞을 때까지 더 뺀다
 
 무엇을 왜 뺐는지는 dist/gemini-web/README.md 에 자동으로 적는다.
 """
@@ -49,6 +50,20 @@ class Tier:
     reason: str
     pattern: re.Pattern
 
+
+# 파일 수와 상관없이 늘 빼는 것. 근거 사슬 보고서는 한글 보고서를 만드는 일이 전부라 이 환경에서 쓸 수 없다.
+# 본체(evidence_chain.py)는 make_hwpx 가 빠지면 따라 빠지지만, 남는 보조 모듈과 안내 문서가 파일 수만 차지한다
+# (문항 97→99개, 세특 96→98개로 한도에 닿았다. 2026-12-11)
+LITE_ALWAYS_DROP = (
+    Tier("근거 사슬 보고서(한글 보고서를 만드는 스크립트와 그 안내라 이 환경에서 쓸 수 없음)",
+         re.compile(r"^(scripts/evidence_chain[a-z_]*\.py|references/evidence-chain\.md)$")),
+)
+
+# 한글 생성기(make_hwpx.py)가 빠졌을 때 함께 빼는 짝 파일: 그 코드의 라이선스·안내와 그 생성기만 쓰는 점검 모듈.
+# 혼자서는 쓸 곳이 없는데 파일 수만 차지했다 (세특은 근거 사슬을 따라 make_hwpx 가 실리면서 99개로 한도에 닿았다)
+HWPX_WRITER = "scripts/make_hwpx.py"
+HWPX_WRITER_COMPANIONS = Tier("빠진 한글 생성기(make_hwpx.py)의 라이선스·안내·점검 파일(혼자서는 쓸 곳이 없음)",
+                              re.compile(r"^scripts/make_hwpx_(LICENSE\.txt|NOTICE\.txt|lint\.py)$"))
 
 # 100개를 넘을 때만, 앞에서부터 하나씩 더 뺀다 (쓸모가 낮은 것부터)
 LITE_TIERS = (
@@ -133,7 +148,13 @@ def make_lite(files: dict[str, Path]) -> LiteSkill:
         reason = _unsupported_reason(path, source)
         if reason and path != SKILL_MD:
             _drop(kept, removed, reason, [path], log)
+    for tier in LITE_ALWAYS_DROP:
+        _drop(kept, removed, tier.reason, [p for p in kept if tier.pattern.match(p)], log)
     _drop_broken(kept, removed, log)
+    if HWPX_WRITER in removed:
+        _drop(kept, removed, HWPX_WRITER_COMPANIONS.reason,
+              [p for p in kept if HWPX_WRITER_COMPANIONS.pattern.match(p)], log)
+        _drop_broken(kept, removed, log)
     for tier in LITE_TIERS:
         if len(kept) <= LITE_MAX_FILES:
             break

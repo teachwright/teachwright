@@ -27,6 +27,8 @@
 | Gemini 웹 앱 | 사용자 지정 앱(미국 거주·개인 계정·영어만), 시험 전 | 스킬 10개의 가벼운 판 zip 업로드(릴리스 `teachwright-gemini-web.zip`, 한글 파일은 못 만들고 내용을 표·글로 냄), 시험 전 |
 | 그 밖의 에이전트 (Cursor 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
 
+처음이면 [5분 설치 안내](docs/guide/quick-start.md)부터 보세요. 학생 정보가 어디로 가는지는 [개인정보 1쪽 설명서](docs/guide/privacy.md), 학교 양식에 채우는 모습은 [학교 양식 채우기 예시](docs/examples/school-forms/README.md)에 있습니다.
+
 설치 방법은 [docs/guide/install.md](docs/guide/install.md), 교사용 안내는 [docs/guide/README.md](docs/guide/README.md), MCP 연결 설정은 [packages/mcp/README.md](packages/mcp/README.md)에 있습니다. 에이전트별 시험 결과는 [docs/research/agent-compat.md](docs/research/agent-compat.md), 포장 조사는 [docs/research/agent-packaging.md](docs/research/agent-packaging.md)에 있습니다.
 
 ## 지키는 원칙

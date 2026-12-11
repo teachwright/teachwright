@@ -16,8 +16,9 @@ function run(name: string, input?: unknown, engine = curriculum): { isError: boo
 
 describe('도구 목록', () => {
   it('기본 도구 다섯 개, 단원 맥락·교과진도평가계획 맥락·정렬 점검 도구, 성취수준 도구를 내놓고, 모두 입력 형식과 설명이 있다', () => {
-    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence']);
-    expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(TOOLS.map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'get_achievement_levels', 'check_document', 'find_level_evidence', 'find_prerequisites']);
+    // find_prerequisites 는 선수학습 그래프를 붙인 엔진에서만 나온다 (graph-tool.test.ts).
+    expect(availableTools(curriculum).map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name).filter((name) => name !== 'find_prerequisites'));
     for (const tool of TOOLS) {
       expect(tool.description.length).toBeGreaterThan(40);
       expect(tool.inputSchema.additionalProperties).toBe(false);
@@ -357,6 +358,41 @@ describe('get_achievement_levels', () => {
     expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', grade_group: '초3-4' }).text).toContain('성취기준이 없습니다');
     expect(run('get_achievement_levels', { code: '[9과01-01]', school_level: '중학교' }).text).toContain('subject 나 subject_id 와 함께');
     expect(run('get_achievement_levels', { subject: '한국사1', school_level: '초등학교' }).text).toContain('찾지 못했습니다 (초등학교)');
+  });
+
+  it('subject_id 와 school_level 을 함께 주면 학교급이 어긋나는지 검사한다', () => {
+    const wrong = run('get_achievement_levels', { subject_id: 'elementary:과학:과학', school_level: '중학교' });
+    expect(wrong.isError).toBe(true);
+    expect(wrong.text).toContain("'subject_id' elementary:과학:과학 은(는) 초등학교 과목이라 'school_level' 중학교 과(와) 맞지 않습니다.");
+    expect(run('get_achievement_levels', { subject_id: 'high:사회:한국사1', school_level: 'middle' }).text).toContain('고등학교 과목이라');
+    // 같은 학교급이면 표기 변형(중학교·중·middle)과 상관없이 그대로 답한다.
+    const alone = run('get_achievement_levels', { subject_id: 'middle:과학:과학', area: '운동과 에너지' }).data;
+    for (const school_level of ['중학교', '중', 'middle']) {
+      const same = run('get_achievement_levels', { subject_id: 'middle:과학:과학', school_level, area: '운동과 에너지' });
+      expect(same.isError).toBe(false);
+      expect(same.data).toEqual(alone);
+    }
+    expect(run('get_achievement_levels', { subject_id: 'elementary:국어:국어', school_level: '초등학교', grade_group: '초1-2' }).data.gradeGroupFilter).toBe('초1-2');
+    expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', school_level: '대학교' }).text).toContain("'school_level' 값 '대학교'을(를) 알 수 없습니다");
+  });
+});
+
+describe('subject_id 와 school_level 을 함께 받는 도구 (공용 resolveSubject)', () => {
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ['get_subject', {}],
+    ['get_core_ideas', {}],
+    ['get_unit_context', { area: '운동과 에너지' }],
+    ['get_course_plan_context', { sections: ['considerations'] }],
+  ];
+  it.each(cases)('%s: 학교급이 어긋나면 오류, 같으면 school_level 없이 부른 답과 같다', (name, extra) => {
+    const wrong = run(name, { subject_id: 'middle:과학:과학', school_level: '초등학교', ...extra });
+    expect(wrong.isError).toBe(true);
+    expect(wrong.text).toContain("'subject_id' middle:과학:과학 은(는) 중학교 과목이라 'school_level' 초등학교 과(와) 맞지 않습니다.");
+    const alone = run(name, { subject_id: 'middle:과학:과학', ...extra });
+    const same = run(name, { subject_id: 'middle:과학:과학', school_level: '중', ...extra });
+    expect(same.isError).toBe(false);
+    expect(same.data).toEqual(alone.data);
+    expect(run(name, { subject_id: 'middle:과학:과학', school_level: '대학교', ...extra }).text).toContain("'school_level' 값 '대학교'을(를) 알 수 없습니다");
   });
 });
 
