@@ -376,6 +376,25 @@ describe('get_achievement_levels', () => {
   });
 });
 
+describe('subject_id 와 school_level 을 함께 받는 도구 (공용 resolveSubject)', () => {
+  const cases: Array<[string, Record<string, unknown>]> = [
+    ['get_subject', {}],
+    ['get_core_ideas', {}],
+    ['get_unit_context', { area: '운동과 에너지' }],
+    ['get_course_plan_context', { sections: ['considerations'] }],
+  ];
+  it.each(cases)('%s: 학교급이 어긋나면 오류, 같으면 school_level 없이 부른 답과 같다', (name, extra) => {
+    const wrong = run(name, { subject_id: 'middle:과학:과학', school_level: '초등학교', ...extra });
+    expect(wrong.isError).toBe(true);
+    expect(wrong.text).toContain("'subject_id' middle:과학:과학 은(는) 중학교 과목이라 'school_level' 초등학교 과(와) 맞지 않습니다.");
+    const alone = run(name, { subject_id: 'middle:과학:과학', ...extra });
+    const same = run(name, { subject_id: 'middle:과학:과학', school_level: '중', ...extra });
+    expect(same.isError).toBe(false);
+    expect(same.data).toEqual(alone.data);
+    expect(run(name, { subject_id: 'middle:과학:과학', school_level: '대학교', ...extra }).text).toContain("'school_level' 값 '대학교'을(를) 알 수 없습니다");
+  });
+});
+
 describe('성취수준 데이터가 없는 엔진 (원격 Worker 와 같은 조건)', () => {
   it('성취수준 도구만 빠지고 나머지 아홉 개는 그대로 동작한다', () => {
     expect(availableTools(withoutLevels).map((tool) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'check_document']);

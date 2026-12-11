@@ -157,6 +157,14 @@ export const SUBJECT_ID = text('과목 id (예: middle:과학:과학). list_subj
 
 export type SubjectChoice = { subject: Subject } | { candidates: Record<string, unknown> };
 
+/** subject_id 로 고른 과목과 school_level(주었을 때)의 학교급이 같은지 검사한다. 다르면 어느 값이 어긋났는지 알린다. */
+export function checkSubjectSchoolLevel(curriculum: Curriculum, args: ToolArguments, subject: Subject): void {
+  const schoolLevel = schoolLevelId(curriculum, args.school_level);
+  if (schoolLevel && schoolLevel !== subject.schoolLevel) {
+    throw new ToolInputError(`'subject_id' ${String(args.subject_id)} 은(는) ${levelLabel(curriculum, subject.schoolLevel)} 과목이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다.`);
+  }
+}
+
 /**
  * 과목 하나를 고른다. 이름이 여러 과목과 맞으면 오류를 내지 않고 후보들의 요약을 돌려준다
  * (통합사회1·통합사회2처럼 학교급으로도 가를 수 없는 경우가 있다).
@@ -168,6 +176,7 @@ export function resolveSubject(curriculum: Curriculum, args: ToolArguments): Sub
     if (!detail) {
       throw new ToolInputError(`subject_id '${id}'인 과목이 없습니다. list_subjects 로 과목 id를 확인해 주세요 (예: middle:과학:과학).`);
     }
+    checkSubjectSchoolLevel(curriculum, args, detail.subject);
     return { subject: detail.subject };
   }
   if (args.subject === undefined) throw new ToolInputError("'subject'(과목 이름) 또는 'subject_id'(과목 id) 중 하나가 필요합니다.");

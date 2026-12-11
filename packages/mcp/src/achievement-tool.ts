@@ -8,7 +8,7 @@ import {
 } from '@teachwright/curriculum/core';
 
 import {
-  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, capResponse, flag, levelLabel, schema, schoolLevelId, subjectView, text,
+  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, checkSubjectSchoolLevel, capResponse, flag, levelLabel, schema, schoolLevelId, subjectView, text,
   type ToolDefinition,
 } from './tools.js';
 import { levelsSource } from './levels-source.js';
@@ -153,10 +153,7 @@ function resolveLevelSubject(curriculum: Curriculum, args: ToolArguments): Level
     const id = String(args.subject_id);
     const detail = curriculum.getSubject(id);
     if (!detail) throw new ToolInputError(`subject_id '${id}'인 과목이 없습니다. list_subjects 로 과목 id를 확인해 주세요 (예: high:사회:한국사1).`);
-    const schoolLevel = schoolLevelId(curriculum, args.school_level);
-    if (schoolLevel && schoolLevel !== detail.subject.schoolLevel) {
-      throw new ToolInputError(`'subject_id' ${id} 은(는) ${levelLabel(curriculum, detail.subject.schoolLevel)} 과목이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다.`);
-    }
+    checkSubjectSchoolLevel(curriculum, args, detail.subject);
     return { subject: detail.subject };
   }
   const name = String(args.subject);
