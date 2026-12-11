@@ -1,0 +1,28 @@
+{
+ "subject": "과학",
+ "unit": "가명 단원",
+ "title": "자유 입력 쪽 수 샘플",
+ "closing": "none",
+ "theme": {
+  "head": "rule"
+ },
+ "activities": [
+  {
+   "title": "활동",
+   "parts": [
+    {
+     "kind": "lines",
+     "count": 25
+    },
+    {
+     "kind": "space",
+     "lines": 12
+    },
+    {
+     "kind": "lines",
+     "count": 2
+    }
+   ]
+  }
+ ]
+}

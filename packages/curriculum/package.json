@@ -24,6 +24,10 @@
       "types": "./dist/core.d.ts",
       "import": "./dist/core.js"
     },
+    "./graph": {
+      "types": "./dist/graph.d.ts",
+      "import": "./dist/graph.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

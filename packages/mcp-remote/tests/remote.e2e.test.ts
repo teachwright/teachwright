@@ -17,8 +17,16 @@ const require = createRequire(import.meta.url);
 const WRANGLER = join(dirname(require.resolve('wrangler/package.json')), 'bin', 'wrangler.js');
 const LOCAL_CLI = fileURLToPath(new URL('../../mcp/dist/cli.js', import.meta.url));
 const STARTUP_TIMEOUT_MS = 90_000;
-/** Cloudflare Workers 무료 요금제의 압축 후 크기 한도 (3MB). */
-const WORKER_GZIP_LIMIT_BYTES = 3_000_000;
+/**
+ * 원격 Worker 의 압축(gzip) 크기 예산: 3,072 KiB (3 MiB = 3,145,728 바이트). 사용자 결정 (2026-12-11).
+ * Cloudflare 공식 한도 문서(https://developers.cloudflare.com/workers/platform/limits/, 2026-12-11 확인, 문서 수정일 2026-11-25)는
+ * 한도를 압축 전 64 MiB 로만 두고 "There is no compressed size limit. Only the uncompressed bundle size counts." 라고 적는다.
+ * wrangler 는 "Total Upload: … KiB / gzip: … KiB" 처럼 KiB 로 알리고 gzip 값은 참고용이라고 한다.
+ * 그래서 이 값은 Cloudflare 한도가 아니라 예전 무료 요금제 기준(3 MB)을 KiB 로 잡은 이 프로젝트의 예산이다.
+ */
+const WORKER_GZIP_LIMIT_BYTES = 3_072 * 1024;
+/** 한도까지 남겨 둘 여유. 검색 사전·데이터를 더하다 한도에 바짝 붙는 일을 막는다 (2026-12-11, 검색 재현율 작업). */
+const WORKER_GZIP_MARGIN_BYTES = 100 * 1024;
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -59,6 +67,8 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['get_standard', { code: '없는코드99-99' }],
   ['check_document', { text: '[9과12-01] 광합성 과정을 이해하고, 광합성에 영향을 주는 요인을 조사하는 실험을 설계할 수 있다.\n[9과99-01]', subject: '과학', school_level: '중학교', coverage: true }],
   ['get_achievement_levels', { codes: ['[10한사1-01-01]', '[10한사1-01-02]'], include_area_levels: true }],
+  ['find_prerequisites', { code: '[9수01-02]' }],
+  ['find_prerequisites', { code: '[6수01-12]', direction: 'both', depth: 2, include_needs_review: false }],
   ['list_subjects', {}],
   ['list_subjects', { school_level: '초등학교' }],
   ['get_subject', { subject: '통합사회', school_level: '고등학교' }],
@@ -104,9 +114,9 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 
-  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document, find_level_evidence 포함)', async () => {
+  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document, find_level_evidence, find_prerequisites 포함)', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(11);
+    expect(remoteTools.tools).toHaveLength(12);
     expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
     expect(remoteTools.tools).toEqual(localTools.tools);
   });
@@ -150,7 +160,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
 });
 
 describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
-  it('성취수준 데이터가 번들에 들어가고, 압축 크기가 무료 한도(3MB) 안에 든다', () => {
+  it('성취수준 데이터가 번들에 들어가고, 압축 크기가 예산(3,072 KiB) 안에 든다', () => {
     const outdir = mkdtempSync(join(tmpdir(), 'teachwright-bundle-'));
     try {
       const built = spawnSync(process.execPath, [WRANGLER, 'deploy', '--dry-run', '--outdir', outdir], {
@@ -160,7 +170,9 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       const bundle = readFileSync(join(outdir, 'index.js'));
       expect(bundle.toString('utf8')).toContain('k-curriculum-2022');
       expect(bundle.toString('utf8')).toMatch(/ncic-\d/);
-      expect(gzipSync(bundle).length).toBeLessThan(WORKER_GZIP_LIMIT_BYTES);
+      const gzipBytes = gzipSync(bundle).length;
+      expect(gzipBytes, `압축 크기 ${gzipBytes} 바이트: 한도 ${WORKER_GZIP_LIMIT_BYTES} 에서 여유 ${WORKER_GZIP_MARGIN_BYTES} 바이트를 남겨야 합니다`)
+        .toBeLessThan(WORKER_GZIP_LIMIT_BYTES - WORKER_GZIP_MARGIN_BYTES);
     } finally {
       rmSync(outdir, { recursive: true, force: true });
     }

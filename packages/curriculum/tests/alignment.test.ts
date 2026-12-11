@@ -341,8 +341,8 @@ C: 조선의 성립과 정치 운영의 변화를 부분적으로 설명한다.`
     expect(signalTypes(result.documentSignals)).not.toContain('rubricNoLevels');
   });
 
-  it('성취수준이 없는 성취기준(중학교)은 없다고 알리고 지어내지 말라고 한다', () => {
-    const result = checkAlignment(curriculum, { text: '[9과01-01] 채점 기준 A B C', kind: 'rubric' });
+  it('성취수준이 없는 성취기준(원 자료에 없는 중학교 생활 독일어)은 없다고 알리고 지어내지 말라고 한다', () => {
+    const result = checkAlignment(curriculum, { text: '[9생독05-04] 채점 기준 A B C', kind: 'rubric' });
     expect(result.standards[0]!.achievementLevels).toMatchObject({ available: false });
     expect(result.standards[0]!.achievementLevels!.note).toContain('지어내지 마세요');
   });

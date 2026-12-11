@@ -104,7 +104,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 6. 학교급별 차이:
    초등·중학교·고등학교 세특의 차이, 다른 학생부 항목으로 넘길 것, 대학 안내서 패턴의 쓰임은 쓰기 전에 `references/subject-record-details.md`의 "학교급별 차이"를 읽고 따른다.
 
-- 고등학교 성취수준 근거를 정리할 때 교육과정 도구 `find_level_evidence`는 참고용이다. 수준 판정은 교사가 하고 학생부 문장에 A~E 등급을 쓰지 않으며, 학생 이름은 가명으로 넣고 `no_levels`이면 수준을 지어내지 않는다(세부는 `references/subject-record-details.md`).
+- 성취수준 근거를 정리할 때 교육과정 도구 `find_level_evidence`는 참고용이다. 수준 판정은 교사가 하고 학생부 문장에 A~E 등급을 쓰지 않으며, 학생 이름은 가명으로 넣고 `no_levels`이면 수준을 지어내지 않는다(세부는 `references/subject-record-details.md`).
 
 ### 예시
 

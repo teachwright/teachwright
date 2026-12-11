@@ -55,6 +55,20 @@ PX_PER_PT = 96 / 72
 SANS_RATIO, SERIF_RATIO = 92, 85                  # 장평 %: 앱 글꼴(Noto Sans KR·Hahmlet)의 글자 너비에 맞춘다
 SERIF = "myeongjo"                                # HY견명조: 한컴오피스 기본 명조 계열 중 굵게가 앱 Hahmlet과 가장 비슷하다
 WIDTH_SLACK = 1.06                                # 어림이 모자라 줄바꿈되지 않게 두는 여유
+# 문단(paragraph) 부품의 글자 폭(em, 장평 100%). 문단은 맑은 고딕 장평 100%로 그려져 표 칸(장평 92%)과 셈이 다르다.
+# 2026-12-11 한글 2024 PDF 실측(10·12pt 문단 5천여 글자, 다음 글자까지 거리 ÷ 글자 크기의 평균): 한글·○ 1.0035,
+# 빈칸 0.5045(글꼴 파일 0.352 보다 넓다), 숫자 0.5545, A 0.663, B 0.591 — 영문·숫자는 글꼴 파일 폭의 약 1.007배.
+# 영문·숫자·기호(! ~ ~)는 맑은 고딕 글꼴 파일 폭(1/1000 em)에 PARAGRAPH_ASCII_SCALE 을 곱한다. 그 밖의 글자는 PARAGRAPH_HAN_EM.
+# 경계 확인: 본문 폭 51.02em 에 "99. …" 표본 문장(실측 합 51.00em)은 한 줄, "100. …"(51.55em)은 두 줄
+_MALGUN_ASCII = ("289 395 606 551 836 818 232 305 305 425 701 219 410 219 396 551 551 551 551 551 551 551 551 551 551 219 219 "
+                 "701 701 701 460 979 658 583 635 717 517 499 702 725 270 360 590 480 917 765 773 571 773 610 543 534 703 "
+                 "634 954 601 563 583 305 764 305 701 426 272 520 601 473 602 535 316 602 579 246 246 506 246 880 578 599 "
+                 "601 602 354 433 345 578 487 736 465 493 462 305 239 305 701")
+PARAGRAPH_ASCII_SCALE = 1.007
+PARAGRAPH_EM = {chr(33 + i): int(v) / 1000 * PARAGRAPH_ASCII_SCALE for i, v in enumerate(_MALGUN_ASCII.split())}
+PARAGRAPH_EM.update({" ": 0.5045, "·": 0.23, "“": 0.39, "”": 0.39, "→": 0.96, "↔": 0.96, "…": 0.75})
+PARAGRAPH_HAN_EM = 1.0035
+PARAGRAPH_WIDTH = 51024 / 75 / 698      # 한글 본문 폭(A4 - 옆 여백 2 × 15mm = 680.3px) ÷ 어림 본문 폭 698
 
 
 def text_px(text: str, pt: float, serif: bool = False) -> float:
@@ -83,6 +97,33 @@ def wrapped_lines(text: str, width: float, pt: float, serif: bool = False) -> in
     """칸 너비에 글이 몇 줄로 들어갈지 어림한다 (줄바꿈 \\n은 그대로 센다)."""
     shown = plain_text(text)                            # 표기를 떼고 빈칸은 학생용 너비로 센다 (교사용도 같은 줄 수)
     return sum(max(1, math.ceil(text_px(part, pt, serif) * WIDTH_SLACK / max(width, 1))) for part in shown.split("\n"))
+
+
+def paragraph_em(char: str) -> float:
+    return PARAGRAPH_EM.get(char, PARAGRAPH_HAN_EM)
+
+
+def paragraph_lines(block: dict, width: float, pt: float) -> int:
+    """문단 부품의 줄 수. 맑은 고딕(글꼴 지정 없음)은 실측 글자 폭(PARAGRAPH_EM)·장평·자간으로 어절 줄바꿈을 센다.
+    다른 글꼴은 예전 셈(wrapped_lines)"""
+    if block.get("font") not in (None, "malgun"):
+        return wrapped_lines(block.get("text", ""), width, pt, block.get("font") in ("serif", "myeongjo"))
+    scale = pt * PX_PER_PT * block.get("ratio", 100) / 100 * (1 + block.get("track", 0) / 100)
+    room = width * PARAGRAPH_WIDTH
+    return sum(_word_wrap(part, room, scale) for part in plain_text(block.get("text", "")).split("\n"))
+
+
+def _word_wrap(text: str, room: float, scale: float) -> int:
+    """어절 줄바꿈(한글 문단 기본: 어절 단위로 넘기고, 한 줄보다 긴 어절만 글자로 끊는다). 줄 끝 빈칸은 넘쳐도 된다"""
+    count, used = 1, 0.0
+    for word in text.split(" "):
+        size = sum(paragraph_em(char) for char in word) * scale
+        if used and used + size > room:
+            count, used = count + 1, 0.0
+        while size > room:
+            count, size = count + 1, size - room
+        used += size + PARAGRAPH_EM[" "] * scale
+    return count
 
 
 
@@ -214,8 +255,11 @@ def plain_text(text: str) -> str:
     return re.sub(r"~~|\*\*", "", fill_blanks(text, False))
 
 
-def activity_row_heights(block: dict, width: float = 698, scale: float = 1, accurate: bool = False) -> list[float]:
-    """활동 표의 높이를 줄바꿈·쓰기 줄·합친 칸으로부터 보수적으로 어림한다."""
+def activity_row_heights(block: dict, width: float = 698, scale: float = 1, accurate: bool = False,
+                         fit: bool = False) -> list[float]:
+    """활동 표의 높이를 줄바꿈·쓰기 줄·합친 칸으로부터 보수적으로 어림한다.
+    fit: 쪽 수 어림 전용. 한글은 칸의 마지막 줄을 줄 간격 없이 글자 높이만큼만 그린다(2026-12-11 실측: 16.8pt 한 줄
+    칸 26.4px = 22.4 + 안쪽 여백 4, 12pt 두 줄 칸 40.8px = 20.8 + 16 + 4). 생성기가 칸 좌표를 정하는 데는 쓰지 않는다"""
     from make_hwpx_cells import layout_table
     from make_hwpx_design import size_height
     cells, columns = layout_table(_without_fonts(block["rows"]), 0)
@@ -239,6 +283,8 @@ def activity_row_heights(block: dict, width: float = 698, scale: float = 1, accu
         pitch = pt * PX_PER_PT * (design.spacing if design and design.spacing else 130) / 100
         padding = sum(pad[2:]) if accurate else 8
         text_height = wrapped_lines(item.text, usable, pt) * pitch + padding if item.text else 0
+        if fit and text_height:
+            text_height -= max(0.0, pitch - pt * PX_PER_PT)
         height = max(item.lines * 32, text_height,
                      design.height_px if design and design.height_px else 0)
         for piece in item.content:
@@ -259,6 +305,11 @@ def _without_fonts(node):
     return node
 
 
+def fits(block: dict) -> bool:
+    """쪽 수 어림에서 칸 마지막 줄 셈(fit)을 쓰는 표. 두 단 표(keep_together)는 생성기가 어림 높이로 칸을 그려 예전 셈"""
+    return not block.get("keep_together")
+
+
 def activity_height(block: dict, width: float = 698) -> float:
     """활동지의 문단·표 높이를 보수적으로 어림한다. 실제 한글 조판과는 차이가 있다."""
     if block["type"] == "page_break":
@@ -266,11 +317,11 @@ def activity_height(block: dict, width: float = 698) -> float:
     if block["type"] == "paragraph":
         from make_hwpx_design import size_height
         pt = size_height(block.get("size", "normal")) / 100
-        return wrapped_lines(block.get("text", ""), width, pt) * pt * PX_PER_PT * 1.45 + 1
+        return paragraph_lines(block, width, pt) * pt * PX_PER_PT * 1.45 + 1
     if block["type"] == "table":
         gap = block.get("gap_px", [6, 6])
         gap = sum(gap) if isinstance(gap, (list, tuple)) else gap * 2
-        return sum(activity_row_heights(block, width, accurate=True)) + gap + 1.34
+        return sum(activity_row_heights(block, width, accurate=True, fit=fits(block))) + gap + 1.34
     return float(block.get("h", 24)) + 12
 
 
@@ -282,7 +333,7 @@ def activity_units(block):
     height = activity_height(block)
     if block["type"] != "table":
         return [height]
-    rows = activity_row_heights(block, accurate=True)
+    rows = activity_row_heights(block, accurate=True, fit=fits(block))
     if block.get("keep_together") or len(rows) == 1 or sum(rows) <= 200:
         return [height]
     from make_hwpx_cells import layout_table
@@ -300,6 +351,22 @@ def activity_units(block):
     return units
 
 
+def keep_chain(blocks: list, index: int, units_of) -> float:
+    """index 에서 시작하는 keep_with_next 덩어리의 높이: 이어진 부품 전부 + 덩어리 뒤 첫 부품의 첫 단위.
+    덩어리 중간(앞 부품도 keep_with_next)이거나 덩어리가 아니면 0.
+    2026-12-11 한글 2024 실측: 문단 N개가 모두 keep_with_next 로 이어진 학습지에서, 덩어리가 남은 자리에 들어가지
+    않으면 쪽보다 길어도 덩어리 전체를 다음 쪽으로 민 뒤 보통처럼 흘린다(앞 쪽에는 머리 표만 남음)."""
+    if not blocks[index].get("keep_with_next") or (index and blocks[index - 1].get("keep_with_next")):
+        return 0.0
+    total, end = 0.0, index
+    while end < len(blocks) and blocks[end]["type"] != "page_break":
+        units = units_of(blocks[end])
+        if not blocks[end].get("keep_with_next"):
+            return total + units[0]
+        total, end = total + sum(units), end + 1
+    return total
+
+
 def activity_flow(blocks, capacity=ACTIVITY_CAPACITY, compact=True):
     """자동 넘김·명시적 쪽 나눔 후 현재 쪽의 사용 높이를 함께 돌려준다."""
     count, used = 1, 0.0
@@ -310,13 +377,8 @@ def activity_flow(blocks, capacity=ACTIVITY_CAPACITY, compact=True):
         units = activity_units(block)
         if not compact:
             units[0] += 24 if block["type"] == "table" else 8
-        # 소제목만 쪽 끝에 남지 않도록 다음 부품의 첫 행까지 확인한다.
-        reserve = 0
-        if block.get("keep_with_next") and index + 1 < len(blocks):
-            following = blocks[index + 1]
-            if following["type"] != "page_break":
-                reserve = activity_units(following)[0]
-        if used and sum(units) + reserve <= capacity and used + sum(units) + reserve > capacity:
+        # 소제목만 쪽 끝에 남지 않도록 keep_with_next 덩어리(뒤 부품의 첫 행까지)를 함께 민다.
+        if used and used + keep_chain(blocks, index, activity_units) > capacity:
             count, used = count + 1, 0.0
         for height in units:
             if used and used + height > capacity:
