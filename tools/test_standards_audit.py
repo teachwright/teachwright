@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -41,9 +42,39 @@ def test_shared_codes_use_code_pipe_subject_ids():
     assert all("|" in i["id"] for i in ITEMS if sum(1 for j in ITEMS if j["code"] == i["code"]) > 1)
 
 
-def test_dangling_start_explanations_do_not_grow():
-    # 앞의 [코드]가 지워진 해설 (원문 대조가 필요해 고치지 못한 것). 고치면 숫자를 줄이고, 새로 생기면 이 시험이 막는다.
-    assert len(audit.check_dangling_start(ITEMS)) == audit.KNOWN_DANGLING_START
+def test_no_dangling_start_explanations_remain():
+    # 앞의 [코드]가 지워진 해설은 고시 원문과 대조해 모두 되살렸다. 새로 생기면 이 시험이 막는다.
+    assert audit.KNOWN_DANGLING_START == 0
+    assert audit.check_dangling_start(ITEMS) == []
+
+
+def test_explanation_prefix_table_matches_the_data():
+    table = audit.load_prefixes()
+    by_id = {i["id"]: i for i in ITEMS}
+    assert len(table) == 322
+    for id_, paragraphs in table.items():
+        text = by_id[id_]["explanation"].split("\n")
+        for index, prefix in paragraphs.items():
+            assert text[int(index)].startswith(prefix), id_
+            assert re.fullmatch(r"\[[^\]]+\](?:(?:, |와 )\[[^\]]+\])*", prefix), id_
+        assert by_id[id_]["code"] in paragraphs["0"], id_
+
+
+def test_dangling_check_covers_wide_particles_but_not_determiner():
+    for text in ("에서 ‘공동체’의 범위", "에서는 가", "으로 가", "까지 간다", "도 있다", "만 있다"):
+        assert audit.DANGLING_START.match(text), text
+    for text in ("이 성취기준은 ", "[2바02-01]에서 ", "에서의 활동", "도덕적 판단"):
+        assert not audit.DANGLING_START.match(text), text
+
+
+def test_restore_prefixes_is_idempotent_and_leaves_other_text_alone():
+    dangling = "은 무대음향의 범위를 정한다.\n는 둘째 문단이다."
+    once = audit.restore_prefixes(dangling, {"0": "[12무대03-01]", "1": "[12무대03-02]"})
+    assert once == "[12무대03-01]은 무대음향의 범위를 정한다.\n[12무대03-02]는 둘째 문단이다."
+    assert audit.restore_prefixes(once, {"0": "[12무대03-01]", "1": "[12무대03-02]"}) == once
+    assert audit.restore_prefixes("그대로", {}) == "그대로"
+    assert audit.restore_prefixes(None, {"0": "[x]"}) is None
+    assert audit.restore_prefixes("은 가", {"5": "[x]"}) == "은 가"
 
 
 def test_report_exit_code_is_zero_for_real_data(capsys):
