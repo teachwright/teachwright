@@ -61,6 +61,19 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
     expect(strict.includeNeedsReview).toBe(false);
   });
 
+  it.each([
+    ['과학', '[9과07-04]', '[4과13-01]', '위상변화'],
+  ])('%s 성취기준도 선수 성취기준을 근거와 함께 준다 (%s ← %s)', (group, code, prerequisite, term) => {
+    const { isError, data } = run({ code });
+    expect(isError).toBe(false);
+    expect(data.standard.subjectGroup).toBe(group);
+    expect(data.graph.subjectGroups).toContain(group);
+    const found = data.prerequisites.find((item: any) => item.code === prerequisite);
+    expect(found.evidence).toContainEqual({ type: 'shared_term', text: term });
+    expect(['auto', 'needs_review']).toContain(found.method);
+    expect(data.prerequisites.every((item: any) => item.subjectGroup === group)).toBe(true);
+  });
+
   it('연결이 없으면 지어내지 말라고 알린다', () => {
     const lonely = allStandards.find((item) => item.subjectGroup === '수학' && run({ code: item.id, direction: 'both' }).data.prerequisites.length === 0
       && run({ code: item.id, direction: 'both' }).data.successors.length === 0)!;

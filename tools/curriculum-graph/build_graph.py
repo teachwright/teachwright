@@ -23,6 +23,8 @@
 - 측정하는 양이 서로 다르면(길이의 덧셈 → 무게의 덧셈) 근거에 caution('측정 대상이 다름')을 남기고 auto 로 두지 않는다.
 - method: 같은 영역(핵심 아이디어) + 바로 다음 학년(군) + 공유 낱말 둘 이상 + 점수 충분 + caution 없음이면 auto,
   아니면 needs_review. reviewed 는 사람이 검수한 것만 (지금은 없음).
+- 교과(군)마다 성취기준을 쓰는 방식이 달라 흔한 말 목록과 몇몇 기준을 따로 둔다 (GROUP_RULES, 3판).
+  수학은 2판 그대로다. 다른 교과(군)는 다른 영역끼리 이을 때 강한 낱말이 없으면 공유 낱말이 둘 이상이어야 한다.
 """
 from __future__ import annotations
 
@@ -40,10 +42,10 @@ DATA = ROOT / "data" / "kr" / "2022"
 STANDARDS = DATA / "standards.json"
 OUT = DATA / "graph" / "prerequisites.json"
 
-RULES_VERSION = 2
+RULES_VERSION = 3
 SCHEMA_VERSION = 1
-# 그래프를 만드는 교과(군). 수학부터 만들고 품질을 본 뒤 넓힌다 (설계 문서 "넓히는 순서").
-SUBJECT_GROUPS: tuple[str, ...] = ("수학",)
+# 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
+SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학")
 
 GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
 # 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
@@ -65,6 +67,41 @@ MIN_TERM_LENGTH = 2
 # 아니므로 auto 로 두지 않고 근거에 caution 을 남긴다 (조율 세션 결정).
 MEASURED_QUANTITIES = ("길이", "시각", "시간", "들이", "무게", "넓이", "부피", "각도")
 DIFFERENT_QUANTITY = "측정 대상이 다름: "
+
+
+@dataclass(frozen=True)
+class GroupRules:
+    """교과(군)마다 다르게 두는 규칙 값. 기본값은 수학(2판)과 같다. 값을 바꾼 이유는 설계 문서의 교과별 기록."""
+    stopwords: frozenset[str] = frozenset()   # 그 교과(군)에서 내용 근거가 못 되는 흔한 말
+    max_df_ratio: float = MAX_DF_RATIO        # 이 비율 넘게 나오는 낱말은 버린다
+    cross_min_terms: int = 1                  # 강한 낱말 없이 다른 영역끼리 이을 때 필요한 공유 낱말 수
+    strong_term_idf: float = STRONG_TERM_IDF  # 세 글자 이상 낱말이 강한 근거가 되는 드묾
+    area_term_idf: float = AREA_TERM_IDF      # 영역 이름에 든 낱말이 강한 근거가 되는 드묾
+    single_term_max_gap: int = 99             # 공유 낱말이 하나뿐일 때(강한 낱말이어도) 건너뛸 수 있는 단계 수
+
+
+DEFAULT_RULES = GroupRules()
+# 과학: 영역이 단원 이름이라 학년 사이에 같은 영역이 거의 없다. 그래서 거의 모든 쌍이 "다른 영역"이고,
+# 탐구·태도·과학과 사회를 말하는 넓은 낱말(영향·기술·발전·현상 …)이 겹쳐 엉뚱하게 이어지기 쉽다.
+SCIENCE_STOPWORDS = frozenset(
+    "현상 과학 영향 일상생활 자료 우리 실험 모형 있음 과학기술 기술 미치 기능 장치 분포 발전 현대 나타나 느낄 인류 "
+    "발생 미래 방안 중요성 인간 데이터 달라짐 공통점 차이점 활용됨 주요 연구 이동 시간 일어나 시스템 디지털 방식 "
+    "대처 가질 정의 생성 수준 방향 호기심 사람 발달 분야 지식 흐름 매체 존재 측정 공간 자연 이루 관찰 주위 거리 "
+    "이유 분류 체계 출입 영상 의의 관점 권역 보존 조절 예술 산업 나타남 형성 구조 상태 문명 환경 역사 형태 전달 "
+    "전환 효과 미칠 양상 않음 성과 진행 쟁점 계획 첨단 이들 규칙성 직접 쓰임새 요소들 심각성 다름 결과로 경로 "
+    "저장 나타내 소비 생성됨 자유 형성과정 탄생 기여하였음 배경 등장 이론 지켜야 관련성 작품 이후 시민 균형 "
+    "가져온 가져올 증거 끼치 노력 개발 효율 연관 해석 단계 단계별 세워 찾음 문제점 평균 결론 메커니즘 규모 표준 "
+    "신비로움 안전 하루 동안 진로 연결 생김새 스포츠 모식도 움직이 입자들 원소들 흐르 교통수단 "
+    # 뜻이 여럿이라 낱말만으로는 줄기를 가릴 수 없는 말 (힘의 평형 ↔ 화학 평형 ↔ 생태계 평형, 생물의 진화 ↔ 별의 진화)
+    "평형 진화 자원 생명체".split()
+)
+GROUP_RULES: dict[str, GroupRules] = {
+    "과학": GroupRules(stopwords=SCIENCE_STOPWORDS, max_df_ratio=0.04, cross_min_terms=2, single_term_max_gap=3),
+}
+
+
+def rules_of(group: str) -> GroupRules:
+    return GROUP_RULES.get(group, DEFAULT_RULES)
 
 
 def level_of(grade_group: str, category: str) -> int:
@@ -135,8 +172,8 @@ def read_standards(path: Path = STANDARDS) -> list[Standard]:
 TOKEN = re.compile(r"[가-힣A-Za-z0-9Ⅰ-Ⅻ]+")
 
 
-def stem(token: str) -> str | None:
-    """낱말 하나에서 조사를 떼고, 풀이말·짧은 말이면 None."""
+def stem(token: str, extra_stopwords: frozenset[str] = frozenset()) -> str | None:
+    """낱말 하나에서 조사를 떼고, 풀이말·짧은 말·흔한 말(교과(군)별 흔한 말 포함)이면 None."""
     for particle in PARTICLES:
         if token.endswith(particle) and len(token) > len(particle):
             if len(token) - len(particle) < MIN_TERM_LENGTH:
@@ -145,11 +182,11 @@ def stem(token: str) -> str | None:
             break
     if len(token) < MIN_TERM_LENGTH or any(ch.isdigit() for ch in token) or token.endswith(VERB_ENDINGS):
         return None
-    return None if token in STOPWORDS else token
+    return None if token in STOPWORDS or token in extra_stopwords else token
 
 
-def terms_of(statement: str) -> frozenset[str]:
-    return frozenset(term for term in (stem(token) for token in TOKEN.findall(statement)) if term)
+def terms_of(statement: str, extra_stopwords: frozenset[str] = frozenset()) -> frozenset[str]:
+    return frozenset(term for term in (stem(token, extra_stopwords) for token in TOKEN.findall(statement)) if term)
 
 
 def squash(text: str) -> str:
@@ -184,10 +221,10 @@ def shared_terms(a: Standard, b: Standard, terms: dict[str, frozenset[str]], idf
     return tuple(sorted(term for term in found if not any(term != other and term in other for other in found)))
 
 
-def term_idf(standards: list[Standard], terms: dict[str, frozenset[str]]) -> dict[str, float]:
+def term_idf(standards: list[Standard], terms: dict[str, frozenset[str]], max_df_ratio: float = MAX_DF_RATIO) -> dict[str, float]:
     df = Counter(term for item in standards for term in terms[item.id])
     total = len(standards)
-    limit = max(2, int(total * MAX_DF_RATIO))
+    limit = max(2, int(total * max_df_ratio))
     return {term: round(math.log(total / count), 4) for term, count in df.items() if count <= limit}
 
 
@@ -253,7 +290,7 @@ def headed_on_both(term: str, a: frozenset[str], b: frozenset[str]) -> bool:
     return (term in a or term in b) and headed_by(term, a) and headed_by(term, b)
 
 
-def candidate(source: Standard, target: Standard, index: Index) -> Candidate | None:
+def candidate(source: Standard, target: Standard, index: Index, rules: GroupRules = DEFAULT_RULES) -> Candidate | None:
     """규칙을 넘는 연결 후보. 넘지 못하면 None.
 
     - 공유 낱말 가운데 하나는 두 문장 모두에 따로 쓰여야 한다. 같은 영역(핵심 아이디어)끼리는 한쪽에 따로 쓰이고
@@ -273,13 +310,19 @@ def candidate(source: Standard, target: Standard, index: Index) -> Candidate | N
         return None
     score = round(sum(idf[term] for term in shared), 4)
     strong_term = any(
-        (len(term) >= STRONG_TERM_LENGTH and idf[term] >= STRONG_TERM_IDF)
-        or (idf[term] >= AREA_TERM_IDF and (term in source.area or term in target.area))
+        (len(term) >= STRONG_TERM_LENGTH and idf[term] >= rules.strong_term_idf)
+        or (idf[term] >= rules.area_term_idf and (term in source.area or term in target.area))
         for term in whole
     )
-    if len(shared) == 1 and not strong_term and target.rank - source.rank > 1:
+    gap = target.rank - source.rank
+    if len(shared) == 1 and not strong_term and gap > 1:
         return None  # 흔한 낱말 하나로 학년을 건너뛰어 잇지 않는다 (길이 → 선분의 길이의 비)
-    needed = MIN_SCORE if same_domain(source, target) or strong_term else CROSS_MIN_SCORE
+    if len(shared) == 1 and gap > rules.single_term_max_gap:
+        return None  # 교과(군)별 규칙: 낱말 하나로 초등 → 고등학교 선택처럼 멀리 건너뛰지 않는다 (자치 → 사적 자치)
+    same = same_domain(source, target)
+    if not same and not strong_term and len(shared) < rules.cross_min_terms:
+        return None  # 교과(군)별 규칙: 다른 영역끼리는 강한 낱말이 없으면 공유 낱말이 이만큼은 있어야 한다 ('기술·산업')
+    needed = MIN_SCORE if same or strong_term else CROSS_MIN_SCORE
     return Candidate(source, target, shared, score, whole) if score >= needed else None
 
 
@@ -287,12 +330,14 @@ def top(found: list[Candidate]) -> list[Candidate]:
     return sorted(found, key=lambda c: (-c.score, c.source.id))[:MAX_PREREQUISITES]
 
 
-def prerequisites_of(target: Standard, by_rank: dict[int, list[Standard]], index: Index) -> list[Candidate]:
+def prerequisites_of(
+    target: Standard, by_rank: dict[int, list[Standard]], index: Index, rules: GroupRules = DEFAULT_RULES,
+) -> list[Candidate]:
     """target 의 선수 후보. 같은 영역(핵심 아이디어) 후보가 있는 가장 가까운 학년(군)을 먼저 찾고,
     어느 학년(군)에도 없을 때만 다른 영역 후보가 있는 가장 가까운 학년(군)을 쓴다
     (직무 수학처럼 초·중학교와 영역 이름이 같은 과목이 바로 앞 일반선택의 다른 영역에 붙지 않게)."""
     lower = sorted((rank for rank in by_rank if rank < target.rank), reverse=True)
-    found = {rank: [item for item in (candidate(s, target, index) for s in by_rank[rank]) if item] for rank in lower}
+    found = {rank: [item for item in (candidate(s, target, index, rules) for s in by_rank[rank]) if item] for rank in lower}
     for rank in lower:
         near = [item for item in found[rank] if same_domain(item.source, target)]
         if near:
@@ -311,7 +356,10 @@ def edge_of(item: Candidate, method: str | None = None) -> dict[str, object]:
     }
 
 
-def recover_orphans(standards: list[Standard], by_rank: dict[int, list[Standard]], chosen: list[Candidate], index: Index) -> list[Candidate]:
+def recover_orphans(
+    standards: list[Standard], by_rank: dict[int, list[Standard]], chosen: list[Candidate], index: Index,
+    rules: GroupRules = DEFAULT_RULES,
+) -> list[Candidate]:
     """연결이 하나도 없는 성취기준을, 규칙을 넘었지만 상한(성취기준마다 3개·가장 가까운 학년)에 밀려 빠진 후속과 하나만 잇는다.
 
     기준을 낮추지 않는다. 이렇게 이은 연결은 needs_review 로 둔다 (build_group).
@@ -322,25 +370,25 @@ def recover_orphans(standards: list[Standard], by_rank: dict[int, list[Standard]
         if source.id in touched:
             continue
         for rank in sorted(r for r in by_rank if r > source.rank):
-            found = [item for item in (candidate(source, target, index) for target in by_rank[rank]) if item]
+            found = [item for item in (candidate(source, target, index, rules) for target in by_rank[rank]) if item]
             if found:
                 recovered.append(sorted(found, key=lambda c: (-c.score, c.target.id))[0])
                 break
     return recovered
 
 
-def build_group(standards: list[Standard]) -> list[dict[str, object]]:
+def build_group(standards: list[Standard], rules: GroupRules = DEFAULT_RULES) -> list[dict[str, object]]:
     """한 교과(군)의 간선. 입력 순서와 상관없이 같은 결과가 나오게 정렬한다."""
-    terms = {item.id: terms_of(item.statement) for item in standards}
-    index: Index = (terms, term_idf(standards, terms))
+    terms = {item.id: terms_of(item.statement, rules.stopwords) for item in standards}
+    index: Index = (terms, term_idf(standards, terms, rules.max_df_ratio))
     by_rank: dict[int, list[Standard]] = defaultdict(list)
     for item in standards:
         by_rank[item.rank].append(item)
     chosen: list[Candidate] = []
     for target in sorted(standards, key=lambda item: item.id):
-        chosen.extend(prerequisites_of(target, by_rank, index))
+        chosen.extend(prerequisites_of(target, by_rank, index, rules))
     edges = [edge_of(item) for item in chosen]
-    edges += [edge_of(item, "needs_review") for item in recover_orphans(standards, by_rank, chosen, index)]
+    edges += [edge_of(item, "needs_review") for item in recover_orphans(standards, by_rank, chosen, index, rules)]
     return sorted(edges, key=lambda edge: (str(edge["from"]), str(edge["to"])))
 
 
@@ -351,7 +399,7 @@ def build(standards: list[Standard], groups: tuple[str, ...] = SUBJECT_GROUPS) -
         members = [item for item in standards if item.subject_group == group]
         if not members:
             raise SystemExit(f"교과(군) '{group}' 의 성취기준이 없습니다.")
-        group_edges = build_group(members)
+        group_edges = build_group(members, rules_of(group))
         edges.extend(group_edges)
         methods = Counter(str(edge["method"]) for edge in group_edges)
         counts[group] = {

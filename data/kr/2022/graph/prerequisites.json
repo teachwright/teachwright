@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "frameworkId": "k-curriculum-2022",
  "kind": "prerequisiteGraph",
- "rulesVersion": 2,
+ "rulesVersion": 3,
  "generator": "tools/curriculum-graph/build_graph.py",
  "notice": "성취기준 원문(고시)의 공유 핵심어·영역·학년(군) 순서로 규칙에 따라 자동으로 만든 참고용 연결입니다. 사람 검수 전이며, 수업 설계 판단은 교사가 합니다.",
  "methods": {
@@ -11,7 +11,8 @@
   "reviewed": "사람이 검수한 연결"
  },
  "subjectGroups": [
-  "수학"
+  "수학",
+  "과학"
  ],
  "counts": {
   "수학": {
@@ -19,6 +20,13 @@
    "edges": 364,
    "auto": 38,
    "needs_review": 326,
+   "reviewed": 0
+  },
+  "과학": {
+   "nodes": 473,
+   "edges": 205,
+   "auto": 0,
+   "needs_review": 205,
    "reviewed": 0
   }
  },
@@ -9456,6 +9464,3807 @@
     {
      "type": "grade_order",
      "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-01]",
+   "to": "[12물리03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "스펙트럼"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-01]",
+   "to": "[12전자03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "스펙"
+    },
+    {
+     "type": "shared_term",
+     "text": "원소"
+    },
+    {
+     "type": "shared_term",
+     "text": "트럼"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-01]",
+   "to": "[12지구03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-02]",
+   "to": "[12지구03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-02]",
+   "to": "[12지구03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-05]",
+   "to": "[12반응03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "단위체"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-02-05]",
+   "to": "[12세포01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "단백질"
+    },
+    {
+     "type": "shared_term",
+     "text": "핵산"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-01]",
+   "to": "[12지구03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-01]",
+   "to": "[12지시01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지구시스템"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-01]",
+   "to": "[12지시01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "순환"
+    },
+    {
+     "type": "shared_term",
+     "text": "지구시스템"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-02]",
+   "to": "[12지시01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지구시스템"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-02]",
+   "to": "[12지시01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지구시스템"
+    },
+    {
+     "type": "shared_term",
+     "text": "지권"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-02]",
+   "to": "[12지시01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "판구조론"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-04]",
+   "to": "[12물리01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "운동량"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-06]",
+   "to": "[12생과03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생명"
+    },
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-06]",
+   "to": "[12세포01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "단백질"
+    },
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-06]",
+   "to": "[12세포01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-06]",
+   "to": "[12세포02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생명"
+    },
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과1-03-06]",
+   "to": "[12유전02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-01]",
+   "to": "[12기환02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-01]",
+   "to": "[12지구02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물"
+    },
+    {
+     "type": "shared_term",
+     "text": "지질시대"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-02]",
+   "to": "[12기환02-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12반응02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "산화"
+    },
+    {
+     "type": "shared_term",
+     "text": "환원"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12반응02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "산화"
+    },
+    {
+     "type": "shared_term",
+     "text": "환원"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12세포02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12세포03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12세포03-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-01-03]",
+   "to": "[12세포03-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-01]",
+   "to": "[12기환01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-01]",
+   "to": "[12기환02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-01]",
+   "to": "[12생과01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-01]",
+   "to": "[12생과01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-01]",
+   "to": "[12유전03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.91,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물"
+    },
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-02]",
+   "to": "[12기환01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-02]",
+   "to": "[12기환02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-02]",
+   "to": "[12생과01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-02]",
+   "to": "[12생과01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-02]",
+   "to": "[12유전03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-03]",
+   "to": "[12기환03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사막화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-03]",
+   "to": "[12기환03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "사막화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-03]",
+   "to": "[12지구01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "엘니뇨"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-03]",
+   "to": "[12지시03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "온실효"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-02-04]",
+   "to": "[12전자03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "핵융합"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-03-01]",
+   "to": "[12과사02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감염병"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-03-01]",
+   "to": "[12기환02-08]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감염병"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-03-03]",
+   "to": "[12과사03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "로봇"
+    },
+    {
+     "type": "shared_term",
+     "text": "인공지능"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[10통과2-03-03]",
+   "to": "[12융탐01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인공지능"
+    },
+    {
+     "type": "grade_order",
+     "text": "고공통 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리01-03]",
+   "to": "[12역학01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "운동량"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리02-01]",
+   "to": "[12반응02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "전위차"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리02-01]",
+   "to": "[12전자01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "전기장"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리03-01]",
+   "to": "[12전자03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "간섭"
+    },
+    {
+     "type": "shared_term",
+     "text": "파동"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리03-02]",
+   "to": "[12전자01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반도체"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리03-03]",
+   "to": "[12전자03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "이중성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12물리03-05]",
+   "to": "[12전자01-07]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반도체"
+    },
+    {
+     "type": "shared_term",
+     "text": "소자"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구01-03]",
+   "to": "[12지시03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "저기압"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구02-01]",
+   "to": "[12지시01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구02-04]",
+   "to": "[12지시01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-01]",
+   "to": "[12행우01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-01]",
+   "to": "[12행우01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-01]",
+   "to": "[12행우01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-01]",
+   "to": "[12행우01-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "행성"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-05]",
+   "to": "[12행우01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12지구03-05]",
+   "to": "[12행우03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주론"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학01-03]",
+   "to": "[12물에03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반응식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학01-03]",
+   "to": "[12반응02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반응식"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학03-02]",
+   "to": "[12물에04-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반응물"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학03-02]",
+   "to": "[12물에04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반응물"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학04-01]",
+   "to": "[12반응01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "pH"
+    },
+    {
+     "type": "shared_term",
+     "text": "상수"
+    },
+    {
+     "type": "shared_term",
+     "text": "이온화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학04-01]",
+   "to": "[12반응01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "상수"
+    },
+    {
+     "type": "shared_term",
+     "text": "이온화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학04-02]",
+   "to": "[12물에02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "농도"
+    },
+    {
+     "type": "shared_term",
+     "text": "용액"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학04-02]",
+   "to": "[12물에02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "농도"
+    },
+    {
+     "type": "shared_term",
+     "text": "용액"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[12화학04-04]",
+   "to": "[12반응01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "적정"
+    },
+    {
+     "type": "shared_term",
+     "text": "중화"
+    },
+    {
+     "type": "grade_order",
+     "text": "고선택(일반선택) → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[4과02-01]",
+   "to": "[9과02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과02-02]",
+   "to": "[9과02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과02-03]",
+   "to": "[9과02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-01]",
+   "to": "[6과11-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-01]",
+   "to": "[6과11-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-02]",
+   "to": "[6과11-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-02]",
+   "to": "[6과11-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-03]",
+   "to": "[6과11-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과03-03]",
+   "to": "[6과11-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과04-01]",
+   "to": "[9과13-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과04-02]",
+   "to": "[6과11-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과05-02]",
+   "to": "[6과05-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고체"
+    },
+    {
+     "type": "shared_term",
+     "text": "액체"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과07-01]",
+   "to": "[9과10-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과07-02]",
+   "to": "[9과10-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과07-03]",
+   "to": "[9과10-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과08-01]",
+   "to": "[10통과2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감염병"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[4과08-02]",
+   "to": "[10통과2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감염병"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[4과08-03]",
+   "to": "[10통과2-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "감염병"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[4과11-04]",
+   "to": "[9과09-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지진"
+    },
+    {
+     "type": "shared_term",
+     "text": "화산"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과13-01]",
+   "to": "[9과07-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "위상변화"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과13-02]",
+   "to": "[9과07-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "shared_term",
+     "text": "행성"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과13-03]",
+   "to": "[6과12-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "별자리"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과14-01]",
+   "to": "[6과14-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과14-03]",
+   "to": "[6과14-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 초5-6"
+    }
+   ]
+  },
+  {
+   "from": "[4과15-02]",
+   "to": "[9과06-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과15-02]",
+   "to": "[9과06-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과15-02]",
+   "to": "[9과06-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "온도"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[4과15-02]",
+   "to": "[9과16-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "grade_order",
+     "text": "초3-4 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과01-01]",
+   "to": "[12지구02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지층"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과01-02]",
+   "to": "[12지구02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지층"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과01-03]",
+   "to": "[10통과2-02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화석"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6과03-02]",
+   "to": "[12화학04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "용액"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과03-03]",
+   "to": "[12화학04-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "용액"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과04-02]",
+   "to": "[12역학02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기관"
+    },
+    {
+     "type": "shared_term",
+     "text": "순환"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과04-02]",
+   "to": "[9과13-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "배설"
+    },
+    {
+     "type": "shared_term",
+     "text": "소화"
+    },
+    {
+     "type": "shared_term",
+     "text": "순환"
+    },
+    {
+     "type": "shared_term",
+     "text": "호흡"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-01]",
+   "to": "[9과08-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-01]",
+   "to": "[9과08-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-02]",
+   "to": "[9과08-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-02]",
+   "to": "[9과08-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-03]",
+   "to": "[9과08-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과05-03]",
+   "to": "[9과08-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "혼합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과06-01]",
+   "to": "[9과17-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "날씨"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과06-02]",
+   "to": "[12지시03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "구름"
+    },
+    {
+     "type": "shared_term",
+     "text": "안개"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과06-03]",
+   "to": "[9과17-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고기압"
+    },
+    {
+     "type": "shared_term",
+     "text": "날씨"
+    },
+    {
+     "type": "shared_term",
+     "text": "저기압"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과10-03]",
+   "to": "[10통과1-03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "안전장치"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6과10-03]",
+   "to": "[12물리01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "교통안전"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과11-01]",
+   "to": "[12물리03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "현미경"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[6과11-02]",
+   "to": "[9과02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과11-02]",
+   "to": "[9과12-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과11-03]",
+   "to": "[9과02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과11-03]",
+   "to": "[9과12-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과12-03]",
+   "to": "[9과07-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "공전"
+    },
+    {
+     "type": "shared_term",
+     "text": "별자리"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 중1-3"
+    }
+   ]
+  },
+  {
+   "from": "[6과14-04]",
+   "to": "[10통과2-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[6과14-04]",
+   "to": "[10통과2-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.48,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생태계"
+    },
+    {
+     "type": "grade_order",
+     "text": "초5-6 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과01-02]",
+   "to": "[10통과2-03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "인공지능"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-01]",
+   "to": "[10통과1-03-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생명"
+    },
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-02]",
+   "to": "[12생과03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "shared_term",
+     "text": "생물"
+    },
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-03]",
+   "to": "[10통과2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-03]",
+   "to": "[10통과2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "변이"
+    },
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-05]",
+   "to": "[10통과2-01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과02-05]",
+   "to": "[10통과2-01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "생물다양성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과03-03]",
+   "to": "[12기환02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "열팽창"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과03-03]",
+   "to": "[12역학02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "열팽창"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과05-03]",
+   "to": "[12물리01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "알짜힘"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-01]",
+   "to": "[12물에01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-01]",
+   "to": "[12물에01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-01]",
+   "to": "[12역학02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-02]",
+   "to": "[12물에01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-02]",
+   "to": "[12물에01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-02]",
+   "to": "[12역학02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "shared_term",
+     "text": "압력"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-03]",
+   "to": "[12물에01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과06-03]",
+   "to": "[12역학02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.98,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기체"
+    },
+    {
+     "type": "shared_term",
+     "text": "부피"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과07-01]",
+   "to": "[10통과1-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과07-01]",
+   "to": "[10통과1-03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "태양계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과07-03]",
+   "to": "[12행우02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "별자리"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과08-01]",
+   "to": "[12물에01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "끓는점"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과09-01]",
+   "to": "[10통과1-03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "지권"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과09-02]",
+   "to": "[12지구02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광물"
+    },
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과09-02]",
+   "to": "[12지구02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과09-03]",
+   "to": "[12지구02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과09-03]",
+   "to": "[12지구02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "암석"
+    },
+    {
+     "type": "shared_term",
+     "text": "지각"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과10-04]",
+   "to": "[12역학03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "소리"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과11-01]",
+   "to": "[12반응03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과11-01]",
+   "to": "[12반응03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과11-01]",
+   "to": "[12반응03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과11-02]",
+   "to": "[12화학02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "원자"
+    },
+    {
+     "type": "shared_term",
+     "text": "전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과11-04]",
+   "to": "[12화학02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "분자"
+    },
+    {
+     "type": "shared_term",
+     "text": "원자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과12-01]",
+   "to": "[10통과2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과12-02]",
+   "to": "[10통과2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과12-02]",
+   "to": "[12생과03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.5,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "식물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과12-03]",
+   "to": "[10통과2-01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "광합성"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과13-05]",
+   "to": "[12생과01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "배설"
+    },
+    {
+     "type": "shared_term",
+     "text": "소화"
+    },
+    {
+     "type": "shared_term",
+     "text": "순환"
+    },
+    {
+     "type": "shared_term",
+     "text": "호흡"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과13-05]",
+   "to": "[12생과03-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.53,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "동물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과13-05]",
+   "to": "[12세포03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세포호흡"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과13-05]",
+   "to": "[12세포03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세포호흡"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과14-02]",
+   "to": "[12물리02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "저항"
+    },
+    {
+     "type": "shared_term",
+     "text": "회로"
+    },
+    {
+     "type": "same_area",
+     "text": "전기와 자기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과14-03]",
+   "to": "[12물리02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "저항"
+    },
+    {
+     "type": "shared_term",
+     "text": "전력"
+    },
+    {
+     "type": "same_area",
+     "text": "전기와 자기"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과14-04]",
+   "to": "[12전자01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "자기장"
+    },
+    {
+     "type": "shared_term",
+     "text": "전류"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과15-03]",
+   "to": "[10통과1-02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과15-03]",
+   "to": "[10통과1-02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과15-04]",
+   "to": "[12행우01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.68,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "우주탐사"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과16-02]",
+   "to": "[12화학01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "반응식"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과16-04]",
+   "to": "[12반응03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과16-04]",
+   "to": "[12반응03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과16-04]",
+   "to": "[12반응03-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.57,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "화합물"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-01]",
+   "to": "[10통과2-02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "온실효"
+    },
+    {
+     "type": "shared_term",
+     "text": "지구온난화"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고공통"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-03]",
+   "to": "[12역학02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "단열"
+    },
+    {
+     "type": "shared_term",
+     "text": "팽창"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-03]",
+   "to": "[12지시03-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "강수"
+    },
+    {
+     "type": "shared_term",
+     "text": "구름"
+    },
+    {
+     "type": "shared_term",
+     "text": "단열"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-04]",
+   "to": "[12기환01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "날씨"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(융합선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-04]",
+   "to": "[12지구01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "고기압"
+    },
+    {
+     "type": "shared_term",
+     "text": "날씨"
+    },
+    {
+     "type": "shared_term",
+     "text": "저기압"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과17-04]",
+   "to": "[12지구01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "날씨"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과18-01]",
+   "to": "[12지구01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.6,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "해수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과18-02]",
+   "to": "[12지구01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "염분"
+    },
+    {
+     "type": "shared_term",
+     "text": "해수"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과18-03]",
+   "to": "[12지구01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "기후변화"
+    },
+    {
+     "type": "shared_term",
+     "text": "순환"
+    },
+    {
+     "type": "shared_term",
+     "text": "표층"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(일반선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과20-02]",
+   "to": "[12생과02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신경계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과20-02]",
+   "to": "[12생과02-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.63,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "신경계"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-01]",
+   "to": "[12세포01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.51,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "세포"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12생과03-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "염색체"
+    },
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "염색체"
+    },
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전01-04]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "염색체"
+    },
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전01-06]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전02-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전02-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전02-05]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-02]",
+   "to": "[12유전03-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.47,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전자"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-04]",
+   "to": "[12유전01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-04]",
+   "to": "[12유전01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-04]",
+   "to": "[12유전01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-04]",
+   "to": "[12유전02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-05]",
+   "to": "[12유전01-01]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "shared_term",
+     "text": "형질"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-05]",
+   "to": "[12유전01-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 1.0,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "shared_term",
+     "text": "형질"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-05]",
+   "to": "[12유전01-03]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
+    }
+   ]
+  },
+  {
+   "from": "[9과21-05]",
+   "to": "[12유전02-02]",
+   "relation": "prerequisite",
+   "method": "needs_review",
+   "confidence": 0.55,
+   "evidence": [
+    {
+     "type": "shared_term",
+     "text": "유전"
+    },
+    {
+     "type": "grade_order",
+     "text": "중1-3 → 고선택(진로선택)"
     }
    ]
   }

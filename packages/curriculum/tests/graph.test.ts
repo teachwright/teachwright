@@ -21,13 +21,35 @@ const edge = (from: string, to: string, method = 'auto'): Record<string, unknown
 describe('선수학습 그래프 읽기', () => {
   it('패키지에 실린 그래프를 읽고, 모든 간선의 성취기준이 엔진에 있다', () => {
     expect(PREREQUISITE_GRAPH_FILE).toBe('graph/prerequisites.json');
-    expect(graph.info.subjectGroups).toContain('수학');
-    expect(graph.info.counts['수학']!.reviewed).toBe(0);
+    expect(graph.info.subjectGroups).toEqual(['수학', '과학']);
+    expect(graph.info.rulesVersion).toBe(3);
+    for (const group of graph.info.subjectGroups) {
+      expect(graph.info.counts[group]!.edges).toBeGreaterThan(50);
+      expect(graph.info.counts[group]!.reviewed).toBe(0);
+    }
+    expect(Object.values(graph.info.counts).reduce((sum, item) => sum + item.edges, 0)).toBe(graph.edgeCount);
     expect(graph.edgeCount).toBeGreaterThan(100);
     for (const item of graph.edges) {
       expect(curriculum.getStandardById(item.from)).toBeDefined();
       expect(curriculum.getStandardById(item.to)).toBeDefined();
     }
+  });
+
+  it('모든 간선은 같은 교과(군) 안에서 잇고, 그 교과(군)는 그래프가 있다고 밝힌 것이다', () => {
+    for (const item of graph.edges) {
+      const from = curriculum.getStandardById(item.from)!;
+      const to = curriculum.getStandardById(item.to)!;
+      expect(from.subjectGroup).toBe(to.subjectGroup);
+      expect(graph.covers(to.subjectGroup)).toBe(true);
+    }
+  });
+
+  it.each([
+    ['과학', '[4과13-01]', '[9과07-04]', '위상변화'],
+  ])('%s: 표본에서 맞다고 본 연결이 있다 (%s → %s)', (group, from, to, term) => {
+    const found = graph.prerequisitesOf(to).find((item) => item.from === from);
+    expect(found?.evidence).toContainEqual({ type: 'shared_term', text: term });
+    expect(curriculum.getStandardById(to)!.subjectGroup).toBe(group);
   });
 
   it('측정 대상이 다른 연결은 caution 근거를 달고 needs_review 다', () => {
