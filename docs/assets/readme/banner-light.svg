@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Teachwright: 교사를 위한 오픈소스 AI 도구 모음">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3f6ff"/>
+      <stop offset="1" stop-color="#f7f0ff"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f3a8a"/>
+      <stop offset="1" stop-color="#5a2d82"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4a261"/>
+      <stop offset="1" stop-color="#e76f51"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1f3a8a" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="1278" height="318" rx="22" fill="url(#bg)" stroke="#d6dcf0"/>
+  <rect x="1" y="1" width="1278" height="318" rx="22" fill="url(#grid)"/>
+
+  <!-- 로고 표식: 펼친 책 위 연필 -->
+  <g transform="translate(72 84)">
+    <rect width="120" height="120" rx="28" fill="url(#mark)"/>
+    <path d="M24 44c12-6 24-6 36 2v46c-12-8-24-8-36-2z" fill="#ffffff" fill-opacity="0.95"/>
+    <path d="M96 44c-12-6-24-6-36 2v46c12-8 24-8 36-2z" fill="#dfe6ff"/>
+    <rect x="70" y="18" width="12" height="48" rx="3" transform="rotate(35 76 42)" fill="url(#accent)"/>
+  </g>
+
+  <g font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Segoe UI', sans-serif">
+    <text x="224" y="146" fill="#14204a" font-size="84" font-weight="800" letter-spacing="-1">Teachwright</text>
+    <text x="228" y="198" fill="#3b4670" font-size="30" font-weight="600">교사를 위한 오픈소스 AI 도구 모음</text>
+    <g font-size="20" font-weight="600">
+      <rect x="228" y="226" width="164" height="38" rx="19" fill="#ffffff" stroke="#c9d2ee"/>
+      <text x="310" y="252" fill="#1f3a8a" text-anchor="middle">교육과정 MCP</text>
+      <rect x="404" y="226" width="184" height="38" rx="19" fill="#ffffff" stroke="#c9d2ee"/>
+      <text x="496" y="252" fill="#1f3a8a" text-anchor="middle">교사용 스킬 10개</text>
+      <rect x="600" y="226" width="228" height="38" rx="19" fill="#ffffff" stroke="#c9d2ee"/>
+      <text x="714" y="252" fill="#1f3a8a" text-anchor="middle">슬라이드 디자인 990종</text>
+    </g>
+  </g>
+
+  <!-- 오른쪽 장식: 겹친 슬라이드와 학습지 -->
+  <g transform="translate(940 58)">
+    <rect x="70" y="0" width="220" height="150" rx="14" fill="#1f3a8a" transform="rotate(6 180 75)"/>
+    <rect x="0" y="40" width="160" height="210" rx="12" fill="#ffffff" stroke="#c9d2ee" transform="rotate(-6 80 145)"/>
+    <g transform="rotate(-6 80 145)">
+      <rect x="18" y="62" width="124" height="16" rx="4" fill="#1f3a8a"/>
+      <rect x="18" y="92" width="100" height="8" rx="4" fill="#c9d2ee"/>
+      <rect x="18" y="110" width="116" height="8" rx="4" fill="#c9d2ee"/>
+      <rect x="18" y="136" width="124" height="44" rx="6" fill="none" stroke="#9aa8d6" stroke-dasharray="5 4"/>
+      <rect x="18" y="196" width="80" height="8" rx="4" fill="#f4a261"/>
+    </g>
+    <g transform="rotate(6 180 75)">
+      <rect x="92" y="22" width="110" height="14" rx="4" fill="#ffd8a8"/>
+      <rect x="92" y="48" width="170" height="8" rx="4" fill="#dfe6ff" fill-opacity="0.7"/>
+      <rect x="92" y="66" width="140" height="8" rx="4" fill="#dfe6ff" fill-opacity="0.7"/>
+      <circle cx="246" cy="116" r="16" fill="url(#accent)"/>
+    </g>
+  </g>
+</svg>
