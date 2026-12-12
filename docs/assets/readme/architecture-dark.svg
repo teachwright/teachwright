@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="700" viewBox="0 0 640 700" role="img" aria-label="구조: 교사 → AI 앱 → 교육과정 MCP(원격·로컬)와 스킬 → 교육과정 데이터와 hwpx·pptx 결과 파일" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title>구조: 교사 → AI 앱 → 교육과정 MCP(원격·로컬)와 스킬 → 교육과정 데이터와 hwpx·pptx 결과 파일</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9b3da"/></marker></defs>
+<rect x="1" y="1" width="638" height="698" rx="24" fill="#0f1630" stroke="#2b3767"/>
+<text x="32" y="52" font-size="26" font-weight="800" fill="#f1f4ff" text-anchor="start">어떻게 이어지나</text>
+<rect x="230" y="76" width="180" height="52" rx="26" fill="#f1f4ff"/>
+<text x="320" y="109" font-size="20" font-weight="700" fill="#0f1630" text-anchor="middle">교사</text>
+<line x1="300" y1="128" x2="300" y2="176" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<text x="254" y="158" font-size="15" font-weight="600" fill="#a9b3da" text-anchor="start">요청</text>
+<line x1="340" y1="176" x2="340" y2="128" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<text x="350" y="158" font-size="15" font-weight="600" fill="#a9b3da" text-anchor="start">결과 파일</text>
+<rect x="32" y="180" width="576" height="92" rx="16" fill="#172042" stroke="#2b3767"/>
+<rect x="32" y="198" width="5" height="56" rx="2.5" fill="#82a2ff"/>
+<text x="54" y="214" font-size="20" font-weight="700" fill="#f1f4ff" text-anchor="start">AI 앱</text>
+<text x="54" y="242" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">Claude · ChatGPT · Gemini · Codex · Antigravity</text>
+<text x="54" y="266" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">스킬을 읽고, 교육과정 도구를 불러 씁니다</text>
+<line x1="170" y1="272" x2="170" y2="318" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<text x="180" y="302" font-size="15" font-weight="600" fill="#a9b3da" text-anchor="start">도구 호출</text>
+<line x1="470" y1="272" x2="470" y2="318" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<text x="480" y="302" font-size="15" font-weight="600" fill="#a9b3da" text-anchor="start">스킬 실행</text>
+<rect x="32" y="322" width="268" height="176" rx="16" fill="#172042" stroke="#2b3767"/>
+<rect x="32" y="340" width="5" height="140" rx="2.5" fill="#bb94f2"/>
+<text x="54" y="356" font-size="20" font-weight="700" fill="#f1f4ff" text-anchor="start">교육과정 MCP</text>
+<text x="54" y="384" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">원격  mcp.teachwright.dev</text>
+<text x="54" y="408" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">Cloudflare Worker · 인증 없음</text>
+<text x="54" y="432" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">로컬  node cli.js (stdio)</text>
+<text x="54" y="456" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">읽기 전용 도구 12개</text>
+<rect x="340" y="322" width="268" height="176" rx="16" fill="#172042" stroke="#2b3767"/>
+<rect x="340" y="340" width="5" height="140" rx="2.5" fill="#f4a261"/>
+<text x="362" y="356" font-size="20" font-weight="700" fill="#f1f4ff" text-anchor="start">스킬 10개</text>
+<text x="362" y="384" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">지도안 · 학습지 · 수업 PPT</text>
+<text x="362" y="408" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">채점기준표 · 시험 문항</text>
+<text x="362" y="432" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">세특 · 창체 · 행특 초안</text>
+<text x="362" y="456" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">SKILL.md + 만드는 스크립트</text>
+<line x1="302" y1="420" x2="336" y2="420" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<text x="320" y="406" font-size="14" font-weight="600" fill="#a9b3da" text-anchor="middle">원문</text>
+<line x1="170" y1="498" x2="170" y2="544" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="470" y1="498" x2="470" y2="544" stroke="#a9b3da" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="32" y="548" width="268" height="120" rx="16" fill="#2a1f52" stroke="#2b3767"/>
+<rect x="32" y="566" width="5" height="84" rx="2.5" fill="#bb94f2"/>
+<text x="54" y="582" font-size="20" font-weight="700" fill="#f1f4ff" text-anchor="start">교육과정 데이터</text>
+<text x="54" y="610" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">성취기준 · 성취수준</text>
+<text x="54" y="634" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">핵심 아이디어 · 교수·학습</text>
+<text x="54" y="658" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start" font-family="'SFMono-Regular', Consolas, 'D2Coding', monospace">data/kr/2022</text>
+<rect x="340" y="548" width="268" height="120" rx="16" fill="#3a2a22" stroke="#2b3767"/>
+<rect x="340" y="566" width="5" height="84" rx="2.5" fill="#f4a261"/>
+<text x="362" y="582" font-size="20" font-weight="700" fill="#f1f4ff" text-anchor="start">결과 파일</text>
+<text x="362" y="610" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">한글 hwpx · PowerPoint pptx</text>
+<text x="362" y="634" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">HTML 발표 자료</text>
+<text x="362" y="658" font-size="16" font-weight="400" fill="#a9b3da" text-anchor="start">모든 답에 고시 출처</text>
+</svg>
