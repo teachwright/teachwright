@@ -159,4 +159,4 @@ node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --su
   - 이름이 여럿에 맞거나 비슷한 것만 있으면 엔진이 끝 코드 1과 후보(id와 이름)를 낸다. 파일은 만들어지지 않는다. 후보를 교사에게 보이고 고르게 한다. 마음대로 고르지 않는다.
   - 미리 확인: `node scripts/slides/bin/teachwright-slides.js designs --find "<이름>"`. 목록 전체는 `designs`(묶음별), `designs --group 과학`.
 - **교사가 말하지 않았다**: 묻지 않는다. `designs --pick --subject <교과> --topic "<주제>"`의 첫 줄 id를 쓴다(학교급만 알면 `--level 중학교`). 같은 교과·주제면 늘 같은 디자인이다. 교과도 모르면 `classroom`.
-- 쓴 디자인 id와 한글 이름을 답변의 "기본값으로 정한 내용"에 한 줄 적는다(교사가 다음에 이름으로 다시 고를 수 있게).
+- 교사가 디자인을 말하지 않았으면 결과를 낸 뒤 쓴 디자인 이름과 다른 후보 3개를 알린다(`references/visual-design.md`의 "14-1. 양식 알려 주기"). "어떤 양식 있어?"라고 물으면 "14-2"대로 답한다.

@@ -31,6 +31,10 @@
 
 설치 방법은 [docs/guide/install.md](docs/guide/install.md), 교사용 안내는 [docs/guide/README.md](docs/guide/README.md), MCP 연결 설정은 [packages/mcp/README.md](packages/mcp/README.md)에 있습니다. 에이전트별 시험 결과는 [docs/research/agent-compat.md](docs/research/agent-compat.md), 포장 조사는 [docs/research/agent-packaging.md](docs/research/agent-packaging.md)에 있습니다.
 
+## 양식 고르기
+
+슬라이드 디자인 990종(108묶음)과 학습지 틀 25종, 컬러 디자인 12종, 4세대 디자인 244종을 이름으로 고를 수 있습니다. 요청에 "디자인은 \"칠판\"으로", "틀은 \"개념 정리 노트형\"으로"처럼 이름을 넣으면 되고, 말하지 않으면 과목·주제에 맞는 것으로 만든 뒤 쓴 이름과 다른 후보 3개를 알려 줍니다. 그림으로 보려면 [양식 갤러리](docs/gallery/README.md)를 보세요.
+
 ## 지키는 원칙
 
 - **근거를 밝힙니다.** 성취기준을 인용할 때마다 고시 번호와 데이터 출처를 붙입니다.
