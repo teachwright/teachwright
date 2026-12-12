@@ -6,7 +6,10 @@
  */
 import { curriculumFromData, type Curriculum, type PackData } from '@teachwright/curriculum/core';
 import { prerequisiteGraphFromData, type PrerequisiteGraph } from '@teachwright/curriculum/graph';
-import { attachPrerequisiteGraph } from 'teachwright-mcp';
+import { SERVER_VERSION, attachPrerequisiteGraph, availableTools } from 'teachwright-mcp';
+
+import { REMOTE_DOCUMENT_MAX_CHARS } from './handler.js';
+import { landingStats, renderLanding } from './landing.js';
 
 import achievementLevels from '../../../data/kr/2022/achievement-levels/levels.json' with { type: 'json' };
 import coreIdeas from '../../../data/kr/2022/core-ideas.json' with { type: 'json' };
@@ -35,9 +38,19 @@ export const BUNDLED_PACK: PackData = {
  * 선수학습 그래프 (graph/prerequisites.json, 성취기준 원문으로 규칙에 따라 만든 연결). 압축 후 수 KiB 라 번들에 함께 싣는다.
  * 크기 기준: Worker gzip 3,072 KiB 에서 100 KiB 넘게 남아야 한다 (tests/remote.e2e.test.ts).
  */
-export const BUNDLED_GRAPH: PrerequisiteGraph = prerequisiteGraphFromData(jsonModule(prerequisites));
+export const BUNDLED_GRAPH_DATA: unknown = jsonModule(prerequisites);
+export const BUNDLED_GRAPH: PrerequisiteGraph = prerequisiteGraphFromData(BUNDLED_GRAPH_DATA);
 
 /** Worker 가 쓰는 엔진: 묶은 데이터로 만들고 선수학습 그래프를 붙인다. */
 export function bundledCurriculum(): Curriculum {
   return attachPrerequisiteGraph(curriculumFromData(BUNDLED_PACK), BUNDLED_GRAPH);
+}
+
+/** 브라우저용 소개 페이지 HTML: 묶은 데이터에서 센 숫자와 원격 서버가 내놓는 도구 목록으로 만든다. */
+export function bundledLandingHtml(curriculum: Curriculum): string {
+  return renderLanding(
+    landingStats(BUNDLED_PACK, BUNDLED_GRAPH_DATA),
+    availableTools(curriculum, { documentMaxChars: REMOTE_DOCUMENT_MAX_CHARS }),
+    SERVER_VERSION,
+  );
 }
