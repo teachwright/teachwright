@@ -3,7 +3,7 @@
    warnings: 그려지지만 고치면 좋은 것(글 양 한도, 인터넷이 필요한 자료 등).
    형식은 docs/schema.md (Teachpod server/prompt.js 의 장면 형식과 cleanKind 한도를 옮겼다).
    글 양 한도는 src/budget.js, 지도는 src/maps.js, 영어 문장은 src/sentence.js, 시네마틱은 src/cine.js 가 맡는다. */
-import { isDesign, suggestDesigns } from "./designs.js";
+import { chooseDesign, designChoiceMessage } from "./designs.js";
 import { budgetWarnings, tierOf } from "./budget.js";
 import { check as sentenceCheck } from "./sentence.js";
 import { MAP_COLORS, MAP_BORDERS, mapWarnings, placeFinder } from "./maps.js";
@@ -235,7 +235,10 @@ export function validateDeck(deck, opts = {}) {
     else chapters = deck.chapters.length || null;
   }
   const design = opts.design || deck.theme;
-  if (design != null && !isDesign(design)) errors.push("덱: 모르는 디자인 \"" + design + "\"입니다. 비슷한 것: " + suggestDesigns(design).join(", ") + " ('teachwright-slides designs'로 목록 보기)");
+  if (design != null) {
+    const pick = chooseDesign(design);        /* id나 한글 이름 */
+    if (!pick.id) errors.push("덱: " + designChoiceMessage(String(design), pick));
+  }
   if (!Array.isArray(deck.slides) || !deck.slides.length) {
     errors.push("덱: slides(장면 배열)가 비었거나 없습니다.");
     return { ok: false, errors, warnings };

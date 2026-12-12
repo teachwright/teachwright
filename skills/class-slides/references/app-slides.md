@@ -130,7 +130,7 @@ AI가 따르는 내부 절차다. 원본 덱은 그대로 두고 복제한 사�
 3. **검사**: `node scripts/slides/bin/teachwright-slides.js validate deck.json`. 끝 코드가 0이 아니면 한국어 오류 문구를 읽고 JSON을 고쳐 다시 검사한다. 0이 될 때까지 되풀이한다. 알림도 읽고 고칠 수 있으면 고친다. `--force`로 검사를 건너뛰지 않는다.
    - **글 양 한도 알림**("…자입니다(한도 …자, …자 넘침)")은 글을 자르지 말고 고친다: 항목이 많으면 장면을 나누고 제목에 "(계속)"을 붙이며, 항목 하나가 길면 화면에는 핵심어만 두고 전체 문장은 `notes`로 옮긴다. 자세한 방법은 `scripts/slides/docs/authoring.md` 8절, 글자 크기·대비 규칙은 `scripts/slides/docs/design-rules.md`.
 4. **만들기**: `node scripts/slides/bin/teachwright-slides.js render deck.json -o 수업.html --design classroom`.
-   - 디자인은 교사가 말하지 않으면 `classroom`이다. 교사가 분위기나 교과를 말하면 `designs`(또는 `designs --group 과학`) 목록에서 골라 id를 쓴다.
+   - 디자인은 아래 "디자인 고르기"대로 정한다. 교사가 말한 이름은 `--design "칠판"`처럼 그대로 줘도 된다.
    - 파일은 글꼴이 들어가 보통 3~9MB다. 교사가 작은 파일을 원하면 `--fonts none`을 붙인다(그 PC의 글꼴로 보인다).
 5. **학생용**: 교사가 학생에게 나눠 줄 파일을 원하면 같은 덱으로 `render deck.json -o 학생용.html --student`를 한 번 더 실행한다. 교사 메모, 정답, 예상 답이 빠진다.
 
@@ -144,7 +144,7 @@ Node.js 18 이상이 있으면 .pptx도 이 엔진으로 만든다. 다른 패�
 node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --subject 과학
 ```
 
-- 색: 교사가 디자인을 고르지 않았으면 `--subject 교과`(국어, 영어, 수학, 사회, 역사, 과학, 정보, 기술·가정, 음악, 미술, 체육, 도덕)로 교과 색을 쓴다. 같은 교과면 누가 만들어도 같은 색이다. 디자인을 골랐으면 `--design id`.
+- 색: 아래 "디자인 고르기"대로 정한 디자인을 `--design <id나 이름>`으로 준다. 교과만 알면 `--subject 교과`(국어, 영어, 수학, 사회, 역사, 과학, 정보, 기술·가정, 음악, 미술, 체육, 도덕)로 교과 디자인을 쓴다. 교사가 고른 디자인은 .pptx에도 그대로 들어간다.
 - 들어가는 것: 장면마다 고칠 수 있는 글 상자·도형·표·그림, 발표자 노트(`notes`, 확인 문제는 `[정답]` 줄이 붙는다), 정답·예상 답·풀이 단계의 클릭 등장. 글꼴은 맑은 고딕이다.
 - 그림은 png·jpg로 준비한다. 움직이는 그림(`image.sim`)은 PPTX에서 움직이지 않으니, 움직임이 꼭 필요하면 HTML도 함께 만든다.
 - "알림"이 나오면 읽고 고칠 수 있으면 고친다(없는 그림 파일, 움직이지 않는 그림 등).
@@ -152,3 +152,11 @@ node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --su
 - 글 크기는 어림으로 맞춘다. Windows와 PowerPoint가 있으면 `scripts/render_slides.ps1`로 그림을 내보내 넘침이 없는지 본다.
 
 넘겨줄 때 "PowerPoint와 한쇼에서 열립니다. 정답은 클릭하면 나옵니다."라고 안내한다.
+
+### 디자인 고르기 (HTML과 PPTX 같음)
+
+- **교사가 디자인을 말했다**(예: "칠판으로", "원고지 쪽빛으로"): 그 이름을 `--design "<이름>"`으로 그대로 준다. 엔진이 한글 이름을 id로 바꾼다(띄어쓰기·가운뎃점 무시, 묶음 이름만 주면 첫 색).
+  - 이름이 여럿에 맞거나 비슷한 것만 있으면 엔진이 끝 코드 1과 후보(id와 이름)를 낸다. 파일은 만들어지지 않는다. 후보를 교사에게 보이고 고르게 한다. 마음대로 고르지 않는다.
+  - 미리 확인: `node scripts/slides/bin/teachwright-slides.js designs --find "<이름>"`. 목록 전체는 `designs`(묶음별), `designs --group 과학`.
+- **교사가 말하지 않았다**: 묻지 않는다. `designs --pick --subject <교과> --topic "<주제>"`의 첫 줄 id를 쓴다(학교급만 알면 `--level 중학교`). 같은 교과·주제면 늘 같은 디자인이다. 교과도 모르면 `classroom`.
+- 쓴 디자인 id와 한글 이름을 답변의 "기본값으로 정한 내용"에 한 줄 적는다(교사가 다음에 이름으로 다시 고를 수 있게).

@@ -27,7 +27,7 @@
 }
 
 설명:
-- theme: basic(기본) / elem(초등) / sci(이과) / hum(문과) / board(고대비 칠판형).
+- theme: basic(기본) / elem(초등) / sci(이과) / hum(문과) / board(고대비 칠판형). 한글 이름(기본·초등·이과·문과·고대비·칠판)도 받는다.
 - template: 선택. 있으면 그 디자인 위에 내용만 채운다. 템플릿 테마의 색(accent1부터)을 강조색으로 읽어 쓰고,
   읽지 못하거나 배경 위에서 안 보이는 색뿐일 때만 theme의 색을 쓴다. 쪽 번호는 템플릿의 띠 같은 바탕 위에서도 보이게 색을 고른다.
   상대 경로는 입력 JSON 파일이 있는 폴더를 기준으로 찾는다.
@@ -526,11 +526,22 @@ def _validate_table(where: str, slide: dict) -> None:
             raise ValueError(f"{where}: 표의 행마다 칸 수가 header와 같아야 함")
 
 
+THEME_NAMES = {"기본": "basic", "초등": "elem", "이과": "sci", "문과": "hum", "고대비": "board", "칠판": "board",
+               "칠판형": "board", "고대비칠판형": "board"}
+
+
+def theme_id(name) -> str | None:
+    """테마 id나 한글 이름 → id. 모르면 None."""
+    text = "".join(str(name if name is not None else "basic").split()).lower()
+    return text if text in THEMES else THEME_NAMES.get(text)
+
+
 def validate(spec: dict, check_files: bool = True) -> None:
     if not isinstance(spec, dict):
         raise ValueError("입력 JSON의 최상위는 {...} 객체여야 함")
-    if spec.get("theme", "basic") not in THEMES:
-        raise ValueError(f"theme은 {', '.join(THEMES)} 중 하나여야 함")
+    if theme_id(spec.get("theme", "basic")) is None:
+        names = ", ".join(f"{key}({name})" for name, key in THEME_NAMES.items() if name in ("기본", "초등", "이과", "문과", "고대비"))
+        raise ValueError(f"theme은 {names} 중 하나여야 함")
     if spec.get("template") is not None and not isinstance(spec["template"], str):
         raise ValueError("template은 .pptx 파일 경로(글자)여야 함")
     slides = spec.get("slides")
@@ -576,7 +587,7 @@ def normalize(slide: dict) -> dict:
 
 def build_pptx(spec: dict, out_path: Path, student: bool = False) -> list[str]:
     validate(spec)
-    deck = Deck(THEMES[spec.get("theme", "basic")], spec.get("template"), student)
+    deck = Deck(THEMES[theme_id(spec.get("theme", "basic"))], spec.get("template"), student)
     for slide in spec["slides"]:
         RENDERERS[slide["type"]](deck, normalize(slide))
     # 생성기가 이미 넘침을 알린 장은 다듬기 단계가 같은 경고를 또 내지 않게 알려 준다 ("3쪽 ..." -> "3번째 장: ...")

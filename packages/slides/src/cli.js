@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildHtml, deckDir } from "./html.js";
 import { validateDeck } from "./validate.js";
-import { listDesigns } from "./designs.js";
+import { listDesigns, chooseDesign, findDesigns, pickDesigns, designChoiceMessage } from "./designs.js";
 import { buildPptx, subjectNames } from "./pptx.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -19,10 +19,13 @@ const HELP = `teachwright-slides — 덱 JSON을 발표용 HTML 한 파일로 �
   teachwright-slides validate <deck.json> [--design <id>] [--json]
   teachwright-slides schema [--rules] [--all]
   teachwright-slides designs [--all] [--group <분류>] [--json]
+  teachwright-slides designs --find <이름>
+  teachwright-slides designs --pick [--subject <교과>] [--topic <주제>] [--level <학교급>] [--count <n>]
   teachwright-slides help
 
 render   덱을 HTML로. 발표 넘기기(방향키·스페이스·클릭), 교사 메모(N), 발표자 화면(P)이 들어 있고 인터넷 없이 열린다.
-         --design  디자인 id (없으면 덱의 theme, 그것도 없으면 classroom)
+         --design  디자인 id나 한글 이름(예: 칠판, 원고지 · 쪽빛). 없으면 덱의 theme, 그것도 없으면 classroom.
+                   이름이 여럿에 맞거나 비슷한 것만 있으면 만들지 않고 후보를 보여 준다
          --student 학생용 사본(교사 메모·정답·예상 답을 뺀다)
          --fonts   embed(기본: 글꼴을 파일 안에) | none(PC 글꼴로, 파일이 작다)
          --force   검사 오류가 있어도 그린다
@@ -31,20 +34,22 @@ pptx     덱을 PowerPoint 파일(.pptx)로. 발표자 노트, 정답·예상 �
          render 에 --format pptx 를 붙여도 같다
 validate 덱 형식 검사. 오류가 있으면 끝 코드 1
 schema   덱 JSON 형식(docs/schema.md). --rules 는 작성 안내(docs/authoring.md), --all 은 둘 다
-designs  고를 수 있는 디자인. 기본은 디자인 묶음별 한 줄, --all 은 색마다 한 줄(약 1,000개)`;
+designs  고를 수 있는 디자인. 기본은 디자인 묶음별 한 줄, --all 은 색마다 한 줄(약 1,000개)
+         --find 이름   한글 이름으로 찾기(꼭 맞으면 그 id, 아니면 후보)
+         --pick        교과·주제·학교급에 맞는 디자인 고르기(교사가 디자인을 말하지 않았을 때)`;
 
 class UsageError extends Error {}
 
 function parseArgs(argv) {
   const out = { _: [] };
-  const flags = new Set(["student", "force", "json", "all", "rules", "help"]);
+  const flags = new Set(["student", "force", "json", "all", "rules", "help", "pick"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "-o") { out.out = argv[++i]; continue; }
     if (a.startsWith("--")) {
       const [k, v] = a.slice(2).split("=");
       if (flags.has(k)) out[k] = true;
-      else if (["design", "fonts", "group", "out", "format", "subject"].includes(k)) {
+      else if (["design", "fonts", "group", "out", "format", "subject", "find", "topic", "level", "count"].includes(k)) {
         const val = v != null ? v : argv[++i];
         if (val == null) throw new UsageError("--" + k + " 뒤에 값이 필요합니다.");
         out[k] = val;
@@ -125,6 +130,22 @@ function cmdSchema(a, io) {
 }
 
 function cmdDesigns(a, io) {
+  if (a.find != null) {
+    const res = chooseDesign(a.find);
+    if (a.json) { io.out(JSON.stringify(res, null, 2)); return res.id ? 0 : 1; }
+    if (res.id) { const d = listDesigns().find((x) => x.id === res.id); io.out(res.id + "  " + d.name + " — " + (d.subLabel || d.groupLabel)); return 0; }
+    io.err(designChoiceMessage(a.find, res));
+    res.candidates.forEach((c) => io.out(c.id.padEnd(16) + " " + c.label));
+    return 1;
+  }
+  if (a.pick) {
+    const count = a.count != null ? Number(a.count) : 1;
+    if (!Number.isInteger(count) || count < 1) throw new UsageError("--count 는 1 이상의 정수여야 합니다.");
+    const picked = pickDesigns({ subject: a.subject, topic: a.topic, level: a.level, count });
+    if (a.json) { io.out(JSON.stringify(picked, null, 2)); return 0; }
+    picked.forEach((c) => io.out(c.id.padEnd(16) + " " + c.label + " — " + c.why));
+    return 0;
+  }
   let list = listDesigns();
   if (a.group) {
     list = list.filter((d) => d.group === a.group || d.sub === a.group || d.groupLabel === a.group || d.subLabel === a.group);

@@ -5,7 +5,7 @@ import path from "node:path";
 import { engineText, loadEngine, CINE_JS, CINE_CSS, mapFiles } from "./engine.js";
 import { mapsOf, koreaOnly, mapWarnings } from "./maps.js";
 import { clean as cleanSentence } from "./sentence.js";
-import { DEFAULT_DESIGN, resolveDesign, familyDef, themeFonts, isDesign, suggestDesigns } from "./designs.js";
+import { DEFAULT_DESIGN, resolveDesign, familyDef, themeFonts, designIdOrThrow } from "./designs.js";
 import { planFonts, fontFaceCss, swapScript } from "./fonts.js";
 import { inlineImages } from "./images.js";
 import { studentCopy } from "./student.js";
@@ -55,10 +55,8 @@ export function prepareDeck(deck) {
  */
 export function buildHtml(deck, opts = {}) {
   const warnings = [];
-  const design = opts.design || deck.theme || DEFAULT_DESIGN;
-  if (!isDesign(design)) {
-    throw new Error("모르는 디자인입니다: " + design + " (비슷한 것: " + suggestDesigns(design).join(", ") + "). 'teachwright-slides designs'로 목록을 보세요.");
-  }
+  /* 디자인은 id나 한글 이름(예: "칠판", "원고지 · 쪽빛"). 하나로 정하지 못하면 후보를 담은 오류 */
+  const design = designIdOrThrow(opts.design || deck.theme || DEFAULT_DESIGN);
   const theme = resolveDesign(design);
   const base = prepareDeck({ ...deck, theme: design });
   const d = inlineImages(opts.student ? studentCopy(base) : base, opts.baseDir || process.cwd(), warnings);

@@ -4,7 +4,7 @@
    글꼴은 넣지 않는다(맑은 고딕). 색은 고른 디자인(교과 디자인 포함)의 색을 쓴다. */
 import { packPptx, paletteOf } from "./pptx-xml.js";
 import { buildScene } from "./pptx-scenes.js";
-import { DEFAULT_DESIGN, resolveDesign, isDesign, suggestDesigns, listDesigns } from "./designs.js";
+import { DEFAULT_DESIGN, resolveDesign, designIdOrThrow, listDesigns } from "./designs.js";
 import { loadEngine } from "./engine.js";
 import { prepareDeck } from "./html.js";
 import { studentCopy } from "./student.js";
@@ -54,10 +54,7 @@ export function buildPptx(deck, opts = {}) {
     design = subjectDesign(opts.subject);
     if (!design) throw new Error("모르는 교과입니다: " + opts.subject + " (" + subjectNames().join(", ") + ")");
   }
-  design = design || DEFAULT_DESIGN;
-  if (!isDesign(design)) {
-    throw new Error("모르는 디자인입니다: " + design + " (비슷한 것: " + suggestDesigns(design).join(", ") + "). 'teachwright-slides designs'로 목록을 보세요.");
-  }
+  design = designIdOrThrow(design || DEFAULT_DESIGN);   /* id나 한글 이름 */
   const base = prepareDeck(deck);
   const d = opts.student ? studentCopy(base) : base;
   const pal = designPalette(design);
