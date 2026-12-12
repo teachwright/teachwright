@@ -135,6 +135,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.paths and not (args.review and args.out):
         parser.error("--paths 를 쓰거나, 검토 결과 파일과 --out 을 함께 줍니다.")
+    import template_names               # 한글 이름도 받는다
+    try:
+        args.frame = template_names.resolve("frame", args.frame)
+        args.variant = template_names.resolve("variant", args.variant)
+    except template_names.NameChoiceError as error:
+        sys.stderr.write(f"{error}\n")
+        return 2
     try:
         content = _read(args.content)
         if args.paths:

@@ -51,7 +51,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 학습지를 함께 쓴다고 하면 자세한 내용을 학습지로 보낸다.
 
-테마는 묻지 않는다. 템플릿이 없으면 클로드 앱의 슬라이드 기능으로 만들고 디자인은 `references/house-style.md` 그대로다(덱마다 새 색·글꼴을 정하지 않는다). 그 기능이 없으면 교과별 색으로 만든다(`references/house-style.md`의 예외 3). 교사가 먼저 테마를 말하면 `make_pptx.py`로 만든다(`references/visual-design.md`의 "14. 테마 이름").
+테마(디자인)는 묻지 않는다. 템플릿이 없으면 앱 슬라이드(`references/house-style.md`), 앱이 없으면 교과·주제에 맞는 디자인으로 만든다. 교사가 이름을 말하면(예: "칠판") .pptx에도 그 디자인을 쓰고 모호하면 후보를 보인다. 말하지 않았으면 결과 끝에 쓴 디자인과 후보 3개를 알린다. "어떤 양식 있어?"면 목록과 갤러리를 보인다(`references/visual-design.md` 14절).
 
 **질문 없이 진행해 달라고 할 때.** 교사가 "질문하지 말고", "알아서 끝까지"처럼 바로 결과를 원하면 묻고 확인받는 단계를 건너뛴다. 이 경우에도 지어내지 않는다.
 - 빠진 값은 이 스킬의 기본값(학교급 기본값 포함)으로 채운다. 핵심 수치도 같다.
@@ -103,7 +103,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 ### 만드는 방법 고르기
 
 고르는 순서는 아래와 같다. 상황별 표(양식 .pptx, 마스터만 있는 템플릿, 테마 이름, 앱 슬라이드, 그 밖, HTML)는 `references/visual-design.md`의 "16. 만드는 방법 고르기"를 따른다.
-1. 교사가 예시 슬라이드가 든 양식(.pptx)을 줬으면 `fill_template.py`로 **양식 슬라이드를 복제해 채운다.** 새로 디자인하지 않는다. 슬라이드 없는 템플릿이나 테마 이름을 먼저 말했으면 `make_pptx.py`다.
+1. 교사가 예시 슬라이드가 든 양식(.pptx)을 줬으면 `fill_template.py`로 **양식 슬라이드를 복제해 채운다.** 새로 디자인하지 않는다. 슬라이드 없는 템플릿이면 `make_pptx.py`, 디자인 이름을 말했으면 "14. 테마 이름"이다.
 2. 템플릿이 없고 클로드 앱의 슬라이드 기능이 있으면(claude.ai) **앱 슬라이드가 기본이다**(`references/app-slides.md`, `references/house-style.md`, `references/app-deck-example.md`).
 3. 그 밖(Claude Code, Codex 등)은 `node --version`이 v18 이상이면 "PPTX 내보내기"로, Node가 없고 python-pptx를 설치할 수 있으면 `make_deck.py`로 만든다. 교사가 HTML을 원했을 때만 "HTML 발표 자료"이며, 실행 환경에 Node.js 18 이상이 없으면 PPTX로 만든다.
 

@@ -21,7 +21,43 @@ Teachwright의 코드와 문서는 MIT 라이선스(`LICENSE`)를 따릅니다. 
 | `shared/scripts/make_hwpx_skeleton.hwpx` | python-hwpx Skeleton | Apache-2.0 | `shared/scripts/make_hwpx_LICENSE.txt`, `make_hwpx_NOTICE.txt` |
 | `packages/slides/fonts/` | 한글 글꼴 16종 (Pretendard, SUIT, IBM Plex 등) | SIL Open Font License 1.1 | `packages/slides/THIRD-PARTY-NOTICES.md`, 각 폴더 `LICENSE.txt` |
 | `packages/slides/engine/` | Teachpod 0.1.1 슬라이드 엔진 (같은 저작자) | MIT | `packages/slides/THIRD-PARTY-NOTICES.md` |
+| `packages/slides/engine/themes.js`, `packages/slides/engine/families/*.js` | 슬라이드 디자인 파일(기본 테마 10종, 디자인 묶음 98종·색 갈래 980종) | MIT | 이 파일 "저작자 본인 제작" |
+| `skills/worksheet/assets/packs/` (`d4.zip`, `scenes.zip`, `mascot.zip`), `extras/worksheet-packs/` (`art.zip`, `d4-thumbs.zip` 미리보기 그림) | 학습지 그림 묶음과 디자인 미리보기 그림 | MIT | 이 파일 "저작자 본인 제작" |
+| `skills/worksheet/assets/templates/` (`parts.json`, `d4_frames.json`, `designs.json` 등) | 학습지 4세대 부품(Teachpod `parts.js`, `ws-d4.css`)과 디자인 값을 옮긴 자료 | MIT | 이 파일 "저작자 본인 제작" |
 | `skills/`, `shared/`, `tools/` | teacher-kit 0.6.1 (같은 저작자, CC BY-NC 4.0에서 MIT로 다시 내놓음) | MIT | 이 파일 |
+
+## 저작자 본인 제작
+
+아래 파일은 Teachwright 저작자가 직접 그리고 만든 것입니다(다른 사람의 그림·글꼴·코드를 넣지 않았습니다). 저장소의 다른 코드와 똑같이 MIT 라이선스(`LICENSE`)로 배포합니다.
+
+- 학습지 그림 묶음: `skills/worksheet/assets/packs/d4.zip`(4세대 디자인 부품 그림), `scenes.zip`(쪽 배경 그림), `mascot.zip`(마스코트), `extras/worksheet-packs/art.zip`(그림 전체 묶음), `extras/worksheet-packs/d4-thumbs.zip`(4세대 디자인 미리보기 그림 244장)
+- 슬라이드 디자인 파일: `packages/slides/engine/themes.js`(기본 테마), `packages/slides/engine/families/*.js`(디자인 묶음과 색 갈래)
+- 학습지 4세대 부품: Teachpod의 `parts.js`, `ws-d4.css`. 이 저장소에는 그 값을 옮긴 `skills/worksheet/assets/templates/`의 JSON 자료와 위 그림 묶음으로 들어 있습니다.
+
+Teachpod 원본에 함께 있던 학교 평가계획 예시 한글 파일(hwpx) 4개는 가져오지 않았습니다.
+
+## 글꼴 저작권 (SIL Open Font License 1.1)
+
+`packages/slides/fonts/`의 글꼴 16종은 각자 아래 저작권을 가지며 SIL Open Font License 1.1(<https://openfontlicense.org>)로 배포됩니다. MIT 라이선스는 이 글꼴에 적용되지 않습니다. 아래 저작권 줄은 각 폴더 `LICENSE.txt`의 첫머리를 그대로 옮긴 것이고, 라이선스 전문도 그 파일에 있습니다. 출처와 파일 형식(WOFF 감싸기)은 `packages/slides/THIRD-PARTY-NOTICES.md`에 있습니다.
+
+| 폴더 | 글꼴 | 저작권 줄 (`LICENSE.txt` 그대로) |
+|---|---|---|
+| `pretendard` | Pretendard Variable | Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard), with Reserved Font Name Pretendard. |
+| `suit` | SUIT Variable | Copyright (c) 2022, SUNN (http://sun.fo/suit), with Reserved Font Name SUIT. |
+| `wanted` | Wanted Sans Variable | Copyright 2024 The Wanted Sans Project Authors (https://github.com/wanteddev/wanted-sans) |
+| `plex` | IBM Plex Sans KR | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" |
+| `plexmono` | IBM Plex Mono | Copyright © 2017 IBM Corp. with Reserved Font Name "Plex" |
+| `jua` | Jua | Copyright 2018 The Jua Project Authors |
+| `dohyeon` | Do Hyeon | Copyright 2018 The Do Hyeon Project Authors |
+| `blackhan` | Black Han Sans | Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans) |
+| `gowun` | Gowun Dodum | Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum) |
+| `myeongjo` | Nanum Myeongjo | Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com), with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen |
+| `sunflower` | Sunflower | Copyright 2008 The Sunflower Project Authors |
+| `hahmlet` | Hahmlet | Copyright 2020 The Hahmlet Project Authors (https://github.com/hyper-type/hahmlet) |
+| `gugi` | Gugi | Copyright (c) 2017 by TAE System & Typefaces Co.. All rights reserved. |
+| `orbit` | Orbit | Copyright 2022 The Orbit Project Authors (https://github.com/JAMO-TYPEFACE/Orbit) |
+| `hanna` | BM HANNA | Copyright 2013 Woowa Brothers Corporation (help@woowahan.com), with Reserved Font Name 'Hanna' |
+| `singleday` | Single Day | Copyright 2015 DXKorea Inc. All rights reserved. |
 
 ## 상표
 

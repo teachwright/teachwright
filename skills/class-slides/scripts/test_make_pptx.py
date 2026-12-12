@@ -376,3 +376,23 @@ class MainSafetyTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThemeNameTest(unittest.TestCase):
+    """테마를 한글 이름으로도 고른다(Node 엔진이 없을 때 교사가 말한 테마)."""
+
+    def test_korean_names_map_to_theme_ids(self):
+        self.assertEqual(make_pptx.theme_id("칠판"), "board")
+        self.assertEqual(make_pptx.theme_id("고대비"), "board")
+        self.assertEqual(make_pptx.theme_id("초등"), "elem")
+        self.assertEqual(make_pptx.theme_id(" 문과 "), "hum")
+        self.assertEqual(make_pptx.theme_id("sci"), "sci")
+        self.assertEqual(make_pptx.theme_id(None), "basic")
+        self.assertIsNone(make_pptx.theme_id("원고지"))
+
+    def test_validate_accepts_korean_and_rejects_unknown(self):
+        slides = [{"type": "cover", "title": "광합성"}]
+        validate({"theme": "칠판", "slides": slides}, check_files=False)
+        with self.assertRaises(ValueError) as err:
+            validate({"theme": "원고지", "slides": slides}, check_files=False)
+        self.assertIn("board(고대비)", str(err.exception))

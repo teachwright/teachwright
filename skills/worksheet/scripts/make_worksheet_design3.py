@@ -10,6 +10,7 @@ from pathlib import Path
 MM = 283.465
 PX = 75
 SIDES = ('left', 'right', 'top', 'bottom')
+SHADOW_GAP_PX = 10   # 2mm 그림자 선(약 7.6px)이 아래 글에 닿지 않게 상자 아래에 둘 최소 간격
 
 
 def color(design, value, default='ink'):
@@ -187,6 +188,10 @@ def style_table(block, look, kind='table'):
         if cell.get('design3_number_cell'):
             cell.update(fill=color(d, 'main'), color=readable(color(d, 'main')), bold=True)
     block['design3_styled'] = True
+    if is_box and box.get('shadow') == 'right_bottom_2mm':
+        gap = block.get('gap_px', [3, 3])
+        above, below = (gap, gap) if isinstance(gap, (int, float)) else gap
+        block['gap_px'] = [above, max(below, SHADOW_GAP_PX)]
     if is_box and box.get('kind') == 'round_box' and d.get('mood') in ('cute', 'pop') and d.get('hwp', {}).get('round_box', True):
         block['design3_round'] = True
     return block
@@ -256,7 +261,7 @@ def apply_design(spec, look):
     mascots = d.get('mascots', [])
     if look.deco.get('mascot', True) and part(d, 'mascot').get('kind') == 'band_right':
         for index, art in ((0, mascots[0] if mascots else None), (-1, mascots[1] if len(mascots) > 1 else None)):
-            if bands and art:
+            if bands and art and not (index == -1 and len(bands) == 1):   # 활동이 하나면 첫·끝 띠가 같아 두 번 붙이지 않는다
                 band = bands[index]
                 band['widths'] = [7, 80, 13]
                 fill = band['rows'][0][0]['fill']

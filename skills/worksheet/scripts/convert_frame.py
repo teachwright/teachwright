@@ -10,11 +10,14 @@ AI 는 틀의 작성 안내와 규격대로 내용만 쓰고, 이 도구가 생�
     python convert_frame.py --frame f24 --content 내용.json --design d001 [--no-deco] --out 입력.json
 
     python convert_frame.py --designs [--frame f24]              # 4세대 디자인(g0001~) 목록
+    python convert_frame.py --find "칠판"                         # 한글 이름으로 틀·변주·디자인 찾기
     python convert_frame.py --pick-design --subject 과학 --topic "자석" --audience 초3 --frame f24
     python convert_frame.py --frame f24 --content 내용.json --design g0027 --out 입력.json
 
 --design 은 컬러 디자인(d001~d012: 색·글꼴·부품 모양·쪽 배경 그림 한 벌)이나 4세대 디자인(g0001~: 부품 9개 조합)이다.
---variant 와 함께 쓰지 않는다. 그림은 assets/packs 의 묶음(d4.zip · scenes.zip · mascot.zip 또는 art.zip)에서 꺼내 쓴다.
+--variant 와 함께 쓰지 않는다.
+--frame·--guide·--variant·--design 에는 번호 대신 한글 이름을 줘도 된다(예: --frame "빈칸 채움형", --design "신문 · 낫표").
+이름이 여럿에 맞거나(기본 학습지 f22~f25) 비슷한 것만 있으면 바꾸지 않고 후보를 보여 준다(종료 코드 2). 그림은 assets/packs 의 묶음(d4.zip · scenes.zip · mascot.zip 또는 art.zip)에서 꺼내 쓴다.
 4세대 디자인 묶음이 없는 배포물이면 그 디자인을 건너뛰고 기본 하우스 스타일로 만든다고 알린다.
 --no-deco 는 쪽 배경 그림과 마스코트를 끈다(흑백 인쇄). --art-dir 로 마스코트 그림 폴더를 줄 수 있다(d001~d012).
 
@@ -34,6 +37,7 @@ import convert_frame_core
 import frame_assets
 import frame_design
 import frame_design4
+import template_names
 
 KIND_NAMES = {"basic": "기본 학습지", "concept": "개념 정리", "activity": "활동·탐구", "check": "이해 확인",
               "review": "복습"}
@@ -138,14 +142,40 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--no-deco", action="store_true", help="쪽 배경 그림·마스코트 끄기")
     parser.add_argument("--art-dir", help="마스코트 그림 폴더(pack.json 과 PNG)")
     parser.add_argument("--out", help="생성기 입력 JSON 을 쓸 파일")
+    parser.add_argument("--find", metavar="이름", help="한글 이름으로 틀·변주·디자인 찾기")
     args = parser.parse_args(argv)
-    if not (args.list or args.pick or args.guide or args.designs or args.pick_design) \
+    if not (args.list or args.pick or args.guide or args.designs or args.pick_design or args.find) \
             and not (args.frame and args.content and args.out):
-        parser.error("--list, --pick, --guide 틀, --designs, --pick-design 가운데 하나를 쓰거나 --frame·--content·--out 을 함께 줍니다.")
+        parser.error("--list, --pick, --guide 틀, --designs, --pick-design, --find 가운데 하나를 쓰거나 --frame·--content·--out 을 함께 줍니다.")
+    return args
+
+
+def find_text(query: str) -> str:
+    """--find: 꼭 맞으면 그 번호 한 줄, 아니면 후보 줄들."""
+    found = template_names.find(query)
+    if not found:
+        return f"\"{query}\"에 맞는 틀·변주·디자인이 없습니다. --list 와 --designs 로 목록을 보세요.\n"
+    return "\n".join(f"{e['id']}  {e['label']}  (--{e['kind']} {e['id']})" for e in found) + "\n"
+
+
+def resolve_names(args: argparse.Namespace) -> argparse.Namespace:
+    """--frame·--guide·--variant·--design 의 한글 이름을 번호로. 못 정하면 NameChoiceError."""
+    args.frame = template_names.resolve("frame", args.frame)
+    args.guide = template_names.resolve("frame", args.guide)
+    args.variant = template_names.resolve("variant", args.variant)
+    args.design = template_names.resolve("design", args.design)
     return args
 
 
 def _run(args: argparse.Namespace) -> int:
+    if args.find:
+        sys.stdout.write(find_text(args.find))
+        return 0
+    try:
+        args = resolve_names(args)
+    except template_names.NameChoiceError as error:
+        sys.stderr.write(f"{error}\n")
+        return 2
     if args.list:
         sys.stdout.write(list_text())
         return 0

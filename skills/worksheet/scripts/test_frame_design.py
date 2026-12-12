@@ -98,3 +98,34 @@ def test_cli_design_option(tmp_path, capsys):
     assert theme["design"]["id"] == "d003" and theme["deco"] == {"scene": False, "mascot": False, "sticker": False}
     assert convert_frame.main(["--frame", "f24", "--content", str(good), "--design", "d999", "--out", str(out)]) == 2
     assert convert_frame.main(["--list"]) == 0 and "d012" in capsys.readouterr().out
+
+
+def _source_and_next(spec):
+    """build_spec 결과에서 자료 상자(source)와 바로 뒤 블록을 찾는다."""
+    found = []
+
+    def walk(node):
+        if isinstance(node, list):
+            for i, item in enumerate(node):
+                if isinstance(item, dict) and item.get("type") == "table" and "SHADOW-TEST" in json.dumps(item, ensure_ascii=False):
+                    found.append((item, node[i + 1] if i + 1 < len(node) else None))
+                walk(item)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+    walk(spec)
+    return found[0]
+
+
+@pytest.mark.parametrize("design_id", ["d001", "d005"])
+def test_shadow_box_leaves_room_below_for_the_next_line(design_id):
+    """그림자(오른쪽·아래 2mm 굵은 선) 상자 바로 뒤 글이 상자에 닿지 않게 아래 간격을 넓힌다(d005 '원료 찾기')."""
+    doc = {"subject": "과학", "unit": "광합성", "title": "광합성", "frame_name": "기본 학습지", "align": "left",
+           "date": True, "pages": 1, "closing": "none",
+           "activities": [{"title": "읽기", "parts": [
+               {"kind": "source", "label": "자료", "text": "SHADOW-TEST 식물은 빛으로 양분을 만든다."},
+               {"kind": "text", "text": "**원료 찾기**"}]}],
+           "theme": frame_design.design_theme(design_id, "f22")}
+    box, after = _source_and_next(make_worksheet.build_spec(doc))
+    assert box["gap_px"][1] >= 10
+    assert after is not None and after["type"] == "paragraph"

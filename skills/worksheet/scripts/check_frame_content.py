@@ -176,10 +176,18 @@ def check_frame(frame_id: str, content, variant_id: str | None = None) -> list[s
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="틀 내용 JSON 이 규격에 맞는지 검사합니다.")
     parser.add_argument("content", help="내용 JSON 파일")
-    parser.add_argument("--frame", required=True, help="틀 번호(f01~f25)")
+    parser.add_argument("--frame", required=True, help="틀 번호(f01~f25)나 한글 이름")
     parser.add_argument("--variant", help="변주 번호(v1~v17). 큰 글씨처럼 분량 한도가 있는 변주면 그 한도로 검사")
     parser.add_argument("--design", help="디자인 번호. 4세대 디자인(g0001~)이면 그 디자인들의 분량 한도로 검사")
     args = parser.parse_args(argv)
+    import template_names               # 한글 이름(예: "빈칸 채움형", "신문 · 낫표")도 받는다
+    try:
+        args.frame = template_names.resolve("frame", args.frame)
+        args.variant = template_names.resolve("variant", args.variant)
+        args.design = template_names.resolve("design", args.design)
+    except template_names.NameChoiceError as error:
+        sys.stderr.write(f"{error}\n")
+        return 2
     if not args.variant and re.fullmatch(r"g\d{4}", args.design or ""):
         args.variant = "g"          # frames.json tighten 의 "틀|g"
     try:
