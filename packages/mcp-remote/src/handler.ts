@@ -2,6 +2,8 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import type { Curriculum } from '@teachwright/curriculum/core';
 import { SERVER_NAME, SERVER_VERSION, createServer } from 'teachwright-mcp';
 
+import { LANDING_HEADERS, wantsHtml } from './landing.js';
+
 /** MCP 엔드포인트 경로. */
 export const MCP_PATH = '/mcp';
 /** 상태 확인 경로. */
@@ -96,7 +98,7 @@ const rpcError = (status: number, code: number, message: string, extra: Record<s
   json({ jsonrpc: '2.0', error: { code, message }, id: null }, status, extra)
 );
 
-function health(curriculum: Curriculum): Response {
+function health(curriculum: Curriculum, extra: Record<string, string> = {}): Response {
   const { title, counts } = curriculum.framework;
   const citation = curriculum.citation();
   return json({
@@ -109,7 +111,17 @@ function health(curriculum: Curriculum): Response {
     dataSource: citation.dataSource,
     dataSourceUrl: citation.dataSourceUrl,
     license: citation.license,
-  });
+  }, 200, extra);
+}
+
+/** 원격 처리기 선택 사항. landingHtml 을 주면 브라우저로 연 첫 화면(/)에 이 HTML 을 보여 준다. */
+export interface RemoteHandlerOptions {
+  landingHtml?: string;
+}
+
+/** 첫 화면(/)의 HTML 응답. HEAD 에는 본문을 싣지 않는다. */
+function landing(html: string, method: string): Response {
+  return new Response(method === 'HEAD' ? null : html, { status: 200, headers: LANDING_HEADERS });
 }
 
 /** 상태 없이 POST 한 번을 처리한다. 요청마다 새 서버·전송을 만들어 요청 id 가 섞이지 않게 한다. */
@@ -154,7 +166,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request): Promise<
 }
 
 /** Worker 의 fetch 처리기. Node 시험에서도 그대로 부를 수 있게 웹 표준 Request/Response 만 쓴다. */
-export function createRemoteHandler(curriculum: Curriculum): (request: Request) => Promise<Response> {
+export function createRemoteHandler(curriculum: Curriculum, options: RemoteHandlerOptions = {}): (request: Request) => Promise<Response> {
   return async (request) => {
     const { pathname } = new URL(request.url);
     if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }));
@@ -170,7 +182,12 @@ export function createRemoteHandler(curriculum: Curriculum): (request: Request) 
       // 상태 없는 서버라 서버→클라이언트 알림 스트림(GET)과 세션 종료(DELETE)를 열지 않는다 (명세: 405 로 답한다).
       return rpcError(405, -32000, '이 서버는 상태 없이 POST 만 받습니다.', { Allow: 'POST, OPTIONS' });
     }
-    if (HEALTH_PATHS.includes(pathname) && (request.method === 'GET' || request.method === 'HEAD')) return health(curriculum);
+    if (HEALTH_PATHS.includes(pathname) && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (pathname !== '/') return health(curriculum);
+      // 첫 화면은 Accept 에 따라 답이 갈리므로 Vary: Accept 를 붙여 캐시가 섞지 않게 한다.
+      if (options.landingHtml !== undefined && wantsHtml(request)) return landing(options.landingHtml, request.method);
+      return health(curriculum, { Vary: 'Accept' });
+    }
     return json({ error: `없는 경로입니다: ${pathname}. MCP 주소는 ${MCP_PATH} 입니다.` }, 404);
   };
 }

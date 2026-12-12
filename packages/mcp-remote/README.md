@@ -17,7 +17,8 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 |---|---|---|
 | `/mcp` | POST | MCP 엔드포인트 (Streamable HTTP) |
 | `/mcp` | GET, DELETE | 405 (상태 없는 서버라 알림 스트림·세션 종료가 없다. 명세대로 405로 답한다) |
-| `/`, `/health` | GET | 상태 확인 (서버 이름·판, 성취기준 수, 데이터 출처) |
+| `/`, `/health` | GET | 상태 확인 JSON (서버 이름·판, 성취기준 수, 데이터 출처) |
+| `/` | GET (Accept 에 `text/html`, 브라우저) | 소개 페이지 HTML (`src/landing.ts`). 숫자는 묶은 데이터에서 시작할 때 센다. 외부 스크립트·글꼴·추적 코드 없음. `Accept` 가 없거나 `*/*`·`application/json` 이 먼저면 위 JSON 을 그대로 준다 |
 | 모든 경로 | OPTIONS | CORS 사전 요청 |
 
 ## 남용 막기
