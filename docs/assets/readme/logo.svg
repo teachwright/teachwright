@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Teachwright 로고" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif">
+<title>Teachwright 로고</title>
+<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3a8a"/><stop offset="1" stop-color="#5a2d82"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#e76f51"/></linearGradient></defs>
+<rect width="120" height="120" rx="28" fill="url(#m)"/>
+<path d="M24 44c12-6 24-6 36 2v46c-12-8-24-8-36-2z" fill="#ffffff" fill-opacity="0.95"/>
+<path d="M96 44c-12-6-24-6-36 2v46c12-8 24-8 36-2z" fill="#dfe6ff"/>
+<rect x="70" y="18" width="12" height="48" rx="3" transform="rotate(35 76 42)" fill="url(#a)"/>
+</svg>
