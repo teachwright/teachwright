@@ -287,6 +287,14 @@ codex exec --skip-git-repo-check -C <스크래치>/codex-full-proj -s danger-ful
 - 시험 뒤 시험용 플러그인을 지우고 지워졌음(Plugin not found)을 확인했다.
 - 판단: ChatGPT에는 교육과정 도구 연결만 권한다. 플러그인 zip은 릴리스에 두되 설치 안내의 기본 길로 넣지 않는다.
 
+### ChatGPT 한글 파일 도구 (2026-12-13)
+
+- 환경: 개인 Plus 요금제 웹(Chrome), Chat 모드, 2026-12-10에 붙인 Teachwright 사용자 지정 MCP 연결. 새 대화 하나.
+- 원격 MCP에 `make_worksheet_hwpx`(학습지 → hwpx, 1시간 받기 링크, KV 보관, 하루 한도)를 배포한 직후, 연결의 도구 목록이 예전 것이라 ChatGPT가 "make_worksheet_hwpx 도구가 보이지 않습니다"라고 답함. 설정 → 플러그인 → Teachwright → **도구 새로 고침**을 누른 뒤 보임.
+- 새로 고침 전 첫 요청: 데이터 도구로 [9과12-01]을 확인한 뒤 ChatGPT 자체 코드 실행에서 HWPX 라이브러리를 설치해 hwpx를 직접 만들어 줌(7,391바이트, 파일 이름이 %EC… 꼴로 저장됨). 한글 2024 COM에서 **열기 실패**(Open=False), `make_hwpx.py --check`에서 글꼴 참조 오류.
+- 새로 고침 뒤 "Teachwright의 make_worksheet_hwpx 도구로" 요청: 14초 만에 `https://mcp.teachwright.dev/files/<id>/중1 과학 광합성 탐구 학습지.hwpx` 링크가 보임(ChatGPT가 `?utm_source=chatgpt.com`을 붙임, 받기에 영향 없음). 승인 창은 뜨지 않음(권한: 위험도가 낮은 작업 허용). 눌러 받으니 한글 이름 그대로 12,480바이트 저장, `--check` 통과, 한글 2024에서 열림(3쪽), PDF 저장됨.
+- 판단: ChatGPT 웹에서 한글 파일은 "Teachwright 도구로" 부탁하면 된다. 이미 연결한 사람은 도구 새로 고침이 필요하다.
+
 # 플러그인 호환 시험 (2026-12-11, Codex·agy)
 
 `tools/build.py`가 만든 플러그인 배포물을 Codex CLI와 Antigravity CLI(agy)에 실제로 설치해 스킬과 교육과정 도구가 함께 도는지 시험했다. 시험과 결과 파일 확인(hwpx·pptx의 zip 구조, 본문 글, 성취기준 코드 대조)은 teachwright-19 세션이 했고, 이 절은 teachwright-88 세션이 그 보고를 옮겨 적었다.

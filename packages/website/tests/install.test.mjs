@@ -49,6 +49,15 @@ describe('설치 안내: 앱 고르기', () => {
     for (const level of Object.values(GET_LEVELS)) assert.ok(compare.includes(`${level.mark} ${level.label}`), level.label);
   });
 
+  it('ChatGPT 칸: 이미 연결한 사람은 「도구 새로 고침」을 눌러야 한다는 것과 하루 한도, 자체 hwpx 가 안 열린 기록을 알린다', () => {
+    const chatgpt = sectionOf('chatgpt');
+    assert.ok(chatgpt.includes('도구 새로 고침'));
+    assert.ok(chatgpt.includes('make_worksheet_hwpx 도구가 보이지 않습니다'));
+    assert.ok(chatgpt.includes('한도가 찼습니다'));
+    assert.ok(chatgpt.includes('한글 2024에서 열리지 않았습니다'));
+    assert.ok(chatgpt.includes('2026-12-13'));
+  });
+
   it('한글 파일 칸에 데이터 도구 주소로 받는 링크는 하루 한도가 있고, 플러그인은 자기 PC에서 만든다고 짧게 적는다', () => {
     const hwpx = GET_KINDS.find((kind) => kind.key === 'hwpx');
     assert.match(hwpx.line, /하루 한도/);
@@ -57,9 +66,9 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(page.includes(hwpx.line));
   });
 
-  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구만, Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
+  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구와 한글 파일 링크(2026-12-13), Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
     const byId = Object.fromEntries(GUIDES.map((guide) => [guide.id, guide.gets]));
-    assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'no', hwpx: 'no' });
+    assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'no', hwpx: 'yes' });
     assert.equal(byId.gemini.hwpx, 'no');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
