@@ -1,0 +1,19 @@
+{
+ "title": "3. 식물의 한살이",
+ "mark": "Ⅲ",
+ "topic": "과학 4학년 1학기", "period": "3/10",
+ "subtopic": "강낭콩 싹 틔우기", "time": "40분",
+ "goals": "씨가 싹 트는 데 필요한 조건을 말할 수 있다.",
+ "style": "전체 → 모둠",
+ "prep": {"teacher": "강낭콩, 페트리 접시"},
+ "layout": "integrated",
+ "stages": [
+  {"name": "도입", "steps": [{"group": "전체", "teacher": "◉ 지난 시간 떠올리기\n○ “씨앗은 어떻게 생겼나요?”", "student": "- 둥글어요", "time": "5'", "materials": "▣ 사진"}]},
+  {"name": "전개", "steps": [
+   {"group": "모둠", "content": "싹 트는 조건 실험", "activity": "◉ 물을 준 접시와 주지 않은 접시 비교\n- 물을 준 쪽이 싹 텄어요", "time": "25'", "materials": "▣ 페트리 접시", "assess": "관찰"}
+  ]},
+  {"name": "정리", "steps": [{"group": "전체", "teacher": "◉ 정리하기", "time": "10'"}]}
+ ],
+ "evaluation_levels": ["잘함", "보통", "노력 요함"],
+ "evaluation": [{"element": "싹 트는 조건 설명", "method": "발표", "levels": ["물·온도를 모두 말함", "하나를 말함", "도움을 받아 말함"], "feedback": "실험 사진을 다시 보며 말하게 한다"}]
+}

@@ -3,7 +3,7 @@ import type { Curriculum } from '@teachwright/curriculum/core';
 import { SERVER_NAME, SERVER_VERSION, createServer } from 'teachwright-mcp';
 
 import { HwpxRateLimits, clientKey, type HwpxRateRules } from './hwpx/limit.js';
-import { hwpxTool, serveHwpxFile, type HwpxFileStore } from './hwpx/tool.js';
+import { hwpxTools, serveHwpxFile, type HwpxFileStore } from './hwpx/tool.js';
 import { LANDING_HEADERS, wantsHtml } from './landing.js';
 
 /** MCP 엔드포인트 경로. */
@@ -157,7 +157,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request, files?: {
   // 한글 파일 도구는 보관소(KV 바인딩)가 있을 때만 내놓는다. 링크는 요청이 온 주소로 만든다.
   const client = clientKey(request);
   const extraTools = files
-    ? [hwpxTool(files.store, new URL(request.url).origin, Date.now, () => files.limits.create(client, Date.now()))]
+    ? hwpxTools(files.store, new URL(request.url).origin, Date.now, () => files.limits.create(client, Date.now()))
     : [];
   const server = createServer(curriculum, { documentMaxChars: REMOTE_DOCUMENT_MAX_CHARS }, extraTools);
   const transport = new WebStandardStreamableHTTPServerTransport({

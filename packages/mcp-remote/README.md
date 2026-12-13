@@ -213,7 +213,18 @@ url = "https://mcp.teachwright.dev/mcp"
 
 ## 한글 파일 도구
 
-`src/hwpx/`는 학습지 내용을 받아 한글(hwpx) 파일을 만들고 1시간 동안 받을 링크(`/files/<id>/<이름>.hwpx`)를 돌려주는 `make_worksheet_hwpx` 도구다. ChatGPT처럼 파일을 직접 만들 수 없는 앱을 위한 것이다.
+`src/hwpx/`는 문서 내용을 받아 한글(hwpx) 파일을 만들고 1시간 동안 받을 링크(`/files/<id>/<이름>.hwpx`)를 돌려주는 도구들이다. ChatGPT처럼 파일을 직접 만들 수 없는 앱을 위한 것이다.
+
+| 도구 | 문서 | 입력 | 원본 생성기 |
+|---|---|---|---|
+| `make_worksheet_hwpx` | 학습지 | 제목·블록(문단·글머리·번호·표·답 칸·쪽 나눔) | `shared/scripts/make_hwpx.py` |
+| `make_rubric_hwpx` | 수행평가 채점 기준표 | `make_rubric_form.py`의 JSON (`tasks`) | `skills/rubric/scripts/make_rubric_form.py` + `rubric_form.hwpx` |
+| `make_lesson_plan_hwpx` | 수업지도안(약안, 분리형·통합형) | `make_lesson_form.py`의 JSON | `skills/lesson-plan/scripts/make_lesson_form.py` + `lesson_plan_form.hwpx` |
+
+- 문서마다 도구를 따로 둔다(`src/hwpx/documents.ts`). ChatGPT가 이름으로 고르기 쉽고, 입력 형식이 작고 분명하다. 검사 → 한도 → 만들기 → 보관 → 링크 순서와 한도(하루 몫)는 모든 문서가 함께 쓴다(`src/hwpx/tool.ts`). 입력이 틀리면 한도를 세지 않는다.
+- 채점 기준표·수업지도안은 스킬의 학교 양식 파일을 그대로 쓴다: `python tools/export_hwpx_forms.py`가 양식을 `src/hwpx/forms/*.json`으로, 파이썬 스크립트의 결과를 `tests/fixtures/hwpx-{rubric,lesson-*}.*`로 내보낸다. `tests/hwpx-forms.test.ts`가 JS 결과(본문·머리 정보·미리보기)를 그 기준 파일과 글자 하나까지 비교하고, `tools/test_export_hwpx_forms.py`가 기준 파일이 지금 스크립트와 같은지 본다. 스크립트나 양식을 고치면 export를 다시 돌린다.
+- 입력 상한(파이썬 스크립트에는 없음, Worker CPU 10ms를 지키려고 둠): 글 전체 2만 자, 채점 기준표는 과제 6개·수준 행 모두 60개·자동 척도 100줄, 수업지도안은 단계 12개·활동 행 모두 40개·`{{` 60개. 입력 형식의 `maxItems`와 같다. 상한 끝의 입력이 로컬 Node에서 약 10ms, 보통 입력은 4~7ms였다(2026-12-13).
+- 평가 문항(시험지)은 아직 없다: 기본 경로(`fill_exam.py`, 약 2,900줄)가 2단 시험지 양식·수식·칸 합치기를 써서 다음 차례로 미뤘다.
 
 - Workers KV 네임스페이스 바인딩 `HWPX_FILES`(이름 `teachwright-hwpx`)가 있을 때만 켜진다. 파일은 `expirationTtl` 1시간으로 저절로 지워지고, 코드도 만든 시각을 보고 1시간 뒤 거절한다.
 - 무료 요금제에서 KV 한도(쓰기 하루 1,000건, 00:00 UTC 초기화)를 넘으면 쓰기가 오류로 거절될 뿐 요금은 나가지 않는다([KV 한도](https://developers.cloudflare.com/kv/platform/limits/)). 그때 도구는 "오늘 한도가 찼다"고 답한다.

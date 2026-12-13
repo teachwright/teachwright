@@ -1,6 +1,7 @@
 /**
- * 원격 MCP 의 한글 파일 도구: 학습지 내용을 받아 hwpx 를 만들고, 잠깐 보관한 뒤 받을 링크를 돌려준다.
- * ChatGPT 처럼 파일을 직접 만들 수 없는 앱에서도 교사가 한글 파일을 받게 하려는 시제품이다.
+ * 원격 MCP 의 한글 파일 도구: 문서 내용을 받아 hwpx 를 만들고, 잠깐 보관한 뒤 받을 링크를 돌려준다.
+ * ChatGPT 처럼 파일을 직접 만들 수 없는 앱에서도 교사가 한글 파일을 받게 한다. 문서 종류(학습지·채점 기준표·수업지도안)는
+ * documents.ts 에 있고, 여기서는 모든 문서에 같은 검사 → 한도 → 만들기 → 보관 → 링크 순서를 붙인다.
  *
  * 보관소는 Workers KV 네임스페이스 바인딩(HWPX_FILES)을 그대로 받는다 (아래 HwpxFileStore 는 KVNamespace 가 이미 맞추는 최소 꼴).
  * 링크는 추측할 수 없는 128비트 무작위 id 이고, KV 의 expirationTtl(1시간)로 저절로 지워진다.
@@ -9,12 +10,14 @@
 import type { ExtraTool } from 'teachwright-mcp';
 
 import { HWPX_RATE_RULES, type RateBlock } from './limit.js';
-import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec, type WorksheetSpec } from './build.js';
+import { HwpxInputError } from './build.js';
+import { HWPX_DOCUMENTS, WORKSHEET_DOCUMENT, type HwpxDocument, type PreparedDocument } from './documents.js';
+
+export { TOOL_NAME, safeFileName } from './documents.js';
 
 /** 받을 링크가 유효한 시간. 교사가 대화에서 바로 받는 용도라 짧게 둔다. */
 export const LINK_TTL_MS = 60 * 60 * 1000;
 export const FILES_PATH = '/files/';
-export const TOOL_NAME = 'make_worksheet_hwpx';
 const ID_PATTERN = /^[0-9a-f]{32}$/;
 const HWPX_TYPE = 'application/hwp+zip';
 
@@ -40,30 +43,6 @@ function randomId(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** 파일 이름: 제목에서 경로·제어 문자를 빼고 60자까지. 없으면 "학습지". */
-export function safeFileName(title: string | undefined): string {
-  // eslint-disable-next-line no-control-regex
-  const base = (title ?? '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-  return `${base || '학습지'}.hwpx`;
-}
-
-const BLOCK_SCHEMA = {
-  type: 'object',
-  properties: {
-    type: { type: 'string', enum: ['heading', 'paragraph', 'bullets', 'numbered', 'table', 'answer_box', 'blank', 'page_break'] },
-    text: { type: 'string', description: 'heading·paragraph 글. **굵게**, __굵게+밑줄__, 줄바꿈 \\n' },
-    level: { type: 'integer', minimum: 1, maximum: 6, description: 'heading 단계 (1 큰 글씨, 2 이상 작은 글씨)' },
-    align: { type: 'string', enum: ['justify', 'left', 'center', 'right'] },
-    items: { type: 'array', items: { type: 'string' }, maxItems: HWPX_LIMITS.items, description: 'bullets·numbered 항목' },
-    start: { type: 'integer', minimum: 1, maximum: 99, description: 'numbered 시작 번호' },
-    header: { type: 'array', items: { type: 'string' }, maxItems: HWPX_LIMITS.tableCols, description: 'table 머리행' },
-    rows: { type: 'array', items: { type: 'array', items: { type: 'string' } }, maxItems: HWPX_LIMITS.tableRows, description: 'table 행 (빈 칸은 "")' },
-    widths: { type: 'array', items: { type: 'number' }, description: 'table 열 너비 비율' },
-    lines: { type: 'integer', minimum: 1, maximum: HWPX_LIMITS.answerLines, description: 'answer_box 줄 수 (학생이 답을 쓰는 빈 칸)' },
-  },
-  required: ['type'],
-};
-
 const errorText = (text: string) => ({ isError: true, content: [{ type: 'text' as const, text }] });
 
 /** 만들기 제한 문. null 이면 통과 (limit.ts 의 HwpxRateLimits 가 채운다). */
@@ -83,67 +62,66 @@ export function dailyResetText(nowMs: number): string {
   return `한국 시간 ${sameKoreanDay ? '오늘' : '내일'} 오전 9시(00:00 UTC)`;
 }
 
-/** 못 만들 때 AI 가 할 일: 글로 대신 보여 주고, 플러그인 사용자에게는 한도와 상관없는 길을 알린다. */
-const FALLBACK = [
-  'AI에게: 링크 없이 끝내지 말고, 만들려던 학습지 내용을 이 대화에 글로 그대로 보여 주세요(제목·문항·표를 위에서부터 순서대로, 표는 표로).',
+/** 못 만들 때 AI 가 할 일: 글로 대신 보여 주고, 플러그인 사용자에게는 한도와 상관없는 길을 알린다. noun 은 문서 이름(학습지 등). */
+const fallback = (noun: string): string => [
+  `AI에게: 링크 없이 끝내지 말고, 만들려던 ${noun} 내용을 이 대화에 글로 그대로 보여 주세요(제목·문항·표를 위에서부터 순서대로, 표는 표로).`,
   '교사는 그 글을 복사해 한글에 붙여 넣어 쓸 수 있다고 알려 주세요.',
   '또 알려 주세요: Claude Code·Codex 플러그인으로 Teachwright를 쓰면 한글 파일을 자기 PC에서 만들어 이 한도와 상관없습니다(https://teachwright.dev/install).',
 ].join('\n');
 
 /** 하루 한도가 찼을 때 (인스턴스 몫이 찼거나, 계정 전체 KV 쓰기 한도로 저장이 거절됐을 때). */
-export function dailyFullText(nowMs: number): string {
-  return `오류: 오늘 한글 파일 한도가 찼습니다. 무료로 운영하는 서버라 하루에 만들 수 있는 한글 파일 수가 정해져 있습니다. ${dailyResetText(nowMs)}부터 다시 만들 수 있습니다.\n${FALLBACK}`;
+export function dailyFullText(nowMs: number, noun = '학습지'): string {
+  return `오류: 오늘 한글 파일 한도가 찼습니다. 무료로 운영하는 서버라 하루에 만들 수 있는 한글 파일 수가 정해져 있습니다. ${dailyResetText(nowMs)}부터 다시 만들 수 있습니다.\n${fallback(noun)}`;
 }
 
 /** 1분 한도가 찼을 때. */
-export function minuteFullText(retryAfter: number): string {
-  return `오류: 지금 한글 파일 요청이 몰려 잠깐 한도가 찼습니다(1분에 ${HWPX_RATE_RULES.createPerClient.limit}개까지). ${retryAfter}초 뒤에 다시 만들 수 있습니다.\n${FALLBACK}`;
+export function minuteFullText(retryAfter: number, noun = '학습지'): string {
+  return `오류: 지금 한글 파일 요청이 몰려 잠깐 한도가 찼습니다(1분에 ${HWPX_RATE_RULES.createPerClient.limit}개까지). ${retryAfter}초 뒤에 다시 만들 수 있습니다.\n${fallback(noun)}`;
 }
 
-/** 학습지 hwpx 도구. baseUrl 은 링크 앞부분 (예: https://mcp.teachwright.dev). */
-export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: CreateGate = OPEN_CREATE): ExtraTool {
+const COMMON_DESCRIPTION = (noun: string): string[] => [
+  '학생 이름·번호 같은 개인정보는 넣지 마세요 (빈 칸으로 두면 학생이 씁니다).',
+  '받은 링크는 그대로 교사에게 보여 주고, 1시간 뒤에는 받을 수 없다고 알려 주세요.',
+  `무료로 운영해 하루에 만들 수 있는 수에 한도가 있습니다. 한도가 차서 오류가 오면 그 안내대로 ${noun} 내용을 글로 보여 주세요.`,
+];
+
+/** 문서 하나의 한글 파일 도구. baseUrl 은 링크 앞부분 (예: https://mcp.teachwright.dev). 하루 한도는 모든 문서가 함께 쓴다. */
+export function documentTool(doc: HwpxDocument, store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: CreateGate = OPEN_CREATE): ExtraTool {
   return {
-    name: TOOL_NAME,
-    title: '학습지 한글 파일 만들기',
-    description: [
-      '학습지 내용을 받아 한글(hwpx) 파일을 만들고, 1시간 동안 받을 수 있는 링크를 돌려줍니다.',
-      '앱에서 한글 파일을 직접 만들 수 없을 때 씁니다. 성취기준은 먼저 search_curriculum·get_standard 로 확인한 문장만 넣으세요.',
-      '학생 이름·번호 같은 개인정보는 넣지 마세요 (빈 칸으로 두면 학생이 씁니다).',
-      '받은 링크는 그대로 교사에게 보여 주고, 1시간 뒤에는 받을 수 없다고 알려 주세요.',
-      '무료로 운영해 하루에 만들 수 있는 수에 한도가 있습니다. 한도가 차서 오류가 오면 그 안내대로 학습지 내용을 글로 보여 주세요.',
-    ].join(' '),
-    inputSchema: {
-      type: 'object',
-      properties: {
-        title: { type: 'string', description: '맨 위 가운데 큰 제목 (파일 이름에도 씀)' },
-        blocks: { type: 'array', items: BLOCK_SCHEMA, minItems: 1, maxItems: HWPX_LIMITS.blocks, description: '위에서부터 차례로 놓을 블록' },
-      },
-      required: ['blocks'],
-      additionalProperties: false,
-    },
+    name: doc.name,
+    title: doc.title,
+    description: [...doc.description, ...COMMON_DESCRIPTION(doc.noun)].join(' '),
+    inputSchema: doc.inputSchema,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     async call(input) {
-      let spec: WorksheetSpec;
+      let prepared: PreparedDocument;
       try {
-        spec = parseWorksheetSpec(input);
+        prepared = doc.prepare(input);
       } catch (error) {
         if (error instanceof HwpxInputError) return errorText(`오류: ${error.message}`);
         throw error;
       }
       // 입력이 맞을 때만 센다 (틀린 입력을 고쳐 다시 부르는 것은 막지 않는다). 막히면 파일을 만들거나 저장하지 않는다.
       const blocked = gate();
-      if (blocked?.daily) return errorText(dailyFullText(now()));
-      if (blocked) return errorText(minuteFullText(blocked.retryAfter));
+      if (blocked?.daily) return errorText(dailyFullText(now(), doc.noun));
+      if (blocked) return errorText(minuteFullText(blocked.retryAfter, doc.noun));
       const created = now();
-      const bytes = await buildWorksheetHwpx(spec, new Date(created));
+      let bytes: Uint8Array;
+      try {
+        bytes = await prepared.build(new Date(created));
+      } catch (error) {
+        // prepare 가 본문까지 만들어 두므로 여기서는 묶기만 한다. 그래도 입력 오류가 오면 안내로 돌려준다
+        if (error instanceof HwpxInputError) return errorText(`오류: ${error.message}`);
+        throw error;
+      }
+      const name = prepared.fileName;
       const id = randomId();
-      const name = safeFileName(spec.title);
       const expires = created + LINK_TTL_MS;
       try {
         await store.put(id, bytes, { expirationTtl: LINK_TTL_MS / 1000, metadata: { name, expires } });
       } catch {
         // 무료 요금제에서 KV 쓰기 한도(계정 전체 하루 1,000건)를 넘으면 쓰기가 실패한다 (요금은 나가지 않음).
-        return errorText(dailyFullText(created));
+        return errorText(dailyFullText(created, doc.noun));
       }
       const url = `${baseUrl}${FILES_PATH}${id}/${encodeURIComponent(name)}`;
       const until = new Date(expires).toISOString();
@@ -154,6 +132,18 @@ export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => numbe
     },
   };
 }
+
+/** 학습지 hwpx 도구. */
+export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: CreateGate = OPEN_CREATE): ExtraTool {
+  return documentTool(WORKSHEET_DOCUMENT, store, baseUrl, now, gate);
+}
+
+export function hwpxTools(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: CreateGate = OPEN_CREATE): ExtraTool[] {
+  return HWPX_DOCUMENTS.map((doc) => documentTool(doc, store, baseUrl, now, gate));
+}
+
+/** RFC 5987 attr-char 밖인 ' ( ) * 까지 % 로 바꾼다. */
+const rfc5987 = (value: string): string => encodeURIComponent(value).replace(/['()*]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
 
 const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
@@ -189,7 +179,7 @@ export async function serveHwpxFile(store: HwpxFileStore, request: Request, now:
   const headers = {
     'Content-Type': HWPX_TYPE,
     // 한글 이름은 filename* (RFC 6266), 옛 프로그램용 filename 은 ASCII 로
-    'Content-Disposition': `attachment; filename="worksheet.hwpx"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    'Content-Disposition': `attachment; filename="worksheet.hwpx"; filename*=UTF-8''${rfc5987(name)}`,
     ...NO_STORE_HEADERS,
   };
   if (request.method === 'HEAD') {

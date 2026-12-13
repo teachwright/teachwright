@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledCurriculum } from '../src/data.js';
 import { MCP_PATH, createRemoteHandler } from '../src/handler.js';
 import { HwpxInputError, buildSection, buildWorksheetHwpx, parseWorksheetSpec } from '../src/hwpx/build.js';
-import { LINK_TTL_MS, TOOL_NAME, dailyResetText, hwpxTool, safeFileName, serveHwpxFile, type FileMeta, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
+import { LINK_TTL_MS, TOOL_NAME, dailyResetText, hwpxTool, hwpxTools, safeFileName, serveHwpxFile, type FileMeta, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
 import { FixedWindowLimiter, HWPX_RATE_RULES, HwpxRateLimits } from '../src/hwpx/limit.js';
 import { crc32 } from '../src/hwpx/zip.js';
 
@@ -278,5 +278,93 @@ describe('한글 파일 요청 수 제한', () => {
   it('보관소가 없으면 제한도 상관없이 /files 는 없다', async () => {
     const handle = createRemoteHandler(bundledCurriculum());
     expect((await handle(download(`${BASE}/files/${'a'.repeat(32)}/x.hwpx`, '10.0.0.1'))).status).toBe(404);
+  });
+
+  it('채점 기준표·수업지도안 도구도 같은 보관소·링크·한도를 쓴다', async () => {
+    const store = memoryStore();
+    const tools = hwpxTools(store, BASE, () => 2_000);
+    expect(tools.map((tool) => tool.name)).toEqual([TOOL_NAME, 'make_rubric_hwpx', 'make_lesson_plan_hwpx']);
+    const [, rubric, lesson] = tools;
+    const rubricSpec = JSON.parse(fixture('hwpx-rubric.json')) as Record<string, unknown>;
+    const made = await rubric!.call(rubricSpec);
+    expect(made.isError).toBeFalsy();
+    expect(made.structuredContent).toMatchObject({ fileName: '채점기준표 1. 생활 속 명제 발표하기.hwpx' });
+    const lessonSpec = JSON.parse(fixture('hwpx-lesson-split.json')) as Record<string, unknown>;
+    const lessonMade = await lesson!.call(lessonSpec);
+    expect(lessonMade.structuredContent).toMatchObject({ fileName: '수업지도안 Ⅱ. 집합과 명제 – 2. 명제.hwpx' });
+    expect(store.files.size).toBe(2);
+    // 받은 파일의 본문은 파이썬 스킬 스크립트가 만든 것과 같다
+    const [first] = [...store.files.values()];
+    const section = readZip(first!.bytes).find((entry) => entry.name === 'Contents/section0.xml');
+    expect(section?.data.toString('utf8')).toBe(fixture('hwpx-rubric.section0.xml'));
+    // 모든 한글 파일 도구 설명에 하루 한도와 개인정보 안내가 있다
+    for (const tool of tools) {
+      expect(tool.description).toContain('하루에 만들 수 있는 수에 한도가 있습니다');
+      expect(tool.description).toContain('개인정보는 넣지 마세요');
+    }
+  });
+
+  it('새 도구의 잘못된 입력은 한도를 세지 않고 오류로 답한다', async () => {
+    const store = memoryStore();
+    let counted = 0;
+    const [, rubric, lesson] = hwpxTools(store, BASE, Date.now, () => { counted += 1; return null; });
+    const bad = await rubric!.call({ tasks: [{ title: '과제', methods: ['관찰'], areas: [] }] });
+    expect(bad.isError).toBe(true);
+    expect(bad.content.map((part) => (part.type === 'text' ? part.text : '')).join('')).toContain("평가 방법 '관찰'는 양식에 없음");
+    expect((await lesson!.call({ title: '수업' })).isError).toBe(true);
+    expect(counted).toBe(0);
+    expect(store.files.size).toBe(0);
+  });
+
+  it('한도가 차면 문서 이름에 맞춰 글로 보여 달라고 안내하고 파일을 만들지 않는다', async () => {
+    const store = memoryStore();
+    const [, rubric] = hwpxTools(store, BASE, Date.now, () => ({ retryAfter: 3_600, daily: true }));
+    const result = await rubric!.call(JSON.parse(fixture('hwpx-rubric.json')) as Record<string, unknown>);
+    const text = result.content.map((part) => (part.type === 'text' ? part.text : '')).join('');
+    expect(text).toContain('오늘 한글 파일 한도가 찼습니다');
+    expect(text).toContain('채점 기준표 내용을 이 대화에 글로 그대로 보여 주세요');
+    expect(store.files.size).toBe(0);
+  });
+
+  it('나쁜 입력은 한도를 세기 전에 안내 오류로 돌려준다 (본문을 만들다 나는 오류·큰 척도·많은 행·긴 반복 글)', async () => {
+    const store = memoryStore();
+    let counted = 0;
+    const [, rubric, lesson] = hwpxTools(store, BASE, Date.now, () => { counted += 1; return null; });
+    const task = (levels: unknown[], extra: Record<string, unknown> = {}) => ({ tasks: [{ title: 'T', areas: [{ name: 'A', elements: [{ name: 'E', levels }] }], ...extra }] });
+    const step = { teacher: '설명' };
+    const cases: [typeof rubric, Record<string, unknown>, string][] = [
+      [rubric, task([['a', 1.5], ['b', 0]]), "'scale'로 직접 적어 주세요"],
+      [rubric, task([['a', 1]], { scale: [] }), "'scale'은 점수 목록이어야 함"],
+      [rubric, task([['a', 1]], { scale: [{}] }), 'scale'],
+      [rubric, task([['a', 1_000_000], ['b', 0]]), '평가 척도가 100줄을 넘음'],
+      [rubric, { tasks: Array.from({ length: 7 }, () => task([['a', 1]]).tasks[0]) }, '과제은(는) 6개까지'],
+      [rubric, task([['a', 1]], { methods: [`기타${'('.repeat(19_990)}`] }), '평가 방법은 40자까지'],
+      [lesson, { title: 'T', stages: [{ name: '도입', steps: [step] }], mark: true }, "'mark'는 글이어야 함"],
+      [lesson, { title: 'T', stages: [{ name: '도입', steps: [step] }], topic: { a: 1 } }, "'topic'는 글이어야 함"],
+      [lesson, { title: 'T', stages: [{ name: '도입', steps: [{ teacher: '{'.repeat(19_990) }] }] }, "'{{' 가 너무 많습니다"],
+      [lesson, { title: 'T', stages: [{ name: '도입', steps: Array.from({ length: 21 }, () => ({})) }] }, '활동 행은(는) 20개까지'],
+      [lesson, { title: 'T', stages: Array.from({ length: 4 }, () => ({ name: '전개', steps: Array.from({ length: 16 }, () => ({})) })) }, '모든 단계의 활동 행은(는) 40개까지'],
+    ];
+    for (const [tool, input, message] of cases) {
+      const result = await tool!.call(input);
+      expect(result.isError, message).toBe(true);
+      expect(result.content.map((part) => (part.type === 'text' ? part.text : '')).join('')).toContain(message);
+    }
+    expect(counted).toBe(0);
+    expect(store.files.size).toBe(0);
+  });
+
+  it('파일 이름은 코드 포인트로 잘라 이모지를 가르지 않고, 받을 때 RFC 5987 꼴로 적는다', async () => {
+    expect(safeFileName(`${'a'.repeat(59)}😀`)).toBe(`${'a'.repeat(59)}😀.hwpx`);
+    expect(safeFileName(`${'a'.repeat(60)}😀`)).toBe(`${'a'.repeat(60)}.hwpx`);
+    expect(safeFileName('짝\ud800없음')).toBe('짝없음.hwpx');
+    const store = memoryStore();
+    const [, rubric] = hwpxTools(store, BASE);
+    const made = await rubric!.call({ tasks: [{ title: `(나)${'가'.repeat(52)}😀`, areas: [{ name: 'A', elements: [{ name: 'E', levels: [['a', 2], ['b', 1]] }] }] }] });
+    expect(made.isError).toBeFalsy();
+    const url = (made.structuredContent as { url: string }).url;
+    const response = (await serveHwpxFile(store, new Request(url)))!;
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-disposition')).toMatch(/filename\*=UTF-8''%EC%B1%84[^'()*]*%28%EB%82%98%29/);
   });
 });
