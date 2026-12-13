@@ -49,6 +49,14 @@ describe('설치 안내: 앱 고르기', () => {
     for (const level of Object.values(GET_LEVELS)) assert.ok(compare.includes(`${level.mark} ${level.label}`), level.label);
   });
 
+  it('한글 파일 칸에 데이터 도구 주소로 받는 링크는 하루 한도가 있고, 플러그인은 자기 PC에서 만든다고 짧게 적는다', () => {
+    const hwpx = GET_KINDS.find((kind) => kind.key === 'hwpx');
+    assert.match(hwpx.line, /하루 한도/);
+    assert.match(hwpx.line, /자기 PC에서 만들어 한도가 없/);
+    assert.ok(hwpx.line.length <= 140, '짧게');
+    assert.ok(page.includes(hwpx.line));
+  });
+
   it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구만, Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
     const byId = Object.fromEntries(GUIDES.map((guide) => [guide.id, guide.gets]));
     assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'no', hwpx: 'no' });

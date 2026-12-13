@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledCurriculum } from '../src/data.js';
 import { MCP_PATH, createRemoteHandler } from '../src/handler.js';
 import { HwpxInputError, buildSection, buildWorksheetHwpx, parseWorksheetSpec } from '../src/hwpx/build.js';
-import { LINK_TTL_MS, TOOL_NAME, hwpxTool, safeFileName, serveHwpxFile, type FileMeta, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
+import { LINK_TTL_MS, TOOL_NAME, dailyResetText, hwpxTool, safeFileName, serveHwpxFile, type FileMeta, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
 import { FixedWindowLimiter, HWPX_RATE_RULES, HwpxRateLimits } from '../src/hwpx/limit.js';
 import { crc32 } from '../src/hwpx/zip.js';
 
@@ -207,12 +207,14 @@ describe('한글 파일 요청 수 제한', () => {
     expect((await call('10.0.0.1')).result.isError).toBeFalsy();
     const perClient = await call('10.0.0.1');
     expect(perClient.result.isError).toBe(true);
-    expect(perClient.result.content[0]?.text).toMatch(/요청이 몰렸습니다\. \d+초 뒤/);
+    expect(perClient.result.content[0]?.text).toMatch(/잠깐 한도가 찼습니다\(1분에 10개까지\)\. \d+초 뒤에 다시/);
+    expect(perClient.result.content[0]?.text).toContain('학습지 내용을 이 대화에 글로 그대로 보여 주세요');
     expect((await call('10.0.0.2')).result.isError).toBeFalsy();
     const daily = await call('10.0.0.3');
     expect(daily.result.isError).toBe(true);
-    expect(daily.result.content[0]?.text).toContain('오늘 만들 수 있는 한글 파일 수(무료 한도)가 다 찼습니다');
-    expect(daily.result.content[0]?.text).toContain('오전 9시');
+    expect(daily.result.content[0]?.text).toContain('오늘 한글 파일 한도가 찼습니다');
+    expect(daily.result.content[0]?.text).toMatch(/한국 시간 (오늘|내일) 오전 9시/);
+    expect(daily.result.content[0]?.text).toContain('Claude Code·Codex 플러그인');
     expect(store.files.size).toBe(3);
   });
 
@@ -241,9 +243,15 @@ describe('한글 파일 요청 수 제한', () => {
   });
 
   it('KV 쓰기가 실패하면(계정 전체 하루 한도) 오늘 한도가 찼다고 답한다', async () => {
-    const result = await hwpxTool(memoryStore(true), BASE).call(SPEC as Record<string, unknown>);
+    const store = memoryStore(true);
+    const result = await hwpxTool(store, BASE).call(SPEC as Record<string, unknown>);
     expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain('오늘 만들 수 있는 한글 파일 수(무료 한도)가 다 찼습니다');
+    const text = result.content.map((part) => (part.type === 'text' ? part.text : '')).join('');
+    expect(text).toContain('오늘 한글 파일 한도가 찼습니다');
+    // (2) 글로 대신 보여 주라는 안내, (3) 플러그인은 자기 PC에서 만들어 한도와 상관없다는 안내
+    expect(text).toContain('학습지 내용을 이 대화에 글로 그대로 보여 주세요');
+    expect(text).toContain('자기 PC에서 만들어 이 한도와 상관없습니다');
+    expect(store.files.size).toBe(0);
   });
 
   it('파일은 KV 에 1시간 TTL 과 이름·만료 시각을 붙여 넣는다', async () => {
@@ -253,6 +261,18 @@ describe('한글 파일 요청 수 제한', () => {
     expect(stored?.ttl).toBe(3_600);
     expect(stored?.meta).toEqual({ name: '광합성 탐구 학습지.hwpx', expires: 1_000 + LINK_TTL_MS });
     expect(new TextEncoder().encode(JSON.stringify(stored?.meta)).length).toBeLessThan(1_024);
+  });
+
+  it('다시 되는 때를 한국 시간으로 "오늘"·"내일" 가려 알린다', () => {
+    const day = 86_400_000;
+    // 한국 시간 새벽 3시(전날 18:00 UTC): 오늘 오전 9시에 다시
+    expect(dailyResetText(day * 100 + 18 * 3_600_000)).toBe('한국 시간 오늘 오전 9시(00:00 UTC)');
+    // 한국 시간 오후 3시(06:00 UTC): 내일 오전 9시에 다시
+    expect(dailyResetText(day * 100 + 6 * 3_600_000)).toBe('한국 시간 내일 오전 9시(00:00 UTC)');
+  });
+
+  it('도구 설명에 하루 한도가 있다고 적는다', async () => {
+    expect(hwpxTool(memoryStore(), BASE).description).toContain('하루에 만들 수 있는 수에 한도가 있습니다');
   });
 
   it('보관소가 없으면 제한도 상관없이 /files 는 없다', async () => {

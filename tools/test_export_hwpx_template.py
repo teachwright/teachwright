@@ -19,8 +19,34 @@ FIXTURES = ROOT / "packages" / "mcp-remote" / "tests" / "fixtures"
 
 
 def test_template_matches_python_generator():
-    assert export.OUT.read_text(encoding="utf-8") == export.render(), \
-        "python tools/export_hwpx_template.py 로 template.json 을 다시 만드세요"
+    # 미리 줄인 바이트는 zlib 판마다 다를 수 있어 풀어낸 내용으로 비교한다 (CI: 리눅스·파이썬 3.11)
+    assert export.up_to_date(), "python tools/export_hwpx_template.py 로 template.json 을 다시 만드세요"
+
+
+def test_comparison_ignores_deflate_bytes_but_not_content():
+    import base64  # noqa: PLC0415
+    import zlib  # noqa: PLC0415
+
+    current = json.loads(export.OUT.read_text(encoding="utf-8"))
+    name = next(key for key, entry in current["entries"].items() if "deflated" in entry)
+    raw = zlib.decompress(base64.b64decode(current["entries"][name]["deflated"]), -15)
+    # 다른 압축 수준으로 줄여도(바이트는 다름) 같은 것으로 본다
+    packer = zlib.compressobj(1, zlib.DEFLATED, -15)
+    other = dict(current)
+    other["entries"] = {**current["entries"], name: {**current["entries"][name],
+                        "deflated": base64.b64encode(packer.compress(raw) + packer.flush()).decode("ascii")}}
+    assert export.comparable(json.dumps(other)) == export.comparable(json.dumps(current))
+    # 내용이 바뀌면 CRC 가 맞지 않아 잡힌다
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    changed = dict(other)
+    changed["entries"] = {**other["entries"], name: {**other["entries"][name],
+                          "deflated": base64.b64encode(packer.compress(raw + b" ") + packer.flush()).decode("ascii")}}
+    try:
+        export.comparable(json.dumps(changed))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("내용이 바뀐 항목을 잡지 못했습니다")
 
 
 def test_js_fixture_matches_python_section():

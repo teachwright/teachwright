@@ -83,10 +83,30 @@ def render() -> str:
     return json.dumps(export(), ensure_ascii=False, indent=1) + "\n"
 
 
+def comparable(text: str) -> dict:
+    """비교용: 미리 줄인 항목을 풀어 원래 바이트로 바꾼다.
+
+    같은 내용이라도 zlib 판(파이썬 빌드·운영체제)에 따라 줄인 바이트가 조금 다를 수 있어서,
+    template.json 이 맞는지는 풀어낸 내용·CRC·크기로 본다.
+    """
+    data = json.loads(text)
+    for name, entry in data.get("entries", {}).items():
+        if "deflated" in entry:
+            raw = zlib.decompress(base64.b64decode(entry["deflated"]), -15)
+            if zlib.crc32(raw) != entry["crc"] or len(raw) != entry["size"]:
+                raise ValueError(f"{name}: 풀어낸 내용의 CRC·크기가 적힌 값과 다릅니다")
+            data["entries"][name] = {"raw": base64.b64encode(raw).decode("ascii"), "crc": entry["crc"], "size": entry["size"]}
+    return data
+
+
+def up_to_date() -> bool:
+    return OUT.exists() and comparable(OUT.read_text(encoding="utf-8")) == comparable(render())
+
+
 def main(argv: list[str]) -> int:
     text = render()
     if "--check" in argv:
-        same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        same = up_to_date()
         print("hwpx 서식 원본이 make_hwpx.py 와 같습니다." if same
               else "hwpx 서식 원본이 make_hwpx.py 와 다릅니다. python tools/export_hwpx_template.py 를 실행하세요.")
         return 0 if same else 1
