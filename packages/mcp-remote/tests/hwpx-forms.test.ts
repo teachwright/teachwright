@@ -107,5 +107,9 @@ describe('입력 크기 상한', () => {
     expect(scaleOf([[40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12]])).toContain('100~91 90~81 80~72 71~62 61~52');
     expect(scaleOf(Array.from({ length: 10 }, () => [10, 0]))).toContain('100~70 60~40 30~0');
     expect(scaleOf([[8, 6, 4], [12, 9.5, 7], [10, 8]])).toContain('30~27.5 26~23 21.5~19');
+    // AI 가 수만으로 길게 넘긴 척도도 묶는다 (2026-12-13 ChatGPT 시험), 글이 섞이면 준 대로
+    const range = Array.from({ length: 41 }, (_, i) => 100 - i * 2);
+    expect(scaleOf([[20, 16, 12, 8, 4]], range)).toContain('100~86 84~70 68~54 52~38 36~20');
+    expect(scaleOf([[10, 5]], [10, '9~6', 5])).toContain('10 9~6 5');
   });
 });

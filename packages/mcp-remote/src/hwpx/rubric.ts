@@ -178,15 +178,8 @@ function sums(elements: Element[]): number[] {
   return [...totals].sort((x, y) => y - x);
 }
 
-/** 평가 척도: 합이 10개 이하이면 하나씩, 넘으면 수준 수(3~5)만큼 같은 폭의 점수 구간 ("100~93"). */
-function scaleOf(task: RubricTask): string[] {
-  if (task.scale !== undefined && task.scale !== null) {
-    if (!Array.isArray(task.scale) || task.scale.length === 0) throw new FormError("'scale'은 점수 목록이어야 함");
-    checkCount(task.scale, RUBRIC_LIMITS.scale, "'scale'");
-    return task.scale.map((value: unknown) => (typeof value === 'string' ? value : fmt(score(value, 'scale'))));
-  }
-  const elements = task.areas.flatMap((area) => area.elements);
-  const values = sums(elements);
+/** 점수 목록(큰 것부터)을 10개 이하면 그대로, 넘으면 수준 수(3~5)만큼 같은 폭의 구간으로 ("100~93"). */
+function bandsOf(values: number[], elements: Element[]): string[] {
   if (values.length <= SCALE_ROWS) return values.map(fmt);
   const bands = Math.min(Math.max(Math.max(...elements.map((element) => element.levels.length)), SCALE_BANDS[0]), SCALE_BANDS[1]);
   const top = values[0] ?? 0;
@@ -194,6 +187,21 @@ function scaleOf(task: RubricTask): string[] {
   const groups: number[][] = Array.from({ length: bands }, () => []);
   for (const value of values) groups[Math.min(bands - 1, Math.floor((top - value) / width))]?.push(value);
   return groups.filter((group) => group.length).map((group) => (group.length === 1 ? fmt(group[0]!) : `${fmt(group[0]!)}~${fmt(group.at(-1)!)}`));
+}
+
+/** 평가 척도: 'scale'이 없으면 나올 수 있는 합. 수만으로 된 긴 'scale'도 같은 규칙으로 묶고, 글이 섞이면 준 대로 쓴다. */
+function scaleOf(task: RubricTask): string[] {
+  const elements = task.areas.flatMap((area) => area.elements);
+  if (task.scale !== undefined && task.scale !== null) {
+    if (!Array.isArray(task.scale) || task.scale.length === 0) throw new FormError("'scale'은 점수 목록이어야 함");
+    checkCount(task.scale, RUBRIC_LIMITS.scale, "'scale'");
+    if (task.scale.some((value: unknown) => typeof value === 'string')) {
+      return task.scale.map((value: unknown) => (typeof value === 'string' ? value : fmt(score(value, 'scale'))));
+    }
+    const given = [...new Set(task.scale.map((value: unknown) => score(value, 'scale')))].sort((x, y) => y - x);
+    return bandsOf(given, elements);
+  }
+  return bandsOf(sums(elements), elements);
 }
 
 // ---------------------------------------------------------------- 표
