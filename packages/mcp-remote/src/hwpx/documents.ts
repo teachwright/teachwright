@@ -137,7 +137,7 @@ const RUBRIC_TASK_SCHEMA = {
       description: '기본점수·예외 행 [글, 점수 글] (예: ["수행과정 미참여 또는 미제출 (기본점수)", "9(30%)"]). 없으면 행을 뺌',
     },
     notes: { ...texts('학생 유의사항 줄 (선택). 없으면 양식의 AI 활용 유의사항 4줄'), maxItems: RUBRIC_LIMITS.notes },
-    scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '평가 척도 (선택). 없으면 나올 수 있는 합을 계산해, 10가지 이하면 하나씩, 넘으면 수준 수(3~5)만큼 점수 구간("100~91")으로 적음' },
+    scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '평가 척도. 보통 비워 두세요: 서버가 나올 수 있는 합을 계산해 10가지 이하면 하나씩, 넘으면 수준 수(3~5)만큼 점수 구간("100~91")으로 적습니다. 학교가 정한 척도가 있을 때만 적고, 수만 10개 넘게 주면 같은 규칙으로 묶습니다' },
   },
   required: ['title', 'areas'],
 };

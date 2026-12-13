@@ -211,27 +211,35 @@ def _sums(elements: list[dict]) -> list[float]:
     return sorted(totals, reverse=True)
 
 
+def _bands(values: list[float], elements: list[dict]) -> list[str]:
+    """점수 목록(큰 것부터)을 SCALE_ROWS개 이하면 그대로, 넘으면 수준 수(3~5)만큼 같은 폭의 구간으로."""
+    if len(values) <= SCALE_ROWS:
+        return [_fmt(value) for value in values]
+    bands = min(max(max(len(element["levels"]) for element in elements), SCALE_BANDS[0]), SCALE_BANDS[1])
+    top, low = values[0], values[-1]
+    width = (top - low) / bands
+    groups: list[list[float]] = [[] for _ in range(bands)]
+    for value in values:
+        groups[min(bands - 1, math.floor((top - value) / width))].append(value)
+    return [_fmt(group[0]) if len(group) == 1 else f"{_fmt(group[0])}~{_fmt(group[-1])}" for group in groups if group]
+
+
 def _scale(task: dict) -> list[str]:
     """평가 척도. 'scale'이 없으면 나올 수 있는 합을 계산한다.
 
     합이 SCALE_ROWS개 이하이면 하나씩 적고, 넘으면 만점~최저 합을 수준 수(3~5)만큼 같은 폭의 구간으로
     나눠 "100~93"처럼 적는다 (구간 끝은 그 구간에서 실제로 나올 수 있는 합).
+    'scale'을 수만으로 길게(SCALE_ROWS개 넘게) 주어도 같은 규칙으로 묶는다. 글("9~6")이 섞이면 준 대로 쓴다.
     """
+    elements = [element for area in task["areas"] for element in area["elements"]]
     if task["scale"] is not None:
         if not isinstance(task["scale"], list) or not task["scale"]:
             raise FormError("'scale'은 점수 목록이어야 함")
-        return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
-    elements = [element for area in task["areas"] for element in area["elements"]]
-    sums = _sums(elements)
-    if len(sums) <= SCALE_ROWS:
-        return [_fmt(value) for value in sums]
-    bands = min(max(max(len(element["levels"]) for element in elements), SCALE_BANDS[0]), SCALE_BANDS[1])
-    top, low = sums[0], sums[-1]
-    width = (top - low) / bands
-    groups: list[list[float]] = [[] for _ in range(bands)]
-    for value in sums:
-        groups[min(bands - 1, math.floor((top - value) / width))].append(value)
-    return [_fmt(group[0]) if len(group) == 1 else f"{_fmt(group[0])}~{_fmt(group[-1])}" for group in groups if group]
+        if any(isinstance(value, str) for value in task["scale"]):
+            return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
+        given = sorted({_score(value, "scale") for value in task["scale"]}, reverse=True)
+        return _bands(given, elements)
+    return _bands(_sums(elements), elements)
 
 
 # ---------------------------------------------------------------- 표

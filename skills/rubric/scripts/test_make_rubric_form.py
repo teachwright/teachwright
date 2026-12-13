@@ -175,3 +175,10 @@ def test_scale_refuses_when_totals_explode():
     odd = [[round(level + element * 0.013 + level * level * 0.0007, 4) for level in range(10)] for element in range(4)]
     with pytest.raises(FormError, match="'scale'로 직접"):
         _scale(_task(*odd))
+
+
+def test_long_numeric_scale_from_the_ai_is_grouped_too():
+    # ChatGPT가 척도를 100, 98, …, 20으로 길게 넘겨도 칸이 길어지지 않는다 (2026-12-13 시험에서 본 입력)
+    levels = [20, 16, 12, 8, 4]
+    assert _scale(_task(levels, scale=list(range(100, 19, -2)))) == ["100~86", "84~70", "68~54", "52~38", "36~20"]
+    assert _scale(_task(levels, scale=[20, 16, 12])) == ["20", "16", "12"]          # 짧으면 준 대로
