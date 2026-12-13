@@ -1,0 +1,143 @@
+/**
+ * 원격 MCP 의 한글 파일 도구: 학습지 내용을 받아 hwpx 를 만들고, 잠깐 보관한 뒤 받을 링크를 돌려준다.
+ * ChatGPT 처럼 파일을 직접 만들 수 없는 앱에서도 교사가 한글 파일을 받게 하려는 시제품이다.
+ *
+ * 보관소는 R2 버킷 바인딩(HWPX_FILES)을 그대로 받는다 (아래 HwpxFileStore 는 R2Bucket 이 이미 맞추는 최소 꼴).
+ * 링크는 추측할 수 없는 128비트 무작위 id 이고, 만든 지 LINK_TTL_MS 가 지나면 코드가 거절한다.
+ * 실제 삭제는 R2 수명 주기 규칙(하루 단위)에 맡긴다. 버킷과 규칙은 아직 만들지 않았다 (배포 전 사용자 확인).
+ */
+import type { ExtraTool } from 'teachwright-mcp';
+
+import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec, type WorksheetSpec } from './build.js';
+
+/** 받을 링크가 유효한 시간. 교사가 대화에서 바로 받는 용도라 짧게 둔다. */
+export const LINK_TTL_MS = 60 * 60 * 1000;
+export const FILES_PATH = '/files/';
+export const TOOL_NAME = 'make_worksheet_hwpx';
+const ID_PATTERN = /^[0-9a-f]{32}$/;
+const HWPX_TYPE = 'application/hwp+zip';
+
+export interface StoredFile {
+  body: ReadableStream | null;
+  customMetadata?: Record<string, string> | undefined;
+}
+
+export interface HwpxFileStore {
+  put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string }; customMetadata: Record<string, string> }): Promise<unknown>;
+  get(key: string): Promise<StoredFile | null>;
+}
+
+function randomId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** 파일 이름: 제목에서 경로·제어 문자를 빼고 60자까지. 없으면 "학습지". */
+export function safeFileName(title: string | undefined): string {
+  // eslint-disable-next-line no-control-regex
+  const base = (title ?? '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return `${base || '학습지'}.hwpx`;
+}
+
+const BLOCK_SCHEMA = {
+  type: 'object',
+  properties: {
+    type: { type: 'string', enum: ['heading', 'paragraph', 'bullets', 'numbered', 'table', 'answer_box', 'blank', 'page_break'] },
+    text: { type: 'string', description: 'heading·paragraph 글. **굵게**, __굵게+밑줄__, 줄바꿈 \\n' },
+    level: { type: 'integer', minimum: 1, maximum: 6, description: 'heading 단계 (1 큰 글씨, 2 이상 작은 글씨)' },
+    align: { type: 'string', enum: ['justify', 'left', 'center', 'right'] },
+    items: { type: 'array', items: { type: 'string' }, maxItems: HWPX_LIMITS.items, description: 'bullets·numbered 항목' },
+    start: { type: 'integer', minimum: 1, maximum: 99, description: 'numbered 시작 번호' },
+    header: { type: 'array', items: { type: 'string' }, maxItems: HWPX_LIMITS.tableCols, description: 'table 머리행' },
+    rows: { type: 'array', items: { type: 'array', items: { type: 'string' } }, maxItems: HWPX_LIMITS.tableRows, description: 'table 행 (빈 칸은 "")' },
+    widths: { type: 'array', items: { type: 'number' }, description: 'table 열 너비 비율' },
+    lines: { type: 'integer', minimum: 1, maximum: HWPX_LIMITS.answerLines, description: 'answer_box 줄 수 (학생이 답을 쓰는 빈 칸)' },
+  },
+  required: ['type'],
+};
+
+const errorText = (text: string) => ({ isError: true, content: [{ type: 'text' as const, text }] });
+
+/** 학습지 hwpx 도구. baseUrl 은 링크 앞부분 (예: https://mcp.teachwright.dev). */
+export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now): ExtraTool {
+  return {
+    name: TOOL_NAME,
+    title: '학습지 한글 파일 만들기',
+    description: [
+      '학습지 내용을 받아 한글(hwpx) 파일을 만들고, 1시간 동안 받을 수 있는 링크를 돌려줍니다.',
+      '앱에서 한글 파일을 직접 만들 수 없을 때 씁니다. 성취기준은 먼저 search_curriculum·get_standard 로 확인한 문장만 넣으세요.',
+      '학생 이름·번호 같은 개인정보는 넣지 마세요 (빈 칸으로 두면 학생이 씁니다).',
+      '받은 링크는 그대로 교사에게 보여 주고, 1시간 뒤에는 받을 수 없다고 알려 주세요.',
+    ].join(' '),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: '맨 위 가운데 큰 제목 (파일 이름에도 씀)' },
+        blocks: { type: 'array', items: BLOCK_SCHEMA, minItems: 1, maxItems: HWPX_LIMITS.blocks, description: '위에서부터 차례로 놓을 블록' },
+      },
+      required: ['blocks'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    async call(input) {
+      let spec: WorksheetSpec;
+      try {
+        spec = parseWorksheetSpec(input);
+      } catch (error) {
+        if (error instanceof HwpxInputError) return errorText(`오류: ${error.message}`);
+        throw error;
+      }
+      const created = now();
+      const bytes = await buildWorksheetHwpx(spec, new Date(created));
+      const id = randomId();
+      const name = safeFileName(spec.title);
+      const expires = created + LINK_TTL_MS;
+      await store.put(id, bytes, {
+        httpMetadata: { contentType: HWPX_TYPE },
+        customMetadata: { name, expires: String(expires) },
+      });
+      const url = `${baseUrl}${FILES_PATH}${id}/${encodeURIComponent(name)}`;
+      const until = new Date(expires).toISOString();
+      return {
+        content: [{ type: 'text', text: `한글 파일을 만들었습니다: ${url}\n이 링크는 ${until}(UTC)까지 1시간 동안 받을 수 있습니다. 파일 이름: ${name} (${bytes.length.toLocaleString('ko-KR')}바이트)` }],
+        structuredContent: { url, fileName: name, bytes: bytes.length, expiresAt: until },
+      };
+    },
+  };
+}
+
+const NO_STORE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+
+const notFound = (): Response => new Response('파일이 없거나 받을 수 있는 시간(1시간)이 지났습니다. 대화에서 다시 만들어 달라고 하세요.\n', {
+  status: 404,
+  headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NO_STORE_HEADERS },
+});
+
+/** GET·HEAD /files/<id>/<이름> 을 처리한다. 경로가 맞지 않으면 null (다른 처리기로 넘긴다). */
+export async function serveHwpxFile(store: HwpxFileStore, request: Request, now: () => number = Date.now): Promise<Response | null> {
+  const { pathname } = new URL(request.url);
+  if (!pathname.startsWith(FILES_PATH)) return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', ...NO_STORE_HEADERS } });
+  }
+  const id = pathname.slice(FILES_PATH.length).split('/')[0] ?? '';
+  if (!ID_PATTERN.test(id)) return notFound();
+  const stored = await store.get(id);
+  const expires = Number(stored?.customMetadata?.expires);
+  if (!stored || !Number.isFinite(expires) || now() > expires) {
+    await stored?.body?.cancel();
+    return notFound();
+  }
+  const name = stored.customMetadata?.name ?? '학습지.hwpx';
+  const headers = {
+    'Content-Type': HWPX_TYPE,
+    // 한글 이름은 filename* (RFC 6266), 옛 프로그램용 filename 은 ASCII 로
+    'Content-Disposition': `attachment; filename="worksheet.hwpx"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    ...NO_STORE_HEADERS,
+  };
+  if (request.method === 'HEAD') {
+    await stored.body?.cancel();
+    return new Response(null, { status: 200, headers });
+  }
+  return new Response(stored.body, { status: 200, headers });
+}

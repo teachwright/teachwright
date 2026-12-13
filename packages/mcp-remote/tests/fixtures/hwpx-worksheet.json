@@ -1,0 +1,18 @@
+{"title":"광합성 탐구 학습지","blocks":[
+{"type":"table","header":["학년 반","번호","이름"],"rows":[["2학년    반","",""]],"widths":[2,1,2]},
+{"type":"heading","text":"성취기준","level":1},
+{"type":"paragraph","text":"**[9과12-01]** 광합성에 필요한 물질과 생성되는 물질을 실험을 통해 확인하고, 광합성에 영향을 미치는 요인을 설명할 수 있다.","align":"justify"},
+{"type":"heading","text":"1. 실험 준비물","level":2},
+{"type":"bullets","items":["검정말, 비커, 시험관","탄산수소 나트륨 수용액","전등(빛의 세기 조절)"]},
+{"type":"heading","text":"2. 실험 과정","level":2},
+{"type":"numbered","items":["검정말을 시험관에 넣고 탄산수소 나트륨 수용액을 채운다.","전등과의 거리를 바꾸며 1분 동안 나오는 기포 수를 센다.","거리마다 세 번씩 재고 평균을 구한다."]},
+{"type":"heading","text":"3. 결과 기록","level":2},
+{"type":"table","header":["전등과의 거리(cm)","1회","2회","3회","평균"],"rows":[["10","","","",""],["20","","","",""],["30","","","",""],["40","","","",""]],"widths":[3,1,1,1,1]},
+{"type":"heading","text":"4. 생각해 보기","level":2},
+{"type":"paragraph","text":"전등과의 거리가 멀어질수록 기포 수가 어떻게 달라졌나요? 그 까닭을 __빛의 세기__와 관련지어 쓰세요."},
+{"type":"answer_box","lines":4},
+{"type":"page_break"},
+{"type":"heading","text":"5. 정리","level":1},
+{"type":"paragraph","text":"광합성에 필요한 물질: (          ),  (          )\n광합성으로 생기는 물질: (          ),  (          )"},
+{"type":"answer_box","lines":3}
+]}

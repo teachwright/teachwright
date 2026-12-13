@@ -210,3 +210,11 @@ url = "https://mcp.teachwright.dev/mcp"
 - 교수⋅학습 및 평가 데이터(`data/kr/2022/teaching-assessment.json`): 교육부 고시 제2022-33호 별책 5~22의 원문을 옮긴 것이다. `get_course_plan_context` 답의 `teachingAssessmentSource`에 고시 번호와 별책이 붙는다.
 - 성취수준 데이터(`data/kr/2022/achievement-levels/`)도 이 Worker에 묶는다(사용자 결정). 그래서 원격 `tools/list`에도 `get_achievement_levels`가 있고(`tests/handler.test.ts`, `tests/remote.e2e.test.ts`가 도구 목록과 번들 크기로 확인), 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json`, `teaching-assessment.json`, `achievement-levels/levels.json`이다.
 - 선수학습 그래프(`data/kr/2022/graph/prerequisites.json`, 지금은 수학·과학·국어·영어·사회)도 묶는다. 성취기준 원문에서 규칙으로 만든 참고용 연결이고 사람 검수 전이다. 4판(2026-12-11)에서 빈 곳을 채워 같은 교과(군) 안 1,679개, 과목 사이 63개가 되었고 gzip 은 2,437.10 → 2,452.91 KiB 다. 그래서 원격 `tools/list`에 `find_prerequisites`가 있다(`tests/handler.test.ts`가 확인). 만드는 법과 품질 판정은 `docs/superpowers/specs/2026-12-11-curriculum-graph-design.md`.
+
+## 한글 파일 도구 (시제품, 꺼져 있음)
+
+`src/hwpx/`는 학습지 내용을 받아 한글(hwpx) 파일을 만들고 1시간 동안 받을 링크(`/files/<id>/<이름>.hwpx`)를 돌려주는 `make_worksheet_hwpx` 도구다. ChatGPT처럼 파일을 직접 만들 수 없는 앱을 위한 것이다.
+
+- R2 버킷 바인딩 `HWPX_FILES`가 있을 때만 켜진다. `wrangler.jsonc`에는 아직 넣지 않았다(버킷·수명 규칙은 사용자 확인 뒤 만든다).
+- 서식은 `shared/scripts/make_hwpx.py`가 원본이다. 서식을 고치면 `python tools/export_hwpx_template.py`로 `src/hwpx/template.json`을 다시 만든다(pytest가 어긋남을 잡는다).
+- 본문 XML은 파이썬 생성기와 같아야 한다: `tests/hwpx.test.ts`가 `tests/fixtures/hwpx-worksheet.*`(파이썬판 결과)와 비교한다.

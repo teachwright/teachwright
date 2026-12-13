@@ -46,6 +46,19 @@ export interface ServerLimits {
   documentMaxChars?: number;
 }
 
+/**
+ * 서버를 놓는 곳에서만 더하는 도구 (예: 원격 서버가 한글 파일을 만들어 받을 링크로 돌려주는 도구).
+ * 교육과정 엔진 밖의 일(저장소·링크)을 하므로 비동기로 돌고, 입력 검사와 오류 문구도 도구가 맡는다.
+ */
+export interface ExtraTool {
+  name: string;
+  title: string;
+  description: string;
+  inputSchema: { type: 'object'; [key: string]: unknown };
+  annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
+  call: (input: unknown) => Promise<CallToolResult>;
+}
+
 /** 선택 묶음이 없어 빠진 도구를 불렀을 때 붙이는 설명. */
 const MISSING_DATA: Record<NonNullable<ToolDefinition['requires']>, string> = {
   achievementLevels: '성취수준 데이터',
@@ -78,7 +91,7 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown, l
 }
 
 /** 교육과정 엔진을 MCP 도구로 내놓는 서버를 만든다. 전송 방식(stdio 등)은 부르는 쪽이 붙인다. */
-export function createServer(curriculum: Curriculum, limits: ServerLimits = {}): Server {
+export function createServer(curriculum: Curriculum, limits: ServerLimits = {}, extraTools: readonly ExtraTool[] = []): Server {
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright 교육과정' },
     {
@@ -104,8 +117,22 @@ export function createServer(curriculum: Curriculum, limits: ServerLimits = {}):
       description: tool.description,
       inputSchema: tool.inputSchema as unknown as { type: 'object'; [key: string]: unknown },
       annotations: { title: tool.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    })),
+    })).concat(extraTools.map((tool) => ({
+      name: tool.name,
+      title: tool.title,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+      annotations: { title: tool.title, ...tool.annotations },
+    }))),
   }));
-  server.setRequestHandler(CallToolRequestSchema, async (request) => callTool(curriculum, request.params.name, request.params.arguments, limits));
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const extra = extraTools.find((tool) => tool.name === request.params.name);
+    if (!extra) return callTool(curriculum, request.params.name, request.params.arguments, limits);
+    try {
+      return await extra.call(request.params.arguments);
+    } catch {
+      return errorResult(UNEXPECTED_ERROR);
+    }
+  });
   return server;
 }
