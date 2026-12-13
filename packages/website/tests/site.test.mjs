@@ -219,6 +219,19 @@ describe('Worker: www 이동과 보안 머리글', () => {
     }
   });
 
+  it('CSP 는 Cloudflare Web Analytics 에 필요한 주소만 더 허용한다 (스크립트 호스트 하나, 전송은 같은 주소)', () => {
+    const csp = Object.fromEntries(SECURITY_HEADERS['Content-Security-Policy'].split(';')
+      .map((part) => part.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
+    assert.deepEqual(csp['default-src'], ["'none'"]);
+    assert.deepEqual(csp['script-src'], ["'unsafe-inline'", 'https://static.cloudflareinsights.com']);
+    assert.deepEqual(csp['connect-src'], ["'self'"]);
+    assert.deepEqual(csp['img-src'], ["'self'", 'data:']);
+    assert.deepEqual(csp['style-src'], ["'unsafe-inline'"]);
+    for (const name of ['base-uri', 'form-action', 'frame-ancestors']) assert.deepEqual(csp[name], ["'none'"], name);
+    assert.equal(Object.keys(csp).length, 8, '지시문이 더 늘지 않음');
+    assert.doesNotMatch(SECURITY_HEADERS['Content-Security-Policy'], /\*|https?:(?!\/\/static\.cloudflareinsights\.com)/);
+  });
+
   it('본 주소는 정적 파일을 주고, HTML 에는 CSP 를, 그림에는 nosniff 만 붙인다', async () => {
     const page = await worker.fetch(new Request('https://teachwright.dev/'), { ASSETS: assets });
     assert.equal(await page.text(), 'asset:/');

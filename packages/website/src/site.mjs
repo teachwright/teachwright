@@ -8,9 +8,18 @@ export const WWW_HOST = 'www.teachwright.dev';
 /** 영구 이동을 브라우저·캐시가 들고 있을 시간 (초). 하루로 잡아 잘못되었을 때 오래 남지 않게 한다. */
 export const REDIRECT_MAX_AGE_SECONDS = 86_400;
 
-/** 사이트는 같은 출처의 그림·인라인 스타일·인라인 복사 스크립트만 쓴다. 나머지 출처는 모두 막는다. */
+/**
+ * Cloudflare Web Analytics (Cloudflare 가 응답에 자동으로 넣는 방문 통계) 에 필요한 것만 허용한다.
+ * - 스크립트: static.cloudflareinsights.com (실제 주소는 beacon.min.js/v… 처럼 판 번호가 붙어 호스트 단위로 허용)
+ * - 전송: 자동 설정은 같은 주소의 /cdn-cgi/rum 으로 보내므로 connect-src 'self'
+ * 근거: https://developers.cloudflare.com/web-analytics/faq/ ,
+ *       https://developers.cloudflare.com/fundamentals/reference/policies-compliances/content-security-policies/
+ */
+export const WEB_ANALYTICS_SCRIPT_ORIGIN = 'https://static.cloudflareinsights.com';
+
+/** 사이트는 같은 출처의 그림·인라인 스타일·인라인 복사 스크립트와 위 방문 통계만 쓴다. 나머지 출처는 모두 막는다. */
 export const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': `default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' ${WEB_ANALYTICS_SCRIPT_ORIGIN}; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
