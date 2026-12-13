@@ -20,20 +20,35 @@ export interface DeflatedEntry {
 
 const isDeflated = (entry: ZipEntry | DeflatedEntry): entry is DeflatedEntry => 'deflated' in entry;
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
+// 8바이트씩 읽는 CRC-32 표 (slice-by-8). 한 바이트씩 읽을 때보다 몇 배 빨라, 큰 본문(시험지 약 300KB)도 CPU 한도 안에 든다
+const CRC_TABLES = (() => {
+  const tables = new Int32Array(256 * 8);
   for (let n = 0; n < 256; n += 1) {
     let c = n;
     for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
+    tables[n] = c;
   }
-  return table;
+  for (let n = 0; n < 256; n += 1) {
+    for (let t = 1; t < 8; t += 1) {
+      const prev = tables[(t - 1) * 256 + n] as number;
+      tables[t * 256 + n] = (tables[prev & 0xff] as number) ^ (prev >>> 8);
+    }
+  }
+  return tables;
 })();
 
 export function crc32(data: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let i = 0; i < data.length; i += 1) crc = (CRC_TABLE[(crc ^ (data[i] ?? 0)) & 0xff] ?? 0) ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
+  const t = CRC_TABLES;
+  let crc = -1;
+  let i = 0;
+  const end8 = data.length - (data.length % 8);
+  for (; i < end8; i += 8) {
+    const a = (crc ^ (data[i]! | (data[i + 1]! << 8) | (data[i + 2]! << 16) | (data[i + 3]! << 24)));
+    crc = t[1792 + (a & 0xff)]! ^ t[1536 + ((a >>> 8) & 0xff)]! ^ t[1280 + ((a >>> 16) & 0xff)]! ^ t[1024 + (a >>> 24)]!
+      ^ t[768 + data[i + 4]!]! ^ t[512 + data[i + 5]!]! ^ t[256 + data[i + 6]!]! ^ t[data[i + 7]!]!;
+  }
+  for (; i < data.length; i += 1) crc = t[(crc ^ data[i]!) & 0xff]! ^ (crc >>> 8);
+  return (crc ^ -1) >>> 0;
 }
 
 async function deflateRaw(data: Uint8Array): Promise<Uint8Array> {

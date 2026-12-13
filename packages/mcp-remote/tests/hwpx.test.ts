@@ -283,7 +283,7 @@ describe('한글 파일 요청 수 제한', () => {
   it('채점 기준표·수업지도안 도구도 같은 보관소·링크·한도를 쓴다', async () => {
     const store = memoryStore();
     const tools = hwpxTools(store, BASE, () => 2_000);
-    expect(tools.map((tool) => tool.name)).toEqual([TOOL_NAME, 'make_rubric_hwpx', 'make_lesson_plan_hwpx']);
+    expect(tools.map((tool) => tool.name)).toEqual([TOOL_NAME, 'make_rubric_hwpx', 'make_lesson_plan_hwpx', 'make_exam_hwpx']);
     const [, rubric, lesson] = tools;
     const rubricSpec = JSON.parse(fixture('hwpx-rubric.json')) as Record<string, unknown>;
     const made = await rubric!.call(rubricSpec);
@@ -302,6 +302,32 @@ describe('한글 파일 요청 수 제한', () => {
       expect(tool.description).toContain('하루에 만들 수 있는 수에 한도가 있습니다');
       expect(tool.description).toContain('개인정보는 넣지 마세요');
     }
+  });
+
+  it('시험지 도구: part 로 문제지와 정답·해설을 따로 만들고, 본문은 파이썬 make_exam_plain.py 와 같다', async () => {
+    const store = memoryStore();
+    let counted = 0;
+    const exam = hwpxTools(store, BASE, () => 2_000, () => { counted += 1; return null; })[3]!;
+    expect(exam.description).toContain('학교 원안지 양식');
+    expect(exam.description).toContain('플러그인');
+    const spec = JSON.parse(fixture('hwpx-exam.json')) as Record<string, unknown>;
+    const paper = await exam.call(spec);
+    expect(paper.structuredContent).toMatchObject({ fileName: '공통수학1 2026학년도 1학기 1차 정기시험.hwpx' });
+    const key = await exam.call({ ...spec, part: 'answers' });
+    expect(key.structuredContent).toMatchObject({ fileName: '공통수학1 2026학년도 1학기 1차 정기시험 정답 및 해설.hwpx' });
+    const [first, second] = [...store.files.values()];
+    const section = (bytes: Uint8Array) => readZip(bytes).find((entry) => entry.name === 'Contents/section0.xml')?.data.toString('utf8');
+    expect(section(first!.bytes)).toBe(fixture('hwpx-exam.section0.xml'));
+    expect(section(second!.bytes)).toBe(fixture('hwpx-exam.answers.section0.xml'));
+    const content = readZip(first!.bytes).find((entry) => entry.name === 'Contents/content.hpf')?.data.toString('utf8');
+    expect(content).toContain('<opf:title>공통수학1 2026학년도 1학기 1차 정기시험</opf:title>');
+    // 잘못된 part·배점 표기는 한도를 세지 않고 안내한다
+    const badPart = await exam.call({ ...spec, part: 'key' });
+    expect(badPart.content.map((part) => (part.type === 'text' ? part.text : '')).join('')).toContain('part 는 exam');
+    const badPoints = await exam.call({ title: '퀴즈', subject: '수학', items: [{ stem: '옳은 것은? [3점]', points: 4, choices: ['가', '나'] }] });
+    expect(badPoints.isError).toBe(true);
+    expect(counted).toBe(2);
+    expect(store.files.size).toBe(2);
   });
 
   it('새 도구의 잘못된 입력은 한도를 세지 않고 오류로 답한다', async () => {

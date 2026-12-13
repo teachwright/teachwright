@@ -220,9 +220,11 @@ url = "https://mcp.teachwright.dev/mcp"
 | `make_worksheet_hwpx` | 학습지 | 제목·블록(문단·글머리·번호·표·답 칸·쪽 나눔) | `shared/scripts/make_hwpx.py` |
 | `make_rubric_hwpx` | 수행평가 채점 기준표 | `make_rubric_form.py`의 JSON (`tasks`) | `skills/rubric/scripts/make_rubric_form.py` + `rubric_form.hwpx` |
 | `make_lesson_plan_hwpx` | 수업지도안(약안, 분리형·통합형) | `make_lesson_form.py`의 JSON | `skills/lesson-plan/scripts/make_lesson_form.py` + `lesson_plan_form.hwpx` |
+| `make_exam_hwpx` | 평가 문항: 일반 2단 문제지(`part: "exam"`)·정답 해설(`part: "answers"`) | `make_exam_plain.py`의 JSON (`title`, `subject`, `items`) | `shared/scripts/make_exam_plain.py` + `make_hwpx.py` (`page: "sheet"`) |
 
 - 문서마다 도구를 따로 둔다(`src/hwpx/documents.ts`). ChatGPT가 이름으로 고르기 쉽고, 입력 형식이 작고 분명하다. 검사 → 한도 → 만들기 → 보관 → 링크 순서와 한도(하루 몫)는 모든 문서가 함께 쓴다(`src/hwpx/tool.ts`). 입력이 틀리면 한도를 세지 않는다.
 - 채점 기준표·수업지도안은 스킬의 학교 양식 파일을 그대로 쓴다: `python tools/export_hwpx_forms.py`가 양식을 `src/hwpx/forms/*.json`으로, 파이썬 스크립트의 결과를 `tests/fixtures/hwpx-{rubric,lesson-*}.*`로 내보낸다. `tests/hwpx-forms.test.ts`가 JS 결과(본문·머리 정보·미리보기)를 그 기준 파일과 글자 하나까지 비교하고, `tools/test_export_hwpx_forms.py`가 기준 파일이 지금 스크립트와 같은지 본다. 스크립트나 양식을 고치면 export를 다시 돌린다.
+- 평가 문항은 학교 원안지 양식(`fill_exam.py`)이 아니라 일반 2단 문제지 경로(`shared/exam-paper-plain.md`)다. 원안지 채우기는 20문항에 JS로 25~35ms로 어림되어 무료 요금제 CPU 10ms에 들지 않는다(2026-12-13 측정). 도구 설명이 원안지는 플러그인에서 만들라고 안내한다. `sheet.ts`가 `make_hwpx.py`의 문제지 부분(표·합친 칸·답 칸·stem·choices·box·2단·쪽 번호)을, `exam.ts`가 `make_exam_plain.py`를 옮겼다. `python tools/export_hwpx_template.py`가 시험지 용지·문단 모양을 `template.json`에, 기준 본문을 `tests/fixtures/hwpx-exam*.*`에 쓰고 `tests/hwpx-exam.test.ts`가 글자 하나까지 비교한다. 문항 25개·글 전체(머리 글·자료 이름 포함) 1만 2천 자·`{{` 150개·`**` 100개까지(`{{`·`**`는 하나마다 줄 끝까지 짝을 찾아, 수를 따로 막지 않으면 한도 안 글로도 50~200ms가 걸렸다): 20문항 시험 예시가 로컬 Node에서 중앙값 3.4ms(95% 5.2ms), 상한 끝(자료 상자·<보기>·수식이 든 25문항)이 중앙값 7.5ms(95% 약 10ms)였다(zip CRC를 8바이트씩 셈하고 서식 항목을 한 번만 풀게 고친 뒤).
 - 입력 상한(파이썬 스크립트에는 없음, Worker CPU 10ms를 지키려고 둠): 글 전체 2만 자, 채점 기준표는 과제 6개·수준 행 모두 60개·척도 합 400가지, 수업지도안은 단계 12개·활동 행 모두 40개·`{{` 60개. 입력 형식의 `maxItems`와 같다. 상한 끝의 입력이 로컬 Node에서 약 10ms, 보통 입력은 4~7ms였다(2026-12-13).
 - 평가 문항(시험지)은 아직 없다: 기본 경로(`fill_exam.py`, 약 2,900줄)가 2단 시험지 양식·수식·칸 합치기를 써서 다음 차례로 미뤘다.
 

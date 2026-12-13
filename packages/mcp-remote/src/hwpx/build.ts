@@ -8,29 +8,35 @@
 import TEMPLATE_JSON from './template.json' with { type: 'json' };
 import { buildZip, type DeflatedEntry, type ZipEntry } from './zip.js';
 
-type CharName = 'body' | 'bold' | 'body_ul' | 'title' | 'h1' | 'h2' | 'cell' | 'cell_bold' | 'spacer';
-type ParaName = 'body' | 'left' | 'center' | 'right' | 'body_keep' | 'left_keep' | 'center_keep' | 'right_keep' | 'title' | 'heading' | 'item' | 'item_num1' | 'item_num2'
-  | 'spacer' | 'cell' | 'cell_center' | 'cell_right';
+export type CharName = 'body' | 'bold' | 'body_ul' | 'title' | 'h1' | 'h2' | 'cell' | 'cell_bold' | 'cell_ul' | 'spacer';
+export type ParaName = 'body' | 'left' | 'center' | 'right' | 'body_keep' | 'left_keep' | 'center_keep' | 'right_keep' | 'title' | 'heading' | 'item' | 'item_num1' | 'item_num2'
+  | 'spacer' | 'cell' | 'cell_center' | 'cell_right'
+  | 'stem' | 'stem_free' | 'choice_cell' | 'choice_anchor' | 'choice_anchor_keep' | 'box_anchor' | 'box_anchor_keep' | 'box_text' | 'box_item' | 'box_label';
 
 /** tools/export_hwpx_template.py 가 쓰는 template.json 의 꼴. */
-interface HwpxTemplate {
+export interface HwpxTemplate {
   order: string[];
   entries: Record<string, { text?: string; deflated?: string; crc?: number; size?: number }>;
   sectionOpening: string;
   sectionRun: string;
+  sheetSectionRun: string;
   bodyWidth: number;
+  sheetBodyWidth: number;
   char: Record<CharName, number>;
   para: Record<ParaName, number>;
   border: number;
   headerBorder: number;
+  noBorder: number;
   numbers: {
     rowHeight: number; answerLineHeight: number; cellMarginX: number; cellMarginY: number;
     tableOutMargin: number; tableOutMarginV: number; inlineTableMaxHeight: number; previewLimit: number;
+    inlineOneRowMaxHeight: number; inlineHeadedTableMaxHeight: number; rowSplitLimit: number; columnGap: number; footerHeight: number;
   };
+  columnLine: string;
   mimetype: string;
 }
 
-const TEMPLATE = TEMPLATE_JSON as HwpxTemplate;
+export const TEMPLATE = TEMPLATE_JSON as HwpxTemplate;
 
 export const HWPX_LIMITS = {
   blocks: 120,
@@ -160,7 +166,7 @@ export function clean(value: string): string {
   return out;
 }
 
-const escapeXml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const escapeXml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const xmlText = (value: string): string => escapeXml(clean(value).replace(/\\/g, '＼')).replace(/\n/g, '<hp:lineBreak/>');
 const plain = (value: string): string => clean(value.replace(MARKUP, (_, bold, under) => bold ?? under));
 
@@ -314,6 +320,17 @@ function docTitle(spec: WorksheetSpec): string {
 
 const encoder = new TextEncoder();
 
+/** 미리 줄인 서식 항목은 한 번만 풀어 둔다 (요청마다 base64 를 풀지 않게: 무료 요금제 CPU 10ms). */
+const DECODED = new Map<string, Uint8Array>();
+const decodedEntry = (name: string, value: string): Uint8Array => {
+  let bytes = DECODED.get(name);
+  if (!bytes) {
+    bytes = decodeBase64(value);
+    DECODED.set(name, bytes);
+  }
+  return bytes;
+};
+
 function decodeBase64(value: string): Uint8Array {
   const binary = atob(value);
   return Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
@@ -322,15 +339,20 @@ function decodeBase64(value: string): Uint8Array {
 /** 학습지 명세로 hwpx 파일 바이트를 만든다. spec 은 parseWorksheetSpec 을 거친 값이어야 한다. */
 export async function buildWorksheetHwpx(spec: WorksheetSpec, moment: Date = new Date()): Promise<Uint8Array> {
   const { section, preview } = buildSection(spec);
+  return packageHwpx(section, preview, docTitle(spec), moment);
+}
+
+/** 본문(section0.xml)·미리 보기 글·문서 제목으로 hwpx 묶음을 만든다 (나머지 항목은 template.json 의 미리 줄인 것). */
+export async function packageHwpx(section: string, preview: string, title: string, moment: Date): Promise<Uint8Array> {
   const { entries } = TEMPLATE;
   const files: (ZipEntry | DeflatedEntry)[] = TEMPLATE.order.map((name) => {
     if (name === 'mimetype') return { name, data: encoder.encode(TEMPLATE.mimetype), stored: true };
     if (name === 'Contents/section0.xml') return { name, data: encoder.encode(section) };
     if (name === 'Preview/PrvText.txt') return { name, data: encoder.encode(`${preview}\r\n`) };
-    if (name === 'Contents/content.hpf') return { name, data: encoder.encode(metadata(entries[name]?.text ?? '', docTitle(spec), moment)) };
+    if (name === 'Contents/content.hpf') return { name, data: encoder.encode(metadata(entries[name]?.text ?? '', title, moment)) };
     const entry = entries[name];
     if (entry?.deflated === undefined || entry.crc === undefined || entry.size === undefined) throw new Error(`template.json 에 ${name} 이 없음`);
-    return { name, deflated: decodeBase64(entry.deflated), crc: entry.crc, size: entry.size };
+    return { name, deflated: decodedEntry(name, entry.deflated), crc: entry.crc, size: entry.size };
   });
   return buildZip(files, moment);
 }

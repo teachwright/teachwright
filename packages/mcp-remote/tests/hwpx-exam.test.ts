@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+import { HwpxInputError } from '../src/hwpx/build.js';
+import { examSection, readExam } from '../src/hwpx/exam.js';
+
+// 기준 파일은 python tools/export_hwpx_template.py 가 shared/scripts/make_exam_plain.py + make_hwpx.py 로 만든 것
+const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const json = (name: string): unknown => JSON.parse(fixture(`${name}.json`));
+const lf = (value: string): string => value.replace(/\r\n/g, '\n');
+
+describe('평가 문항: 파이썬 make_exam_plain.py 와 같은 본문', () => {
+  for (const [name, answers] of [['hwpx-exam', false], ['hwpx-exam', true], ['hwpx-exam-quiz', false]] as const) {
+    const stem = answers ? `${name}.answers` : name;
+    it(`${stem}: 본문·미리 보기가 글자 하나까지 같다`, () => {
+      const { section, preview } = examSection(readExam(json(name)), answers);
+      expect(section).toBe(fixture(`${stem}.section0.xml`));
+      expect(lf(`${preview}\r\n`)).toBe(lf(fixture(`${stem}.preview.txt`)));
+    });
+  }
+});
+
+describe('평가 문항 입력 검사', () => {
+  const item = { stem: '옳은 것은?', points: 4, choices: ['가', '나', '다', '라', '마'], answer: 3 };
+  const exam = (extra: Record<string, unknown> = {}, items: unknown[] = [item]) => ({ title: '중간고사', subject: '수학', items, ...extra });
+
+  it('잘못된 입력은 교사가 읽을 수 있는 오류', () => {
+    expect(() => readExam({})).toThrow(HwpxInputError);
+    expect(() => readExam(exam({ subject: '' }))).toThrow('subject이(가) 필요함');
+    expect(() => readExam(exam({}, []))).toThrow('items에 문항이 하나 이상');
+    expect(() => readExam(exam({}, [{ ...item, points: 3.25 }]))).toThrow('소수 첫째 자리까지');
+    expect(() => readExam(exam({}, [{ ...item, answer: 6 }]))).toThrow('answer는 1~5');
+    expect(() => readExam(exam({}, [{ ...item, choices: ['하나'] }]))).toThrow('choices는 2~5개');
+    expect(() => readExam(exam({}, [{ ...item, layout: '3x2' }]))).toThrow('layout은');
+    expect(() => readExam(exam({}, Array(26).fill(item)))).toThrow('25개까지');
+    expect(() => readExam(exam({ kind: 'final' }))).toThrow('kind는');
+    expect(() => readExam(exam({}, [{ ...item, stem: '가'.repeat(1001) }]))).toThrow('1000자까지');
+    expect(() => readExam(exam({}, Array(25).fill({ ...item, stem: '가'.repeat(480) })))).toThrow('12000자까지');
+    // 한도는 머리 글·box_label 까지 센다
+    expect(() => readExam(exam({ title: '가'.repeat(1000) }, Array(12).fill({ ...item, box_label: '가'.repeat(1000) })))).toThrow('12000자까지');
+    // '{{'·'**' 는 하나마다 줄 끝까지 짝을 찾으므로 수를 막는다 (글자 수 한도 안에서도 CPU 를 크게 씀)
+    expect(() => readExam(exam({}, [{ ...item, stem: '{'.repeat(152) }]))).toThrow('수식 150개까지');
+    expect(() => readExam(exam({}, [{ ...item, stem: ' **a'.repeat(101) }]))).toThrow('굵게 50곳까지');
+    expect(() => readExam(exam({}, [{ ...item, choices: [' \u3000', '나'] }]))).toThrow('빈 선지');
+    expect(() => readExam(exam({}, [{ ...item, points: 1e-12 }]))).toThrow('0.1 이상');
+    // 파이썬과 공백 범위가 다른 글자는 지운다
+    const cleaned = readExam(exam({}, [{ ...item, stem: '\ufeff문제\x85 [4점]\x00', choices: ['\ufeff가', '나'], answer: 1 }]));
+    expect(cleaned.items[0]!.stem).toBe('문제 [4점]');
+    expect(cleaned.items[0]!.choices[0]).toBe('가');
+  });
+
+  it('문두의 배점과 points 가 다르면 본문을 만들 때 알린다', () => {
+    const wrong = readExam(exam({}, [{ ...item, stem: '옳은 것은? [3점]' }]));
+    expect(() => examSection(wrong, false)).toThrow(HwpxInputError);
+    expect(() => examSection(wrong, false)).toThrow('하나로 맞춰');
+    const same = readExam(exam({}, [{ ...item, stem: '옳은 것은?[4점]' }]));
+    expect(examSection(same, false).preview).toContain('1. 옳은 것은? [4점]');
+  });
+
+  it('문제지에는 정답이 없고, 정답·해설에만 있다', () => {
+    const parsed = readExam(exam({}, [{ ...item, explanation: '다가 맞다' }]));
+    expect(examSection(parsed, false).preview).not.toContain('다가 맞다');
+    expect(examSection(parsed, true).preview).toContain('1. 정답 ③. 다가 맞다');
+  });
+});

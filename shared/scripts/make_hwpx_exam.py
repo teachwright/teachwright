@@ -231,7 +231,7 @@ def box_xml(writer, block: dict, body_width: int) -> str:
     width = body_width - STEM_HANG
     inner = width - 2 * BOX_PAD_X
     content = "".join(
-        [writer.paragraph(_runs(writer, label), "box_label", in_cell=True)] * bool(label)
+        ([writer.paragraph(_runs(writer, label), "box_label", in_cell=True)] if label else [])
         + [writer.paragraph(_runs(writer, text), "box_item" if BOX_MARKER.match(text) else "box_text", in_cell=True)
            for text in paragraphs])
     lines = bool(label) + sum(_lines_needed(text, inner, inner) for text in paragraphs)
