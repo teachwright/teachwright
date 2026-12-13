@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared" / "scripts"))
 from make_hwpx import validate_package  # noqa: E402
 
-from make_rubric_form import DEFAULT_NOTES, FormError, build, main  # noqa: E402
+from make_rubric_form import DEFAULT_NOTES, FormError, _scale, build, main  # noqa: E402
 
 TASK = {
     "title": "1. 생활 속 명제 발표하기",
@@ -56,7 +56,7 @@ def test_texts_points_and_scale(tmp_path):
     assert "1. 생활 속 명제 발표하기" in words
     assert "(30점)" in words and "(10점)" in words
     assert "■구술·발표" in words and "■기타(관찰)" in words and "□서술·논술" in words
-    assert "".join(str(n) for n in range(30, 14, -1)) in words           # 평가 척도 30 → 15
+    assert "30~2726~2322~1918~15" in words                         # 평가 척도: 나올 수 있는 합 14가지 → 수준 수(4)만큼 구간
     assert DEFAULT_NOTES[0] in words
     assert "근현대" not in words and "전시실" not in words                # 양식의 옛 글이 남지 않는다
 
@@ -145,3 +145,33 @@ def test_failed_check_leaves_no_file(tmp_path, monkeypatch):
     with pytest.raises(FormError, match="가짜 문제"):
         build(TASK, tmp_path / "out.hwpx")
     assert list(tmp_path.iterdir()) == []
+
+
+def _task(*levels_per_element, scale=None):
+    return {"scale": scale, "areas": [{"name": "가", "elements": [
+        {"name": f"요소{i}", "levels": [["", score] for score in scores]} for i, scores in enumerate(levels_per_element)]}]}
+
+
+def test_scale_lists_each_reachable_total_when_few():
+    # 나올 수 있는 합만 적는다 (1점 간격이 아니다): 10+5, 10+3, 6+5, 6+3
+    assert _scale(_task([10, 6], [5, 3])) == ["15", "13", "11", "9"]
+
+
+def test_scale_groups_many_totals_into_level_bands():
+    # 요소 셋 × 5수준(40·35·30·25·20 / 같음 / 20·18·16·14·12) → 만점 100, 최저 52, 구간 5개
+    assert _scale(_task([40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12])) == [
+        "100~91", "90~81", "80~72", "71~62", "61~52"]
+    # 수준이 2개뿐이면 구간은 3개 (3~5개로 맞춘다), 100점 만점이어도 칸이 길어지지 않는다
+    many = _scale(_task(*[[10, 0]] * 10))
+    assert many == ["100~70", "60~40", "30~0"]
+
+
+def test_scale_handles_decimal_scores_and_explicit_scale():
+    assert _scale(_task([8, 6, 4], [12, 9.5, 7], [10, 8])) == ["30~27.5", "26~23", "21.5~19"]
+    assert _scale(_task([10, 5], scale=[10, "9~6", 5])) == ["10", "9~6", "5"]
+
+
+def test_scale_refuses_when_totals_explode():
+    odd = [[round(level + element * 0.013 + level * level * 0.0007, 4) for level in range(10)] for element in range(4)]
+    with pytest.raises(FormError, match="'scale'로 직접"):
+        _scale(_task(*odd))

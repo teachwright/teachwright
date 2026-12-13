@@ -21,7 +21,7 @@
   "base": [["수행과정 미참여 또는 미제출 …(기본점수)", "9(30%)"],   # 기본점수·예외 행 [글, 점수]. 없으면 행을 뺌
            ["장기 미인정 결시로 수행과정에 참여하지 않음(기본점수의 -1)", "8"]],
   "notes": ["수행평가 과정에서 …"],                          # 학생 유의사항 줄. 없으면 양식의 AI 활용 유의사항 4줄
-  "scale": [30, 29, 28]                                     # 평가 척도(선택). 없으면 만점부터 최저점까지 1점 간격
+  "scale": [30, 29, 28]                                     # 평가 척도(선택). 없으면 나올 수 있는 합(10개 넘으면 점수 구간)
 }
 "tasks": [위 객체, …] 로 주면 과제마다 제목과 표를 이어 붙인다.
 
@@ -196,17 +196,42 @@ def _check_task(task, where: str) -> dict:
             "notes": list(DEFAULT_NOTES) if notes is None else notes, "scale": task.get("scale")}
 
 
+SCALE_ROWS = 10        # 나올 수 있는 합이 이 수 이하이면 하나씩, 넘으면 점수 구간으로 묶는다
+SCALE_BANDS = (3, 5)   # 구간 수: 요소의 가장 많은 수준 수를 3~5개로 맞춘다
+SCALE_SUMS = 400       # 합의 가짓수가 이보다 많으면 셀 수 없다고 알린다 (소수 점수가 뒤섞인 경우)
+
+
+def _sums(elements: list[dict]) -> list[float]:
+    """요소마다 수준 하나씩 고를 때 나올 수 있는 합 (큰 것부터)."""
+    totals = {0}
+    for element in elements:
+        totals = {total + score for total in totals for _, score in element["levels"]}
+        if len(totals) > SCALE_SUMS:
+            raise FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요")
+    return sorted(totals, reverse=True)
+
+
 def _scale(task: dict) -> list[str]:
+    """평가 척도. 'scale'이 없으면 나올 수 있는 합을 계산한다.
+
+    합이 SCALE_ROWS개 이하이면 하나씩 적고, 넘으면 만점~최저 합을 수준 수(3~5)만큼 같은 폭의 구간으로
+    나눠 "100~93"처럼 적는다 (구간 끝은 그 구간에서 실제로 나올 수 있는 합).
+    """
     if task["scale"] is not None:
         if not isinstance(task["scale"], list) or not task["scale"]:
             raise FormError("'scale'은 점수 목록이어야 함")
         return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
     elements = [element for area in task["areas"] for element in area["elements"]]
-    top = sum(max(score for _, score in element["levels"]) for element in elements)
-    low = sum(min(score for _, score in element["levels"]) for element in elements)
-    if not (float(top).is_integer() and float(low).is_integer()):
-        raise FormError("점수에 소수가 있어 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요")
-    return [str(value) for value in range(int(top), int(low) - 1, -1)]
+    sums = _sums(elements)
+    if len(sums) <= SCALE_ROWS:
+        return [_fmt(value) for value in sums]
+    bands = min(max(max(len(element["levels"]) for element in elements), SCALE_BANDS[0]), SCALE_BANDS[1])
+    top, low = sums[0], sums[-1]
+    width = (top - low) / bands
+    groups: list[list[float]] = [[] for _ in range(bands)]
+    for value in sums:
+        groups[min(bands - 1, math.floor((top - value) / width))].append(value)
+    return [_fmt(group[0]) if len(group) == 1 else f"{_fmt(group[0])}~{_fmt(group[-1])}" for group in groups if group]
 
 
 # ---------------------------------------------------------------- 표
