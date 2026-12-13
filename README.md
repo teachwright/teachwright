@@ -79,7 +79,7 @@
 # 1. 웹 앱(ChatGPT·Gemini 등)에 교육과정 도구 연결: 커넥터에 이 주소를 넣습니다
 https://mcp.teachwright.dev/mcp
 
-# 2. Claude Code에 스킬 10개와 교육과정 도구 설치 (첫 릴리스 뒤 확인 필요)
+# 2. Claude Code에 스킬 10개와 교육과정 도구 설치 (v0.1.0에서 설치 확인)
 claude plugin marketplace add teachwright/teachwright
 claude plugin install teachwright@teachwright
 
@@ -121,10 +121,10 @@ https://mcp.teachwright.dev/mcp
 | 앱 | 연결 방법 | 확인 |
 |---|---|---|
 | Claude (웹·데스크톱·앱) | 설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다 | 확인 필요 |
-| Claude Code | 플러그인을 설치하면 함께 연결됩니다. `/mcp`로 확인 | 플러그인 길은 확인 필요 |
+| Claude Code | 플러그인을 설치하면 함께 연결됩니다. `/mcp`로 확인 | v0.1.0 플러그인으로 연결 확인 (2026-12-13) |
 | ChatGPT (웹·앱) | **플러그인 → 추가 → 사용자 지정 MCP 서버 추가**, 인증 **없음** | 확인됨 (2026-12-10) |
 | Gemini 웹 | **맞춤설정 → 커넥터 → + 맞춤**. 요청할 때 `@`로 **Teachwright 교육과정**을 불러야 씁니다 | 확인됨 (2026-12-12) |
-| Codex | 플러그인을 설치하면 함께 연결됩니다 | 플러그인 길은 확인 필요 |
+| Codex | 플러그인을 설치하면 함께 연결됩니다 | v0.1.0 플러그인 설치 확인 (2026-12-13). 대화 속 도구 호출은 시험 전 |
 
 <details>
 <summary><b>로컬 서버로 붙이기</b> (Claude Code·Codex, 2026-12-10 시험함)</summary>
