@@ -58,8 +58,12 @@ const BLOCK_SCHEMA = {
 
 const errorText = (text: string) => ({ isError: true, content: [{ type: 'text' as const, text }] });
 
+/** 요청 수 제한 문. 0 이면 통과, 아니면 기다릴 초 (limit.ts 의 HwpxRateLimits 가 채운다). */
+export type RateGate = () => number;
+const OPEN_GATE: RateGate = () => 0;
+
 /** 학습지 hwpx 도구. baseUrl 은 링크 앞부분 (예: https://mcp.teachwright.dev). */
-export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now): ExtraTool {
+export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: RateGate = OPEN_GATE): ExtraTool {
   return {
     name: TOOL_NAME,
     title: '학습지 한글 파일 만들기',
@@ -87,6 +91,9 @@ export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => numbe
         if (error instanceof HwpxInputError) return errorText(`오류: ${error.message}`);
         throw error;
       }
+      // 입력이 맞을 때만 센다 (틀린 입력을 고쳐 다시 부르는 것은 막지 않는다). 막히면 파일을 만들거나 저장하지 않는다.
+      const wait = gate();
+      if (wait > 0) return errorText(`오류: 지금 한글 파일 요청이 많습니다. ${wait}초 뒤에 다시 만들어 주세요.`);
       const created = now();
       const bytes = await buildWorksheetHwpx(spec, new Date(created));
       const id = randomId();
@@ -113,13 +120,21 @@ const notFound = (): Response => new Response('파일이 없거나 받을 수 �
   headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NO_STORE_HEADERS },
 });
 
+const tooMany = (wait: number): Response => new Response(`받기 요청이 많습니다. ${wait}초 뒤에 다시 눌러 주세요.\n`, {
+  status: 429,
+  headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': String(wait), ...NO_STORE_HEADERS },
+});
+
 /** GET·HEAD /files/<id>/<이름> 을 처리한다. 경로가 맞지 않으면 null (다른 처리기로 넘긴다). */
-export async function serveHwpxFile(store: HwpxFileStore, request: Request, now: () => number = Date.now): Promise<Response | null> {
+export async function serveHwpxFile(store: HwpxFileStore, request: Request, now: () => number = Date.now, gate: RateGate = OPEN_GATE): Promise<Response | null> {
   const { pathname } = new URL(request.url);
   if (!pathname.startsWith(FILES_PATH)) return null;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', ...NO_STORE_HEADERS } });
   }
+  // 보관소를 읽기 전에 센다 (모양이 틀린 주소를 마구 두드려도 막힌다).
+  const wait = gate();
+  if (wait > 0) return tooMany(wait);
   const id = pathname.slice(FILES_PATH.length).split('/')[0] ?? '';
   if (!ID_PATTERN.test(id)) return notFound();
   const stored = await store.get(id);

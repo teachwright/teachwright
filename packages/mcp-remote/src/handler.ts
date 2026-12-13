@@ -2,6 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import type { Curriculum } from '@teachwright/curriculum/core';
 import { SERVER_NAME, SERVER_VERSION, createServer } from 'teachwright-mcp';
 
+import { HwpxRateLimits, clientKey, type HwpxRateRules } from './hwpx/limit.js';
 import { hwpxTool, serveHwpxFile, type HwpxFileStore } from './hwpx/tool.js';
 import { LANDING_HEADERS, wantsHtml } from './landing.js';
 
@@ -118,6 +119,8 @@ function health(curriculum: Curriculum, extra: Record<string, string> = {}): Res
 /** 원격 처리기 선택 사항. landingHtml 을 주면 브라우저로 연 첫 화면(/)에 이 HTML 을 보여 준다. */
 export interface RemoteHandlerOptions {
   landingHtml?: string;
+  /** 한글 파일 요청 수 제한 값 (시험용). 없으면 limit.ts 의 HWPX_RATE_RULES. */
+  hwpxRateRules?: HwpxRateRules;
 }
 
 /** 첫 화면(/)의 HTML 응답. HEAD 에는 본문을 싣지 않는다. */
@@ -126,7 +129,7 @@ function landing(html: string, method: string): Response {
 }
 
 /** 상태 없이 POST 한 번을 처리한다. 요청마다 새 서버·전송을 만들어 요청 id 가 섞이지 않게 한다. */
-async function handleMcpPost(curriculum: Curriculum, request: Request, fileStore?: HwpxFileStore): Promise<Response> {
+async function handleMcpPost(curriculum: Curriculum, request: Request, files?: { store: HwpxFileStore; limits: HwpxRateLimits }): Promise<Response> {
   const declared = Number(request.headers.get('content-length') ?? '0');
   if (Number.isFinite(declared) && declared > MAX_REQUEST_BODY_BYTES) {
     return rpcError(413, -32600, `요청 본문이 너무 큽니다 (최대 ${MAX_REQUEST_BODY_BYTES} 바이트).`);
@@ -152,7 +155,10 @@ async function handleMcpPost(curriculum: Curriculum, request: Request, fileStore
     return documentTooLong(parsed.id);
   }
   // 한글 파일 도구는 보관소(R2 바인딩)가 있을 때만 내놓는다. 링크는 요청이 온 주소로 만든다.
-  const extraTools = fileStore ? [hwpxTool(fileStore, new URL(request.url).origin)] : [];
+  const client = clientKey(request);
+  const extraTools = files
+    ? [hwpxTool(files.store, new URL(request.url).origin, Date.now, () => files.limits.create(client, Date.now()))]
+    : [];
   const server = createServer(curriculum, { documentMaxChars: REMOTE_DOCUMENT_MAX_CHARS }, extraTools);
   const transport = new WebStandardStreamableHTTPServerTransport({
     // sessionIdGenerator 를 주지 않으면 세션 없는(stateless) 방식이 된다.
@@ -173,17 +179,21 @@ async function handleMcpPost(curriculum: Curriculum, request: Request, fileStore
  * fileStore(R2 바인딩)를 주면 한글 파일 도구와 받기 경로(/files/…)가 켜진다. 없으면 지금과 똑같이 돈다.
  */
 export function createRemoteHandler(curriculum: Curriculum, options: RemoteHandlerOptions = {}): (request: Request, fileStore?: HwpxFileStore) => Promise<Response> {
+  // 요청 수 제한은 처리기(= Worker 인스턴스)마다 하나. 요청 사이에 이어서 센다.
+  const limits = new HwpxRateLimits(options.hwpxRateRules);
   return async (request, fileStore) => {
     const { pathname } = new URL(request.url);
     if (request.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }));
-    if (fileStore) {
-      const file = await serveHwpxFile(fileStore, request);
+    const files = fileStore ? { store: fileStore, limits } : undefined;
+    if (files) {
+      const client = clientKey(request);
+      const file = await serveHwpxFile(files.store, request, Date.now, () => limits.download(client, Date.now()));
       if (file) return file;
     }
     if (pathname === MCP_PATH) {
       if (request.method === 'POST') {
         try {
-          return await handleMcpPost(curriculum, request, fileStore);
+          return await handleMcpPost(curriculum, request, files);
         } catch {
           // 공개 서버이므로 오류 내용(error.message)은 응답에 싣지 않는다.
           return rpcError(500, -32603, '서버 내부 오류입니다.');

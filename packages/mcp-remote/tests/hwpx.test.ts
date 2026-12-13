@@ -7,6 +7,7 @@ import { bundledCurriculum } from '../src/data.js';
 import { MCP_PATH, createRemoteHandler } from '../src/handler.js';
 import { HwpxInputError, buildSection, buildWorksheetHwpx, parseWorksheetSpec } from '../src/hwpx/build.js';
 import { LINK_TTL_MS, TOOL_NAME, hwpxTool, safeFileName, serveHwpxFile, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
+import { FixedWindowLimiter, HWPX_RATE_RULES, HwpxRateLimits } from '../src/hwpx/limit.js';
 import { crc32 } from '../src/hwpx/zip.js';
 
 const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -156,5 +157,78 @@ describe('한글 파일 도구와 받기 경로', () => {
     expect((await serveHwpxFile(store, new Request(`${BASE}/files/${'b'.repeat(32)}/x.hwpx`)))?.status).toBe(404);
     expect((await serveHwpxFile(store, new Request(`${BASE}/files/x`, { method: 'DELETE' })))?.status).toBe(405);
     expect(await serveHwpxFile(store, new Request(`${BASE}/health`))).toBeNull();
+  });
+});
+
+describe('한글 파일 요청 수 제한', () => {
+  const BASE = 'https://mcp.example';
+  const rpcCall = (ip: string): Request => new Request(`${BASE}${MCP_PATH}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'cf-connecting-ip': ip },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: TOOL_NAME, arguments: SPEC } }),
+  });
+  const download = (url: string, ip: string): Request => new Request(url, { headers: { 'cf-connecting-ip': ip } });
+  type Called = { result: { isError?: boolean; content: { text: string }[]; structuredContent?: { url: string } } };
+
+  it('창 안에서 상한까지만 허용하고, 막힌 시도는 세지 않으며, 창이 지나면 다시 허용한다', () => {
+    const limiter = new FixedWindowLimiter({ limit: 2, windowMs: 60_000 });
+    expect(limiter.take('a', 0)).toBe(0);
+    expect(limiter.take('a', 1_000)).toBe(0);
+    expect(limiter.take('a', 30_000)).toBe(30);
+    expect(limiter.take('b', 30_000)).toBe(0);
+    expect(limiter.take('a', 60_000)).toBe(0);
+  });
+
+  it('열쇠가 상한만큼 쌓이면 지난 창부터 비워 메모리가 늘지 않는다', () => {
+    const limiter = new FixedWindowLimiter({ limit: 1, windowMs: 1_000 }, 3);
+    for (const key of ['a', 'b', 'c']) expect(limiter.take(key, 0)).toBe(0);
+    expect(limiter.take('d', 5_000)).toBe(0);
+    expect(limiter.take('a', 5_000)).toBe(0);
+  });
+
+  it('기본 값은 무료 한도 안이다: 인스턴스 하나가 한 달 내내 만들어도 R2 쓰기 월 100만 건 아래', () => {
+    const perMonth = HWPX_RATE_RULES.createAll.limit * (30 * 24 * 3_600_000 / HWPX_RATE_RULES.createAll.windowMs);
+    expect(perMonth).toBeLessThan(1_000_000);
+    const limits = new HwpxRateLimits();
+    for (let i = 0; i < HWPX_RATE_RULES.createPerClient.limit; i += 1) expect(limits.create('1.1.1.1', 0)).toBe(0);
+    expect(limits.create('1.1.1.1', 0)).toBeGreaterThan(0);
+    expect(limits.create('2.2.2.2', 0)).toBe(0);
+  });
+
+  it('만들기 상한을 넘으면 파일을 저장하지 않고 기다릴 시간을 알려 준다 (주소별·전체)', async () => {
+    const store = memoryStore();
+    const handle = createRemoteHandler(bundledCurriculum(), {
+      hwpxRateRules: { ...HWPX_RATE_RULES, createPerClient: { limit: 2, windowMs: 60_000 }, createAll: { limit: 3, windowMs: 3_600_000 } },
+    });
+    const call = async (ip: string) => (await (await handle(rpcCall(ip), store)).json()) as Called;
+    expect((await call('10.0.0.1')).result.isError).toBeFalsy();
+    expect((await call('10.0.0.1')).result.isError).toBeFalsy();
+    const perClient = await call('10.0.0.1');
+    expect(perClient.result.isError).toBe(true);
+    expect(perClient.result.content[0]?.text).toMatch(/요청이 많습니다\. \d+초 뒤/);
+    expect((await call('10.0.0.2')).result.isError).toBeFalsy();
+    expect((await call('10.0.0.3')).result.isError).toBe(true);
+    expect(store.files.size).toBe(3);
+  });
+
+  it('받기 상한을 넘으면 429 와 Retry-After 로 답하고 보관소를 읽지 않는다', async () => {
+    const store = memoryStore();
+    const handle = createRemoteHandler(bundledCurriculum(), {
+      hwpxRateRules: { ...HWPX_RATE_RULES, downloadPerClient: { limit: 2, windowMs: 60_000 } },
+    });
+    const made = (await (await handle(rpcCall('10.0.0.9'), store)).json()) as Called;
+    const url = made.result.structuredContent?.url ?? '';
+    expect((await handle(download(url, '10.1.1.1'), store)).status).toBe(200);
+    expect((await handle(download(`${BASE}/files/zz`, '10.1.1.1'), store)).status).toBe(404);
+    const blocked = await handle(download(url, '10.1.1.1'), store);
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(blocked.headers.get('cache-control')).toBe('private, no-store');
+    expect((await handle(download(url, '10.1.1.2'), store)).status).toBe(200);
+  });
+
+  it('보관소가 없으면 제한도 상관없이 /files 는 없다', async () => {
+    const handle = createRemoteHandler(bundledCurriculum());
+    expect((await handle(download(`${BASE}/files/${'a'.repeat(32)}/x.hwpx`, '10.0.0.1'))).status).toBe(404);
   });
 });

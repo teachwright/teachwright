@@ -217,4 +217,5 @@ url = "https://mcp.teachwright.dev/mcp"
 
 - R2 버킷 바인딩 `HWPX_FILES`가 있을 때만 켜진다. `wrangler.jsonc`에는 아직 넣지 않았다(버킷·수명 규칙은 사용자 확인 뒤 만든다).
 - 서식은 `shared/scripts/make_hwpx.py`가 원본이다. 서식을 고치면 `python tools/export_hwpx_template.py`로 `src/hwpx/template.json`을 다시 만든다(pytest가 어긋남을 잡는다).
+- 요청 수 제한(`src/hwpx/limit.ts`): 만들기는 접속 주소마다 1분 10번·인스턴스 전체 1시간 200번, 받기는 주소마다 1분 30번·전체 1분 600번. Worker 인스턴스 메모리에서 세므로 설정·비용이 없고, 인스턴스마다 따로 센다.
 - 본문 XML은 파이썬 생성기와 같아야 한다: `tests/hwpx.test.ts`가 `tests/fixtures/hwpx-worksheet.*`(파이썬판 결과)와 비교한다.
