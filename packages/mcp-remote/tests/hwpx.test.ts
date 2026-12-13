@@ -333,10 +333,9 @@ describe('한글 파일 요청 수 제한', () => {
     const task = (levels: unknown[], extra: Record<string, unknown> = {}) => ({ tasks: [{ title: 'T', areas: [{ name: 'A', elements: [{ name: 'E', levels }] }], ...extra }] });
     const step = { teacher: '설명' };
     const cases: [typeof rubric, Record<string, unknown>, string][] = [
-      [rubric, task([['a', 1.5], ['b', 0]]), "'scale'로 직접 적어 주세요"],
+      [rubric, { tasks: [{ title: 'T', areas: [{ name: 'A', elements: Array.from({ length: 4 }, (_, e) => ({ name: `E${e}`, levels: Array.from({ length: 10 }, (_, l) => [`${l}`, Math.round((l + e * 0.013 + l * l * 0.0007) * 1e4) / 1e4]) })) }] }] }, "'scale'로 직접 적어 주세요"],
       [rubric, task([['a', 1]], { scale: [] }), "'scale'은 점수 목록이어야 함"],
       [rubric, task([['a', 1]], { scale: [{}] }), 'scale'],
-      [rubric, task([['a', 1_000_000], ['b', 0]]), '평가 척도가 100줄을 넘음'],
       [rubric, { tasks: Array.from({ length: 7 }, () => task([['a', 1]]).tasks[0]) }, '과제은(는) 6개까지'],
       [rubric, task([['a', 1]], { methods: [`기타${'('.repeat(19_990)}`] }), '평가 방법은 40자까지'],
       [lesson, { title: 'T', stages: [{ name: '도입', steps: [step] }], mark: true }, "'mark'는 글이어야 함"],

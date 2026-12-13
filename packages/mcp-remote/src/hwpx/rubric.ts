@@ -161,6 +161,24 @@ function checkTask(task: unknown, where: string): RubricTask {
   };
 }
 
+/** make_rubric_form.py 의 SCALE_ROWS·SCALE_BANDS·SCALE_SUMS 와 같다. */
+const SCALE_ROWS = 10;
+const SCALE_BANDS = [3, 5] as const;
+const SCALE_SUMS = 400;
+
+/** 요소마다 수준 하나씩 고를 때 나올 수 있는 합 (큰 것부터). */
+function sums(elements: Element[]): number[] {
+  let totals = new Set<number>([0]);
+  for (const element of elements) {
+    const next = new Set<number>();
+    for (const total of totals) for (const [, points] of element.levels) next.add(total + points);
+    totals = next;
+    if (totals.size > SCALE_SUMS) throw new FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요");
+  }
+  return [...totals].sort((x, y) => y - x);
+}
+
+/** 평가 척도: 합이 10개 이하이면 하나씩, 넘으면 수준 수(3~5)만큼 같은 폭의 점수 구간 ("100~93"). */
 function scaleOf(task: RubricTask): string[] {
   if (task.scale !== undefined && task.scale !== null) {
     if (!Array.isArray(task.scale) || task.scale.length === 0) throw new FormError("'scale'은 점수 목록이어야 함");
@@ -168,13 +186,14 @@ function scaleOf(task: RubricTask): string[] {
     return task.scale.map((value: unknown) => (typeof value === 'string' ? value : fmt(score(value, 'scale'))));
   }
   const elements = task.areas.flatMap((area) => area.elements);
-  const top = total(elements.map((element) => Math.max(...element.levels.map(([, s]) => s))));
-  const low = total(elements.map((element) => Math.min(...element.levels.map(([, s]) => s))));
-  if (!(Number.isInteger(top) && Number.isInteger(low))) throw new FormError("점수에 소수가 있어 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요");
-  if (top - low + 1 > RUBRIC_LIMITS.scale) throw new FormError(`평가 척도가 ${RUBRIC_LIMITS.scale}줄을 넘음 (만점 ${top}, 최저 ${low}). 'scale'로 직접 적어 주세요`);
-  const out: string[] = [];
-  for (let value = top; value > low - 1; value -= 1) out.push(String(value));
-  return out;
+  const values = sums(elements);
+  if (values.length <= SCALE_ROWS) return values.map(fmt);
+  const bands = Math.min(Math.max(Math.max(...elements.map((element) => element.levels.length)), SCALE_BANDS[0]), SCALE_BANDS[1]);
+  const top = values[0] ?? 0;
+  const width = (top - (values.at(-1) ?? 0)) / bands;
+  const groups: number[][] = Array.from({ length: bands }, () => []);
+  for (const value of values) groups[Math.min(bands - 1, Math.floor((top - value) / width))]?.push(value);
+  return groups.filter((group) => group.length).map((group) => (group.length === 1 ? fmt(group[0]!) : `${fmt(group[0]!)}~${fmt(group.at(-1)!)}`));
 }
 
 // ---------------------------------------------------------------- 표

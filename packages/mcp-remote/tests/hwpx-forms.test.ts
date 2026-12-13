@@ -36,7 +36,7 @@ describe('수행평가 채점 기준표: 파이썬 make_rubric_form.py 와 같�
     expect(() => parseRubric(bad)).toThrow('점수는 0 이상의 수여야 함');
     expect(() => parseRubric(bad)).toThrow(HwpxInputError);
     const decimal = { title: '과제', areas: [{ name: '영역', elements: [{ name: '요소', levels: [['기준', 2.5], ['기준', 1]] }] }] };
-    expect(() => rubricTexts(parseRubric(decimal))).toThrow("'scale'로 직접 적어 주세요");
+    expect(rubricTexts(parseRubric(decimal))[SECTION]).toContain('<hp:t>2.5</hp:t>');   // 소수 점수도 척도를 센다
   });
 
   it('점수 글자는 파이썬 %g 와 같다', () => {
@@ -95,5 +95,17 @@ describe('입력 크기 상한', () => {
     const long = 'a'.repeat(FORM_LIMITS.totalChars + 1);
     expect(() => parseRubric({ title: long })).toThrow('문서 전체 글이 너무 깁니다');
     expect(() => parseLesson({ title: long })).toThrow('문서 전체 글이 너무 깁니다');
+  });
+
+  it('평가 척도는 나올 수 있는 합으로, 많으면 수준 수만큼 점수 구간으로 묶는다 (make_rubric_form.py 와 같은 값)', () => {
+    const scaleOf = (levels: number[][], scale?: unknown[]): string => {
+      const [task] = parseRubric({ tasks: [{ title: 'T', scale, areas: [{ name: '가', elements: levels.map((scores, i) => ({ name: `요소${i}`, levels: scores.map((s) => ['글', s]) })) }] }] });
+      const section = rubricTexts([task!])[SECTION] ?? '';
+      return [...section.matchAll(/<hp:t>([\d.~]+)<\/hp:t>/g)].map((m) => m[1]).filter((t): t is string => t !== undefined).join(' ');
+    };
+    expect(scaleOf([[10, 6], [5, 3]])).toContain('15 13 11 9');
+    expect(scaleOf([[40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12]])).toContain('100~91 90~81 80~72 71~62 61~52');
+    expect(scaleOf(Array.from({ length: 10 }, () => [10, 0]))).toContain('100~70 60~40 30~0');
+    expect(scaleOf([[8, 6, 4], [12, 9.5, 7], [10, 8]])).toContain('30~27.5 26~23 21.5~19');
   });
 });
