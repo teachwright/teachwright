@@ -28,6 +28,9 @@ const OFFICIAL = {
   claudeSkills: 'https://support.claude.com/en/articles/12512180',
   claudeConnectors: 'https://support.claude.com/en/articles/11175166',
   openaiMcp: 'https://help.openai.com/en/articles/12584461',
+  openaiDesktop: 'https://help.openai.com/en/articles/20001276',
+  openaiPlugins: 'https://help.openai.com/en/articles/20001256',
+  openaiSkills: 'https://help.openai.com/en/articles/20001066',
   geminiSkills: 'https://support.google.com/gemini/answer/18977944',
   geminiApps: 'https://support.google.com/gemini/answer/17209137',
 };
@@ -55,7 +58,8 @@ const SAMPLE_STANDARD = '중학교 과학 광합성 성취기준 알려줘';
  * 앱별 안내. 순서가 곧 「어떤 앱을 쓰세요?」의 순서다.
  * - where: 쓰는 곳, kind: 'web' | 'cli', method: 한 줄 설치 방법(요약 표)
  * - gets: { data, skills, hwpx } 각각 GET_LEVELS 의 키, getsNote: 받는 것 설명
- * - tested: 대표 시험 날짜(시험 기록에 있어야 함)
+ * - tested: 대표 시험 날짜(시험 기록에 있어야 함). 직접 시험하지 않고 회사 공식 도움말만으로 쓴 앱은
+ *   tested 대신 official: true 를 두고, 근거(sources)는 공식 도움말 주소만 쓴다.
  * - needs: 필요한 것, steps: 설치 순서({ html, copy?, downloads? })
  * - verify: { ask, expect }, troubles: [{ q, a, copy? }], update / remove: [{ html, tested? | untested? }]
  */
@@ -120,6 +124,36 @@ export const GUIDES = [
     update: [{ html: '할 일이 없습니다. 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다.' }],
     remove: [{ html: '플러그인 목록에서 Teachwright를 지웁니다.', untested: true }],
     sources: [{ label: 'OpenAI 도움말: 사용자 지정 MCP', url: OFFICIAL.openaiMcp }, { label: '시험 기록', url: COMPAT_URL }],
+  },
+  {
+    id: 'chatgpt-desktop', name: 'ChatGPT', where: '데스크톱 앱 (Windows · macOS)', kind: 'web', official: true,
+    method: '공식 안내만 정리 · 직접 시험 전',
+    gets: { data: 'untested', skills: 'untested', hwpx: 'untested' },
+    getsNote: '이 칸은 OpenAI 공식 도움말에 있는 내용만 모았고, Teachwright가 데스크톱 앱에서 직접 시험하지는 않았습니다. 웹에서 붙인 데이터 도구가 데스크톱 앱에서 보이는지, 스킬·한글 파일이 되는지는 도움말에 적혀 있지 않습니다. 확실하게 쓰려면 위 <b>ChatGPT 웹</b> 순서를 따르세요.',
+    needs: [
+      'OpenAI 도움말: 새 ChatGPT 데스크톱 앱은 Windows와 macOS에서 <b>Chat · Work · Codex</b>를 함께 담고 있습니다. 옛 앱은 「ChatGPT Classic」이라 부르며, 새 기능은 새 앱에만 나올 수 있다고 안내합니다.',
+      'OpenAI 도움말은 사용자 지정 MCP 서버 연결을 <b>Business · Enterprise/Edu 요금제의 ChatGPT 웹</b> 기준으로 설명합니다. 데스크톱 앱에서 연결을 더하거나 쓸 수 있는지는 도움말에 없습니다.',
+      '스킬은 Business · Enterprise · Healthcare · Edu 요금제에서 쓸 수 있고, 설치·동기화는 제품과 화면마다 다를 수 있다고 안내합니다(OpenAI 도움말).',
+    ],
+    steps: [
+      { html: '데이터 도구 연결은 도움말이 웹 기준으로 안내하므로, 먼저 위 <b>ChatGPT 웹</b> 순서대로 웹에서 붙입니다. 데스크톱 앱에서 바로 붙이는 방법은 도움말에 없습니다.' },
+      { html: '데스크톱 앱 사이드바의 <b>Plugins</b>를 엽니다. 도움말: 사이드바의 Plugins는 웹 · 데스크톱 · 모바일에 있습니다. 웹에서 붙인 연결이 여기에 보이는지는 시험 전입니다.' },
+      { html: '대화 입력칸에 <code>@</code>를 쳐서 플러그인을 고른 뒤 물어봅니다(도움말에 적힌 부르는 방법).' },
+    ],
+    verify: { ask: SAMPLE_STANDARD, expect: '아직 데스크톱 앱에서 시험하지 않았습니다. 웹에서는 [9과12-01]~[9과12-03] 원문과 출처가 나왔습니다(2026-12-10). 데스크톱 앱에서 같은 답이 나오는지 직접 확인해 보세요.' },
+    troubles: [
+      { q: '어떤 모드에서 쓸 수 있나요', a: 'OpenAI 도움말: 플러그인은 ChatGPT의 Chat · Work · Codex에서 동작합니다. 딥리서치는 사용자 지정 앱을 읽기(read/fetch)로만 씁니다. 사용자 지정 MCP 서버가 Work에서 되는지는 도움말에 따로 적혀 있지 않습니다.' },
+      { q: '앱에 Work나 Plugins가 안 보여요', a: '옛 앱(ChatGPT Classic)일 수 있습니다. 도움말은 새 기능이 새 데스크톱 앱에만 나올 수 있다고 안내합니다.' },
+      { q: '한글 파일도 만들 수 있나요', a: 'OpenAI 도움말에는 스킬이 파일을 만드는지에 대한 안내가 없어 시험 전입니다. 한글 파일이 필요하면 직접 시험해 된 Claude Code · Codex · Antigravity를 쓰세요.' },
+    ],
+    update: [{ html: '데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다.', untested: true }],
+    remove: [{ html: '데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다.', untested: true }],
+    sources: [
+      { label: 'OpenAI 도움말: 새 데스크톱 앱', url: OFFICIAL.openaiDesktop },
+      { label: 'OpenAI 도움말: 사용자 지정 MCP', url: OFFICIAL.openaiMcp },
+      { label: 'OpenAI 도움말: 플러그인', url: OFFICIAL.openaiPlugins },
+      { label: 'OpenAI 도움말: 스킬', url: OFFICIAL.openaiSkills },
+    ],
   },
   {
     id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-12',

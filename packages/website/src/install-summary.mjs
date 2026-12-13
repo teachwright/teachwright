@@ -27,7 +27,7 @@ export function installSummaryMarkdown() {
   const head = `| 쓰는 앱 | 설치 방법 | ${GET_KINDS.map((kind) => kind.short).join(' | ')} | 시험 |`;
   const line = `|---|---|${GET_KINDS.map(() => '---').join('|')}|---|`;
   const rows = GUIDES.map((guide) => `| [${guide.name}](${INSTALL_PAGE_URL}#${guide.id}) · ${guide.where} | ${guide.method} | `
-    + `${GET_KINDS.map((kind) => getText(guide.gets[kind.key])).join(' | ')} | ${guide.tested} |`);
+    + `${GET_KINDS.map((kind) => getText(guide.gets[kind.key])).join(' | ')} | ${guide.official ? '시험 전 (공식 도움말만)' : guide.tested} |`);
   const legend = Object.values(GET_LEVELS).map((level) => `${level.mark} ${level.label}`).join(' · ');
   const upkeep = GUIDES.map((guide) => `| ${guide.name} | ${cell(guide.update)} | ${cell(guide.remove)} |`);
   return [

@@ -82,6 +82,7 @@
 |---|---|---|---|---|---|
 | [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 | ? 시험 전 | ✓ 됨 | ? 시험 전 | 2026-12-10 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | — 안 됨 | 2026-12-10 |
+| [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
 | [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
 | [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
@@ -96,6 +97,7 @@
 |---|---|---|
 | Claude | 새 zip을 받아 **설정 → Skills → 스킬 이름 → ⋯ → 교체**로 같은 이름의 zip을 올립니다. | **Skills** 목록에서 스위치를 끄면 쓰지 않습니다. 완전히 지우는 메뉴는 시험하지 않았습니다. (시험 전) |
 | ChatGPT | 할 일이 없습니다. 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
+| ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
 | Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
 | Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
