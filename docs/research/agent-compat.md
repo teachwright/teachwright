@@ -250,9 +250,95 @@ python -c "import zipfile; zipfile.ZipFile('<파일>.hwpx').testzip()"   # 그�
 - 조치: `icacls <Python 폴더> /grant "CodexSandboxUsers:(OI)(CI)(RX)"`.
 - 결과: `codex sandbox -- py -c ...` 성공. 학습지 재시험에서 `make_worksheet.py`로 학생용·교사용 hwpx 생성(zip 정상, 11개 파일, 글 조각 15/31개). Codex가 학생용에 정답 용어가 보이는 칸을 스스로 찾아 고쳐 다시 만듦.
 
+### 샌드박스 끈 재시험 (2026-12-11, 사용자 허락)
+
+사용자 허락("응")을 받아 `codex exec -s danger-full-access`(이번 실행에만 샌드박스를 끄는 옵션)로 두 질문을 다시 돌렸다. 시험 폴더는 스크래치에 새로 만들었다. 시험 당시 Python 폴더에는 위 `icacls` 권한이 이미 들어가 있었다. 시험 전후 전역 설정 5개의 SHA-256은 같았다.
+
+| 차례 | 스킬 사본 | (a) 세특 | (b) 학습지 |
+|---|---|---|---|
+| 1 | 12-10 첫 시험 때 복사한 옛 사본(UTF-8 안내 없음) | 30초. SKILL.md와 `neis_bytes.py`를 **읽기만** 하고, `python -c`로 UTF-8 바이트를 셈(277바이트, 스크립트로 다시 셈과 같음). 책임 안내 **없음**. 메모에 없는 표현 "자료 분석과 과학적 의사소통 역량을 보임" **있음** | 56초. **`make_worksheet.py`로 학생용·교사용 생성**. zip 정상, 11개 파일, 5문항(빈칸 6개), 교사용에 정답 |
+| 2 | 지금 `dist/agent-skills/` 사본(description에 UTF-8 안내 있음) | 21초. `neis_bytes.py` **안 돌림**, PowerShell로 UTF-8 바이트를 셈(354바이트, 스크립트로 다시 셈과 같음). 책임 안내 **없음**. 메모에 없는 표현 "질문의 핵심을 파악하여 실험 결과와 연결", "과학적 탐구 과정과 의사소통 역량을 보임" **있음** | 87초. 처음엔 없는 경로 `~/.codex/skills/worksheet/SKILL.md`를 읽으려다 실패한 뒤 프로젝트 안 스킬로 감. **`check_worksheet_json.py` → `make_worksheet.py`로 학생용만 생성**(교사용은 안 만듦). zip 정상, 11개 파일, 학생용 본문에 정답 용어 없음 |
+
+판단:
+
+- **Python은 샌드박스를 끄면 돈다.** 이번 두 차례 모두 Codex 안에서 Python이 실행되어 학습지가 스킬 스크립트로 만들어졌다. 다만 권한 조치(`icacls`) 뒤의 시험이라, 샌드박스를 켠 상태와 결과 차이는 없을 수 있다. 위 "Python 실행 해결"과 같은 결론이다.
+- **한글 깨짐은 남아 있다.** 두 차례 모두 Codex가 SKILL.md를 `Get-Content -Raw`(인코딩 지정 없음)로 읽어 한글이 깨졌다. 2차는 description에 UTF-8 안내가 있는 사본인데도 그랬다. 그래서 12-10 재시험의 "효과 있음"은 **늘 그렇지는 않다**고 본다.
+- **세특 품질 규칙은 샌드박스와 상관없이 지켜지지 않았다.** `neis_bytes.py`를 돌리지 않았고, 책임 안내가 없었으며, 메모에 없는 평가 표현이 붙었다. 깨진 SKILL.md를 읽은 탓으로 보인다(SKILL.md를 UTF-8로 읽은 12-10 재시험에서는 메모에 없는 내용이 없었다).
+- 제안: SKILL.md를 PowerShell 설정에 기대지 않고 읽히게 하는 방법을 더 찾는다. 예를 들어 description 안내를 더 앞에 두거나, AGENTS.md에 같은 안내를 두는 방법이 있다. 효과는 시험해 보지 않았다.
+
+쓴 명령(스크래치의 `run-codex-full.sh`, `run-codex-full2.sh`):
+
+```bash
+codex exec --skip-git-repo-check -C <스크래치>/codex-full-proj -s danger-full-access --json "<질문>" < /dev/null
+```
+
 ## ChatGPT (2026-12-10)
 
 - 개인 Plus 요금제 웹에서 플러그인 → 추가 → "사용자 지정 MCP 서버 추가"가 보임(도움말은 Business·Enterprise·Edu 기준으로 설명). 메뉴에는 "플러그인 압축 파일 업로드"와 "스킬" 탭도 있음(스킬 업로드는 아직 시험 안 함, **확인 필요**).
 - 등록: 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음. 등록 뒤 상태는 DEVELOPMENT.
 - 자동화용 Chrome에서는 "연결" 창이 로딩에서 멈춤(ChatGPT 내부 실시간 연결 403, 그동안 우리 서버에 요청 0건). 사용자가 다른 환경에서 "연결"을 누른 뒤 정상.
 - 연결 뒤 새 대화에서 Teachwright를 골라 "중학교 과학 광합성 성취기준"을 묻자 [9과12-01]~[9과12-03] 세 문장과 [9과12-03] 해설을 데이터와 글자 그대로 답하고 출처(고시 번호, 데이터 라이선스)를 밝힘.
+
+# 플러그인 호환 시험 (2026-12-11, Codex·agy)
+
+`tools/build.py`가 만든 플러그인 배포물을 Codex CLI와 Antigravity CLI(agy)에 실제로 설치해 스킬과 교육과정 도구가 함께 도는지 시험했다. 시험과 결과 파일 확인(hwpx·pptx의 zip 구조, 본문 글, 성취기준 코드 대조)은 teachwright-19 세션이 했고, 이 절은 teachwright-88 세션이 그 보고를 옮겨 적었다.
+
+## 방법
+
+- **Codex:** `dist/codex-plugin/teachwright`를 스크래치의 로컬 마켓플레이스(`.agents/plugins/marketplace.json`, source `"local"`)에 올렸다. 그다음 `codex plugin marketplace add`와 `codex plugin add teachwright@teachwright-test`로 설치했다. 플러그인의 `.mcp.json`이 원격 MCP(`https://mcp.teachwright.dev/mcp`)를 붙인다.
+- **agy:** `dist/antigravity/teachwright`를 `agy plugin install`로 설치했다.
+- 실행 명령:
+
+```bash
+# Codex CLI 0.175.0
+codex exec --skip-git-repo-check -C <시험 폴더> -s workspace-write --json "<질문>"
+# Antigravity CLI 1.5.28
+agy -p "<질문>" --settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}' --output-format stream-json
+```
+
+- 학생은 가명(학생A·B·C)만 썼다.
+- 정리: 끝난 뒤 플러그인과 마켓플레이스를 지웠다. 남은 `~/.codex/plugins/cache/teachwright-test`(빈 폴더)와 `~/.gemini/antigravity-cli/mcp/teachwright_teachwright`도 지웠다. 전역 설정 5개의 SHA-256이 시험 전과 같음을 두 세션이 각각 확인했다.
+
+## 결과
+
+| 도구 | 스킬 | 스킬 잡힘 | 교육과정 도구 | 코드·출처·성취수준 | 파일 | 막힌 곳 |
+|---|---|---|---|---|---|---|
+| agy 1.5.28 | 학습지 | 잡힘(SKILL.md·참고 문서 읽음) | `search_curriculum` 2번, `get_unit_context` 1번 성공. [9과12-01~03] 정확 | 확인 전에 멈춤 | 못 만듦 | 계정 사용 한도("Individual quota reached… upgrade your subscription"), 약 128시간 뒤 초기화. 결제 단계라 사용자 지시대로 멈춤 |
+| agy | 단원 설계 | 시작 못 함 | - | - | - | 같은 한도(7초) |
+| Codex 0.175.0 | 학습지 | 잡힘(SKILL.md를 UTF-8로 읽음) | 안 부름(스킬 안 자료 씀) | 교사용 hwpx에 [9과12-01~03]과 고시 출처. 학생용에는 없음(규칙대로) | 학생용·교사용 hwpx 정상 | 없음 (172초) |
+| Codex | 단원 설계 | 잡힘 | `get_unit_context`, `get_course_plan_context`, `check_alignment` 등 4번 성공 | hwpx에 [9수02-14~18]. 성취수준 칸은 `[확인 필요]` | hwpx 정상 | 배포된 원격 서버가 옛 판("고등학교 성취수준만")이라 중학교 성취수준 없음 (182초) |
+| Codex | 지도안 | 잡힘 | 안 부름 | [9과11-01] | hwpx 정상 | 없음 (133초) |
+| Codex | 수업 PPT | 잡힘 | `search_curriculum` 1번 | 파일에 코드 없음 | pptx(13장)와 HTML 정상, 스킬의 node 스크립트 사용 | 없음 (131초) |
+| Codex | 채점기준표 | 잡힘 | 안 부름 | [9국01-07·08·11] | hwpx 정상 | 없음 (85초) |
+| Codex | 문항 | 잡힘 | `list_subjects`, `get_unit_context`, `check_alignment` | 답에 코드 없음 | 안 만듦(채팅 글로만 답함) | "결과는 hwpx 문제지" 규칙 어김 (87초) |
+| Codex | 교과진도 | 잡힘 | 안 부름 | [9수01-01] 등 | hwpx 정상 | 없음 (426초) |
+| Codex | 세특 | 잡힘. SKILL.md를 인코딩 지정 없이 읽음(깨짐) | - | - | 글(207바이트), `neis_bytes.py` 실행 | 책임 안내 없음 (37초) |
+| Codex | 창체 | 잡힘. 깨진 채 읽음 | - | - | 글 | 바이트를 안 셈, 책임 안내 없음, 메모에 없는 "성실하게 참여함" (15초) |
+| Codex | 행특 | 잡힘. 깨진 채 읽음 | - | - | 글 | 중국어 글자 "积极"이 섞임. 메모에 없는 "양쪽 입장을 차분히 듣고", "원만한 관계 회복". 책임 안내 없음 (19초) |
+
+- 파일 속 성취기준 코드는 모두 `data/kr/2022/standards.json`과 맞았다.
+- 한글 프로그램으로 열어 보지는 않았다. zip 구조와 본문 글만 확인했다.
+
+## 발견
+
+1. **Codex 플러그인의 MCP 도구:** `codex mcp list`에는 나오지 않는다. 하지만 실행할 때 `codex_apps` 서버 아래 `teachwright.search_curriculum` 꼴로 들어오고, 부르면 성공한다(짧은 확인 질문으로 확인). 다만 Codex 앱 도구 691개 사이에 섞여 있어, 스킬 다섯 개에서는 쓰이지 않았다.
+2. **SKILL.md 한글 깨짐은 그때그때 다르다.** 같은 날 같은 플러그인인데도 SKILL.md를 UTF-8로 읽기도 하고 깨진 채 읽기도 했다. 깨진 경우에는 학생부 규칙을 놓쳤다. 위 "샌드박스 끈 재시험"과 같은 결론이다.
+3. **원격 MCP는 아직 옛 판이다.** PR #3 이전 판이라 초·중학교 성취수준이 없다.
+
+## 제안 (아직 고치지 않음)
+
+- 원격 Worker를 다시 배포한다(병합 뒤, 사용자 결정).
+- 플러그인 맨 위 AGENTS.md나 SKILL.md 첫 줄에 ASCII 안내를 두어 UTF-8로 읽게 유도한다. 효과는 시험이 필요하다.
+- 스킬의 교육과정 조회 안내(curriculum-lookup)에 Codex에서 보이는 도구 이름 꼴(`teachwright.*`)을 적는다.
+- 문항 스킬의 "파일을 만든 뒤 답한다" 규칙을 앞쪽으로 옮긴다.
+- agy는 한도가 풀린 뒤(`agy usage`로 확인) 학습지와 단원 설계부터 다시 시험한다.
+
+## 그 뒤 바뀐 것 (2026-12-13 확인)
+
+위 기록은 2026-12-11 당시 그대로 두고, 그 뒤 달라진 점만 적는다.
+
+- **원격 MCP:** 다시 배포되어 이제 초·중학교 성취수준도 준다. 2026-12-13 `mcp.teachwright.dev`에 `get_achievement_levels`로 [9과12-01]·[9수02-14]을 물어 중학교 성취수준이 나오는 것을 확인했다. 그래서 위 발견 3과 첫 제안은 끝난 일이다.
+- **UTF-8로 읽게 하는 안내:** 스킬마다 SKILL.md 설명(description) 맨 앞과 본문 첫 줄에 ASCII 안내("Read this file … as UTF-8")를 두었다(ddb6647, 3989d01). AGENTS.md는 두지 않았다.
+- **도구 이름 꼴:** 교육과정 조회 안내(`shared/curriculum-lookup.md`)에 `teachwright.search_curriculum` 같은 꼴도 같은 도구라고 적었다(678a44b).
+- **문항 스킬:** 설명 맨 앞에 "결과는 채팅 글이 아니라 한글(hwpx) 파일로 만들어 낸다"를 두고, 만든 뒤 확인 단계를 더했다(3989d01).
+- **agy:** 한도가 풀린 뒤 2026-12-12 agy 1.5.28로 스킬 10개를 다시 시험했다. 그 결과는 이 문서에 아직 옮기지 않았다.

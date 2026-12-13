@@ -48,6 +48,9 @@ class AgentOutputsTest(unittest.TestCase):
             self.assertNotIn("LICENSE", names)
             self.assertTrue(skill.startswith("---\nname: sample-skill\n"))
             self.assertIn("한글(hwpx) 파일을 만들 수 없다", skill)
+            self.assertIn("스크립트가 들어 있지 않다", skill)
+            self.assertIn("메모에 없는 성품·태도 낱말", skill)   # 2026-12-12 Gemini 웹 학생부 3개가 모두 이 말을 붙였다
+            self.assertIn("그대로 맨 위에 쓴다", skill)          # 진도표가 책임 안내를 빠뜨렸다
             original = (root / "skills/sample-skill/SKILL.md").read_text(encoding="utf-8")
             self.assertNotIn("한글(hwpx)", original)   # 원본 SKILL.md 는 그대로
             self.assertTrue(skill.endswith(original.split("---\n", 2)[2]))   # 본문 끝은 원본 그대로
@@ -63,8 +66,8 @@ class AgentOutputsTest(unittest.TestCase):
             with zipfile.ZipFile(gemini / "sample-skill.zip") as archive:
                 names = set(archive.namelist())
             self.assertNotIn("assets/form.hwpx", names)
-            self.assertNotIn("scripts/make_form.py", names)   # hwpx 를 쓰는 스크립트도 뺀다
-            self.assertIn("scripts/keep.py", names)
+            self.assertNotIn("scripts/make_form.py", names)
+            self.assertNotIn("scripts/keep.py", names)   # Gemini 채팅은 스크립트가 든 스킬을 못 불러와 모두 뺀다
             guide = (gemini / "README.md").read_text(encoding="utf-8")
             self.assertIn("`sample-skill`", guide)
             self.assertIn("assets/form.hwpx", guide)
@@ -72,17 +75,18 @@ class AgentOutputsTest(unittest.TestCase):
 
     def test_lite_trims_to_under_100_files_by_tier_and_keeps_original_when_small(self):
         from gemini_lite import LITE_MAX_FILES, make_lite
+        CORE_IDEAS_TIER = "교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문)"
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "a.md"
             source.write_text("x", encoding="utf-8")
             files = {"SKILL.md": source, **{f"references/r{i}.md": source for i in range(60)},
-                     **{f"scripts/slides/s{i}.md": source for i in range(60)}}
+                     **{f"references/curriculum/core-ideas/c{i}.md": source for i in range(60)}}
             lite = make_lite(files)
             self.assertLessEqual(len(lite.files), LITE_MAX_FILES)
             self.assertIn("SKILL.md", lite.files)
-            self.assertEqual(len(lite.removed["슬라이드 엔진(Node 실행 환경이 필요함)"]), 60)
-            small = make_lite({"SKILL.md": source, "scripts/slides/a.md": source})
-            self.assertIn("scripts/slides/a.md", small.files)   # 한도 안이면 더 빼지 않는다
+            self.assertEqual(len(lite.removed[CORE_IDEAS_TIER]), 60)
+            small = make_lite({"SKILL.md": source, "references/curriculum/core-ideas/a.md": source})
+            self.assertIn("references/curriculum/core-ideas/a.md", small.files)   # 한도 안이면 더 빼지 않는다
 
     def test_lite_reports_error_when_it_cannot_fit(self):
         from gemini_lite import lite_errors, make_lite

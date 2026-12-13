@@ -3,13 +3,14 @@
 Gemini 웹 앱 스킬 업로드 한도 (support.google.com/gemini/answer/18977944, 2026-12-10 확인):
 파일 100개 이하, 폴더 100MB 미만, SKILL.md 10MB 미만, zip 으로 올릴 수 있지만 그 안에 든 압축 파일(.zip, .hwpx)은 안 된다.
 SKILL.md 는 zip 맨 위에 있어야 한다. .py·.sh·.js 는 올릴 수 있으나 인터넷·외부 API 가 필요하면 막힌다.
+실제로 올려 보니(2026-12-12) 스크립트가 든 스킬은 채팅에서 "실행 코드가 포함되어 있어 직접 실행할 수 없다"며
+불러오지 못했고, privacy_map.py 는 업로드 때 보안 검사도 통과하지 못했다. 스크립트가 없는 스킬은 잘 불러왔다.
 
 그래서 스킬마다 원본에서 다음을 뺀 가벼운 판을 만든다. 원본 SKILL.md 는 건드리지 않고 zip 안의 SKILL.md 에만 환경 안내를 붙인다.
 
   1. 올릴 수 없는 형식 (압축 파일·.hwpx·.ps1·글꼴·그림 원본 등)과 1MB 넘는 파일
-  2. 이 환경에서 쓸 수 없는 기능의 파일 (LITE_ALWAYS_DROP: 근거 사슬 보고서)
-  3. 위에서 뺀 파일을 쓰거나, 뺀 스크립트를 가져다 쓰는 스크립트
-  4. 그래도 100개를 넘으면 쓸모가 낮은 순서(LITE_TIERS)로 파일 수가 맞을 때까지 더 뺀다
+  2. 이 환경에서 쓸 수 없는 파일 (LITE_ALWAYS_DROP: 스크립트 전부, 근거 사슬 보고서 안내)
+  3. 그래도 100개를 넘으면 쓸모가 낮은 순서(LITE_TIERS)로 파일 수가 맞을 때까지 더 뺀다
 
 무엇을 왜 뺐는지는 dist/gemini-web/README.md 에 자동으로 적는다.
 """
@@ -20,7 +21,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from build import _imported_modules, _write_zip
+from build import _write_zip
 
 GEMINI_MAX_FILES = 100                 # 이하여야 한다 (문서: no more than 100)
 LITE_MAX_FILES = GEMINI_MAX_FILES - 1  # 100개 미만으로 만든다 (여유 1개)
@@ -40,7 +41,13 @@ LITE_NOTE = (
     f"> **{LITE_NOTE_MARK}**: 이 판은 Gemini 웹 앱의 스킬 업로드 한도(파일 100개, 100MB, 압축 파일 금지)에 맞춰 줄였다. "
     "이 환경에서는 한글(hwpx) 파일을 만들 수 없다. 아래 지침이 한글·엑셀·파워포인트 파일을 만들라고 해도 파일을 만들려 하지 말고, "
     "내용을 표와 글로 답에 내고 교사가 한글에 옮겨 붙이도록 안내한다. "
-    "양식 파일·글꼴·일부 스크립트와 참고 자료는 이 판에 들어 있지 않다. 지침이 언급한 파일이 없으면 있는 자료만으로 진행하고, "
+    "이 판에는 스크립트가 들어 있지 않다. 아래 지침이 스크립트를 돌리라고 하면 돌린 척하지 말고, 그 스크립트가 보는 규칙"
+    "(글자 수·바이트 한도, 메모에 없는 말 금지, 금지 표현 등)을 지침과 참고 자료대로 직접 지키고, "
+    "글자 수·바이트는 정확히 셀 수 없으니 어림값이라고 밝히고 교사가 NEIS 에서 확인하도록 안내한다. "
+    "지침이 첫 응답 맨 위에 쓰라는 안내 문구가 있으면 질문 없이 진행할 때도 줄이지 않고 그대로 맨 위에 쓴다. "
+    "학생부 글에는 메모에 없는 성품·태도 낱말(성실, 책임감, 태도, 체계적, 논리적, 적극적 등)과 메모에 없는 종합·평가 문장을 "
+    "넣지 않는다. 내기 전에 초안의 낱말을 하나씩 메모와 대조해 근거가 없는 말을 뺀다. "
+    "양식 파일·글꼴과 일부 참고 자료도 이 판에 들어 있지 않다. 지침이 언급한 파일이 없으면 있는 자료만으로 진행하고, "
     "없는 파일의 내용을 지어내지 않는다.\n\n"
 )
 
@@ -51,31 +58,21 @@ class Tier:
     pattern: re.Pattern
 
 
-# 파일 수와 상관없이 늘 빼는 것. 근거 사슬 보고서는 한글 보고서를 만드는 일이 전부라 이 환경에서 쓸 수 없다.
-# 본체(evidence_chain.py)는 make_hwpx 가 빠지면 따라 빠지지만, 남는 보조 모듈과 안내 문서가 파일 수만 차지한다
-# (문항 97→99개, 세특 96→98개로 한도에 닿았다. 2026-12-11)
+# 파일 수와 상관없이 늘 빼는 것. Gemini 채팅은 스크립트가 든 스킬을 불러오지 못한다 (2026-12-12 시험: 세특·행특 거부,
+# 스크립트 없는 채점기준표·지도안·문항·단원 설계는 불러옴). 근거 사슬 안내 문서는 그 스크립트로 한글 보고서를 만드는 일이 전부다
 LITE_ALWAYS_DROP = (
-    Tier("근거 사슬 보고서(한글 보고서를 만드는 스크립트와 그 안내라 이 환경에서 쓸 수 없음)",
-         re.compile(r"^(scripts/evidence_chain[a-z_]*\.py|references/evidence-chain\.md)$")),
+    Tier("스크립트(Gemini 채팅은 스크립트가 든 스킬을 불러오지 못함)", re.compile(r"^scripts/")),
+    Tier("근거 사슬 보고서 안내(한글 보고서를 만드는 스크립트의 안내라 이 환경에서 쓸 수 없음)",
+         re.compile(r"^references/evidence-chain\.md$")),
+    # 남겨 두었더니(학습지 99개) Gemini 웹이 저장 단계에서 아무 말 없이 저장하지 않았다 (2026-12-12)
+    Tier("한글 학습지 생성기가 읽는 틀·디자인 데이터(생성기 스크립트가 빠져 쓸 곳이 없음)",
+         re.compile(r"^assets/templates/[^/]+\.json$")),
 )
-
-# 한글 생성기(make_hwpx.py)가 빠졌을 때 함께 빼는 짝 파일: 그 코드의 라이선스·안내와 그 생성기만 쓰는 점검 모듈.
-# 혼자서는 쓸 곳이 없는데 파일 수만 차지했다 (세특은 근거 사슬을 따라 make_hwpx 가 실리면서 99개로 한도에 닿았다)
-HWPX_WRITER = "scripts/make_hwpx.py"
-HWPX_WRITER_COMPANIONS = Tier("빠진 한글 생성기(make_hwpx.py)의 라이선스·안내·점검 파일(혼자서는 쓸 곳이 없음)",
-                              re.compile(r"^scripts/make_hwpx_(LICENSE\.txt|NOTICE\.txt|lint\.py)$"))
 
 # 100개를 넘을 때만, 앞에서부터 하나씩 더 뺀다 (쓸모가 낮은 것부터)
 LITE_TIERS = (
-    Tier("슬라이드 엔진(Node 실행 환경이 필요함)", re.compile(r"^scripts/slides/")),
-    Tier("스크립트 시험 자료", re.compile(r"^scripts/fixtures/")),
-    Tier("한글·엑셀 파일을 만드는 스크립트(이 환경은 파일을 만들 수 없음)",
-         re.compile(r"^scripts/(make_|convert_|fill_|inspect_form|apply_|verify_|frame_|asset_)")),
-    Tier("한글 파일을 점검하는 스크립트(점검할 파일이 없음)", re.compile(r"^scripts/(check_|worksheet_legacy)")),
     Tier("교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문)",
          re.compile(r"^references/curriculum/(core-ideas|content-elements|teaching-assessment)/")),
-    Tier("한글 학습지 생성기가 읽는 틀·디자인 데이터(생성기 스크립트가 빠져 쓸 곳이 없음)",
-         re.compile(r"^assets/templates/[^/]+\.json$")),
 )
 
 
@@ -96,47 +93,11 @@ def _unsupported_reason(path: str, source: Path) -> str | None:
     return None
 
 
-def _dependent_names(removed: dict[str, Path]) -> set[str]:
-    """빠진 파일 이름(경로와 파일 이름). 스크립트가 이 글자를 담고 있으면 그 파일을 쓰는 것으로 본다."""
-    names: set[str] = set()
-    for path in removed:
-        base = path.rsplit("/", 1)[-1]
-        if base != LICENSE_NAME and not base.endswith(".md"):
-            names.update({path, base})
-    return names
-
-
-def _broken_scripts(files: dict[str, Path], removed: dict[str, Path]) -> list[str]:
-    """빠진 파일·모듈을 쓰는 스크립트."""
-    removed_modules = {Path(p).stem for p in removed if p.startswith("scripts/") and p.endswith(".py")}
-    names = _dependent_names(removed)
-    broken: list[str] = []
-    for path, source in sorted(files.items()):
-        if not (path.startswith("scripts/") and path.endswith(".py")):
-            continue
-        text = source.read_text(encoding="utf-8")
-        try:
-            uses_removed_module = bool(_imported_modules(source) & removed_modules)
-        except (SyntaxError, ValueError):
-            uses_removed_module = False
-        if uses_removed_module or any(name in text for name in names):
-            broken.append(path)
-    return broken
-
-
 def _drop(files: dict[str, Path], removed: dict[str, Path], reason: str, paths, log: dict[str, list[str]]) -> None:
     for path in sorted(paths):
         if path in files:
             removed[path] = files.pop(path)
             log.setdefault(reason, []).append(path)
-
-
-def _drop_broken(files: dict[str, Path], removed: dict[str, Path], log: dict[str, list[str]]) -> None:
-    while True:
-        broken = _broken_scripts(files, removed)
-        if not broken:
-            return
-        _drop(files, removed, "빠진 파일이나 스크립트를 쓰는 스크립트", broken, log)
 
 
 def make_lite(files: dict[str, Path]) -> LiteSkill:
@@ -150,16 +111,10 @@ def make_lite(files: dict[str, Path]) -> LiteSkill:
             _drop(kept, removed, reason, [path], log)
     for tier in LITE_ALWAYS_DROP:
         _drop(kept, removed, tier.reason, [p for p in kept if tier.pattern.match(p)], log)
-    _drop_broken(kept, removed, log)
-    if HWPX_WRITER in removed:
-        _drop(kept, removed, HWPX_WRITER_COMPANIONS.reason,
-              [p for p in kept if HWPX_WRITER_COMPANIONS.pattern.match(p)], log)
-        _drop_broken(kept, removed, log)
     for tier in LITE_TIERS:
         if len(kept) <= LITE_MAX_FILES:
             break
         _drop(kept, removed, tier.reason, [p for p in kept if tier.pattern.match(p)], log)
-        _drop_broken(kept, removed, log)
     renamed = {(LICENSE_TXT if path == LICENSE_NAME else path): source for path, source in kept.items()}
     return LiteSkill(renamed, log, len(files))
 

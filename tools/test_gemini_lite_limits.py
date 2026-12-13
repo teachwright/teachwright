@@ -41,6 +41,20 @@ class GeminiLiteLimitTest(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertEqual(lite_errors(name, lite), [])
 
+    def test_no_scripts_so_gemini_chat_can_load_the_skill(self):
+        # 2026-12-12 Gemini 웹 시험: 스크립트가 든 스킬은 채팅에서 "실행 코드가 포함되어 있어 직접 실행할 수 없다"며
+        # 불러오지 못했고(세특·행특), 스크립트가 없는 스킬(채점기준표·지도안·문항)은 불러왔다.
+        # privacy_map.py 는 업로드 때 보안 검사도 통과하지 못했다
+        for name, lite in self.lites.items():
+            with self.subTest(skill=name):
+                self.assertEqual([p for p in lite.files if p.startswith("scripts/")], [])
+
+    def test_no_worksheet_generator_data_without_its_generator(self):
+        # 생성기 스크립트가 빠지면 쓸 곳이 없다. 남긴 학습지(99개)는 Gemini 웹이 저장하지 않았다 (2026-12-12)
+        for name, lite in self.lites.items():
+            with self.subTest(skill=name):
+                self.assertEqual([p for p in lite.files if p.startswith("assets/templates/")], [])
+
     def test_skill_md_is_kept(self):
         for name, lite in self.lites.items():
             with self.subTest(skill=name):
