@@ -24,14 +24,29 @@ export const SKILLS = [
   { id: 'behavior-record', title: '행특', desc: '행동특성 및 종합의견 초안' },
 ];
 
-/** 앱별 연결 방법. 상태는 설치 안내와 실제 시험(2026-12-10 ChatGPT, 2026-12-12 Gemini 웹)에 맞춘다. */
+/**
+ * 앱별 연결 방법. 상태는 설치 안내와 실제 시험(2026-12-10 ChatGPT·Antigravity, 2026-12-12 Gemini 웹)에 맞춘다.
+ * 연결하기 안내에 나오는 앱. 첫 화면의 앱 칸(Works with)도 이 목록으로 만든다.
+ * 회사 로고·아이콘은 쓰지 않고 이름은 글자로만 쓴다 (각 회사 상표 지침: 로고는 사전 허가 필요).
+ * mode: 'url' = 앱 설정에 MCP 주소를 붙여넣기, 'plugin' = Teachwright 플러그인 설치(스킬과 교육과정 도구 함께).
+ */
 export const APPS = [
-  { app: 'ChatGPT (웹·앱)', how: '사이드바 <b>플러그인 → 추가 → 사용자 지정 MCP 서버 추가</b>에 주소를 넣고 인증은 <b>없음</b>으로 둡니다.', status: '확인됨 · 2026-12-10', ok: true },
-  { app: 'Gemini 웹', how: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 <code>@</code>로 <b>Teachwright 교육과정</b>을 불러야 도구를 씁니다.', status: '확인됨 · 2026-12-12', ok: true },
-  { app: 'Claude (웹·데스크톱·앱)', how: '설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다.', status: '확인 필요', ok: false },
-  { app: 'Claude Code', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다. <code>/mcp</code>로 확인합니다.', status: '플러그인 길은 확인 필요', ok: false },
-  { app: 'Codex', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다.', status: '플러그인 길은 확인 필요', ok: false },
+  { id: 'claude', name: 'Claude', blurb: '웹·데스크톱·앱 커넥터', mode: 'url', app: 'Claude (웹·데스크톱·앱)', how: '설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다.', status: '확인 필요', ok: false },
+  { id: 'chatgpt', name: 'ChatGPT', blurb: '웹·앱 사용자 지정 MCP', mode: 'url', app: 'ChatGPT (웹·앱)', how: '사이드바 <b>플러그인 → 추가 → 사용자 지정 MCP 서버 추가</b>에 주소를 넣고 인증은 <b>없음</b>으로 둡니다.', status: '확인됨 · 2026-12-10', ok: true },
+  { id: 'gemini', name: 'Gemini', blurb: '웹 맞춤 커넥터', mode: 'url', app: 'Gemini 웹', how: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 <code>@</code>로 <b>Teachwright 교육과정</b>을 불러야 도구를 씁니다.', status: '확인됨 · 2026-12-12', ok: true },
+  { id: 'claude-code', name: 'Claude Code', blurb: '플러그인 하나로 스킬까지', mode: 'plugin', app: 'Claude Code', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다. <code>/mcp</code>로 확인합니다.', status: '플러그인 길은 확인 필요', ok: false },
+  { id: 'codex', name: 'Codex', blurb: '플러그인 하나로 스킬까지', mode: 'plugin', app: 'Codex', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다.', status: '플러그인 길은 확인 필요', ok: false },
+  { id: 'antigravity', name: 'Antigravity', blurb: 'agy 플러그인으로 스킬까지', mode: 'plugin', app: 'Antigravity (agy CLI)', how: '릴리스의 <code>teachwright-antigravity.zip</code>을 풀어 <code>agy plugin install</code>로 폴더를 설치합니다. 교육과정 도구만 붙이려면 <code>agy mcp add teachwright</code> 뒤에 주소를 넣습니다.', status: '확인됨 · 2026-12-10', ok: true },
 ];
+
+/** 연결 방식 표시. */
+export const APP_MODES = {
+  url: '주소 붙여넣기',
+  plugin: '플러그인 설치',
+};
+
+/** 상표 안내 (제휴·보증으로 보이지 않게). */
+export const TRADEMARK_NOTE = 'Claude, ChatGPT, Gemini, Codex, Antigravity는 각 회사의 상표입니다. Teachwright는 이들 회사와 제휴하거나 보증받지 않은 독립 오픈소스 프로젝트이며, 이 앱들에서 쓸 수 있도록 만들었습니다.';
 
 /** 도구마다 교사가 할 만한 질문 예시 (MCP 소개 페이지와 같은 문구). 새 도구가 생기면 여기에도 더한다 (시험이 잡는다). */
 export const TOOL_EXAMPLES = {

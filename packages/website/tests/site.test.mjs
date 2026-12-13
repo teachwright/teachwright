@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { TOOLS } from 'teachwright-mcp';
 
 import { PACKAGE_DIR, ROOT, buildSite } from '../build.mjs';
-import { APPS, REMOTE_MCP_URL, SKILLS, TOOL_EXAMPLES } from '../src/content.mjs';
+import { APP_MODES, APPS, REMOTE_MCP_URL, SKILLS, TOOL_EXAMPLES, TRADEMARK_NOTE } from '../src/content.mjs';
 import { percent } from '../src/stats.mjs';
 import { SECURITY_HEADERS, wwwRedirect } from '../src/site.mjs';
 import worker from '../src/worker.js';
@@ -79,6 +79,39 @@ describe('내용', () => {
   it('연결 주소 복사 단추와 앱별 연결이 있다', () => {
     assert.ok(html.includes(`data-copy="${REMOTE_MCP_URL}"`));
     for (const app of APPS) assert.ok(html.includes(app.app), app.app);
+  });
+
+  it('첫 화면 앱 칸이 앱마다 있고, 누르면 연결하기 안내의 그 앱으로 간다', () => {
+    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
+    assert.ok(works.length > 0);
+    const names = ['Claude', 'ChatGPT', 'Gemini', 'Codex', 'Antigravity'];
+    for (const name of names) assert.ok(APPS.some((item) => item.name === name), name);
+    for (const item of APPS) {
+      assert.match(item.id, /^[a-z-]+$/);
+      assert.ok(APP_MODES[item.mode], `${item.id} 연결 방식`);
+      assert.ok(works.includes(`href="#app-${item.id}"`), `${item.id} 칸 링크`);
+      assert.ok(works.includes(`>${item.name}</b>`), `${item.id} 이름 글자`);
+      assert.ok(works.includes(item.blurb), `${item.id} 설명`);
+      assert.equal(html.split(`id="app-${item.id}"`).length - 1, 1, `${item.id} 연결하기 안내 자리`);
+    }
+    assert.equal(new Set(APPS.map((item) => item.id)).size, APPS.length);
+  });
+
+  it('앱 칸에는 회사 로고·아이콘 그림이 없고 상표 안내가 있다', () => {
+    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
+    assert.doesNotMatch(works, /<(svg|img|picture|object|embed|canvas)\b/i);
+    assert.doesNotMatch(works, /background(-image)?:[^;"]*url\(/i);
+    assert.ok(works.includes(TRADEMARK_NOTE));
+    assert.ok(/Works with/.test(works));
+    assert.doesNotMatch(html, /공식 파트너|공인|official partner|endorsed/i);
+  });
+
+  it('주소 복사 → 붙여넣기 → 바로 사용 세 단계 그림이 있다', () => {
+    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
+    const steps = [...works.matchAll(/<li class="step">/g)];
+    assert.equal(steps.length, 3);
+    for (const label of ['주소 하나 복사', 'AI 앱에 붙여넣기', '바로 사용']) assert.ok(works.includes(label), label);
+    assert.ok(works.includes(REMOTE_MCP_URL.replace('https://', '')));
   });
 
   it('페이지가 쓰는 그림이 dist 에 모두 있고 가볍다', () => {

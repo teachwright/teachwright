@@ -3,8 +3,8 @@
  * 외부 스크립트·글꼴·추적 코드는 쓰지 않는다. 그림은 같은 사이트의 img/ 아래 파일과 이 파일 안의 SVG 뿐이다.
  */
 import {
-  APPS, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, INSTALL_URL, QUICK_START_URL, RELEASES_URL,
-  REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS, TOOL_EXAMPLES,
+  APP_MODES, APPS, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, INSTALL_URL, QUICK_START_URL, RELEASES_URL,
+  REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS, TOOL_EXAMPLES, TRADEMARK_NOTE,
 } from './content.mjs';
 import { percent } from './stats.mjs';
 
@@ -20,6 +20,32 @@ const ARROW = '<span aria-hidden="true">→</span>';
 function copyBox(id) {
   return `<div class="copy"><span class="copy-label">MCP 주소</span><code id="${id}">${REMOTE_MCP_URL}</code>`
     + `<button type="button" data-copy="${REMOTE_MCP_URL}" data-target="${id}" aria-label="MCP 주소 복사">복사</button></div>`;
+}
+
+/** 앱 칸: 이름은 글자로만, 회사 로고·아이콘이나 그 모양은 쓰지 않는다. 누르면 연결하기 안내의 그 앱으로 간다. */
+function appTiles() {
+  return APPS.map((item) => `<li><a class="tile" href="#app-${item.id}">`
+    + `<span class="tile-top"><b class="tile-name">${escapeHtml(item.name)}</b>${item.ok ? '<span class="tile-ok" title="실제로 시험함">✓ 시험함</span>' : ''}</span>`
+    + `<span class="tile-desc">${escapeHtml(item.blurb)}</span>`
+    + `<span class="mode ${item.mode}">${APP_MODES[item.mode]}</span></a></li>`).join('');
+}
+
+/** 주소 하나 복사 → AI 앱에 붙여넣기 → 바로 사용. 특정 앱 화면을 흉내 내지 않은 일반 모형이다. */
+function flowSteps() {
+  const host = REMOTE_MCP_URL.replace(/^https:\/\//, '');
+  return `<ol class="steps">
+<li class="step"><span class="step-no">1</span><div><b>주소 하나 복사</b><span class="mock mock-copy"><code>${host}</code><i>복사</i></span></div></li>
+<li class="step"><span class="step-no">2</span><div><b>AI 앱에 붙여넣기</b><span class="mock mock-field"><small>커넥터 · 사용자 지정 MCP</small><code>${host}</code></span></div></li>
+<li class="step"><span class="step-no">3</span><div><b>바로 사용</b><span class="mock mock-chat"><span class="ask">중2 과학 광합성 성취기준 찾아 줘</span><span class="answer">[9과12-03] 원문과 해설을 출처와 함께</span></span></div></li>
+</ol>`;
+}
+
+function worksWith() {
+  return `<div class="works" id="works-with">
+<div class="works-apps"><p class="works-title">Works with <span>· 이 앱들에서 바로 씁니다</span></p><ul class="tiles">${appTiles()}</ul><p class="works-hint">칸을 누르면 그 앱의 연결 방법으로 갑니다. <a href="#mcp">연결하기 안내 전체 보기</a></p></div>
+<div class="works-flow"><p class="works-title">주소로 연결하는 앱은 <span>· 세 단계</span></p>${flowSteps()}</div>
+<p class="tm-note">${escapeHtml(TRADEMARK_NOTE)}</p>
+</div>`;
 }
 
 function hero(stats, templates, toolCount) {
@@ -38,6 +64,7 @@ function hero(stats, templates, toolCount) {
 <p class="lead">교육과정 MCP와 교사용 스킬을 Claude, ChatGPT, Gemini, Codex 같은 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음</p>
 <div class="cta-row"><a class="btn primary" href="${QUICK_START_URL}">시작하기 ${ARROW}</a><a class="btn ghost" href="${REPO_URL}">${GITHUB_ICON}GitHub</a></div>
 ${copyBox('hero-url')}
+${worksWith()}
 <picture class="showcase">
 <source srcset="img/showcase-dark.webp" media="(prefers-color-scheme: dark)">
 <img src="img/showcase-light.webp" width="1600" height="860" alt="Teachwright로 만든 수업 슬라이드와 학습지 견본">
@@ -59,7 +86,7 @@ function skillsSection() {
 }
 
 function mcpSection(tools) {
-  const apps = APPS.map((item) => `<li><div class="app-head"><b>${item.app}</b><span class="pill${item.ok ? ' ok' : ''}">${item.status}</span></div><p>${item.how}</p></li>`).join('');
+  const apps = APPS.map((item) => `<li id="app-${item.id}"><div class="app-head"><b>${item.app}</b><span class="pill${item.ok ? ' ok' : ''}">${item.status}</span></div><p>${item.how}</p></li>`).join('');
   const toolItems = tools.map((tool) => `<li><div><b>${escapeHtml(tool.title)}</b><code>${escapeHtml(tool.name)}</code></div>`
     + `<q>${escapeHtml(TOOL_EXAMPLES[tool.name] ?? '')}</q></li>`).join('');
   return `<section id="mcp" class="band"><div class="wrap">
@@ -187,9 +214,27 @@ section{padding:84px 0}.band{background:var(--bg2);border-top:1px solid var(--li
 figure{margin:0}figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);transition:transform .15s}figure img:hover{transform:scale(1.02)}figcaption{font-size:13px;color:var(--sub);margin-top:6px;text-align:center}
 .finale{text-align:center;padding:96px 0;background:radial-gradient(600px 260px at 50% 0,var(--glow1),transparent 70%)}.finale .sub{margin:0 auto}
 footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);font-size:13px}footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}footer p{margin:4px 0}.foot-links{display:flex;gap:18px;flex-wrap:wrap}
-@media (max-width:960px){.skills{grid-template-columns:repeat(2,1fr)}.mcp-grid{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}}
+.works{display:grid;grid-template-columns:7fr 5fr;gap:18px;margin:36px auto 0;text-align:left}.works-title{margin:0 0 12px;font-weight:800;font-size:15px}.works-title span{color:var(--sub);font-weight:600}
+.works-apps,.works-flow{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px 14px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
+.tile:hover{text-decoration:none;transform:translateY(-2px);border-color:var(--blue);box-shadow:0 10px 24px rgba(20,32,74,.12)}
+.tile-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}.tile-name{font-size:18px;letter-spacing:-.01em}.tile-ok{font-size:11.5px;font-weight:700;color:var(--ok)}
+.tile-desc{font-size:13.5px;color:var(--sub);flex:1;line-height:1.45}
+.mode{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}.mode.url{background:var(--soft);color:var(--blue)}.mode.plugin{background:var(--track);color:var(--purple)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}.step{position:relative;display:flex;gap:12px;align-items:flex-start}
+.step:not(:last-child)::after{content:"";position:absolute;left:14px;top:34px;bottom:-12px;border-left:2px dashed var(--line)}
+.step-no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#1f3a8a,#5a2d82)}
+.step div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-top:3px}.step b{font-size:15px}
+.mock{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--bg);font-size:13px;min-width:0}.mock code{background:none;padding:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mock-copy i{font-style:normal;font-size:12px;font-weight:700;background:var(--text);color:var(--bg);border-radius:7px;padding:2px 8px}
+.mock-field{flex-direction:column;align-items:stretch;gap:2px}.mock-field small{font-size:11.5px;color:var(--sub);font-weight:700}.mock-field code{border-bottom:2px solid var(--blue);padding-bottom:2px}
+.mock-chat{flex-direction:column;align-items:stretch;gap:6px}.ask{align-self:flex-end;background:#2f5bd3;color:#fff;border-radius:12px 12px 4px 12px;padding:4px 10px;font-size:12.5px}.answer{align-self:flex-start;background:var(--soft);border-radius:12px 12px 12px 4px;padding:4px 10px;font-size:12.5px}
+.works-hint{margin:14px 0 0;font-size:13px;color:var(--sub)}.tm-note{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--sub);text-align:center}
+.apps li{scroll-margin-top:84px;border-radius:10px;transition:background .3s}.apps li:target{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}
+@media (max-width:960px){.works{grid-template-columns:1fr}.skills{grid-template-columns:repeat(2,1fr)}.mcp-grid{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.nav-links{display:none}.nav-gh{margin-left:auto}.hero{padding:44px 0 28px}.hero h1{font-size:44px}.lead{font-size:17px}.strip{grid-template-columns:repeat(2,1fr)}.strip b{font-size:28px}
-section{padding:56px 0}h2{font-size:28px}.sub{font-size:16px}.g2,.g3,.g4,.tools{grid-template-columns:1fr}.sheets{grid-template-columns:repeat(2,1fr)}.big{font-size:36px}.copy-label{display:none}.copy{padding-left:14px}.copy code{font-size:13.5px}.showcase img{margin-top:32px;border-radius:12px}.btn{padding:11px 16px}}
+section{padding:56px 0}h2{font-size:28px}.sub{font-size:16px}.g2,.g3,.g4,.tools{grid-template-columns:1fr}.sheets{grid-template-columns:repeat(2,1fr)}.big{font-size:36px}.copy-label{display:none}.tiles{grid-template-columns:repeat(2,1fr)}.works-apps,.works-flow{padding:16px}.tile-name{font-size:16.5px}.tile-top{flex-direction:column;align-items:flex-start;gap:0}.copy{padding-left:14px}.copy code{font-size:13.5px}.showcase img{margin-top:32px;border-radius:12px}.btn{padding:11px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
 /** 복사 단추. 클립보드를 못 쓰면 주소를 골라 두어 직접 복사하게 한다. */
@@ -233,7 +278,8 @@ ${finale()}
 </main>
 <footer><div class="wrap">
 <div><p><b>Teachwright</b> ${escapeHtml(version)} · 코드 MIT · 교육과정 데이터 CC BY 4.0 (greatsong/k-curriculum-2022)</p>
-<p>성취수준은 한국교육과정평가원 자료로 이용 조건이 따로 있습니다. 이 사이트는 쿠키·추적 코드·외부 글꼴을 쓰지 않습니다.</p></div>
+<p>성취수준은 한국교육과정평가원 자료로 이용 조건이 따로 있습니다. 이 사이트는 쿠키·추적 코드·외부 글꼴을 쓰지 않습니다.</p>
+<p>${escapeHtml(TRADEMARK_NOTE)}</p></div>
 <div class="foot-links"><a href="${REPO_URL}">GitHub</a><a href="${INSTALL_URL}">설치 안내</a><a href="${GALLERY_URL}">양식 갤러리</a><a href="https://mcp.teachwright.dev/">MCP 서버</a></div>
 </div></footer>
 <script>${SCRIPT}</script>
