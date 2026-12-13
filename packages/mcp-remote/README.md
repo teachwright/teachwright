@@ -233,3 +233,11 @@ url = "https://mcp.teachwright.dev/mcp"
 - 서식은 `shared/scripts/make_hwpx.py`가 원본이다. 서식을 고치면 `python tools/export_hwpx_template.py`로 `src/hwpx/template.json`을 다시 만든다(pytest가 어긋남을 잡는다).
 - 요청 수 제한(`src/hwpx/limit.ts`): 만들기는 접속 주소마다 1분 10번·인스턴스마다 하루(UTC) 300번, 받기는 주소마다 1분 30번·전체 1분 600번. Worker 인스턴스 메모리에서 세므로 설정·비용이 없고, 인스턴스마다 따로 센다.
 - 본문 XML은 파이썬 생성기와 같아야 한다: `tests/hwpx.test.ts`가 `tests/fixtures/hwpx-worksheet.*`(파이썬판 결과)와 비교한다.
+
+## MCP 목록 등록 (준비만, 2026-12-14)
+
+- **공식 MCP Registry**: `server.json`(이 폴더). 이름 `io.github.teachwright/teachwright`, 원격 전용(`remotes` 하나, `packages` 없음), 로고 없음. 짧은 설명(100자 한도)은 영어·한국어를 함께 쓰고, 긴 설명 두 언어·도구 목록·데이터 출처는 `_meta["io.modelcontextprotocol.registry/publisher-provided"]["dev.teachwright"]`에 둔다(게시 때 이 키만 남고 4KB 한도). `tests/server-json.test.ts`가 스키마 제약과 실제 배포(서버 판·원격 주소·도구 목록)를 맞춰 본다. 서버 판(`SERVER_VERSION`)을 올리면 `version`도 올린다. 레지스트리는 같은 판을 다시 게시할 수 없다.
+  - 조직 네임스페이스는 조직 Owner만 게시할 수 있고, `mcp-publisher login github`(기기 코드 로그인)은 지금 조직 네임스페이스에 게시하지 못한다(registry 이슈 #1468). 조직 권한을 읽는 PAT(`read:org`)로 `mcp-publisher login github --token …` 하거나 GitHub Actions OIDC(`login github-oidc`)로 게시한다.
+  - 게시: GitHub Actions 의 **Publish to MCP Registry**(`.github/workflows/mcp-registry.yml`)를 main 에서 손으로 돌린다. 공식 릴리스의 `mcp-publisher`(판 고정, cosign 서명 검증)를 받아 `validate` → `login github-oidc` → `publish` 한다.
+- **Glama**: 원격 서버는 "connectors"의 Hosted endpoint로 오르거나, 공식 Registry에 게시하면 매시간 자동으로 가져간다. 저장소 루트 `glama.json`은 관리자 GitHub 아이디(`maintainers`)를 적는 소유 주장 파일이다. 커넥터 소유 주장은 로그인 뒤 받는 토큰을 `https://mcp.teachwright.dev/.well-known/glama.json`으로 내주거나 `io.github` 네임스페이스로 한다.
+- **Smithery**: 2026-10-31에 계정·CLI·게시 기능을 닫고, 큐레이션한 공개 목록만 남겼다(https://smithery.ai/future). 스스로 올리는 길이 없어 파일을 두지 않는다.
