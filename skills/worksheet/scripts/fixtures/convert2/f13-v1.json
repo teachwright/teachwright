@@ -1,0 +1,115 @@
+{
+  "subject": "수학 · 중2",
+  "unit": "연립방정식",
+  "title": "가감법으로 연립방정식 풀기",
+  "frame_name": "예제 따라 풀기형",
+  "align": "left",
+  "date": true,
+  "pages": 1,
+  "closing": "none",
+  "activities": [
+    {
+      "title": "예제 · 풀이 살펴보기",
+      "parts": [
+        {
+          "kind": "card",
+          "label": "문제",
+          "text": "x + y = 5, x − y = 1"
+        },
+        {
+          "kind": "steps",
+          "items": [
+            {
+              "name": "1단계",
+              "text": "두 식을 더하면 2x = 6"
+            },
+            {
+              "name": "2단계",
+              "text": "양변을 2로 나누면 x = 3"
+            },
+            {
+              "name": "3단계",
+              "text": "x + y = 5에 대입하면 y = 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "따라 풀기 · 같은 단계 채우기",
+      "parts": [
+        {
+          "kind": "card",
+          "label": "문제",
+          "text": "x + y = 7, x − y = 3"
+        },
+        {
+          "kind": "steps",
+          "items": [
+            {
+              "name": "1단계",
+              "text": "두 식을 더하면 2x = (            )"
+            },
+            {
+              "name": "2단계",
+              "text": "양변을 2로 나누면 x = (            )"
+            },
+            {
+              "name": "3단계",
+              "text": "첫 번째 식에 대입하면 y = (            )"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "스스로 풀기",
+      "parts": [
+        {
+          "kind": "challenge",
+          "label": "1",
+          "text": "2x + y = 8, x − y = 1",
+          "lines": 4
+        },
+        {
+          "kind": "challenge",
+          "label": "2",
+          "text": "x + 2y = 9, x − y = 0",
+          "lines": 4
+        }
+      ]
+    },
+    {
+      "title": "풀이 돌아보기",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "두 식을 더하는 까닭을 한 문장으로 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "id": "v1",
+    "name": "기본 남색",
+    "main": "#1f3c74",
+    "sub": "#2563eb",
+    "tint": "#dfe7f3",
+    "line": "#c9d6ea",
+    "accent": "#ffd84d",
+    "font_title": "맑은 고딕",
+    "font_body": "맑은 고딕",
+    "head": "band",
+    "section": "band",
+    "table_head": "dark",
+    "number": "box_outline",
+    "scale": 1.0,
+    "line_px": 30,
+    "line_width": 0.12,
+    "margin_line": null
+  }
+}

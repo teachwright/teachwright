@@ -1,0 +1,111 @@
+/* 자유 편성의 수업 장치 요소(free-lesson.js) 모양: 그림 여러 장 · 선택 장면 · 두 사료 · 두 줄 연표 · 문제 두 개 · 인물 카드.
+   free.css 와 같은 약속을 따른다 — 여기는 '놓임'만 정한다. 색은 템플릿 변수만, 글자는 엔진의 단계 변수만(--t-head · --t-body · --t-small · --fs-cap).
+   상자의 겉은 .card · .box · .opt · .doc-card · figure.ph 가 입는다(템플릿·kit 이 꾸미는 부품). */
+
+/* ---------- 그림 여러 장 묶음: 한 줄, 같은 높이, 잘리지 않게 ---------- */
+.fz-b.fz-gallery{align-items:stretch}
+.fz-gal{flex:1 1 0;min-height:0;min-width:0;display:flex;justify-content:center;align-items:stretch;column-gap:var(--s3)}
+.fz figure.fz-gal-i{flex:1 1 0;width:auto;min-width:0;min-height:0;align-items:center}
+.fz figure.fz-gal-i > img{flex:1 1 0;min-height:0;height:0;width:100%;max-width:none;object-fit:contain}
+.fz figure.fz-gal-i > svg.fz-crop{flex:1 1 0;min-height:0;height:0;width:100%;visibility:hidden;border-radius:var(--radius)}
+.fz figure.fz-gal-i > svg.fz-crop.on{visibility:visible}
+.fz figure.fz-gal-i.ph-empty .ph-box{flex:1 1 0;height:auto;min-height:120px;align-self:stretch}
+/* 엔진이 그림의 실제 비를 읽어 폭과 높이를 맞춘 뒤(free-lesson.js galleryFit) */
+.fz-gal.fz-gal-fit{align-items:center}
+.fz .fz-gal-fit figure.fz-gal-i{flex:none}
+.fz .fz-gal-fit figure.fz-gal-i > :is(img,svg.fz-crop,.ph-box){flex:none;object-fit:cover}
+.fz figure.fz-gal-i > figcaption{align-self:stretch;display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:var(--s1);text-align:left;min-height:38px}
+.fz-gal-n{flex:none;display:inline-grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:var(--fs-cap);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+
+/* ---------- 선택 장면: 갈래 카드 A·B·C + 손 든 수 + "실제로는" ---------- */
+.fz-ch-row{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--g-card)}
+.slide .fz .fz-ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr;align-items:start;column-gap:var(--s2);row-gap:8px;padding:20px var(--s4)}
+.fz-ch-k{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-style:normal;font-weight:var(--heavy-w);font-size:var(--t-body);line-height:1;font-synthesis-weight:none}
+/* 갈래 이름은 글자 표 옆에, 한 구절은 카드 폭을 다 쓴다 */
+.slide .fz .fz-ch .fr{display:contents}
+.slide .fz .fz-ch .fr b{grid-column:2;align-self:center;font-size:var(--t-body);line-height:1.25}
+.slide .fz .fz-ch .fr span{grid-column:1 / -1;font-size:var(--t-small);font-weight:600;line-height:1.4}
+/* 손 든 수: 갈래 이름 줄의 오른쪽 끝에 놓는 알약 단추(따로 한 줄을 차지하지 않는다) */
+.fz-tally{grid-column:3;grid-row:1;align-self:center;position:relative;overflow:hidden;display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:96px;min-height:52px;margin:0;padding:6px 16px;border:3px dashed var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.fz-tally > *{position:relative;z-index:1}
+.fz-tally .fz-tally-bar{position:absolute;z-index:0;left:0;top:0;bottom:0;width:calc(var(--v,0) * 100%);background:color-mix(in srgb,var(--accent2) 24%,transparent);transition:width .35s ease}
+.fz-tally-n{font-family:var(--f-display);font-weight:var(--heavy-w);font-size:var(--t-small);line-height:1.2;font-variant-numeric:tabular-nums;font-synthesis-weight:none}
+.fz-tally > span:last-child{font-size:var(--fs-cap);font-weight:800}
+.fz-tally.top{border-style:solid;border-color:var(--accent2)}
+.fz-tally:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+/* 그림·PPT·인쇄에는 세는 단추를 넣지 않는다(0명이 찍힐 뿐이다) */
+html.shot .fz-tally{display:none}
+@media print{.fz-tally{display:none}}
+.fz-actual{cursor:pointer}
+.fz-actual-q{display:flex;align-items:center;gap:14px;font-size:var(--t-small);font-weight:800;line-height:1.4;color:var(--accent-text)}
+.fz-actual-q::before{content:"";flex:none;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:17px solid var(--accent2)}
+/* "실제로는"의 답이 펼쳐질 자리(한 줄 답 68 + 사이 8)를 미리 비워 둔다: 답이 열려도 다른 요소가 밀리지 않는다.
+   요소의 안쪽 여백이 아니라 물음 줄 안의 빈 칸으로 둔다 — 자리가 모자라면 엔진이 넘침으로 알아채 글자 단계·간격을 맞춘다 */
+.fz-actual[data-a]:not(:has(.qa))::after{content:"";display:block;height:76px}
+.editing .fz-actual::after{display:none}
+
+/* ---------- 두 사료 나란히: 자료 종이 두 장 + 견줌 표시 + 물음 ---------- */
+.fz-src2{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch;column-gap:var(--s2);padding-top:42px}
+/* 종이는 템플릿의 상자(.box)가 입힌다: 글자색이 늘 상자 바탕과 짝이 맞는다. 위에 붙는 이름표와 굵은 윗줄만 여기서 놓는다 */
+.slide .fz .fz-doc{position:relative;display:flex;flex-direction:column;gap:var(--s1);padding:var(--s2) var(--s4) 12px;border-top:8px solid var(--accent)}
+.fz-doc .doc-text{line-height:1.5}
+.fz-doc-kind{position:absolute;left:0;top:-8px;transform:translateY(-100%);display:flex;align-items:baseline;gap:8px;max-width:100%;padding:0 16px;border-radius:8px 8px 0 0;background:var(--accent);color:var(--accent-ink);font-size:var(--fs-cap);font-weight:800;line-height:1.6;white-space:nowrap}
+.fz-doc .doc-from{margin-top:auto;padding-top:var(--s1);color:var(--muted);text-align:right}
+.slide .fz .fz-src2 > .fz-doc:last-child{border-top-color:var(--accent2)}
+.fz-src2 > .fz-doc:last-child .fz-doc-kind{background:var(--accent2);color:var(--sheet)}
+.fz-src-vs{width:56px;height:56px;align-self:center}
+.fz-src-vs path{fill:none;stroke:var(--accent2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.fz-src-q[data-a]:not(:has(.qa))::after{content:"";display:block;height:76px}
+.editing .fz-src-q::after{display:none}
+
+/* ---------- 두 줄 연표: 가운데 시간 축, 위·아래 줄이 같은 때끼리 맞는다 ---------- */
+.fz-ln{flex:none;position:relative;display:grid;grid-template-columns:auto repeat(var(--fz-n,3),minmax(0,1fr));grid-template-rows:auto auto auto;column-gap:var(--s3);row-gap:0;align-content:center}
+.fz-ln-name{grid-column:1;align-self:center;padding:6px 18px;border-radius:calc(var(--radius) * .6);font-size:var(--fs-cap);font-weight:800;line-height:1.4;white-space:nowrap;text-align:center}
+.fz-ln-name.top{grid-row:1;margin-bottom:28px;background:var(--accent);color:var(--accent-ink)}
+.fz-ln-name.bottom{grid-row:3;margin-top:28px;background:var(--accent2);color:var(--sheet)}
+.fz-ln-c{position:relative;display:flex;min-width:0}
+.fz-ln-c.top{grid-row:1;align-items:flex-end;padding-bottom:28px}
+.fz-ln-c.bottom{grid-row:3;align-items:flex-start;padding-top:28px}
+/* 사건 상자와 시간 축을 잇는 짧은 줄기 */
+.fz-ln-c:not(.none)::after{content:"";position:absolute;left:calc(50% - 2px);width:4px;height:28px}
+.fz-ln-c.top::after{bottom:0;background:var(--accent)}
+.fz-ln-c.bottom::after{top:0;background:var(--accent2)}
+.slide .fz .fz-ln-c .fz-node{width:100%;align-items:center;text-align:center;padding:12px 12px}
+.fz-ln.n5{column-gap:var(--s2)}
+.slide .fz .fz-ln-c.top .fz-node{border-bottom:6px solid var(--accent)}
+.slide .fz .fz-ln-c.bottom .fz-node{border-top:6px solid var(--accent2)}
+.fz-ln-c .fz-node span{font-weight:600}
+.fz-ln-axis{grid-row:2;grid-column:2 / -1;align-self:center;position:relative;height:6px;margin-right:14px;border-radius:3px;background:var(--ink)}
+.fz-ln-axis::after{content:"";position:absolute;right:-14px;top:-9px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid var(--ink)}
+.fz-ln-when{grid-row:2;justify-self:center;align-self:center;position:relative;z-index:1;padding:4px 18px;border-radius:999px;background:var(--ink);color:var(--sheet);white-space:nowrap}
+.fz-ln-when b{font-size:var(--fs-cap);font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums}
+
+/* ---------- 확인 문제 두 개 ---------- */
+.fz-q2{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s6);align-items:start}
+.fz-q2-col{position:relative;display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.fz-q2-col + .fz-q2-col::before{content:"";position:absolute;left:calc(var(--s6) / -2);top:0;bottom:0;border-left:3px dotted var(--line)}
+.fz-q2-head{display:flex;align-items:flex-start;gap:var(--s2)}
+.fz-q2-n{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-style:normal;font-weight:var(--heavy-w);font-size:var(--t-small);line-height:1;font-synthesis-weight:none}
+.fz .fz-q2 .qtitle{margin:0;font-size:var(--t-body);line-height:1.4}
+.slide:not(.shot-open) .fz-q2-col:has(> .quiz[data-exp]:not([data-exp=""]):not(.revealed)){padding-bottom:88px}
+.editing .fz-q2-col{padding-bottom:0!important}
+.fz-q2-col > .exp-line{margin-top:0}
+
+/* ---------- 인물 카드: 얼굴 그림 자리 + 이름 · 연도 · 한 줄 업적 ---------- */
+.fz-pp{flex:1 1 0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--g-card);container-type:size}
+.fz-pp.n2{--pp-n:2}.fz-pp.n3{--pp-n:3}
+/* 얼굴 그림은 카드 높이를 다 쓰고(3:4), 폭은 카드의 38%를 넘지 않는다 */
+.slide .fz .fz-person{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;column-gap:var(--s4);padding:var(--s3);min-height:0}
+.fz-pp-pic{justify-self:center;display:grid;place-items:center;height:100%;width:auto;aspect-ratio:3 / 4;max-width:calc(38cqw / var(--pp-n,1));min-height:0;overflow:hidden;border-radius:calc(var(--radius) * .6);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.fz-pp-pic > img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.fz-pp-pic > svg.fz-crop{width:100%;height:100%}
+.fz-pp-pic.none{position:relative}
+.fz-face{width:64%;height:auto;fill:color-mix(in srgb,var(--accent) 38%,var(--card))}
+.fz-face-tip{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:var(--fs-cap);color:var(--muted)}
+.slide .fz .fz-person .fr{gap:var(--s1);align-items:flex-start}
+.slide .fz .fz-person .fr .fz-pp-feat{font-size:var(--t-small);font-weight:600;line-height:1.4}
+.slide .fz .fz-person .fr .fz-pp-years{font-style:normal;padding:2px 16px;border:2px solid var(--line);border-radius:999px;font-size:var(--fs-cap);font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* 세 명이거나 좁은 칸: 그림이 위, 글이 아래 */
+.slide .fz :is(.fz-pp.n3,.fz-narrow .fz-pp) .fz-person{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;row-gap:var(--s2);align-items:stretch}
+.fz :is(.fz-pp.n3,.fz-narrow .fz-pp) .fz-pp-pic{min-height:150px;max-width:100%}
+.slide .fz :is(.fz-pp.n3,.fz-narrow .fz-pp) .fz-person .fr{align-items:center;text-align:center}
