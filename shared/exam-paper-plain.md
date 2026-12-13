@@ -7,6 +7,15 @@
 
 구성은 경기·부산·인천 학업성적관리 시행지침과 실제 시험지를 따른 것이다. 학교 양식이 있으면 양식이 먼저다.
 
+**문항 JSON 하나로 만들기**: 아래 구성(머리 표·신원 표·유의사항, 2단, 쪽 번호, stem·box·choices, 서답형 답 칸)과 정답·해설 파일(점수표 → 선택형 정답표 묶음 → 서답형 모범 답안 → 문항별 해설)은 `scripts/make_exam_plain.py`가 한 번에 짠다. 입력 꼴은 그 파일 맨 위 설명이다. 원격 MCP의 `make_exam_hwpx`(ChatGPT 등)도 같은 규칙이다.
+
+```
+python scripts/make_exam_plain.py 문항.json 문제지_학생용.hwpx
+python scripts/make_exam_plain.py 문항.json 정답및해설.hwpx --answers
+```
+
+공통 지문, 그림, 표형 선지가 필요하면 아래 블록으로 `make_hwpx.py` 명세를 직접 짠다.
+
 ## 구성
 
 - **용지**: 문제지 JSON에 `"page": "sheet"`(원안지 용지: A4, 위 15mm, 아래 8mm, 좌우 10mm)를 쓰고 `margins`를 바꾸지 않는다. 시험지 용지는 원안지 용지로 정해져 있다. 학교 양식이 있으면 양식의 용지가 먼저다.

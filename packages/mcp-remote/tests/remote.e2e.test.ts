@@ -132,7 +132,7 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remoteTools.tools).toHaveLength(12 + hwpxNames.length);
     expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
     // 한글 파일 도구는 KV 보관소가 있는 원격에만 있고 목록 끝에 온다 (wrangler.jsonc 의 HWPX_FILES).
-    expect(remoteTools.tools.slice(-hwpxNames.length).map((tool) => tool.name)).toEqual(['make_worksheet_hwpx', 'make_rubric_hwpx', 'make_lesson_plan_hwpx']);
+    expect(remoteTools.tools.slice(-hwpxNames.length).map((tool) => tool.name)).toEqual(['make_worksheet_hwpx', 'make_rubric_hwpx', 'make_lesson_plan_hwpx', 'make_exam_hwpx']);
     // 같은 도구인데 check_document 만 글 상한이 다르다 (원격 2만 자, 로컬 6만 자). 설명과 입력 형식이 실제 동작과 맞게 각자의 상한을 알린다.
     const withoutDocument = (tools: typeof remoteTools.tools): typeof remoteTools.tools => tools.filter((tool) => tool.name !== 'check_document' && !hwpxNames.includes(tool.name));
     expect(withoutDocument(remoteTools.tools)).toEqual(withoutDocument(localTools.tools));
