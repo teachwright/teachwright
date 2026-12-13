@@ -1,0 +1,56 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.teachwright/teachwright",
+  "title": "Teachwright",
+  "description": "Korean curriculum standards & HWPX worksheets, rubrics, exams · 교육과정 성취기준 조회와 한글 문서",
+  "version": "0.1.0",
+  "websiteUrl": "https://teachwright.dev",
+  "repository": {
+    "url": "https://github.com/teachwright/teachwright",
+    "source": "github",
+    "id": "1491164181",
+    "subfolder": "packages/mcp-remote"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.teachwright.dev/mcp"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "dev.teachwright": {
+        "description": {
+          "en": "Remote MCP server for teachers in Korea. Looks up the 2022 revised national curriculum (achievement standards, core ideas, achievement levels, prerequisites) with source citations, checks lesson plans, exam items and rubrics against the standards by rule (no LLM), and makes HWPX (Hangul) files for worksheets, rubrics, lesson plans and two-column exams with answer keys, returned as one-hour download links. Free, no sign-in; daily limit on HWPX files. Do not enter student personal data.",
+          "ko": "교사를 위한 원격 MCP 서버입니다. 2022 개정 교육과정의 성취기준·핵심 아이디어·성취수준·선수 학습을 출처와 함께 조회하고, 지도안·시험 문항·채점 기준표가 성취기준과 맞는지 규칙으로 점검하며(LLM 없이), 학습지·수행평가 채점 기준표·수업지도안·2단 시험지와 정답 해설을 한글(hwpx) 파일로 만들어 1시간 받기 링크로 줍니다. 무료이고 로그인이 없으며, 한글 파일은 하루 한도가 있습니다. 학생 개인정보는 넣지 마세요."
+        },
+        "auth": "none",
+        "license": "MIT",
+        "data": {
+          "source": "greatsong/k-curriculum-2022",
+          "url": "https://github.com/greatsong/k-curriculum-2022",
+          "license": "CC BY 4.0"
+        },
+        "install": "https://teachwright.dev/install",
+        "tools": [
+          "search_curriculum",
+          "get_standard",
+          "list_subjects",
+          "get_subject",
+          "get_core_ideas",
+          "get_unit_context",
+          "get_course_plan_context",
+          "check_alignment",
+          "get_achievement_levels",
+          "check_document",
+          "find_level_evidence",
+          "find_prerequisites",
+          "make_worksheet_hwpx",
+          "make_rubric_hwpx",
+          "make_lesson_plan_hwpx",
+          "make_exam_hwpx"
+        ]
+      }
+    }
+  }
+}
