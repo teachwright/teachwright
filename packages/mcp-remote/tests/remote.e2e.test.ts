@@ -12,6 +12,8 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { TOOL_NAME as HWPX_TOOL_NAME } from '../src/hwpx/tool.js';
+
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);
 const WRANGLER = join(dirname(require.resolve('wrangler/package.json')), 'bin', 'wrangler.js');
@@ -123,12 +125,15 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 
-  it('tools/list: 원격과 로컬의 도구가 같다 (get_achievement_levels, check_document, find_level_evidence, find_prerequisites 포함)', async () => {
+  it('tools/list: 원격은 로컬 도구 12개에 한글 파일 도구 하나를 더한다 (get_achievement_levels, check_document, find_level_evidence, find_prerequisites 포함)', async () => {
     const [remoteTools, localTools] = await Promise.all([remote.listTools(), local.listTools()]);
-    expect(remoteTools.tools).toHaveLength(12);
+    expect(localTools.tools).toHaveLength(12);
+    expect(remoteTools.tools).toHaveLength(13);
     expect(remoteTools.tools.map((tool) => tool.name)).toContain('get_achievement_levels');
+    // 한글 파일 도구(make_worksheet_hwpx)는 KV 보관소가 있는 원격에만 있다 (wrangler.jsonc 의 HWPX_FILES).
+    expect(remoteTools.tools.at(-1)?.name).toBe(HWPX_TOOL_NAME);
     // 같은 도구인데 check_document 만 글 상한이 다르다 (원격 2만 자, 로컬 6만 자). 설명과 입력 형식이 실제 동작과 맞게 각자의 상한을 알린다.
-    const withoutDocument = (tools: typeof remoteTools.tools): typeof remoteTools.tools => tools.filter((tool) => tool.name !== 'check_document');
+    const withoutDocument = (tools: typeof remoteTools.tools): typeof remoteTools.tools => tools.filter((tool) => tool.name !== 'check_document' && tool.name !== HWPX_TOOL_NAME);
     expect(withoutDocument(remoteTools.tools)).toEqual(withoutDocument(localTools.tools));
     const [remoteDocument, localDocument] = [remoteTools, localTools].map((list) => list.tools.find((tool) => tool.name === 'check_document')!);
     expect(remoteDocument!.inputSchema.properties!.text).toMatchObject({ maxLength: 20_000 });

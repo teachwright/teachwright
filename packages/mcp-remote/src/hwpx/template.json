@@ -1,0 +1,102 @@
+{
+ "note": "tools/export_hwpx_template.py 가 make_hwpx.py 에서 만든 파일. 손으로 고치지 말 것. deflated 는 raw deflate 를 base64 로 담은 것.",
+ "order": [
+  "mimetype",
+  "version.xml",
+  "Contents/header.xml",
+  "Contents/section0.xml",
+  "Preview/PrvText.txt",
+  "settings.xml",
+  "Preview/PrvImage.png",
+  "META-INF/container.rdf",
+  "Contents/content.hpf",
+  "META-INF/container.xml",
+  "META-INF/manifest.xml"
+ ],
+ "entries": {
+  "version.xml": {
+   "deflated": "TU9bS8MwFP4rh/PsmmRTGGXdkF2YIKt0uj5K1mZtNE1Kk7b6782iMOE8fOfyXc5i9dUoGERnpdEJsogiCF2YUuoqwbfX3WSOYB3XJVdGiwS/hUVYLRf1EO/Xu9MvEbyItnE9JFg718aEjOMY1dwLNVFhos+O1GPbKDKljJE/NwTHK+Ee21bJgrvgn6fZ5iVL19vjMc0QGv5hugQfPJL6itgVFZ0J6NxLVR765iz8xuc2Nox9ltPtH8/l/x32IRSkl4ssBPiu6lU4uXFmd0BDsXs6h/zpMJs+b3OpSzPad0aRLH8A",
+   "crc": 3192622236,
+   "size": 310
+  },
+  "Contents/header.xml": {
+   "deflated": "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",
+   "crc": 3362194320,
+   "size": 107713
+  },
+  "settings.xml": {
+   "deflated": "dY9NSwMxEIb/Spi7m64HkbDZIhbRW/EDz0N2akKTSUimrv57U/HQi8eBed/3eabtV4rqk2oLmS2MwwYUsctL4A8Lb68PV7egmiAvGDOThW9qoLbz5NE8vu/vSonBofTwC4n0kOp93IxHC16kGK3XdR089s40uDwcq/ZrSVFfb8ZRYynwl3CZD6FvniqbjC00w5ioGXEmF+Ilu1MiFnP5bc68vyz3WEn2uYUzioqhydPumQ4Wuk/BihdXbt3zBvQ86f8k5h8=",
+   "crc": 1710578069,
+   "size": 279
+  },
+  "Preview/PrvImage.png": {
+   "deflated": "6wzwc+flkuJiYGDg9fRwCWJgYLrCwMDCwMEEFPEziFwCpBiLg9ydGNadk3kJ5LCkO/o6MjBs7Of+k8gK5HMWeEQWMzDItoMwY//Tj6kMDIJSni6OIRVxb68tZGQw4GnY8O9/yevn7V4q4gbcDAKzzBkY/qTYMTRM+cnAEPSMmcFjJj+DQuqowKjAqMCowKjAqMCowKjAqMCowKjAqMCowKjAqMCowPAQYP9ezm34NyoyDTh0wuDp6ueyzimhCQA=",
+   "crc": 2037471089,
+   "size": 4485
+  },
+  "META-INF/container.rdf": {
+   "deflated": "tZPLboMwEEV/xXLWeIBKVUGBLIpQl1UfH+CaKaCAjTymhL+vE7JJFFVKmy79mHOPr+T1Ztd37AsttUZnPBIhZ6iVqVpdZ/z9rQweOCMndSU7ozHjMxJnm3xtq8/0pSiZH9eU+lXGG+eGFGCaJjHdCWNriJIkgTCGOA78jYBm7eQu0LTiC6BAUrYdnM9m+7X8MKPLuD/VFKaNpGdp3THC75xENNJr9kIZsbXQTEPfQRxG99CjkzBs6xU/IC2SGa3y5o9GO9SOoEFZoRUeyyFfw5nIj2aXGMuAmwc8C7xG9unAK9sOr3b657YI1T4x/FtfJ5SbNPa6EH9b2Q0MCqPG3r/ucjwcf0j+DQ==",
+   "crc": 3720517159,
+   "size": 867
+  },
+  "Contents/content.hpf": {
+   "text": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><opf:package xmlns:ha=\"http://www.hancom.co.kr/hwpml/2011/app\" xmlns:hp=\"http://www.hancom.co.kr/hwpml/2011/paragraph\" xmlns:hp10=\"http://www.hancom.co.kr/hwpml/2016/paragraph\" xmlns:hs=\"http://www.hancom.co.kr/hwpml/2011/section\" xmlns:hc=\"http://www.hancom.co.kr/hwpml/2011/core\" xmlns:hh=\"http://www.hancom.co.kr/hwpml/2011/head\" xmlns:hhs=\"http://www.hancom.co.kr/hwpml/2011/history\" xmlns:hm=\"http://www.hancom.co.kr/hwpml/2011/master-page\" xmlns:hpf=\"http://www.hancom.co.kr/schema/2011/hpf\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:opf=\"http://www.idpf.org/2007/opf/\" xmlns:ooxmlchart=\"http://www.hancom.co.kr/hwpml/2016/ooxmlchart\" xmlns:hwpunitchar=\"http://www.hancom.co.kr/hwpml/2016/HwpUnitChar\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\" version=\"\" unique-identifier=\"\" id=\"\"><opf:metadata><opf:title/><opf:language>ko</opf:language><opf:meta name=\"creator\" content=\"text\">synthetic-fixture-author</opf:meta><opf:meta name=\"subject\" content=\"text\"/><opf:meta name=\"description\" content=\"text\"/><opf:meta name=\"lastsaveby\" content=\"text\">synthetic-fixture-author</opf:meta><opf:meta name=\"CreatedDate\" content=\"text\">2025-09-17T04:32:50Z</opf:meta><opf:meta name=\"ModifiedDate\" content=\"text\">2025-09-17T04:33:13Z</opf:meta><opf:meta name=\"date\" content=\"text\">2025년 9월 17일 수요일 오후 1:32:50</opf:meta><opf:meta name=\"keyword\" content=\"text\"/></opf:metadata><opf:manifest><opf:item id=\"header\" href=\"Contents/header.xml\" media-type=\"application/xml\"/><opf:item id=\"section0\" href=\"Contents/section0.xml\" media-type=\"application/xml\"/><opf:item id=\"settings\" href=\"settings.xml\" media-type=\"application/xml\"/></opf:manifest><opf:spine><opf:itemref idref=\"header\" linear=\"yes\"/><opf:itemref idref=\"section0\" linear=\"yes\"/></opf:spine></opf:package>"
+  },
+  "META-INF/container.xml": {
+   "deflated": "fVHNagIxEH6VkGvZjPZUgqtIqdBDiwf7ACE7usH8kczu6tt3xFawUG+TyXx/M4vVKXgxYqkuxVbO1UwKjDZ1Lh5a+bXbNC9SVDKxMz5FbOUZqxSr5SLZvbYpknERi2CSWDX3WjmUqJOprupoAlZNVqeMsUt2CBhJX0dvUPmD7TNje6KsAaZpUr1hF0HZpI4Fqu0xGHiezefAg/IqX1KivfNY759iP3jfZEN9K19ZhkUr2GuhLmgRsHOmoXPmPCZn76whjg/9lMMFaY/mgE/sS8L/1NuCo8MJtmXc4YkUneiembgL2XPKRzQfb7t18/65gdtGVOkeeOTPX2fwZwlwd5PlNw==",
+   "crc": 3559233567,
+   "size": 475
+  },
+  "META-INF/manifest.xml": {
+   "deflated": "NY1LCsMwDAWvIrTvbxdEnOx6gvYAxlaKIX4qkVPa2yeldPuYmdeP7zrTSxcvhsCX45lJkSwXPALfb9dDx+QtIsfZoIE/6kzj0FuepEaUSb3R3oDLPgVeF4hFLy6IVV1aEnsqsqW1Kpr80L8p38PTsAE=",
+   "crc": 1558195055,
+   "size": 134
+  }
+ },
+ "sectionOpening": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><hs:sec xmlns:ha=\"http://www.hancom.co.kr/hwpml/2011/app\" xmlns:hp=\"http://www.hancom.co.kr/hwpml/2011/paragraph\" xmlns:hp10=\"http://www.hancom.co.kr/hwpml/2016/paragraph\" xmlns:hs=\"http://www.hancom.co.kr/hwpml/2011/section\" xmlns:hc=\"http://www.hancom.co.kr/hwpml/2011/core\" xmlns:hh=\"http://www.hancom.co.kr/hwpml/2011/head\" xmlns:hhs=\"http://www.hancom.co.kr/hwpml/2011/history\" xmlns:hm=\"http://www.hancom.co.kr/hwpml/2011/master-page\" xmlns:hpf=\"http://www.hancom.co.kr/schema/2011/hpf\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:opf=\"http://www.idpf.org/2007/opf/\" xmlns:ooxmlchart=\"http://www.hancom.co.kr/hwpml/2016/ooxmlchart\" xmlns:hwpunitchar=\"http://www.hancom.co.kr/hwpml/2016/HwpUnitChar\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\">",
+ "sectionRun": "<hp:run charPrIDRef=\"0\"><hp:secPr id=\"\" textDirection=\"HORIZONTAL\" spaceColumns=\"1134\" tabStop=\"8000\" tabStopVal=\"4000\" tabStopUnit=\"HWPUNIT\" outlineShapeIDRef=\"1\" memoShapeIDRef=\"0\" textVerticalWidthHead=\"0\" masterPageCnt=\"0\"><hp:grid lineGrid=\"0\" charGrid=\"0\" wonggojiFormat=\"0\"/><hp:startNum pageStartsOn=\"BOTH\" page=\"0\" pic=\"0\" tbl=\"0\" equation=\"0\"/><hp:visibility hideFirstHeader=\"0\" hideFirstFooter=\"0\" hideFirstMasterPage=\"0\" border=\"SHOW_ALL\" fill=\"SHOW_ALL\" hideFirstPageNum=\"0\" hideFirstEmptyLine=\"0\" showLineNumber=\"0\"/><hp:lineNumberShape restartType=\"0\" countBy=\"0\" distance=\"0\" startNumber=\"0\"/><hp:pagePr landscape=\"WIDELY\" width=\"59528\" height=\"84186\" gutterType=\"LEFT_ONLY\"><hp:margin header=\"4252\" footer=\"4252\" gutter=\"0\" left=\"8504\" right=\"8504\" top=\"5668\" bottom=\"4252\"/></hp:pagePr><hp:footNotePr><hp:autoNumFormat type=\"DIGIT\" userChar=\"\" prefixChar=\"\" suffixChar=\")\" supscript=\"0\"/><hp:noteLine length=\"-1\" type=\"SOLID\" width=\"0.12 mm\" color=\"#000000\"/><hp:noteSpacing betweenNotes=\"283\" belowLine=\"567\" aboveLine=\"850\"/><hp:numbering type=\"CONTINUOUS\" newNum=\"1\"/><hp:placement place=\"EACH_COLUMN\" beneathText=\"0\"/></hp:footNotePr><hp:endNotePr><hp:autoNumFormat type=\"DIGIT\" userChar=\"\" prefixChar=\"\" suffixChar=\")\" supscript=\"0\"/><hp:noteLine length=\"14692344\" type=\"SOLID\" width=\"0.12 mm\" color=\"#000000\"/><hp:noteSpacing betweenNotes=\"0\" belowLine=\"567\" aboveLine=\"850\"/><hp:numbering type=\"CONTINUOUS\" newNum=\"1\"/><hp:placement place=\"END_OF_DOCUMENT\" beneathText=\"0\"/></hp:endNotePr><hp:pageBorderFill type=\"BOTH\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/></hp:pageBorderFill><hp:pageBorderFill type=\"EVEN\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/></hp:pageBorderFill><hp:pageBorderFill type=\"ODD\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/></hp:pageBorderFill></hp:secPr><hp:ctrl><hp:colPr id=\"\" type=\"NEWSPAPER\" layout=\"LEFT\" colCount=\"1\" sameSz=\"1\" sameGap=\"0\"/></hp:ctrl></hp:run>",
+ "bodyWidth": 42520,
+ "char": {
+  "body": 7,
+  "bold": 8,
+  "body_ul": 9,
+  "title": 10,
+  "h1": 11,
+  "h2": 12,
+  "cell": 13,
+  "cell_bold": 14,
+  "spacer": 22
+ },
+ "para": {
+  "body": 20,
+  "left": 21,
+  "center": 22,
+  "right": 23,
+  "body_keep": 42,
+  "left_keep": 43,
+  "center_keep": 44,
+  "right_keep": 45,
+  "title": 24,
+  "heading": 25,
+  "item": 26,
+  "item_num1": 27,
+  "item_num2": 28,
+  "spacer": 29,
+  "cell": 33,
+  "cell_center": 34,
+  "cell_right": 35
+ },
+ "border": 3,
+ "headerBorder": 4,
+ "numbers": {
+  "rowHeight": 1800,
+  "answerLineHeight": 2400,
+  "cellMarginX": 510,
+  "cellMarginY": 141,
+  "tableOutMargin": 283,
+  "tableOutMarginV": 850,
+  "inlineTableMaxHeight": 15000,
+  "previewLimit": 1024
+ },
+ "mimetype": "application/hwp+zip"
+}
