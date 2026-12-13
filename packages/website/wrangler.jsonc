@@ -1,0 +1,20 @@
+// Teachwright 공식 사이트 (teachwright.dev). 교육과정 MCP Worker(packages/mcp-remote)와 따로 둔다.
+// 계정 ID 같은 개인 값은 여기에 넣지 않는다. 배포하는 사람이 `wrangler login` 으로 로그인하면 된다.
+// 배포 전에 `npm run build` 로 dist/ 를 만든다 (숫자는 그때 저장소 데이터에서 센다).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "teachwright-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // 정적 파일은 Worker 코드 크기에 들지 않는다. 모든 요청을 먼저 Worker 가 받아 www 를 본 주소로 보내고 보안 머리글을 붙인다.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+  // custom_domain 은 배포할 때 Cloudflare 가 그 이름의 DNS 기록을 만들어 붙인다 (기존 A·AAAA·CNAME 이 없어야 한다).
+  // 본 주소의 MX·TXT(메일 전달) 기록은 그대로 둔다. mcp.teachwright.dev 는 teachwright-mcp Worker 가 맡는다.
+  "routes": [
+    { "pattern": "teachwright.dev", "custom_domain": true },
+    { "pattern": "www.teachwright.dev", "custom_domain": true }
+  ],
+  "observability": { "enabled": true },
+  "dev": { "port": 8788, "ip": "127.0.0.1" }
+}

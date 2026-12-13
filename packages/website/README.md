@@ -1,0 +1,23 @@
+# @teachwright/website
+
+Teachwright 공식 사이트 **teachwright.dev** 입니다. 저장소 데이터로 정적 페이지를 만들고, Cloudflare Workers 정적 파일(static assets)로 올립니다.
+
+- 첫 화면: 소개와 시작하기, 결과물 쇼케이스, 교사용 스킬 10개, 교육과정 MCP와 앱별 연결하기(주소 복사), 담긴 데이터, 구조, 양식 갤러리, GitHub 링크
+- 숫자는 `npm run build` 할 때 센다: `data/kr/2022`(성취기준·과목·성취수준·핵심 아이디어·교수⋅학습 및 평가·선수학습 그래프), `packages/slides` 디자인 목록, `docs/gallery/img` 그림 수, `teachwright-mcp` 도구 목록
+- 외부 스크립트·글꼴·추적 코드 없음. 그림은 `docs/assets/readme` 와 `docs/gallery/img` 에서 옮긴다
+- `www.teachwright.dev` 는 `teachwright.dev` 로 301 (경로·쿼리 그대로). `mcp.teachwright.dev` 는 `packages/mcp-remote` 가 맡고 이 패키지와 상관없다
+
+| 파일 | 하는 일 |
+|---|---|
+| `build.mjs` | `dist/` 에 `index.html`, `404.html`, `img/` 를 만든다 (덮어쓰기만 하고 지우지 않는다) |
+| `src/stats.mjs` | 저장소 데이터에서 숫자를 센다 |
+| `src/content.mjs` | 스킬·앱별 연결·질문 예시·갤러리 견본 문구 |
+| `src/page.mjs` | 첫 화면 HTML (라이트·다크, 휴대폰 폭) |
+| `src/worker.js`, `src/site.mjs` | www → 본 주소 이동, 정적 파일에 보안 머리글 |
+
+```bash
+npm run build                 # dist/ 만들기
+npm run dev                   # 로컬 미리보기 http://127.0.0.1:8788
+npm run deploy:dry            # 올리지 않고 묶음 확인
+npx wrangler deploy           # 배포 (본 주소·www 사용자 지정 도메인이 함께 붙는다)
+```
