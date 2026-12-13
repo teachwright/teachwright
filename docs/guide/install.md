@@ -130,13 +130,13 @@ claude plugin install teachwright@teachwright
 - 플러그인에는 스킬 10개가 모두 들어 있습니다. 골라 설치하는 방식이 아닙니다.
 - 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)도 함께 연결됩니다. 따로 `claude mcp add`를 하지 않아도 됩니다. 연결 상태는 Claude Code 안에서 `/mcp`로 확인합니다.
 - Claude Code에서는 클로드 앱의 슬라이드와 디자인 기능이 없어 수업 PPT를 파이썬 생성기로 만듭니다. 이 생성기를 쓰려면 파이썬과 `python-pptx`가 필요합니다.
-- **(확인 필요)** 위 명령은 저장소 맨 위에 `.claude-plugin/marketplace.json`이 있고, 빌드한 플러그인이 `plugin` 가지에 올라가 있어야 동작합니다. 첫 릴리스 뒤 실제로 설치해 확인합니다.
+- **확인함 (2026-12-13, v0.1.0, Claude Code 2.1.346)**: 위 두 줄을 그대로 실행하니 `plugin` 가지에서 0.1.0이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다. 업데이트 명령은 아직 새 판이 없어 시험하지 못했습니다.
 
 ## 3. Codex (OpenAI)
 
 Codex는 플러그인과 스킬 폴더 두 가지 길이 있습니다. 둘 중 하나만 하세요.
 
-### 3-1. 플러그인으로 설치 (확인 필요)
+### 3-1. 플러그인으로 설치
 
 터미널에서 마켓플레이스를 더한 뒤, Codex 안에서 플러그인을 고릅니다.
 
@@ -148,11 +148,13 @@ codex plugin marketplace add teachwright/teachwright
 2. `/plugins`를 입력해 플러그인 목록을 엽니다.
 3. `teachwright`를 골라 설치하고, **새 세션**을 열어 씁니다.
 
+화면 대신 터미널에서 `codex plugin add teachwright@teachwright`로 설치해도 됩니다.
+
 - 플러그인에는 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 들어 있어, 설치하면 저절로 연결됩니다. 스킬 폴더로 설치(3-2)한 경우에는 교육과정 도구를 따로 연결해야 합니다.
 
 - 업데이트: `codex plugin marketplace upgrade`를 입력한 뒤 새 세션을 엽니다.
 - 지우기: `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. 플러그인만 지우는 방법은 `/plugins` 화면에서 확인하세요.
-- **(확인 필요)** 저장소 맨 위에 `.agents/plugins/marketplace.json`이 있고, 빌드한 Codex 플러그인이 `codex-plugin` 가지의 `plugins/teachwright/`에 올라가 있어야 동작합니다. 첫 릴리스 뒤 실제로 설치해 확인합니다.
+- **확인함 (2026-12-13, v0.1.0, Codex CLI 0.175.0)**: `codex plugin marketplace add`가 `codex-plugin` 가지의 마켓플레이스를 더했고, `codex plugin add teachwright@teachwright`로 0.1.0을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면, 대화 속 도구 호출, 업데이트·지우기 명령은 아직 직접 시험하지 않았습니다.
 
 ### 3-2. 스킬 폴더로 설치
 
