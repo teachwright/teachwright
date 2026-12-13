@@ -108,11 +108,25 @@ describe('설치 안내: 근거', () => {
   const records = ['docs/guide/install.md', 'docs/research/agent-compat.md'].map(read).join('\n');
 
   it('시험 날짜는 모두 저장소 시험 기록에 있다', () => {
-    for (const guide of GUIDES) {
+    for (const guide of GUIDES.filter((one) => !one.official)) {
       assert.match(guide.tested, /^\d{4}-\d{2}-\d{2}$/);
       assert.ok(records.includes(guide.tested), `${guide.id} ${guide.tested}`);
       for (const item of allItems(guide)) if (item.tested) assert.ok(records.includes(item.tested), `${guide.id} ${item.tested}`);
       assert.ok(sectionOf(guide.id).includes(`시험함 · ${guide.tested}`));
+    }
+  });
+
+  it('공식 도움말만으로 쓴 앱은 시험 날짜 없이 「시험 전 · 공식 도움말만」을 달고, 모든 칸이 시험 전이다', () => {
+    const officialOnly = GUIDES.filter((guide) => guide.official);
+    assert.deepEqual(officialOnly.map((guide) => guide.id), ['chatgpt-desktop']);
+    for (const guide of officialOnly) {
+      assert.equal(guide.tested, undefined);
+      assert.ok(Object.values(guide.gets).every((level) => level === 'untested'), guide.id);
+      assert.ok(guide.sources.every((source) => source.url.startsWith('https://help.openai.com/')), guide.id);
+      assert.ok(sectionOf(guide.id).includes('시험 전 · 공식 도움말만'));
+      assert.doesNotMatch(sectionOf(guide.id), /시험함 ·/);
+      assert.ok(read('README.md').includes(`(https://teachwright.dev/install#${guide.id})`));
+      assert.match(read('README.md'), /시험 전 \(공식 도움말만\)/);
     }
   });
 

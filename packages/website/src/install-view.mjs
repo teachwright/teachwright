@@ -12,6 +12,8 @@ import {
 const KIND_LABELS = { web: '웹 · 앱', cli: '터미널' };
 const INSTALL_DOC_URL = 'https://github.com/teachwright/teachwright/blob/main/docs/guide/install.md';
 export const UNTESTED_TAG = '<span class="tag-untested">시험 전</span>';
+/** 직접 시험하지 않고 공식 도움말만으로 쓴 앱의 머리 표시. */
+export const OFFICIAL_ONLY_TAG = '<span class="tag-untested">시험 전 · 공식 도움말만</span>';
 
 const testedTag = (date) => `<span class="tag-tested">시험함 · ${date}</span>`;
 const markTag = (item) => {
@@ -94,7 +96,7 @@ function upkeep(guide) {
 function guideSection(guide, index) {
   const sources = guide.sources.map((source) => `<a href="${source.url}">${esc(source.label)}</a>`).join(' · ');
   return `<section id="${guide.id}" class="guide guide-${guide.kind}${index % 2 ? ' band' : ''}" aria-labelledby="${guide.id}-title"><div class="wrap">
-<header class="guide-head"><div><p class="kicker">${KIND_LABELS[guide.kind]}</p><h2 id="${guide.id}-title">${esc(guide.name)} <span class="where">${esc(guide.where)}</span></h2></div>${testedTag(guide.tested)}</header>
+<header class="guide-head"><div><p class="kicker">${KIND_LABELS[guide.kind]}</p><h2 id="${guide.id}-title">${esc(guide.name)} <span class="where">${esc(guide.where)}</span></h2></div>${guide.official ? OFFICIAL_ONLY_TAG : testedTag(guide.tested)}</header>
 <div class="receive"><b>받는 것</b>${getChips(guide.gets)}<p>${guide.getsNote}</p></div>
 <div class="guide-grid">
 <div class="part part-needs"><h3><span class="pno">1</span>필요한 것</h3><ul class="needs">${guide.needs.map((need) => `<li>${need}</li>`).join('')}</ul></div>
