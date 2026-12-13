@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { bundledCurriculum } from '../src/data.js';
 import { MCP_PATH, createRemoteHandler } from '../src/handler.js';
 import { HwpxInputError, buildSection, buildWorksheetHwpx, parseWorksheetSpec } from '../src/hwpx/build.js';
-import { LINK_TTL_MS, TOOL_NAME, hwpxTool, safeFileName, serveHwpxFile, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
+import { LINK_TTL_MS, TOOL_NAME, hwpxTool, safeFileName, serveHwpxFile, type FileMeta, type HwpxFileStore, type StoredFile } from '../src/hwpx/tool.js';
 import { FixedWindowLimiter, HWPX_RATE_RULES, HwpxRateLimits } from '../src/hwpx/limit.js';
 import { crc32 } from '../src/hwpx/zip.js';
 
@@ -39,17 +39,18 @@ function readZip(bytes: Uint8Array): { name: string; method: number; data: Buffe
   return out;
 }
 
-/** 시험용 보관소 (R2 대신 메모리). */
-function memoryStore(): HwpxFileStore & { files: Map<string, { bytes: Uint8Array; meta: Record<string, string> }> } {
-  const files = new Map<string, { bytes: Uint8Array; meta: Record<string, string> }>();
+/** 시험용 보관소 (KV 대신 메모리). failPut 이면 KV 일일 쓰기 한도를 넘은 것처럼 put 이 실패한다. */
+function memoryStore(failPut = false): HwpxFileStore & { files: Map<string, { bytes: Uint8Array; meta: FileMeta; ttl: number }> } {
+  const files = new Map<string, { bytes: Uint8Array; meta: FileMeta; ttl: number }>();
   return {
     files,
     async put(key, value, options) {
-      files.set(key, { bytes: value, meta: options.customMetadata });
+      if (failPut) throw new Error('KV put() limit exceeded for the day.');
+      files.set(key, { bytes: value, meta: options.metadata, ttl: options.expirationTtl });
     },
-    async get(key): Promise<StoredFile | null> {
+    async getWithMetadata(key): Promise<StoredFile> {
       const file = files.get(key);
-      return file ? { body: new Blob([file.bytes]).stream(), customMetadata: file.meta } : null;
+      return file ? { value: new Blob([file.bytes]).stream(), metadata: file.meta } : { value: null, metadata: null };
     },
   };
 }
@@ -186,28 +187,32 @@ describe('한글 파일 요청 수 제한', () => {
     expect(limiter.take('a', 5_000)).toBe(0);
   });
 
-  it('기본 값은 무료 한도 안이다: 인스턴스 하나가 한 달 내내 만들어도 R2 쓰기 월 100만 건 아래', () => {
-    const perMonth = HWPX_RATE_RULES.createAll.limit * (30 * 24 * 3_600_000 / HWPX_RATE_RULES.createAll.windowMs);
-    expect(perMonth).toBeLessThan(1_000_000);
+  it('기본 값은 무료 한도 안이다: 인스턴스 셋이 하루 상한까지 만들어도 KV 쓰기 하루 1,000건 아래', () => {
+    expect(HWPX_RATE_RULES.createDaily.windowMs).toBe(86_400_000);
+    expect(HWPX_RATE_RULES.createDaily.aligned).toBe(true);
+    expect(HWPX_RATE_RULES.createDaily.limit * 3).toBeLessThanOrEqual(1_000);
     const limits = new HwpxRateLimits();
-    for (let i = 0; i < HWPX_RATE_RULES.createPerClient.limit; i += 1) expect(limits.create('1.1.1.1', 0)).toBe(0);
-    expect(limits.create('1.1.1.1', 0)).toBeGreaterThan(0);
-    expect(limits.create('2.2.2.2', 0)).toBe(0);
+    for (let i = 0; i < HWPX_RATE_RULES.createPerClient.limit; i += 1) expect(limits.create('1.1.1.1', 0)).toBeNull();
+    expect(limits.create('1.1.1.1', 0)).toEqual({ retryAfter: 60, daily: false });
+    expect(limits.create('2.2.2.2', 0)).toBeNull();
   });
 
   it('만들기 상한을 넘으면 파일을 저장하지 않고 기다릴 시간을 알려 준다 (주소별·전체)', async () => {
     const store = memoryStore();
     const handle = createRemoteHandler(bundledCurriculum(), {
-      hwpxRateRules: { ...HWPX_RATE_RULES, createPerClient: { limit: 2, windowMs: 60_000 }, createAll: { limit: 3, windowMs: 3_600_000 } },
+      hwpxRateRules: { ...HWPX_RATE_RULES, createPerClient: { limit: 2, windowMs: 60_000 }, createDaily: { limit: 3, windowMs: 86_400_000, aligned: true } },
     });
     const call = async (ip: string) => (await (await handle(rpcCall(ip), store)).json()) as Called;
     expect((await call('10.0.0.1')).result.isError).toBeFalsy();
     expect((await call('10.0.0.1')).result.isError).toBeFalsy();
     const perClient = await call('10.0.0.1');
     expect(perClient.result.isError).toBe(true);
-    expect(perClient.result.content[0]?.text).toMatch(/요청이 많습니다\. \d+초 뒤/);
+    expect(perClient.result.content[0]?.text).toMatch(/요청이 몰렸습니다\. \d+초 뒤/);
     expect((await call('10.0.0.2')).result.isError).toBeFalsy();
-    expect((await call('10.0.0.3')).result.isError).toBe(true);
+    const daily = await call('10.0.0.3');
+    expect(daily.result.isError).toBe(true);
+    expect(daily.result.content[0]?.text).toContain('오늘 만들 수 있는 한글 파일 수(무료 한도)가 다 찼습니다');
+    expect(daily.result.content[0]?.text).toContain('오전 9시');
     expect(store.files.size).toBe(3);
   });
 
@@ -225,6 +230,29 @@ describe('한글 파일 요청 수 제한', () => {
     expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(blocked.headers.get('cache-control')).toBe('private, no-store');
     expect((await handle(download(url, '10.1.1.2'), store)).status).toBe(200);
+  });
+
+  it('하루 창은 00:00 UTC 에 맞춰 초기화된다', () => {
+    const day = 86_400_000;
+    const limiter = new FixedWindowLimiter({ limit: 1, windowMs: day, aligned: true });
+    expect(limiter.take('*', day * 10 + 23 * 3_600_000)).toBe(0);
+    expect(limiter.take('*', day * 10 + 23 * 3_600_000 + 1)).toBe(3_600);
+    expect(limiter.take('*', day * 11)).toBe(0);
+  });
+
+  it('KV 쓰기가 실패하면(계정 전체 하루 한도) 오늘 한도가 찼다고 답한다', async () => {
+    const result = await hwpxTool(memoryStore(true), BASE).call(SPEC as Record<string, unknown>);
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain('오늘 만들 수 있는 한글 파일 수(무료 한도)가 다 찼습니다');
+  });
+
+  it('파일은 KV 에 1시간 TTL 과 이름·만료 시각을 붙여 넣는다', async () => {
+    const store = memoryStore();
+    await hwpxTool(store, BASE, () => 1_000).call(SPEC as Record<string, unknown>);
+    const [stored] = [...store.files.values()];
+    expect(stored?.ttl).toBe(3_600);
+    expect(stored?.meta).toEqual({ name: '광합성 탐구 학습지.hwpx', expires: 1_000 + LINK_TTL_MS });
+    expect(new TextEncoder().encode(JSON.stringify(stored?.meta)).length).toBeLessThan(1_024);
   });
 
   it('보관소가 없으면 제한도 상관없이 /files 는 없다', async () => {

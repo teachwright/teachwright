@@ -2,12 +2,13 @@
  * 원격 MCP 의 한글 파일 도구: 학습지 내용을 받아 hwpx 를 만들고, 잠깐 보관한 뒤 받을 링크를 돌려준다.
  * ChatGPT 처럼 파일을 직접 만들 수 없는 앱에서도 교사가 한글 파일을 받게 하려는 시제품이다.
  *
- * 보관소는 R2 버킷 바인딩(HWPX_FILES)을 그대로 받는다 (아래 HwpxFileStore 는 R2Bucket 이 이미 맞추는 최소 꼴).
- * 링크는 추측할 수 없는 128비트 무작위 id 이고, 만든 지 LINK_TTL_MS 가 지나면 코드가 거절한다.
- * 실제 삭제는 R2 수명 주기 규칙(하루 단위)에 맡긴다. 버킷과 규칙은 아직 만들지 않았다 (배포 전 사용자 확인).
+ * 보관소는 Workers KV 네임스페이스 바인딩(HWPX_FILES)을 그대로 받는다 (아래 HwpxFileStore 는 KVNamespace 가 이미 맞추는 최소 꼴).
+ * 링크는 추측할 수 없는 128비트 무작위 id 이고, KV 의 expirationTtl(1시간)로 저절로 지워진다.
+ * KV 읽기는 잠깐 캐시될 수 있어, 만든 시각을 메타데이터에 적어 두고 1시간이 지나면 코드도 거절한다.
  */
 import type { ExtraTool } from 'teachwright-mcp';
 
+import type { RateBlock } from './limit.js';
 import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec, type WorksheetSpec } from './build.js';
 
 /** 받을 링크가 유효한 시간. 교사가 대화에서 바로 받는 용도라 짧게 둔다. */
@@ -17,14 +18,21 @@ export const TOOL_NAME = 'make_worksheet_hwpx';
 const ID_PATTERN = /^[0-9a-f]{32}$/;
 const HWPX_TYPE = 'application/hwp+zip';
 
-export interface StoredFile {
-  body: ReadableStream | null;
-  customMetadata?: Record<string, string> | undefined;
+/** KV 에 파일과 함께 두는 메타데이터 (직렬화 1024바이트 상한 안: 이름 60자 + 시각). */
+export interface FileMeta {
+  name: string;
+  expires: number;
 }
 
+export interface StoredFile {
+  value: ReadableStream | null;
+  metadata: FileMeta | null;
+}
+
+/** KVNamespace 의 put·getWithMetadata 중 여기서 쓰는 꼴. */
 export interface HwpxFileStore {
-  put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string }; customMetadata: Record<string, string> }): Promise<unknown>;
-  get(key: string): Promise<StoredFile | null>;
+  put(key: string, value: Uint8Array, options: { expirationTtl: number; metadata: FileMeta }): Promise<void>;
+  getWithMetadata(key: string, options: { type: 'stream' }): Promise<StoredFile>;
 }
 
 function randomId(): string {
@@ -58,12 +66,18 @@ const BLOCK_SCHEMA = {
 
 const errorText = (text: string) => ({ isError: true, content: [{ type: 'text' as const, text }] });
 
-/** 요청 수 제한 문. 0 이면 통과, 아니면 기다릴 초 (limit.ts 의 HwpxRateLimits 가 채운다). */
+/** 만들기 제한 문. null 이면 통과 (limit.ts 의 HwpxRateLimits 가 채운다). */
+export type CreateGate = () => RateBlock | null;
+/** 받기 제한 문. 0 이면 통과, 아니면 기다릴 초. */
 export type RateGate = () => number;
+const OPEN_CREATE: CreateGate = () => null;
 const OPEN_GATE: RateGate = () => 0;
 
+/** 한국 시간으로 언제 다시 되는지: 하루 몫은 00:00 UTC = 한국 시간 오전 9시에 초기화된다. */
+const DAILY_FULL = '오류: 오늘 만들 수 있는 한글 파일 수(무료 한도)가 다 찼습니다. 한국 시간 내일 오전 9시(00:00 UTC)부터 다시 만들 수 있습니다. 급하면 이 대화의 내용을 복사해 한글에 붙여 넣어 주세요.';
+
 /** 학습지 hwpx 도구. baseUrl 은 링크 앞부분 (예: https://mcp.teachwright.dev). */
-export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: RateGate = OPEN_GATE): ExtraTool {
+export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => number = Date.now, gate: CreateGate = OPEN_CREATE): ExtraTool {
   return {
     name: TOOL_NAME,
     title: '학습지 한글 파일 만들기',
@@ -92,17 +106,20 @@ export function hwpxTool(store: HwpxFileStore, baseUrl: string, now: () => numbe
         throw error;
       }
       // 입력이 맞을 때만 센다 (틀린 입력을 고쳐 다시 부르는 것은 막지 않는다). 막히면 파일을 만들거나 저장하지 않는다.
-      const wait = gate();
-      if (wait > 0) return errorText(`오류: 지금 한글 파일 요청이 많습니다. ${wait}초 뒤에 다시 만들어 주세요.`);
+      const blocked = gate();
+      if (blocked?.daily) return errorText(DAILY_FULL);
+      if (blocked) return errorText(`오류: 지금 한글 파일 요청이 몰렸습니다. ${blocked.retryAfter}초 뒤에 다시 만들어 주세요.`);
       const created = now();
       const bytes = await buildWorksheetHwpx(spec, new Date(created));
       const id = randomId();
       const name = safeFileName(spec.title);
       const expires = created + LINK_TTL_MS;
-      await store.put(id, bytes, {
-        httpMetadata: { contentType: HWPX_TYPE },
-        customMetadata: { name, expires: String(expires) },
-      });
+      try {
+        await store.put(id, bytes, { expirationTtl: LINK_TTL_MS / 1000, metadata: { name, expires } });
+      } catch {
+        // 무료 요금제에서 KV 쓰기 한도(계정 전체 하루 1,000건)를 넘으면 쓰기가 실패한다 (요금은 나가지 않음).
+        return errorText(DAILY_FULL);
+      }
       const url = `${baseUrl}${FILES_PATH}${id}/${encodeURIComponent(name)}`;
       const until = new Date(expires).toISOString();
       return {
@@ -137,13 +154,13 @@ export async function serveHwpxFile(store: HwpxFileStore, request: Request, now:
   if (wait > 0) return tooMany(wait);
   const id = pathname.slice(FILES_PATH.length).split('/')[0] ?? '';
   if (!ID_PATTERN.test(id)) return notFound();
-  const stored = await store.get(id);
-  const expires = Number(stored?.customMetadata?.expires);
-  if (!stored || !Number.isFinite(expires) || now() > expires) {
-    await stored?.body?.cancel();
+  const stored = await store.getWithMetadata(id, { type: 'stream' });
+  const expires = Number(stored.metadata?.expires);
+  if (!stored.value || !Number.isFinite(expires) || now() > expires) {
+    await stored.value?.cancel();
     return notFound();
   }
-  const name = stored.customMetadata?.name ?? '학습지.hwpx';
+  const name = stored.metadata?.name ?? '학습지.hwpx';
   const headers = {
     'Content-Type': HWPX_TYPE,
     // 한글 이름은 filename* (RFC 6266), 옛 프로그램용 filename 은 ASCII 로
@@ -151,8 +168,8 @@ export async function serveHwpxFile(store: HwpxFileStore, request: Request, now:
     ...NO_STORE_HEADERS,
   };
   if (request.method === 'HEAD') {
-    await stored.body?.cancel();
+    await stored.value.cancel();
     return new Response(null, { status: 200, headers });
   }
-  return new Response(stored.body, { status: 200, headers });
+  return new Response(stored.value, { status: 200, headers });
 }

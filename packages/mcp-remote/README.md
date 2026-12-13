@@ -7,7 +7,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
 - 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
 - 교수⋅학습 및 평가(`teaching-assessment.json`, 과목별 고려 사항과 교수⋅학습·평가의 방향·방법)는 교육부 고시 원문이라 원격에도 묶는다. 묶은 뒤에도 크기와 시작 시간이 상한 안이다(아래 "크기와 시간").
-- 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. KV·R2·데이터베이스를 쓰지 않는다. 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
+- 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. 교육과정 조회에는 KV·R2·데이터베이스를 쓰지 않는다(한글 파일 보관에만 KV를 쓴다, 아래). 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
 
 **공식 주소: `https://mcp.teachwright.dev/mcp`** (상태 확인: `https://mcp.teachwright.dev/health`)
 
@@ -211,11 +211,12 @@ url = "https://mcp.teachwright.dev/mcp"
 - 성취수준 데이터(`data/kr/2022/achievement-levels/`)도 이 Worker에 묶는다(사용자 결정). 그래서 원격 `tools/list`에도 `get_achievement_levels`가 있고(`tests/handler.test.ts`, `tests/remote.e2e.test.ts`가 도구 목록과 번들 크기로 확인), 묶는 파일은 `framework.json`, `subjects.json`, `standards.json`, `core-ideas.json`, `teaching-assessment.json`, `achievement-levels/levels.json`이다.
 - 선수학습 그래프(`data/kr/2022/graph/prerequisites.json`, 지금은 수학·과학·국어·영어·사회)도 묶는다. 성취기준 원문에서 규칙으로 만든 참고용 연결이고 사람 검수 전이다. 4판(2026-12-11)에서 빈 곳을 채워 같은 교과(군) 안 1,679개, 과목 사이 63개가 되었고 gzip 은 2,437.10 → 2,452.91 KiB 다. 그래서 원격 `tools/list`에 `find_prerequisites`가 있다(`tests/handler.test.ts`가 확인). 만드는 법과 품질 판정은 `docs/superpowers/specs/2026-12-11-curriculum-graph-design.md`.
 
-## 한글 파일 도구 (시제품, 꺼져 있음)
+## 한글 파일 도구
 
 `src/hwpx/`는 학습지 내용을 받아 한글(hwpx) 파일을 만들고 1시간 동안 받을 링크(`/files/<id>/<이름>.hwpx`)를 돌려주는 `make_worksheet_hwpx` 도구다. ChatGPT처럼 파일을 직접 만들 수 없는 앱을 위한 것이다.
 
-- R2 버킷 바인딩 `HWPX_FILES`가 있을 때만 켜진다. `wrangler.jsonc`에는 아직 넣지 않았다(버킷·수명 규칙은 사용자 확인 뒤 만든다).
+- Workers KV 네임스페이스 바인딩 `HWPX_FILES`(이름 `teachwright-hwpx`)가 있을 때만 켜진다. 파일은 `expirationTtl` 1시간으로 저절로 지워지고, 코드도 만든 시각을 보고 1시간 뒤 거절한다.
+- 무료 요금제에서 KV 한도(쓰기 하루 1,000건, 00:00 UTC 초기화)를 넘으면 쓰기가 오류로 거절될 뿐 요금은 나가지 않는다([KV 한도](https://developers.cloudflare.com/kv/platform/limits/)). 그때 도구는 "오늘 한도가 찼다"고 답한다.
 - 서식은 `shared/scripts/make_hwpx.py`가 원본이다. 서식을 고치면 `python tools/export_hwpx_template.py`로 `src/hwpx/template.json`을 다시 만든다(pytest가 어긋남을 잡는다).
-- 요청 수 제한(`src/hwpx/limit.ts`): 만들기는 접속 주소마다 1분 10번·인스턴스 전체 1시간 200번, 받기는 주소마다 1분 30번·전체 1분 600번. Worker 인스턴스 메모리에서 세므로 설정·비용이 없고, 인스턴스마다 따로 센다.
+- 요청 수 제한(`src/hwpx/limit.ts`): 만들기는 접속 주소마다 1분 10번·인스턴스마다 하루(UTC) 300번, 받기는 주소마다 1분 30번·전체 1분 600번. Worker 인스턴스 메모리에서 세므로 설정·비용이 없고, 인스턴스마다 따로 센다.
 - 본문 XML은 파이썬 생성기와 같아야 한다: `tests/hwpx.test.ts`가 `tests/fixtures/hwpx-worksheet.*`(파이썬판 결과)와 비교한다.

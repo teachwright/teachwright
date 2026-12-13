@@ -154,7 +154,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request, files?: {
     if (!('id' in parsed)) return withCors(new Response(null, { status: 202 }));
     return documentTooLong(parsed.id);
   }
-  // 한글 파일 도구는 보관소(R2 바인딩)가 있을 때만 내놓는다. 링크는 요청이 온 주소로 만든다.
+  // 한글 파일 도구는 보관소(KV 바인딩)가 있을 때만 내놓는다. 링크는 요청이 온 주소로 만든다.
   const client = clientKey(request);
   const extraTools = files
     ? [hwpxTool(files.store, new URL(request.url).origin, Date.now, () => files.limits.create(client, Date.now()))]
@@ -176,7 +176,7 @@ async function handleMcpPost(curriculum: Curriculum, request: Request, files?: {
 
 /**
  * Worker 의 fetch 처리기. Node 시험에서도 그대로 부를 수 있게 웹 표준 Request/Response 만 쓴다.
- * fileStore(R2 바인딩)를 주면 한글 파일 도구와 받기 경로(/files/…)가 켜진다. 없으면 지금과 똑같이 돈다.
+ * fileStore(KV 바인딩)를 주면 한글 파일 도구와 받기 경로(/files/…)가 켜진다. 없으면 지금과 똑같이 돈다.
  */
 export function createRemoteHandler(curriculum: Curriculum, options: RemoteHandlerOptions = {}): (request: Request, fileStore?: HwpxFileStore) => Promise<Response> {
   // 요청 수 제한은 처리기(= Worker 인스턴스)마다 하나. 요청 사이에 이어서 센다.
