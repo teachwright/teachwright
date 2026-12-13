@@ -12,7 +12,8 @@
     "build": "node build.mjs",
     "dev": "node build.mjs && wrangler dev",
     "deploy:dry": "node build.mjs && wrangler deploy --dry-run --outdir .wrangler/dry",
-    "test": "npm --prefix ../curriculum run build && npm --prefix ../mcp run build && node build.mjs && node --test tests/site.test.mjs"
+    "test": "npm --prefix ../curriculum run build && npm --prefix ../mcp run build && node build.mjs && node --test tests/site.test.mjs tests/install.test.mjs",
+    "guide:sync": "node sync-guide.mjs"
   },
   "dependencies": {
     "teachwright-mcp": "^0.1.0"

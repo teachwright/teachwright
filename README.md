@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/guide/quick-start.md"><b>시작하기</b></a> &nbsp;·&nbsp;
+  <a href="#설치"><b>설치</b></a> &nbsp;·&nbsp;
   <a href="docs/gallery/README.md"><b>양식 갤러리</b></a> &nbsp;·&nbsp;
   <a href="#문서"><b>문서</b></a> &nbsp;·&nbsp;
   <a href="#교육과정-mcp"><b>MCP</b></a>
@@ -19,7 +19,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/%EC%BD%94%EB%93%9C-MIT-2f5bd3" alt="코드 라이선스 MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/%EB%8D%B0%EC%9D%B4%ED%84%B0-CC%20BY%204.0-2f5bd3" alt="데이터 라이선스 CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="시험(CI) 상태"></a>
-  <img src="https://img.shields.io/badge/%EC%83%81%ED%83%9C-v0.1.0%20%EA%B0%9C%EB%B0%9C%20%EC%A4%91-e07a2f" alt="상태: v0.1.0 개발 중">
+  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v0.1.0-e07a2f" alt="릴리스 v0.1.0">
 </p>
 
 <br>
@@ -36,7 +36,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- 상태: v0.1.0 개발 중 (아직 배포 전)
+- 상태: v0.1.0 첫 릴리스 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v0.1.0))
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
 ## 무엇을 하나
@@ -73,38 +73,49 @@
   </tr>
 </table>
 
-## 빠른 시작
+## 설치
 
-```text
-# 1. 웹 앱(ChatGPT·Gemini 등)에 교육과정 도구 연결: 커넥터에 이 주소를 넣습니다
-https://mcp.teachwright.dev/mcp
+<!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->
+**어떤 앱을 쓰세요?** 앱 이름을 누르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 설치 순서로 갑니다. 앱마다 **필요한 것 → 설치 순서(복사 단추) → 설치 확인 → 자주 막히는 곳**을 같은 틀로 적었습니다.
 
-# 2. Claude Code에 스킬 10개와 교육과정 도구 설치 (v0.1.0에서 설치 확인)
-claude plugin marketplace add teachwright/teachwright
-claude plugin install teachwright@teachwright
+| 쓰는 앱 | 설치 방법 | 데이터 도구 | 스킬 | 한글 파일 | 시험 |
+|---|---|---|---|---|---|
+| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 | ? 시험 전 | ✓ 됨 | ? 시험 전 | 2026-12-10 |
+| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | — 안 됨 | 2026-12-10 |
+| [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
+| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
+| [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
-# 3. 새 대화에서 확인
-중학교 과학 광합성 성취기준 알려줘
-```
-
-claude.ai에서는 스킬 zip을 설정의 Skills에 올리고, 다른 에이전트는 릴리스 zip이나 플러그인으로 스킬을 넣습니다. 처음이면 [5분 설치 안내](docs/guide/quick-start.md)를, 자세한 방법은 [설치와 업데이트](docs/guide/install.md)를 보세요.
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
 
 <details>
-<summary><b>어떤 에이전트에서 쓰나</b> (에이전트별 시험 상태)</summary>
+<summary><b>업데이트·지우기</b></summary>
 
-<br>
-
-| 에이전트 | 교육과정 MCP | 스킬·플러그인 |
+| 앱 | 업데이트 | 지우기 |
 |---|---|---|
-| Claude Code | 시험함 (2026-12-10) | Claude 플러그인 |
-| Codex CLI | 시험함 (2026-12-10) | Codex 플러그인 |
-| claude.ai | 원격 주소 `https://mcp.teachwright.dev/mcp` | 스킬 zip 업로드 |
-| ChatGPT 웹·앱 | 원격 주소 연결 확인 (2026-12-10) | 플러그인 zip(릴리스 `teachwright-chatgpt-plugin.zip`, 약 25MB, 큰 그림 묶음 일부 제외) 업로드. 업로드는 시험 전 |
-| Antigravity CLI (agy) | 시험함 (2026-12-10, 프로젝트 단위) | 플러그인(릴리스 `teachwright-antigravity.zip`을 풀어 폴더로 설치) 또는 프로젝트 `.agents/` 폴더. 시험함 |
-| Gemini 웹 앱 | 커넥터(맞춤 앱)로 연결 확인 (2026-12-12). 요청 때 `@`로 꼭 불러야 함 | 스킬 10개의 가벼운 판 zip 업로드(릴리스 `teachwright-gemini-web.zip`, 한글 파일은 못 만들고 내용을 표·글로 냄), 시험 전 |
-| 그 밖의 에이전트 (Cursor 등) | 설정 예시 제공, 시험 전 | Agent Skills 표준 폴더 |
+| Claude | 새 zip을 받아 **설정 → Skills → 스킬 이름 → ⋯ → 교체**로 같은 이름의 zip을 올립니다. | **Skills** 목록에서 스위치를 끄면 쓰지 않습니다. 완전히 지우는 메뉴는 시험하지 않았습니다. (시험 전) |
+| ChatGPT | 할 일이 없습니다. 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
+| Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
+| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
+| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험 전) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
 </details>
+<!-- install-guide:end -->
+
+가장 짧은 길 (개발 도구를 쓰는 분):
+
+```text
+# 웹 앱(ChatGPT·Gemini)에 교육과정 데이터 도구 연결: 커넥터에 이 주소를 넣습니다
+https://mcp.teachwright.dev/mcp
+
+# Claude Code에 스킬 10개와 데이터 도구 설치 (v0.1.0에서 설치 확인)
+claude plugin marketplace add teachwright/teachwright
+claude plugin install teachwright@teachwright
+```
+
+그림이 든 단계별 기록과 Codex 스킬 폴더·로컬 서버 같은 다른 길은 [설치와 업데이트](docs/guide/install.md)에 있습니다.
 
 ## 교육과정 MCP
 
