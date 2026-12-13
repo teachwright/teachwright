@@ -7,7 +7,8 @@ import { describe, it } from 'node:test';
 import { TOOLS } from 'teachwright-mcp';
 
 import { PACKAGE_DIR, ROOT, buildSite } from '../build.mjs';
-import { APP_MODES, APPS, REMOTE_MCP_URL, SKILLS, TOOL_EXAMPLES, TRADEMARK_NOTE } from '../src/content.mjs';
+import { REMOTE_MCP_URL, SKILLS, TOOL_EXAMPLES } from '../src/content.mjs';
+import { APPS, ENVIRONMENTS, STATUS_LABELS, TRADEMARK_NOTE, statusText } from '../src/apps.mjs';
 import { percent } from '../src/stats.mjs';
 import { SECURITY_HEADERS, wwwRedirect } from '../src/site.mjs';
 import worker from '../src/worker.js';
@@ -76,38 +77,90 @@ describe('내용', () => {
     }
   });
 
-  it('연결 주소 복사 단추와 앱별 연결이 있다', () => {
-    assert.ok(html.includes(`data-copy="${REMOTE_MCP_URL}"`));
-    for (const app of APPS) assert.ok(html.includes(app.app), app.app);
+  const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
+  const envBlocks = ENVIRONMENTS.map((env, index) => {
+    const start = works.indexOf(`<div class="env env-${env.id}">`);
+    const next = ENVIRONMENTS[index + 1];
+    const end = next ? works.indexOf(`<div class="env env-${next.id}">`) : works.indexOf('<div class="works-flow">');
+    return { env, block: works.slice(start, end), start };
   });
 
-  it('첫 화면 앱 칸이 앱마다 있고, 누르면 연결하기 안내의 그 앱으로 간다', () => {
-    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
-    assert.ok(works.length > 0);
-    const names = ['Claude', 'ChatGPT', 'Gemini', 'Codex', 'Antigravity'];
-    for (const name of names) assert.ok(APPS.some((item) => item.name === name), name);
+  it('연결 주소 복사 단추와 환경별로 묶인 연결하기 안내가 있다', () => {
+    assert.ok(html.includes(`data-copy="${REMOTE_MCP_URL}"`));
+    let last = -1;
+    for (const env of ENVIRONMENTS) {
+      const at = html.indexOf(`<p class="apps-env env-${env.id}">`);
+      assert.ok(at > last, `${env.id} 안내 묶음 차례`);
+      last = at;
+    }
+    for (const item of APPS) assert.ok(html.includes(item.detail), `${item.id} 연결 설명`);
+  });
+
+  it('첫 화면이 웹 · 앱 · CLI 세 묶음으로 나뉘고, 묶음마다 제목·한 줄 설명·연결 방식이 있다', () => {
+    assert.deepEqual(ENVIRONMENTS.map((env) => env.id), ['web', 'app', 'cli']);
+    let last = -1;
+    for (const { env, block, start } of envBlocks) {
+      assert.ok(start > last, `${env.id} 차례`);
+      last = start;
+      assert.ok(block.includes(`<b class="env-title">${env.title}</b>`), `${env.id} 제목`);
+      assert.ok(block.includes(env.tag) && block.includes(env.line), `${env.id} 한 줄 설명`);
+      assert.ok(block.includes(`<span>연결 방식</span>${env.how}`), `${env.id} 연결 방식`);
+      const inside = APPS.filter((item) => item.env === env.id);
+      assert.ok(inside.length > 0, `${env.id} 앱`);
+      for (const item of inside) assert.ok(block.includes(`href="#app-${item.id}"`), `${item.id} 은 ${env.id} 묶음 안`);
+    }
+    for (const name of ['Claude', 'ChatGPT', 'Gemini', 'Claude Code', 'Codex', 'Antigravity']) {
+      assert.ok(APPS.some((item) => item.name === name), name);
+    }
+  });
+
+  it('칸을 누르면 연결하기 안내의 그 앱 자리로 간다', () => {
+    assert.equal(new Set(APPS.map((item) => item.id)).size, APPS.length);
     for (const item of APPS) {
       assert.match(item.id, /^[a-z-]+$/);
-      assert.ok(APP_MODES[item.mode], `${item.id} 연결 방식`);
-      assert.ok(works.includes(`href="#app-${item.id}"`), `${item.id} 칸 링크`);
-      assert.ok(works.includes(`>${item.name}</b>`), `${item.id} 이름 글자`);
-      assert.ok(works.includes(item.blurb), `${item.id} 설명`);
+      assert.ok(ENVIRONMENTS.some((env) => env.id === item.env), `${item.id} 환경`);
+      assert.ok(works.includes(`>${item.name}</b><span class="tile-surface">${item.surface}</span>`), `${item.id} 이름은 글자로`);
+      assert.ok(works.includes(statusText(item)), `${item.id} 상태`);
       assert.equal(html.split(`id="app-${item.id}"`).length - 1, 1, `${item.id} 연결하기 안내 자리`);
     }
-    assert.equal(new Set(APPS.map((item) => item.id)).size, APPS.length);
   });
 
-  it('앱 칸에는 회사 로고·아이콘 그림이 없고 상표 안내가 있다', () => {
-    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
-    assert.doesNotMatch(works, /<(svg|img|picture|object|embed|canvas)\b/i);
+  it('상태는 저장소의 시험 기록이나 회사 공식 도움말에 근거한다', () => {
+    const records = ['docs/guide/install.md', 'docs/research/agent-compat.md', 'README.md']
+      .map((path) => readFileSync(join(ROOT, path), 'utf8')).join('\n');
+    const official = /^https:\/\/(support\.claude\.com|help\.openai\.com|support\.google\.com)\//;
+    for (const item of APPS) {
+      assert.ok(STATUS_LABELS[item.status], `${item.id} 상태 종류`);
+      if (item.status === 'tested') {
+        assert.match(item.date, /^\d{4}-\d{2}-\d{2}$/, `${item.id} 시험 날짜`);
+        assert.ok(records.includes(item.date), `${item.id} 시험 날짜가 저장소 기록에 있음`);
+        assert.ok(item.detail.includes(item.date), `${item.id} 설명에 시험 날짜`);
+      } else {
+        assert.match(item.source ?? '', official, `${item.id} 공식 도움말 주소`);
+        assert.match(item.detail, /시험하지 않았습니다/, `${item.id} 시험 전이라고 밝힘`);
+      }
+    }
+  });
+
+  it('회사 로고·아이콘은 없고, 묶음 아이콘은 일반 선 그림 세 개뿐이며 상표 안내가 있다', () => {
+    assert.doesNotMatch(works, /<(img|picture|object|embed|canvas)\b/i);
     assert.doesNotMatch(works, /background(-image)?:[^;"]*url\(/i);
+    const svgs = [...works.matchAll(/<svg\b[^>]*>/g)].map((match) => match[0]);
+    assert.equal(svgs.length, ENVIRONMENTS.length);
+    for (const svg of svgs) {
+      assert.ok(svg.includes('class="env-icon-svg"') && svg.includes('aria-hidden="true"'), svg);
+      assert.ok(svg.includes('fill="none"'), '선으로만 그림');
+    }
+    for (const { block } of envBlocks) {
+      const tiles = block.slice(block.indexOf('<ul class="tiles">'));
+      assert.doesNotMatch(tiles, /<svg\b/, '앱 칸 안에는 그림이 없음');
+    }
     assert.ok(works.includes(TRADEMARK_NOTE));
     assert.ok(/Works with/.test(works));
     assert.doesNotMatch(html, /공식 파트너|공인|official partner|endorsed/i);
   });
 
   it('주소 복사 → 붙여넣기 → 바로 사용 세 단계 그림이 있다', () => {
-    const works = html.slice(html.indexOf('id="works-with"'), html.indexOf('<picture'));
     const steps = [...works.matchAll(/<li class="step">/g)];
     assert.equal(steps.length, 3);
     for (const label of ['주소 하나 복사', 'AI 앱에 붙여넣기', '바로 사용']) assert.ok(works.includes(label), label);

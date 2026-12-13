@@ -11,7 +11,9 @@ Teachwright 공식 사이트 **teachwright.dev** 입니다. 저장소 데이터�
 |---|---|
 | `build.mjs` | `dist/` 에 `index.html`, `404.html`, `img/` 를 만든다 (덮어쓰기만 하고 지우지 않는다) |
 | `src/stats.mjs` | 저장소 데이터에서 숫자를 센다 |
-| `src/content.mjs` | 스킬·앱별 연결·질문 예시·갤러리 견본 문구 |
+| `src/content.mjs` | 스킬·질문 예시·갤러리 견본 문구 |
+| `src/apps.mjs` | 환경(웹·앱·CLI)별 앱과 연결 방법. 근거는 저장소 시험 기록과 회사 공식 도움말뿐 |
+| `src/apps-view.mjs` | 첫 화면 환경별 앱 칸, 세 단계 그림, 연결하기 안내 |
 | `src/page.mjs` | 첫 화면 HTML (라이트·다크, 휴대폰 폭) |
 | `src/worker.js`, `src/site.mjs` | www → 본 주소 이동, 정적 파일에 보안 머리글 |
 
