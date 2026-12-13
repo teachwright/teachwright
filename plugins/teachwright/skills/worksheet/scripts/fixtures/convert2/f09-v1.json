@@ -1,0 +1,239 @@
+{
+  "subject": "과학 · 중1",
+  "unit": "물의 온도와 설탕이 녹는 양",
+  "title": "물의 온도와 설탕이 녹는 양",
+  "frame_name": "탐구 보고서형",
+  "align": "left",
+  "date": true,
+  "pages": 2,
+  "closing": "none",
+  "activities": [
+    {
+      "title": "탐구의 흐름",
+      "parts": [
+        {
+          "kind": "grid",
+          "header": [
+            "질문",
+            "예상",
+            "실험",
+            "결론",
+            "더 알고 싶은 점"
+          ],
+          "rows": [
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "탐구 질문",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "물의 온도와 설탕이 녹는 양에 관해 탐구 질문을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "title": "예상",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "실험 결과를 예상해 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "title": "실험 계획",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "바꾸는 것: 물의 온도 / 같게 하는 것: 물의 양·젓는 횟수. 실험 계획을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "title": "탐구의 흐름",
+      "parts": [
+        {
+          "kind": "grid",
+          "header": [
+            "질문",
+            "예상",
+            "실험",
+            "결론",
+            "더 알고 싶은 점"
+          ],
+          "rows": [
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "page_break_before": true
+    },
+    {
+      "title": "결과 표",
+      "parts": [
+        {
+          "kind": "grid",
+          "header": [
+            "온도",
+            "녹은 설탕 숟가락 수"
+          ],
+          "rows": [
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ],
+            [
+              {
+                "answer": null,
+                "lines": 1
+              },
+              {
+                "answer": null,
+                "lines": 1
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "결론",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "실험 결과를 바탕으로 결론을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "title": "더 알고 싶은 점",
+      "parts": [
+        {
+          "kind": "text",
+          "text": "탐구 후 더 알고 싶은 점을 쓰세요."
+        },
+        {
+          "kind": "lines",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "theme": {
+    "id": "v1",
+    "name": "기본 남색",
+    "main": "#1f3c74",
+    "sub": "#2563eb",
+    "tint": "#dfe7f3",
+    "line": "#c9d6ea",
+    "accent": "#ffd84d",
+    "font_title": "맑은 고딕",
+    "font_body": "맑은 고딕",
+    "head": "band",
+    "section": "band",
+    "table_head": "dark",
+    "number": "box_outline",
+    "scale": 1.0,
+    "line_px": 30,
+    "line_width": 0.12,
+    "margin_line": null
+  }
+}

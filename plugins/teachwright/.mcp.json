@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "teachwright": {
+      "type": "http",
+      "url": "https://mcp.teachwright.dev/mcp"
+    }
+  }
+}
