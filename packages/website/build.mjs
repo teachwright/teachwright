@@ -1,5 +1,5 @@
 /**
- * 공식 사이트(teachwright.dev)를 dist/ 에 만든다: index.html, 404.html, img/ (저장소 그림을 옮긴 것).
+ * 공식 사이트(teachwright.dev)를 dist/ 에 만든다: index.html, install.html(/install), 404.html, img/ (저장소 그림을 옮긴 것).
  * 숫자는 이때 저장소 데이터에서 센다. 실행: npm run build (먼저 packages/mcp 를 빌드해야 도구 목록을 읽는다).
  * 이미 있는 파일은 덮어쓰기만 하고 지우지 않는다.
  */
@@ -11,6 +11,7 @@ import { listDesigns } from '../slides/src/designs.js';
 import { TOOLS } from 'teachwright-mcp';
 
 import { GALLERY_SHEETS, GALLERY_SLIDES, README_ASSETS } from './src/content.mjs';
+import { renderInstallPage } from './src/install-view.mjs';
 import { renderNotFound, renderPage } from './src/page.mjs';
 import { curriculumStats, templateStats } from './src/stats.mjs';
 
@@ -42,6 +43,7 @@ export function buildSite(outDir = DIST_DIR) {
   const inputs = siteInputs();
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), renderPage(inputs));
+  writeFileSync(join(outDir, 'install.html'), renderInstallPage(inputs));
   writeFileSync(join(outDir, '404.html'), renderNotFound());
   const images = [];
   for (const name of README_ASSETS) {
@@ -57,5 +59,5 @@ export function buildSite(outDir = DIST_DIR) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { stats, images } = buildSite();
-  console.log(`dist/ 에 사이트를 만들었습니다: index.html, 404.html, 그림 ${images.length}개 (성취기준 ${stats.standards}, 과목 ${stats.subjects})`);
+  console.log(`dist/ 에 사이트를 만들었습니다: index.html, install.html, 404.html, 그림 ${images.length}개 (성취기준 ${stats.standards}, 과목 ${stats.subjects})`);
 }

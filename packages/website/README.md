@@ -9,12 +9,16 @@ Teachwright 공식 사이트 **teachwright.dev** 입니다. 저장소 데이터�
 
 | 파일 | 하는 일 |
 |---|---|
-| `build.mjs` | `dist/` 에 `index.html`, `404.html`, `img/` 를 만든다 (덮어쓰기만 하고 지우지 않는다) |
+| `build.mjs` | `dist/` 에 `index.html`, `install.html`(주소 `/install`), `404.html`, `img/` 를 만든다 (덮어쓰기만 하고 지우지 않는다) |
 | `src/stats.mjs` | 저장소 데이터에서 숫자를 센다 |
 | `src/content.mjs` | 스킬·질문 예시·갤러리 견본 문구 |
 | `src/apps.mjs` | 환경(웹·앱·CLI)별 앱과 연결 방법. 근거는 저장소 시험 기록과 회사 공식 도움말뿐 |
 | `src/apps-view.mjs` | 첫 화면 환경별 앱 칸, 세 단계 그림, 연결하기 안내 |
 | `src/page.mjs` | 첫 화면 HTML (라이트·다크, 휴대폰 폭) |
+| `src/layout.mjs` | 모든 페이지가 함께 쓰는 머리·메뉴·바닥글·스타일·복사 단추 |
+| `src/install-guide.mjs` | 앱별 설치 안내의 단 하나의 자료 (필요한 것·설치 순서·확인·막히는 곳·업데이트·지우기, 시험 날짜와 「시험 전」 표시) |
+| `src/install-view.mjs` | 설치 안내 페이지 HTML (「어떤 앱을 쓰세요?」 → 앱별 절) |
+| `src/install-summary.mjs`, `sync-guide.mjs` | 같은 자료로 README.md·docs/guide/install.md 의 설치 요약을 만든다. 자료를 고치면 `npm run guide:sync` (시험이 어긋남을 잡는다) |
 | `src/worker.js`, `src/site.mjs` | www → 본 주소 이동, 정적 파일에 보안 머리글 |
 
 ```bash

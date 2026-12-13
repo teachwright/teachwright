@@ -1,14 +1,35 @@
 # 설치와 업데이트
 
-Teachwright의 스킬 10개는 여러 AI 에이전트에서 똑같이 씁니다. 쓰시는 앱에 맞는 절을 고르세요. 대부분의 선생님은 첫째(claude.ai)면 충분합니다.
+Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 · 스킬 · 한글 파일 만들기)과 설치 방법이 다릅니다. 아래 표에서 앱을 고르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 절로 갑니다. 이 문서에는 그림이 든 단계별 기록과 시험 기록을 자세히 적었습니다(1절 claude.ai · 2절 Claude Code · 3절 Codex · 4절 그 밖의 에이전트 · 7절 Antigravity · 8절 Gemini · 9절 ChatGPT).
 
-- **claude.ai (웹, 데스크톱 앱)**: 스킬 파일(zip)을 내려받아 설정에서 올립니다. → 1절
-- **Claude Code (플러그인)**: 명령 두 줄로 한 번에 설치합니다. 터미널을 쓰는 분께 맞습니다. → 2절
-- **Codex (플러그인 또는 스킬 폴더)**: OpenAI Codex CLI·앱에서 씁니다. → 3절
-- **그 밖의 에이전트 (Agent Skills 표준)**: `SKILL.md` 스킬 폴더를 읽는 에이전트라면 폴더를 복사해 씁니다. → 4절
-- **Antigravity (agy)**: 플러그인 폴더 하나로 스킬과 교육과정 도구가 함께 잡힙니다. → 7절
-- **Gemini 웹 앱**: 교육과정 도구를 커넥터로 붙이고(시험함), 스킬 10개의 가벼운 판 zip을 올립니다(한글 파일은 못 만듦). → 8절
-- **ChatGPT**: 플러그인 zip을 올립니다. → 9절
+<!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->
+**어떤 앱을 쓰세요?** 앱 이름을 누르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 설치 순서로 갑니다. 앱마다 **필요한 것 → 설치 순서(복사 단추) → 설치 확인 → 자주 막히는 곳**을 같은 틀로 적었습니다.
+
+| 쓰는 앱 | 설치 방법 | 데이터 도구 | 스킬 | 한글 파일 | 시험 |
+|---|---|---|---|---|---|
+| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 | ? 시험 전 | ✓ 됨 | ? 시험 전 | 2026-12-10 |
+| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | — 안 됨 | 2026-12-10 |
+| [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
+| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
+| [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
+
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
+
+<details>
+<summary><b>업데이트·지우기</b></summary>
+
+| 앱 | 업데이트 | 지우기 |
+|---|---|---|
+| Claude | 새 zip을 받아 **설정 → Skills → 스킬 이름 → ⋯ → 교체**로 같은 이름의 zip을 올립니다. | **Skills** 목록에서 스위치를 끄면 쓰지 않습니다. 완전히 지우는 메뉴는 시험하지 않았습니다. (시험 전) |
+| ChatGPT | 할 일이 없습니다. 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
+| Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
+| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
+| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험 전) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
+
+</details>
+<!-- install-guide:end -->
 
 설치가 끝나면 [사용법](usage.md)으로 가세요. 막히면 [자주 묻는 질문](faq.md)을 보세요.
 
@@ -325,7 +346,7 @@ ChatGPT 웹·앱의 **플러그인**에 zip을 올립니다. 스킬 10개와 교
 3. 새 대화에서 Teachwright를 고르고 "중학교 과학 광합성 성취기준 알려줘"처럼 말해 확인합니다.
 
 - **크기를 줄이려고 뺀 것**: 이 zip은 원래 약 58MB였습니다. 업로드 한도가 문서에 없어, 스킬 파일을 claude.ai 스킬 zip과 같은 구성(플러그인 전용 큰 그림 묶음 제외)으로 하고 학습지의 장면 쪽 배경 묶음(`scenes.zip`, 약 10MB)도 뺐습니다. 빠진 것: 학습지 스킬의 `assets/packs/`에서 `art.zip`(그림 전체), `scenes-svg.zip`(장면 원본), `d4-thumbs.zip`(디자인 미리보기), `scenes.zip`(장면 쪽 배경). 학습지는 만들어지지만 고를 수 있는 그림이 줄고, 묶음이 없으면 변환 도구가 "그림 묶음이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"라고 알린 뒤 꾸밈 없이 만듭니다. 그림을 모두 쓰려면 Claude Code·Codex·Antigravity 플러그인을 쓰세요. 빠진 파일의 정확한 목록은 `dist/chatgpt/README.md`에 빌드마다 적힙니다. Antigravity는 컴퓨터에 설치하는 방식이라 전체가 그대로 들어 있습니다.
-- **(확인 필요)** 이 zip이 ChatGPT의 업로드 형식과 같은지, 용량·파일 수(약 1,170개) 한도 안인지는 공식 문서에 없어 올려 보지 못했습니다. 올릴 때 오류가 나면 내용을 알려 주세요.
+- **시험 결과 (2026-12-11, 한 번)**: 올리기와 인식은 됐습니다(개인용 플러그인으로 MCP 서버 1개, 스킬 10개). 그러나 일반 대화(Chat)에서는 고를 수 없었고 Work 모드에서만 골라 쓸 수 있었으며, 교육과정 도구는 불렀지만 스킬 규칙(한글 hwpx로 내기)은 따르지 않고 PDF와 글로 답했습니다. 그래서 [설치 안내](https://teachwright.dev/install#chatgpt)는 ChatGPT에 교육과정 도구 연결만 권합니다. ([시험 기록](../research/agent-compat.md))
 - 스킬 하나씩만 올리려면 claude.ai용 zip(`dist/claude-ai/<스킬>.zip`)과 같은 모양이라 사이드바 플러그인 → **스킬** 탭 → **추가** → 컴퓨터에서 업로드로 올려 볼 수 있습니다(**확인 필요**, 요금제에 따라 스킬 메뉴가 없을 수 있습니다). 이 zip은 설명이 200자로 줄어 있습니다.
 - 교육과정 도구만 쓰려면 플러그인 → 추가 → **사용자 지정 MCP 서버 추가**에서 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음으로 등록합니다(2026-12-10 Plus 요금제 웹에서 등록하고 성취기준 답을 확인했습니다. [시험 기록](../research/agent-compat.md)).
 - 한글·엑셀·파워포인트 파일을 만드는 스크립트가 ChatGPT의 코드 실행 환경에서 도는지는 시험하지 못했습니다(**확인 필요**).

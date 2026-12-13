@@ -1,0 +1,233 @@
+/**
+ * 앱별 설치 안내의 단 하나의 자료. 사이트의 설치 페이지(install.html)와
+ * README.md · docs/guide/install.md 의 요약 묶음(sync-guide.mjs)이 모두 여기서 나온다.
+ *
+ * 쓰는 근거는 두 가지뿐이다.
+ * - 실제 시험: docs/research/agent-compat.md, docs/guide/install.md 에 적힌 시험 기록. 날짜(tested)를 둔다.
+ * - 회사 공식 도움말: sources 에 주소를 둔다.
+ * 시험하지 않은 것은 untested: true 로 표시하고, 화면에는 「시험 전」이 붙는다.
+ * 글 조각(html)은 이 파일에서만 쓰는 믿을 수 있는 HTML 이다. 복사할 값(copy)은 그리는 쪽에서 이스케이프한다.
+ */
+import { REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS } from './content.mjs';
+
+export const RELEASE_TAG = 'v0.1.0';
+export const RELEASE_PAGE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`;
+export const INSTALL_PAGE_URL = `${SITE_ORIGIN}/install`;
+export const releaseFile = (name) => `${REPO_URL}/releases/download/${RELEASE_TAG}/${name}`;
+
+/** v0.1.0 릴리스에 올라간 파일 (SHA256SUMS.txt 와 같은 목록). 내려받기 단추는 이 안에서만 고른다. */
+export const RELEASE_ASSETS = [
+  ...SKILLS.map((skill) => `${skill.id}.zip`),
+  'teachwright-agent-skills.zip', 'teachwright-antigravity.zip', 'teachwright-chatgpt-plugin.zip',
+  'teachwright-claude-plugin.zip', 'teachwright-codex-plugin.zip', 'teachwright-gemini-web.zip', 'SHA256SUMS.txt',
+];
+
+const COMPAT_URL = `${REPO_URL}/blob/main/docs/research/agent-compat.md`;
+const INSTALL_DOC_URL = `${REPO_URL}/blob/main/docs/guide/install.md`;
+const OFFICIAL = {
+  claudeSkills: 'https://support.claude.com/en/articles/12512180',
+  claudeConnectors: 'https://support.claude.com/en/articles/11175166',
+  openaiMcp: 'https://help.openai.com/en/articles/12584461',
+  geminiSkills: 'https://support.google.com/gemini/answer/18977944',
+  geminiApps: 'https://support.google.com/gemini/answer/17209137',
+};
+
+/** 앱마다 받는 것 세 가지. */
+export const GET_KINDS = [
+  { key: 'data', title: '교육과정 데이터 도구', short: '데이터 도구', line: '성취기준·성취수준을 원문과 출처로 찾아 줍니다.' },
+  { key: 'skills', title: '교사용 스킬 10개', short: '스킬', line: '지도안·학습지·평가·학생부 초안을 정해진 순서로 만듭니다.' },
+  { key: 'hwpx', title: '한글(hwpx) 파일 만들기', short: '한글 파일', line: '결과를 한글 파일로 내려받습니다.' },
+];
+
+/** 받는 것의 정도. mark 는 글자로 쓰는 표시라 색을 못 봐도 읽힌다. */
+export const GET_LEVELS = {
+  yes: { label: '됨', mark: '✓' },
+  lite: { label: '가벼운 판', mark: '△' },
+  untested: { label: '시험 전', mark: '?' },
+  no: { label: '안 됨', mark: '—' },
+};
+
+const copy = (label, value) => ({ label, value });
+const SAMPLE_PLAN = '지도안: 중2 과학 물질의 구성 1차시';
+const SAMPLE_STANDARD = '중학교 과학 광합성 성취기준 알려줘';
+
+/**
+ * 앱별 안내. 순서가 곧 「어떤 앱을 쓰세요?」의 순서다.
+ * - where: 쓰는 곳, kind: 'web' | 'cli', method: 한 줄 설치 방법(요약 표)
+ * - gets: { data, skills, hwpx } 각각 GET_LEVELS 의 키, getsNote: 받는 것 설명
+ * - tested: 대표 시험 날짜(시험 기록에 있어야 함)
+ * - needs: 필요한 것, steps: 설치 순서({ html, copy?, downloads? })
+ * - verify: { ask, expect }, troubles: [{ q, a, copy? }], update / remove: [{ html, tested? | untested? }]
+ */
+export const GUIDES = [
+  {
+    id: 'claude-web', name: 'Claude', where: 'claude.ai 웹 · 데스크톱 앱', kind: 'web', tested: '2026-12-10',
+    method: '스킬 zip을 설정의 Skills에 올리기',
+    gets: { data: 'untested', skills: 'yes', hwpx: 'untested' },
+    getsNote: '스킬 10개를 골라 올립니다. 스킬 안에 성취기준 자료가 들어 있어 데이터 도구 없이도 됩니다. 한글 파일은 \'클라우드에서 코드 실행\'을 켜면 만들도록 만들었지만, v0.1.0으로 만든 기록은 아직 없습니다.',
+    needs: [
+      'Claude 계정. Anthropic 도움말은 스킬을 Free·Pro·Max·Team·Enterprise 요금제에서 쓸 수 있다고 안내합니다(무료 요금제는 문서마다 달라 확인 필요).',
+      '설정의 <b>클라우드에서 코드 실행</b>이 켜져 있어야 합니다. 꺼져 있으면 스킬이 파일을 만들지 못합니다.',
+      '컴퓨터의 웹 브라우저나 데스크톱 앱. 휴대폰에서 올리는 방법은 시험하지 않았습니다.',
+    ],
+    steps: [
+      { html: '왼쪽 아래 <b>내 이름 → 설정 → 기능</b>에서 <b>클라우드에서 코드 실행</b> 스위치를 켭니다(파란색이 켜짐).' },
+      {
+        html: '쓸 스킬의 zip을 내려받습니다. 처음이면 <b>수업지도안(lesson-plan.zip)</b>은 꼭 받으세요(교사 프로필도 이 스킬이 만듭니다). <b>압축은 풀지 않습니다.</b>',
+        downloads: SKILLS.map((skill) => ({ file: `${skill.id}.zip`, label: skill.title })),
+      },
+      { html: '<b>설정 → Skills</b>(사용자 지정 아래) → <b>+ 추가 → Skill 업로드</b>를 누르고 zip 하나를 고릅니다. 받은 zip마다 되풀이합니다.' },
+      { html: '목록에 <code>lesson-plan</code>처럼 스킬 이름이 보이고 오른쪽 스위치가 켜져 있으면 끝입니다. 새 대화를 엽니다.' },
+    ],
+    optional: {
+      title: '교육과정 데이터 도구도 붙이려면 (선택)',
+      html: 'Anthropic 도움말: <b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 없이 연결합니다. 무료 요금제는 사용자 지정 커넥터 1개까지입니다.',
+      copy: copy('MCP 주소', REMOTE_MCP_URL),
+      untested: true,
+    },
+    verify: { ask: '지도안: 초5 사회 국토의 위치 1차시', expect: '스킬이 학교급·차시 같은 빠진 정보를 묻거나, 바로 지도안을 만들기 시작합니다. 일반적인 답만 오면 스킬이 꺼져 있는 것입니다.' },
+    troubles: [
+      { q: '올릴 때 오류가 나요', a: '파일 이름이 <code>lesson-plan.zip</code>처럼 스킬 이름인지 보세요. <code>teachwright-</code>로 시작하는 묶음과 <code>Source code</code>는 claude.ai에 올릴 수 없습니다.' },
+      { q: 'zip 대신 폴더가 받아졌어요 (Mac Safari)', a: 'Safari 설정 → 일반에서 <b>다운로드 후 안전한 파일 열기</b>를 끄고 다시 받으세요. Chrome·Edge는 풀지 않습니다.' },
+      { q: '파일이 만들어지지 않아요', a: '설정 → 기능의 <b>클라우드에서 코드 실행</b>이 켜져 있는지 보고 새 대화에서 다시 부탁하세요.' },
+      { q: 'Skills 메뉴가 안 보여요', a: '화면이 바뀌었을 수 있습니다. 설정 창 위쪽 검색칸에 Skills를 입력해 보세요.' },
+    ],
+    update: [{ html: '새 zip을 받아 <b>설정 → Skills → 스킬 이름 → ⋯ → 교체</b>로 같은 이름의 zip을 올립니다.' }],
+    remove: [{ html: '<b>Skills</b> 목록에서 스위치를 끄면 쓰지 않습니다. 완전히 지우는 메뉴는 시험하지 않았습니다.', untested: true }],
+    sources: [{ label: 'Anthropic 도움말: 스킬', url: OFFICIAL.claudeSkills }, { label: 'Anthropic 도움말: 사용자 지정 커넥터', url: OFFICIAL.claudeConnectors }, { label: '시험 기록', url: INSTALL_DOC_URL }],
+  },
+  {
+    id: 'chatgpt', name: 'ChatGPT', where: '웹 (chatgpt.com)', kind: 'web', tested: '2026-12-10',
+    method: '설정에 데이터 도구 주소 붙여넣기',
+    gets: { data: 'yes', skills: 'no', hwpx: 'no' },
+    getsNote: '교육과정 데이터 도구만 붙입니다. 성취기준을 원문과 출처로 답하지만, 스킬과 한글 파일은 받지 않습니다.',
+    needs: [
+      'ChatGPT 계정과 컴퓨터의 웹 브라우저. OpenAI 도움말은 Business·Enterprise/Edu 요금제 기준으로 설명하지만, 2026-12-10 개인 Plus 요금제 웹에서도 메뉴가 보였고 연결됐습니다.',
+      '모바일 앱에서는 추가할 수 없습니다(OpenAI 도움말: 웹에서만).',
+    ],
+    steps: [
+      { html: '웹에서 사이드바의 <b>플러그인 → 추가 → 사용자 지정 MCP 서버 추가</b>를 누릅니다.' },
+      { html: '주소 칸에 아래 주소를 붙여 넣고, 인증은 <b>없음</b>으로 둡니다.', copy: copy('MCP 주소', REMOTE_MCP_URL) },
+      { html: '저장한 뒤 <b>연결</b>을 누릅니다. 상태에 DEVELOPMENT라고 보여도 정상입니다.' },
+      { html: '새 대화에서 <b>Teachwright</b>를 골라 물어봅니다.' },
+    ],
+    verify: { ask: SAMPLE_STANDARD, expect: '[9과12-01]~[9과12-03] 세 성취기준 문장이 원문 그대로 나오고, 끝에 고시 번호와 데이터 출처가 붙습니다(2026-12-10 확인).' },
+    troubles: [
+      { q: '메뉴가 안 보여요', a: '메뉴 이름은 요금제와 화면에 따라 다를 수 있습니다. 휴대폰 앱이 아니라 웹에서 찾아보세요.' },
+      { q: '「연결」 창이 로딩에서 멈춰요', a: '2026-12-10 시험 때 자동화용 브라우저에서 멈췄고, 평소 쓰는 브라우저에서 다시 누르니 됐습니다.' },
+      { q: '한글 파일이나 스킬도 쓰고 싶어요', a: '플러그인 zip을 2026-12-11 한 번 올려 봤지만, Work 모드에서만 고를 수 있었고 한글 파일 대신 PDF와 글로 답했습니다. 그래서 이 안내는 데이터 도구만 권합니다. 한글 파일이 필요하면 Claude Code·Codex·Antigravity를 쓰세요.' },
+    ],
+    update: [{ html: '할 일이 없습니다. 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다.' }],
+    remove: [{ html: '플러그인 목록에서 Teachwright를 지웁니다.', untested: true }],
+    sources: [{ label: 'OpenAI 도움말: 사용자 지정 MCP', url: OFFICIAL.openaiMcp }, { label: '시험 기록', url: COMPAT_URL }],
+  },
+  {
+    id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-12',
+    method: '커넥터에 주소 + 가벼운 판 스킬 zip 올리기',
+    gets: { data: 'yes', skills: 'lite', hwpx: 'no' },
+    getsNote: '데이터 도구(커넥터)와 스킬 10개의 가벼운 판을 받습니다. Gemini는 스크립트가 든 스킬을 막아 한글 파일은 만들지 못하고, 내용을 표와 글로 답합니다.',
+    needs: [
+      '만 18세 이상 <b>개인 Google 계정</b>. 직장·학교 계정은 아직 안 됩니다(Google 도움말).',
+      '컴퓨터의 웹 브라우저. 스킬 올리기는 웹과 Mac 앱에서만 됩니다(Google 도움말).',
+      'Google 도움말에는 맞춤 앱에 「미국 거주·영어」 조건이 있지만, 2026-12-12 한국에서 쓰는 개인 계정(Pro 요금제, 한국어 화면)에서 됐습니다. 다른 계정·요금제에서는 다를 수 있습니다.',
+    ],
+    steps: [
+      { html: '<b>데이터 도구</b>: 왼쪽 메뉴 <b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 인증은 없습니다.', copy: copy('MCP 주소', REMOTE_MCP_URL) },
+      { html: '「Google이 검토하지 않은 앱에 정보를 보내도록 허용」 안내에 동의합니다. <b>맞춤 앱</b>에 「Teachwright 교육과정」이 보이면 연결된 것입니다.' },
+      { html: '<b>스킬</b>: 아래 묶음을 내려받아 <b>압축을 풉니다</b>. 안에 스킬 zip 10개가 있습니다.', downloads: [{ file: 'teachwright-gemini-web.zip', label: 'Gemini용 스킬 묶음' }] },
+      { html: '<b>맞춤설정 → 스킬 → 만들기 → 업로드하기</b>에서 스킬 zip 하나를 고릅니다(이 zip은 풀지 않습니다). 내용이 채워지면 <b>만들기</b>를 누르고 「기능 생성됨」을 확인합니다. 10개를 하나씩 올립니다.' },
+      { html: '쓸 때는 입력칸에 <code>@</code>를 쳐서 <b>Teachwright 교육과정</b>이나 스킬(예: <code>@lesson-plan</code>)을 고릅니다.' },
+    ],
+    verify: { ask: '@Teachwright 교육과정 중1 과학 상태 변화 성취기준 알려줘', expect: '[9과04-03]·[9과04-04]처럼 맞는 코드와 원문이 나오고, 끝에 「greatsong/k-curriculum-2022」 같은 출처가 붙습니다. 출처가 없으면 도구를 쓰지 않은 답입니다.' },
+    troubles: [
+      { q: '성취기준 코드가 틀려요', a: '<code>@</code>로 부르지 않으면 Gemini가 도구 없이 기억으로 답합니다. 시험에서 상태 변화 단원에 다른 단원 코드 [9과02-01]을 붙였습니다. 꼭 <code>@</code>로 <b>Teachwright 교육과정</b>을 부르세요.' },
+      { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다.' },
+      { q: '한글 파일이 안 나와요', a: '정상입니다. 가벼운 판은 표와 글로 답합니다. 한글에 붙여 넣어 쓰세요. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
+      { q: '학생부 글자 수·바이트가 맞나요', a: 'Gemini에서는 세는 스크립트가 없어 어림값입니다. NEIS 입력 칸에서 꼭 확인하세요.' },
+      { q: '같은 이름이라 저장이 안 돼요', a: '옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다. 카드 메뉴의 「스킬 바꾸기」는 2026-12-12 시험에서 두 번 오류가 났습니다.' },
+    ],
+    update: [
+      { html: '스킬: 옛 스킬을 삭제하고 새 zip을 올립니다.', tested: '2026-12-12' },
+      { html: '데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다.' },
+    ],
+    remove: [
+      { html: '스킬: <b>맞춤설정 → 스킬</b>의 카드 메뉴에서 삭제합니다.', tested: '2026-12-12' },
+      { html: '데이터 도구: <b>맞춤설정 → 커넥터</b>에서 맞춤 앱을 지웁니다.', untested: true },
+    ],
+    sources: [{ label: 'Google 도움말: 스킬 올리기', url: OFFICIAL.geminiSkills }, { label: 'Google 도움말: 맞춤 앱', url: OFFICIAL.geminiApps }, { label: '시험 기록', url: INSTALL_DOC_URL }],
+  },
+  {
+    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-13',
+    method: '명령 두 줄로 플러그인 설치',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 모두 받습니다.',
+    needs: [
+      '컴퓨터에 설치한 Claude Code.',
+      '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>이 필요합니다. 수업 PPT 생성기는 <code>python-pptx</code>도 씁니다.',
+    ],
+    steps: [
+      { html: '터미널에서 Teachwright 마켓플레이스를 더합니다.', copy: copy('명령', 'claude plugin marketplace add teachwright/teachwright') },
+      { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'claude plugin install teachwright@teachwright') },
+      { html: 'Claude Code를 다시 시작합니다. Claude Code 안에서 하려면 두 명령의 <code>claude plugin</code> 대신 <code>/plugin</code>을 씁니다(이 길은 시험 전).' },
+    ],
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-13 v0.1.0 확인).' },
+    troubles: [
+      { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
+      { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
+    ],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다.', untested: true }],
+    remove: [{ html: 'Claude Code 안에서 <code>/plugin uninstall teachwright@teachwright</code>를 입력합니다.', untested: true }],
+    sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
+  },
+  {
+    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-13',
+    method: '명령 두 줄로 플러그인 설치',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
+    needs: [
+      '컴퓨터에 설치한 Codex CLI.',
+      '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>.',
+      'Windows는 아래 「자주 막히는 곳」의 Python 권한 설정을 한 번 합니다.',
+    ],
+    steps: [
+      { html: '터미널에서 Teachwright 마켓플레이스를 더합니다.', copy: copy('명령', 'codex plugin marketplace add teachwright/teachwright') },
+      { html: '플러그인을 설치합니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
+      { html: '<code>codex</code>를 <b>새로</b> 실행해 새 세션에서 씁니다.' },
+    ],
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. v0.1.0 설치는 2026-12-13에 확인했고, 그 뒤 대화 속 시험은 아직 하지 않았습니다.' },
+    troubles: [
+      { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
+      { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
+    ],
+    update: [{ html: '<code>codex plugin marketplace upgrade</code>를 하고 새 세션을 엽니다.', untested: true }],
+    remove: [{ html: '<code>codex plugin marketplace remove teachwright</code>로 마켓플레이스를 뺍니다.', untested: true }],
+    sources: [{ label: '시험 기록', url: COMPAT_URL }],
+  },
+  {
+    id: 'antigravity', name: 'Antigravity', where: '터미널 (agy CLI)', kind: 'cli', tested: '2026-12-10',
+    method: 'zip을 풀어 폴더째 플러그인 설치',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '플러그인 폴더 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다.',
+    needs: [
+      '컴퓨터에 설치한 Antigravity CLI(<code>agy</code>).',
+      '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>.',
+    ],
+    steps: [
+      { html: '아래 묶음을 내려받아 <b>압축을 풉니다</b>. <code>teachwright</code> 폴더가 나옵니다. <code>agy</code>는 zip째로는 설치하지 못합니다.', downloads: [{ file: 'teachwright-antigravity.zip', label: 'Antigravity 플러그인' }] },
+      { html: '그 폴더가 있는 곳에서 터미널을 열고 설치합니다.', copy: copy('명령', 'agy plugin install ./teachwright') },
+      { html: '설치됐는지 봅니다. 목록에 teachwright가 보이면 됩니다.', copy: copy('명령', 'agy plugin list') },
+    ],
+    verify: { ask: SAMPLE_STANDARD, expect: '처음 도구를 쓸 때 허락을 묻습니다. 허락하면 [9과12-01]~[9과12-03] 원문과 출처로 답합니다. 2026-12-10 agy 1.5.27에서 확인했습니다.' },
+    troubles: [
+      { q: '「Individual quota reached」가 나와요', a: 'Teachwright가 아니라 Antigravity 계정의 사용 한도입니다(2026-12-11 시험에서 만남). 한도가 풀릴 때까지 기다립니다.' },
+      { q: '<code>agy -p</code>로 돌리면 답이 비어요', a: '묻지 못하는 모드라 도구가 거부됩니다. 이번 실행에만 허용 규칙을 붙입니다.', copy: copy('옵션', '--settings \'{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}\'') },
+      { q: '설치할 때 「24,000바이트를 넘는다」 경고가 나요', a: '긴 스킬의 앞부분만 읽힌다는 경고입니다. 시험에서는 에이전트가 파일을 직접 열어 문제없었지만, 끝부분 규칙이 빠질 수 있는지는 아직 확인하지 못했습니다.' },
+    ],
+    update: [{ html: '새 zip을 풀어 같은 <code>agy plugin install</code>을 다시 합니다.', untested: true }],
+    remove: [{ html: '<code>agy plugin uninstall teachwright</code>', tested: '2026-12-10' }],
+    sources: [{ label: '시험 기록', url: COMPAT_URL }],
+  },
+];
+
+/** 받는 것 한 칸의 글자: 「✓ 됨」 */
+export const getText = (level) => `${GET_LEVELS[level].mark} ${GET_LEVELS[level].label}`;
