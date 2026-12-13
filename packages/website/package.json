@@ -1,0 +1,23 @@
+{
+  "name": "@teachwright/website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Teachwright official site (teachwright.dev): static pages built from repository data, served by Cloudflare Workers static assets",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler dev",
+    "deploy:dry": "node build.mjs && wrangler deploy --dry-run --outdir .wrangler/dry",
+    "test": "npm --prefix ../curriculum run build && npm --prefix ../mcp run build && node build.mjs && node --test tests/site.test.mjs"
+  },
+  "dependencies": {
+    "teachwright-mcp": "^0.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}
