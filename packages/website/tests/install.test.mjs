@@ -53,9 +53,9 @@ describe('설치 안내: 앱 고르기', () => {
     const chatgpt = sectionOf('chatgpt');
     assert.ok(chatgpt.includes('도구 새로 고침'));
     assert.ok(chatgpt.includes('make_worksheet_hwpx 도구가 보이지 않습니다'));
-    // 2026-12-13 더한 채점 기준표·수업지도안 도구와, 아직 안 되는 시험지
-    assert.ok(chatgpt.includes('make_rubric_hwpx') && chatgpt.includes('make_lesson_plan_hwpx'));
-    assert.ok(chatgpt.includes('평가 문항(시험지)은 아직'));
+    // 2026-12-13 더한 채점 기준표·수업지도안·시험지 도구. 원안지 양식은 플러그인에서만
+    assert.ok(chatgpt.includes('make_rubric_hwpx') && chatgpt.includes('make_lesson_plan_hwpx') && chatgpt.includes('make_exam_hwpx'));
+    assert.ok(chatgpt.includes('원안지 양식') && chatgpt.includes('플러그인에서만'));
     assert.ok(chatgpt.includes('한도가 찼습니다'));
     assert.ok(chatgpt.includes('한글 2024에서 열리지 않았습니다'));
     assert.ok(chatgpt.includes('2026-12-13'));
