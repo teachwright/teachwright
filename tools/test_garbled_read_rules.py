@@ -166,6 +166,21 @@ class CheckAfterMakingTest(unittest.TestCase):
         self.assertIn("`--force`로 검사를 건너뛰지 않는다", read("packages/slides/docs/schema.md"))
         self.assertNotIn("(초·중학교 등)", read("shared/curriculum-lookup.md"))
 
+    def test_leftovers_of_the_skill_audit_are_fixed(self):
+        """2026-12-11 스킬 점검에서 남았던 문서 문제(다른 스킬 파일 언급, 저장소 전용 경로 등)."""
+        form_fill = read("shared/form-fill.md")
+        self.assertNotIn("exam-form-fill.md", form_fill)
+        self.assertNotIn("`rubric` 1절", form_fill)
+        self.assertIn("그 도구가 있는 스킬", read("shared/writing-style.md"))
+        self.assertNotIn("교육과정 데이터가 든 스킬의 2022/INDEX.md", read("shared/teacher-profile.md"))
+        self.assertIn("스킬 묶음에는 없으므로 찾거나 실행하지 않는다", read("shared/curriculum/README.md"))
+        self.assertIn("`make_course_plan.py`가 불러 씀", read("skills/course-plan/SKILL.md"))
+        self.assertIn("기본 양식(`make_lesson_form.py`)의 분리형에는 학습 형태·평가 칸이 없다",
+                      read("skills/lesson-plan/references/lesson-plan-details.md"))
+        self.assertIn("주기 **초 1~2개, 중 2개, 고 2~3개**", read("skills/class-slides/SKILL.md"))
+        self.assertIn("둘 다 없으면 그림으로 확인하지 못했다고", read("skills/class-slides/references/app-slides.md"))
+        self.assertIn("과목별 문두 정렬(수학·영어는 왼쪽 정렬", read("shared/exam-paper-plain.md"))
+
     def test_lookup_guide_states_each_tool_text_limit(self):
         guide = read("shared/curriculum-lookup.md")
         self.assertTrue(has_rule(guide, "`check_document`는 글을 6만 자", "`check_alignment`는 2만 자"))

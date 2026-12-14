@@ -27,6 +27,23 @@ function run(name: string, input: unknown): Run {
 const CASES = buildCases();
 
 describe('도구 12개 × 입력 종류 (결과 모양이 도구끼리 같다)', () => {
+  it('형식 오류(글자·정수·범위·배열·객체여야 함)는 사실만 말하지 않고 무엇을 넣을지 하라는 말로 알린다 (2026-12-11 점검 남은 8건)', () => {
+    const FORMAT = /값은 .+(여야|이어야) 합니다|객체여야 합니다/;
+    const IMPERATIVE = /(주세요|하세요|마세요|보세요)/;
+    const plain: string[] = [];
+    let formatErrors = 0;
+    for (const { tool, cat, input } of CASES) {
+      const { isError, text } = run(tool, input);
+      if (!isError || !FORMAT.test(text)) continue;
+      formatErrors += 1;
+      if (!IMPERATIVE.test(text)) plain.push(`${tool}/${cat}: ${text.slice(0, 80)}`);
+    }
+    expect(formatErrors).toBeGreaterThanOrEqual(28);
+    expect(plain).toEqual([]);
+    expect(run('search_curriculum', { query: '물', limit: 0 }).text).toContain('1~50 사이의 정수로 넣어 주세요');
+    expect(run('get_standard', ['9과01-01']).text).toContain('쓸 수 있는 이름: code');
+  });
+
   it('모든 도구가 입력 목록에 들어 있다', () => {
     const covered = new Set(CASES.map((item) => item.tool));
     for (const tool of TOOLS) expect(covered.has(tool.name), tool.name).toBe(true);

@@ -33,7 +33,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
   **교육과정 도구가 보이면 번들 자료보다 먼저 쓴다.** 도구 이름은 에이전트에 따라 `search_curriculum`, `teachwright.search_curriculum`, `mcp__teachwright__search_curriculum`처럼 보일 수 있고, 이름 끝이 같으면 같은 도구다(`references/curriculum-lookup.md`).
 - 교수⋅학습 및 평가·핵심 아이디어 원문 데이터(`references/curriculum/`), 시간·학점 기준(`references/time-credit-standards.md`), 교육과정 판별, 교사 프로필, 학교급, 교과 역량, 수준 용어, 정렬 점검표, hwpx 생성기와 양식 채우기 문서의 쓰임은 `references/course-plan-details.md`의 "참고 자료 목록"에 있다.
 - `scripts/make_course_plan.py`, `assets/course_plan_form_2.hwpx`(기본 양식, 1·2학기 모두): 교과진도평가계획 한글(hwpx) 만들기. 중·고는 학교 교과진도평가계획 기본 양식이나 교사가 준 같은 짜임의 양식에 채운다 (8절).
-- `scripts/school_calendar.py`: 학사일정 → 주별 기간·공제일수·예정 시간·누계, 빠진 공휴일 알림
+- `scripts/school_calendar.py`: 학사일정 → 주별 기간·공제일수·예정 시간·누계, 빠진 공휴일 알림 (`make_course_plan.py`가 불러 씀)
 
 ## 맡지 않는 요청
 
@@ -81,7 +81,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ## 3. 짜는 순서
 
-1. **학사일정 → 주 틀.** `school_calendar.py`로 주(또는 2주) 줄마다 기간, 공제일수, 예정 시간, 누계를 센다. 예정 시간은 한 반 기준 "주당 시수 × 수업일 ÷ 5"로 센다(요일은 쓰지 않는다). 답변에 이 사실을 한 줄로 밝힌다.
+1. **학사일정 → 주 틀.** 입력의 `calendar`로 주(또는 2주) 줄마다 기간, 공제일수, 예정 시간, 누계를 센다. 예정 시간은 한 반 기준 "주당 시수 × 수업일 ÷ 5"로 센다(요일은 쓰지 않는다). 답변에 이 사실을 한 줄로 밝힌다.
    - 학교 교육 배정, 진도 배분, 수업 방법과 연계 주안점은 `references/course-plan-details.md`의 "요약 줄"을 읽고 따른다.
 4. **평가 계획(Ⅱ 이후).** `references/grading-rules.md`를 읽고 4절의 규칙으로 쓴다.
 5. **수행평가 세부기준.** 5절의 규칙으로 쓴다. 채점기준표나 단원 설계서를 받았으면 그 내용을 그대로 옮긴다.
