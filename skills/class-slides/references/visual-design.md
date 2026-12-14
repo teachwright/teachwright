@@ -109,6 +109,7 @@
 2. 그림으로 내보낼 수 있으면 모든 장을 그림으로 보고 겹침, 넘침, 빈 공간, 정렬을 확인한다.
    - Windows + PowerPoint: `powershell -File scripts/render_slides.ps1 수업.pptx 그림폴더`
    - LibreOffice: `soffice --headless --convert-to pdf 수업.pptx` 뒤 PDF를 본다.
+   - 둘 다 없으면(macOS·Linux에 LibreOffice가 없을 때, 웹 환경 등) 1의 경고만으로 고치고, 그림으로 확인하지 못했다고 답변에 한 줄 적어 교사에게 열어서 넘치는 장이 없는지 봐 달라고 한다. 3의 줄바꿈 실측도 이때는 하지 못했다고 적는다.
 3. Windows + PowerPoint가 있으면 실제 줄바꿈도 센다: `powershell -File scripts/check_wrap.ps1 수업.pptx` → 같은 폴더의 `wraps.tsv`(장, 도형, 줄 수, 첫 줄 글자 수, 마지막 줄 글자 수, 글). 마지막 줄이 첫 줄의 30% 이하인 문단을 모두 고친다.
 4. 고친 뒤 다시 만들고 2~3을 되풀이한다. 실측 0건, 겹침 0건이 될 때까지.
 
