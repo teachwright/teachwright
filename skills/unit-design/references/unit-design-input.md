@@ -8,6 +8,7 @@ SKILL.md 7절에서 학교 양식이 없을 때 쓴다. 실행: `python scripts/
 |---|---|---|
 | 머리 정보 | `info` | `subject`, `grade`, `unit`, `periods`(숫자), `curriculum`, `date`(YYYY-MM-DD), `semester_periods`(한 학기 차시 기준 글) |
 | 성취기준 분석 | `stage1.standards` | 성취기준마다 `code`, `text`(원문), `know`(알아야 할 것), `do`(할 수 있어야 할 것) |
+| 학습자 실태 | `stage1.learners` | `prior`(선수 학습), `misconceptions`(예상 오개념). 교사가 준 정보만 쓴다. 빼면 두 칸 모두 `[학습자 실태 입력 필요]`로 찍힌다 |
 | 핵심 아이디어 | `stage1.core_ideas` | 고시문 문장 그대로 (`references/curriculum/core-ideas/`) |
 | 내용 요소 | `stage1.content_elements` | `지식⋅이해`, `과정⋅기능`, `가치⋅태도`마다 목록. 고시문 그대로 |
 | 핵심 개념 | `stage1.concepts` | 2~4개 |

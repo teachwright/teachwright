@@ -251,6 +251,18 @@ def standards_table(stage1: dict) -> dict:
     return grid_table(["성취기준", "알아야 할 것 (지식⋅이해)", "할 수 있어야 할 것 (과정⋅기능)"], rows, [46, 26, 28])
 
 
+LEARNER_MISSING = "[학습자 실태 입력 필요]"
+LEARNER_ROWS = (("prior", "선수 학습"), ("misconceptions", "예상 오개념"))
+
+
+def learner_table(stage1: dict) -> dict:
+    """학습자 실태(선수 학습, 예상 오개념). 교사가 주지 않은 칸은 지어내지 않고 [학습자 실태 입력 필요]로 둔다."""
+    learners = stage1.get("learners") if isinstance(stage1.get("learners"), dict) else {}
+    rows = [[grid_cell(name, color=DEEP, bold=True), grid_cell(text_of(learners.get(key)) or LEARNER_MISSING, align="left")]
+            for key, name in LEARNER_ROWS]
+    return grid_table(["학습자 실태", "내용 (교사가 준 정보만)"], rows, [26, 74])
+
+
 def _groups(value, keys: tuple[str, ...]) -> dict:
     return value if isinstance(value, dict) and value else {key: None for key in keys}
 

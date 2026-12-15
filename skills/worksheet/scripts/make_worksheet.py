@@ -756,6 +756,9 @@ def main(argv: list[str] | None = None) -> int:
         doc = json.loads(Path(paths[0]).read_text(encoding="utf-8-sig"))
         warnings = render_hwpx(build_spec(doc, teacher=teacher), Path(paths[1]))
         messages = warnings + [f"주의: {item}" for item in (unanswered(doc) if teacher else [])]
+        if not teacher:     # 학생용에 답이 보이면 알린다 (check_worksheet_answers.py, 2026-12-15 품질 평가)
+            from check_worksheet_answers import answer_leaks
+            messages += [f"확인 필요: {item}" for item in answer_leaks(doc)]
     except KeyError as error:
         sys.stderr.write(f"만들지 못함: '{error.args[0]}' 값이 필요함\n")
         return 1
