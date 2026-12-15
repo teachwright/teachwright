@@ -99,7 +99,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 ## 5. 점검
 
 `references/checklists/curriculum-alignment.md`의 C1~C8로 점검한다 (C1, C2는 3절 처음에 확인한 것). 특히:
-- 나머지 점검 항목(목표 연결, 분량, 정답 하나, 정답 한 번 더 검토, 학생용·교사용 칸, 인쇄, 형식)은 `references/worksheet-design-rules.md`의 "점검 세부"를 읽고 하나씩 본다.
+- 나머지 점검 항목(목표 연결, 분량, 정답 하나, 정답 한 번 더 검토, 학생용 답 노출·칸, 인쇄, 형식)은 `references/worksheet-design-rules.md`의 "점검 세부"를 읽고 하나씩 본다.
 - 정답을 다시 풀어 검산했는가 (계산, 수식, 빈칸 답은 문제를 처음부터 다시 풀어 교사용에 적은 답과 맞춘다)
 
 ## 6. 파일 만들기

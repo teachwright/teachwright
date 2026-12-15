@@ -419,3 +419,18 @@ def test_timeline_rows_are_balanced():
     box = timeline_box(12, {1: ["진단"]}, [])
     assert len(box["widths"]) == 2 + 3 * 6          # 9 + 3이 아니라 6 + 6
     assert sum(1 for s in shapes_in(box) if s["shape"] == "ellipse") == 12
+
+
+def test_learner_state_is_a_placeholder_when_the_teacher_gave_none(tmp_path):
+    """학생 실태는 지어내지 않는다: 주지 않으면 [학습자 실태 입력 필요] (2026-12-15 품질 평가 unit-design #2)."""
+    body, _ = make(tmp_path, UNIT)
+    assert "학습자 실태" in body
+    assert body.count("[학습자 실태 입력 필요]") == 2       # 선수 학습, 예상 오개념
+
+
+def test_learner_state_given_by_the_teacher_is_written_as_is(tmp_path):
+    spec = copy.deepcopy(UNIT)
+    spec["stage1"]["learners"] = {"prior": "중학교 조선 단원 학습함", "misconceptions": "제도는 한 번 만들면 그대로라고 여김"}
+    body, _ = make(tmp_path, spec)
+    assert "중학교 조선 단원 학습함" in body and "제도는 한 번 만들면 그대로라고 여김" in body
+    assert "[학습자 실태 입력 필요]" not in body
