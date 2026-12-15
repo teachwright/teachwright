@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eval_artifacts as artifacts  # noqa: E402
 import run_evals as ev  # noqa: E402
 
 
@@ -158,11 +159,37 @@ def test_output_case_bad_judge_is_error(tmp_path):
     assert result["status"] == "error"
 
 
+def test_hwpx_text_moves_repeated_memos_to_the_end(tmp_path):
+    memo = ('<hp:fieldBegin type="MEMO" id="1"><hp:parameters><hp:stringParam>MEMO/65535</hp:stringParam></hp:parameters>'
+            "<hp:subList><hp:p><hp:t>값 확인</hp:t></hp:p></hp:subList></hp:fieldBegin>")
+    path = tmp_path / "a.hwpx"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("Contents/section0.xml", f"<hp:p>{memo}<hp:t>하나</hp:t></hp:p><hp:p>{memo}<hp:t>둘</hp:t></hp:p>")
+    assert artifacts.hwpx_text(path).split("\n") == ["하나", "둘", "", "[메모]", "값 확인"]
+
+
+def test_pptx_text_separates_screen_and_notes(tmp_path):
+    path = tmp_path / "a.pptx"
+    run = "<a:p><a:r><a:t>{}</a:t></a:r></a:p>"
+    with zipfile.ZipFile(path, "w") as zf:
+        for number, text in ((10, "열째"), (2, "둘째")):
+            zf.writestr(f"ppt/slides/slide{number}.xml", run.format(text))
+        zf.writestr("ppt/slides/_rels/slide2.xml.rels", '<Relationship Target="../notesSlides/notesSlide7.xml"/>')
+        zf.writestr("ppt/notesSlides/notesSlide7.xml", run.format("메모"))
+    assert artifacts.collect_artifacts(tmp_path, lambda p: {})[0]["text"].split("\n") == [
+        "[2장 화면]", "둘째", "[2장 발표자 노트]", "메모", "[10장 화면]", "열째"]
+
+
+def test_judge_sees_the_end_of_a_long_document(tmp_path):
+    (tmp_path / "긴글.txt").write_text("가" * 20500 + "끝문장", encoding="utf-8")
+    assert artifacts.collect_artifacts(tmp_path, lambda path: {})[0]["text"].endswith("끝문장")
+
+
 def test_hwpx_text_extracts_paragraphs(tmp_path):
     path = tmp_path / "t.hwpx"
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("Contents/section0.xml", "<hp:p><hp:t>하나</hp:t></hp:p><hp:p><hp:t>둘</hp:t></hp:p>")
-    assert ev.hwpx_text(path).split() == ["하나", "둘"]
+    assert artifacts.hwpx_text(path).split() == ["하나", "둘"]
 
 
 def test_load_cases_filters(tmp_path):

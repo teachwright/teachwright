@@ -5,11 +5,12 @@
     다른 문장·용어 풀이에 그대로 있으면 학생이 답을 보고 쓴다.
   - 숫자가 든 짧은 답 (문항·답 칸의 answer, 예: "x=3, y=6"). 개념 정리의 예시가 그 문항을 그대로 풀어 보여 주면 답이 보인다.
 O·X, 선택형 번호, 한 글자 답은 보지 않는다(어디에나 나오는 글이라 점검이 뜻이 없다).
+교사용 정답이 채점 기준·해설과 맞는지도 함께 본다 (check_worksheet_criteria.py).
 
 쓰는 법:
   python check_worksheet_answers.py 입력.json [학생용.hwpx]
   입력 JSON 에서 답이 보이는 자리를 알려 주고, 학생용 hwpx 를 주면 만든 파일의 글(수식 포함)에서도 찾는다.
-  마지막 줄은 RESULT: PASS 또는 RESULT: FIX. 종료 코드: 0 통과, 1 답이 보임, 2 사용법·파일 오류.
+  마지막 줄은 RESULT: PASS 또는 RESULT: FIX. 종료 코드: 0 통과, 1 고칠 곳 있음, 2 사용법·파일 오류.
 파이썬에서: answer_leaks(doc) -> 알림 목록, hwpx_leaks(doc, 경로) -> 알림 목록
 """
 
@@ -21,6 +22,8 @@ import sys
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
+
+from check_worksheet_criteria import criteria_conflicts
 
 BLANK = re.compile(r"\[\[(.+?)\]\]", re.S)
 TAG = re.compile(r"\{\[[^\]\n]*\]\}|\{\[/\]\}")
@@ -163,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         doc = json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))
-        messages = answer_leaks(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
+        messages = answer_leaks(doc) + criteria_conflicts(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, ElementTree.ParseError) as error:
         sys.stderr.write(f"점검하지 못함: {error}\n")
         return 2

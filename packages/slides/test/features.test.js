@@ -174,3 +174,26 @@ test("글 양: 발표 덱·학년 양식·그림·표·자료 읽기·확인 문
   /* 항목이 적으면 글자 한도가 늘어난다(3개면 44 × 1.4 = 61자) */
   assert.equal(w({ type: "content", title: "t", items: ["가".repeat(60), "a", "b"] }).length, 0);
 });
+
+test("확인 문항이 모두 하나 고르기이면 유형을 섞으라고 알린다", () => {
+  const quiz = (q, options) => ({ type: "quiz", title: "확인", q, options, answer: 0, explain: "까닭" });
+  const pick = quiz("달은 무엇에 속할까요?", ["위성", "행성", "별", "태양"]);
+  const deck = (...slides) => ({ title: "t", slides });
+  const mixed = (second) => !warn(validateDeck(deck(pick, second)), /모두 하나 고르기/);
+  assert.ok(warn(validateDeck(deck(pick, pick)), /quiz\) 2개가 모두 하나 고르기/));
+  assert.ok(mixed(quiz("알맞지 않은 것은?", ["가", "나", "다", "라"])));
+  assert.ok(mixed(quiz("달은 행성이다.", ["거짓, 지구를 돌기 때문이다", "참, 둥글기 때문이다"])));
+  assert.ok(!warn(validateDeck(deck(pick)), /모두 하나 고르기/));
+  assert.ok(!warn(validateDeck({ ...deck(pick, pick), kind: "talk" }), /모두 하나 고르기/));
+});
+
+test("초등 설명 장의 항목이 3개를 넘으면 알린다", () => {
+  const table = (n, intent = "설명") => ({ type: "table", intent, title: "행성", cols: ["순서", "이름"], rows: Array.from({ length: n }, (_, i) => [String(i + 1), "행성"]) });
+  const deck = (kicker, scene) => ({ title: "태양계", slides: [{ type: "cover", title: "태양계", kicker }, scene] });
+  const told = (d) => warn(validateDeck(d), /2번째 장면\(table\): 초등 설명 장의 rows가 4개/);
+  assert.ok(told(deck("초등학교 5학년 과학", table(4))));
+  assert.ok(told(deck("초5 과학", table(4))));
+  assert.ok(!told(deck("초등학교 5학년 과학", table(3))));
+  assert.ok(!told(deck("초등학교 5학년 과학", table(4, "활동"))));
+  assert.ok(!told(deck("중학교 1학년 과학", table(4))));
+});

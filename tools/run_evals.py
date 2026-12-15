@@ -23,18 +23,18 @@ import sys
 import tempfile
 import threading
 import time
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_artifacts import HwpxChecker, check_hwpx, collect_artifacts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_PREFIX = "teachwright:"
 ALLOWED_OUTPUT_TOOLS = "Bash Read Write Edit Glob Grep Skill"
-HWPX_CHECK = ROOT / "shared" / "scripts" / "make_hwpx_check.py"
-MAX_FILE_TEXT = 6000
 MAX_ASSISTANT_TEXT = 14000
 DROPPED_ENV = ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN")
 
@@ -78,7 +78,6 @@ def final_answer(out: RunOutput) -> str:
 
 STOPPED_NOTE = "중단된 실행(최종 답변 없음)"
 Executor = Callable[[RunRequest], RunOutput]
-HwpxChecker = Callable[[Path], dict]
 
 
 @dataclass
@@ -452,45 +451,6 @@ def summarize_trigger(results: list[dict]) -> dict:
     return {"total": len(results), "done": len(done), "errors": len(results) - len(done),
             **counts, "accuracy": counts["correct"] / len(done) if done else 0.0,
             "per_skill": per_skill}
-
-
-# ---------------------------------------------------------------- 산출물 수집
-
-def hwpx_text(path: Path) -> str:
-    """hwpx(zip) 의 본문 글자만 뽑는다."""
-    try:
-        with zipfile.ZipFile(path) as zf:
-            names = sorted(n for n in zf.namelist() if re.search(r"Contents/section\d+\.xml$", n))
-            xml = " ".join(zf.read(n).decode("utf-8", "replace") for n in names)
-    except (zipfile.BadZipFile, OSError) as exc:
-        return f"(hwpx 열기 실패: {exc})"
-    text = re.sub(r"</hp:p>", "\n", xml)
-    return re.sub(r"<[^>]+>", "", text)
-
-
-def check_hwpx(path: Path) -> dict:
-    """make_hwpx_check.py 로 구조를 검사한다."""
-    try:
-        proc = subprocess.run([sys.executable, str(HWPX_CHECK), str(path)], capture_output=True,
-                              timeout=90, cwd=ROOT)
-    except (subprocess.TimeoutExpired, OSError) as exc:
-        return {"ok": False, "message": f"검사 실행 실패: {exc}"}
-    message = (proc.stdout + proc.stderr).decode("utf-8", "replace").strip()
-    return {"ok": proc.returncode == 0, "message": message[:600]}
-
-
-def collect_artifacts(workdir: Path, checker: HwpxChecker) -> list[dict]:
-    """작업 폴더에 새로 생긴 파일 목록과 hwpx 검사·본문."""
-    artifacts = []
-    for path in sorted(p for p in workdir.rglob("*") if p.is_file() and not p.name.startswith(".")):
-        item = {"name": str(path.relative_to(workdir)), "size": path.stat().st_size}
-        if path.suffix.lower() == ".hwpx":
-            item["check"] = checker(path)
-            item["text"] = hwpx_text(path)[:MAX_FILE_TEXT]
-        elif path.suffix.lower() in (".md", ".txt", ".csv", ".json"):
-            item["text"] = path.read_text(encoding="utf-8", errors="replace")[:MAX_FILE_TEXT]
-        artifacts.append(item)
-    return artifacts
 
 
 # ---------------------------------------------------------------- LLM 채점

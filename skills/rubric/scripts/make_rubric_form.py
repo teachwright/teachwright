@@ -21,6 +21,7 @@
   "base": [["수행과정 미참여 또는 미제출 …(기본점수)", "9(30%)"],   # 기본점수·예외 행 [글, 점수]. 없으면 행을 뺌
            ["장기 미인정 결시로 수행과정에 참여하지 않음(기본점수의 -1)", "8"]],
   "notes": ["수행평가 과정에서 …"],                          # 학생 유의사항 줄. 없으면 양식의 AI 활용 유의사항 4줄
+  # 점수를 쓰지 않는 초등은 점수 자리에 단계 이름을 쓴다: "levels": [["기준 문장", "잘함"], …]. 점수·만점 글이 모두 빠진다
   "scale": [30, 29, 28]                                     # 평가 척도(선택). 없으면 나올 수 있는 합(10개 넘으면 점수 구간)
 }
 "tasks": [위 객체, …] 로 주면 과제마다 제목과 표를 이어 붙인다.
@@ -140,14 +141,19 @@ def _fmt(value: float) -> str:
     return str(int(value)) if float(value).is_integer() else f"{value:g}"
 
 
-def _check_levels(levels, place: str) -> list[tuple[str, float]]:
+def _level_mark(value, where: str) -> float | str:
+    """수준의 점수(수)나 단계 이름(글)."""
+    return _need_text(value, where) if isinstance(value, str) else _score(value, where)
+
+
+def _check_levels(levels, place: str) -> list[tuple[str, float | str]]:
     if not isinstance(levels, list) or not levels:
         raise FormError(f"{place}: 'levels'([기준 문장, 점수] 목록)가 필요함")
     clean = []
     for index, level in enumerate(levels, 1):
         if not isinstance(level, (list, tuple)) or len(level) != 2:
             raise FormError(f"{place} 수준 {index}: [기준 문장, 점수] 꼴이어야 함")
-        clean.append((_need_text(level[0], f"{place} 수준 {index}"), _score(level[1], f"{place} 수준 {index}")))
+        clean.append((_need_text(level[0], f"{place} 수준 {index}"), _level_mark(level[1], f"{place} 수준 {index}")))
     return clean
 
 
@@ -173,6 +179,14 @@ def _check_feedback(value, where: str) -> str | None:
     return None if value is None else _need_text(value, where)
 
 
+def _uses_stages(areas: list[dict], where: str) -> bool:
+    """점수 대신 단계 이름을 쓰는 과제인지. 한 과제 안에서 섞으면 오류."""
+    kinds = {isinstance(mark, str) for area in areas for element in area["elements"] for _, mark in element["levels"]}
+    if len(kinds) > 1:
+        raise FormError(f"{where}: 단계 이름과 점수를 섞어 쓸 수 없음. 모든 수준을 단계 이름이나 점수 한 가지로 적어 주세요")
+    return kinds == {True}
+
+
 def _check_task(task, where: str) -> dict:
     if not isinstance(task, dict):
         raise FormError(f"{where}: 과제는 객체여야 함")
@@ -191,8 +205,9 @@ def _check_task(task, where: str) -> dict:
     notes = task.get("notes")
     if notes is not None and (not isinstance(notes, list) or not all(isinstance(n, str) for n in notes)):
         raise FormError(f"{where}: 'notes'는 글 목록이어야 함")
+    areas = _check_areas(task.get("areas"), where)
     return {"title": _need_text(task.get("title"), f"{where} 제목"), "standards": standards, "methods": methods,
-            "areas": _check_areas(task.get("areas"), where), "base": [(str(t), str(s)) for t, s in base],
+            "areas": areas, "stages": _uses_stages(areas, where), "base": [(str(t), str(s)) for t, s in base],
             "notes": list(DEFAULT_NOTES) if notes is None else notes, "scale": task.get("scale")}
 
 
@@ -239,6 +254,8 @@ def _scale(task: dict) -> list[str]:
             return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
         given = sorted({_score(value, "scale") for value in task["scale"]}, reverse=True)
         return _bands(given, elements)
+    if task.get("stages"):
+        return list(dict.fromkeys(mark for element in elements for _, mark in element["levels"]))
     return _bands(_sums(elements), elements)
 
 
@@ -263,6 +280,11 @@ def _head_rows(get, task: dict) -> tuple[list[str], list[int]]:
     return rows, [std_h, MIN_ROW, header_h]
 
 
+def _points(elements: list[dict], stages: bool) -> list[str]:
+    """이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다."""
+    return [] if stages else [f"({_fmt(sum(max(score for _, score in e['levels']) for e in elements))}점)"]
+
+
 def _body_rows(get, task: dict, start: int) -> tuple[list[str], list[int]]:
     """평가 영역·요소·수준 행. 첫 행은 양식 3행(위 굵은 선), 요소 첫 행은 7행, 나머지는 4행 칸을 본뜬다."""
     plan = []
@@ -271,25 +293,26 @@ def _body_rows(get, task: dict, start: int) -> tuple[list[str], list[int]]:
             for l_index, (text, score) in enumerate(element["levels"]):
                 kind = 3 if not plan else (7 if l_index == 0 else 4)
                 plan.append((area, a_index, element, e_index, l_index, text, score, kind))
-    heights = [_row_height(text, _width(get((2, kind)))) for *_, text, _, kind in plan]
+    stages = task["stages"]
+    marks = [mark if stages else _fmt(mark) for *_, mark, _ in plan]
+    heights = [max(_row_height(text, _width(get((2, kind)))), _row_height(shown, _width(get((3, kind)))))
+               for (*_, text, _, kind), shown in zip(plan, marks)]
     scale = _scale(task)
     rows = []
-    for position, (area, a_index, element, e_index, l_index, text, score, kind) in enumerate(plan):
+    for position, (area, a_index, element, e_index, l_index, text, _, kind) in enumerate(plan):
         row_no = start + position
         cells = ""
         if e_index == 0 and l_index == 0:
             span = sum(len(e["levels"]) for e in area["elements"])
-            total = sum(max(s for _, s in e["levels"]) for e in area["elements"])
             cells += _cell(get((0, 3)), row_no, sum(heights[position:position + span]),
-                           _texts(get((0, 3)), [area["name"], f"({_fmt(total)}점)"]), span)
+                           _texts(get((0, 3)), [area["name"], *_points(area["elements"], stages)]), span)
         if l_index == 0:
             span = len(element["levels"])
-            points = max(s for _, s in element["levels"])
             source = get((1, 3)) if kind == 3 else get((1, 7))
             cells += _cell(source, row_no, sum(heights[position:position + span]),
-                           _texts(source, [element["name"], f"({_fmt(points)}점)"]), span)
+                           _texts(source, [element["name"], *_points([element], stages)]), span)
         cells += _cell(get((2, kind)), row_no, heights[position], _texts(get((2, kind)), [text]))
-        cells += _cell(get((3, kind)), row_no, heights[position], _texts(get((3, kind)), [_fmt(score)]))
+        cells += _cell(get((3, kind)), row_no, heights[position], _texts(get((3, kind)), [marks[position]]))
         if position == 0:
             cells += _cell(get((4, 3)), row_no, sum(heights), _texts(get((4, 3)), scale), len(plan))
         rows.append(cells)
@@ -331,6 +354,8 @@ def _table(base_table: str, task: dict, table_id: int) -> str:
     get = _cells(base_table).__getitem__
     head, head_h = _head_rows(get, task)
     header = re.findall(r"<hp:tr>(.*?)</hp:tr>", base_table, re.S)[2]
+    if task["stages"]:
+        header = header.replace("채점 기준 및 배점", "채점 기준")
     body, body_h = _body_rows(get, task, 3)
     tail, tail_h = _tail_rows(get, task, 3 + len(body))
     rows = [head[0], head[1], ADDR_RE.sub(r"\g<1>2", header), *body, *tail]

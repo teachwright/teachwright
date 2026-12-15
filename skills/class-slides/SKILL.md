@@ -66,7 +66,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ### 기본 흐름
 
-**지도안이 있으면 지도안이 먼저다.** 도입–전개–정리 순서, 활동, 목표 문장, 발문을 그대로 따르고, 아래 뼈대는 그 안에서 확인·연습을 넣을 자리를 찾는 데만 쓴다. 지도안이 없으면 아래 뼈대로 만든다.
+**지도안이 있으면 지도안이 먼저다.** 도입–전개–정리 순서, 활동, 목표 문장, 발문을 그대로 따르고, 아래 뼈대는 그 안에서 확인·연습을 넣을 자리를 찾는 데만 쓴다. 없으면 아래 뼈대로 만든다.
 
 | 단계 | 장 |
 |---|---|
@@ -78,8 +78,9 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **장 수 기본값은 12장 안팎이다.** 교사가 슬라이드 수를 말하지 않으면 12장 안팎으로 만들고, 주기 수는 아래 표를 따른다. 장 수는 정답 장까지 넣어 파일 전체로 센다(앱 슬라이드는 클릭하면 정답이 나타나므로 확인 문제의 정답 장이 없다).
 
+- 정답 장은 빼거나 합치지 않는다. 확인이 둘 이상이면 두 유형 이상.
 - 상한은 14장이다. 넘으면 이 순서로 줄인다: 연습과 답은 마지막 주기에만 둔다 → 설명은 주기마다 1장으로 → 차시 예고는 요약 장의 노트로 옮긴다 → 새 용어가 2개 이하면 핵심어 장을 빼고 설명 장에서 풀이한다.
-- 그래도 내용 때문에 넘거나(고등학교 주기 3개, 지도안이 정한 활동 수 등) 10장보다 모자라면 억지로 맞추지 않는다. 이때도 16장을 넘기지 않고(영어 본문 문장 장면만 예외: `references/subject-flow.md` 영어 11), "기본값으로 정한 내용"의 장 수 줄에 장 수와 까닭을 한 줄 적는다.
+- 그래도 내용 때문에 넘거나(고등학교 주기 3개, 지도안이 정한 활동 수 등) 10장보다 모자라면 그대로 둔다. 이때도 16장을 넘기지 않고(영어 본문 문장 장면만 예외: `references/subject-flow.md` 영어 11), "기본값으로 정한 내용"의 장 수 줄에 장 수와 까닭을 한 줄 적는다.
 
 학교급별 주기 수는 `references/visual-design.md`의 "학교급별 주기"를 따른다.
 
@@ -107,7 +108,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 2. 템플릿이 없고 클로드 앱의 슬라이드 기능이 있으면(claude.ai) **앱 슬라이드가 기본이다**(`references/app-slides.md`, `references/house-style.md`, `references/app-deck-example.md`).
 3. 그 밖(Claude Code, Codex 등)은 `node --version`이 v18 이상이면 "PPTX 내보내기"로, Node가 없고 python-pptx를 설치할 수 있으면 `make_deck.py`로 만든다. 교사가 HTML을 원했을 때만 "HTML 발표 자료"이며, 실행 환경에 Node.js 18 이상이 없으면 PPTX로 만든다.
 
-어느 방법이든 2절 내용 구성 기준을 지킨다. 세부는 `references/visual-design.md`의 "2절·4절 요약 줄"에 있다.
+세부는 `references/visual-design.md`의 "2절·4절 요약 줄"에 있다.
 
 python 생성기에 필요한 패키지 설치는 `references/visual-design.md`의 "python 생성기 요점"을 따른다.
 
@@ -119,7 +120,7 @@ python 생성기(장 역할과 입력 종류, `make_deck.py`·`make_pptx.py`·`f
 
 `references/answer-order.md` 순서를 따른다.
 
-0. 기본값으로 정한 내용 (1절 기본값 표의 값을 썼을 때, 답변 맨 위). 장 수(정답 장까지 센 전체)와 인터넷 자료 여부를 늘 적는다. 장 수가 14장을 넘거나 10장보다 모자라면 그 줄에 까닭을 한 줄 덧붙인다
+0. 기본값으로 정한 내용 (1절 기본값 표의 값을 썼을 때, 답변 맨 위). 장 수(정답 장까지 센 전체)와 인터넷 자료 여부를 늘 적는다. 장 수가 14장을 넘거나 10장보다 모자라면 그 줄에 까닭을 덧붙인다
 1. 적용 교육과정과 쓴 성취기준 (한 줄)과 슬라이드 구성표 (번호, 역할, 제목, 핵심 내용 한 줄). 주기마다 구분해 보인다.
 2. 만든 파일 (앱 슬라이드로 만들었으면 `references/app-slides.md` 6절의 링크와 안내 네 줄)
    - `make_deck.py`·`make_pptx.py`·`fill_template.py`나 `teachwright-slides pptx`로 만든 파일이면 아래 한 줄을 그대로 덧붙인다: 이 파일에는 정답 장과 발표자 노트의 정답이 들어 있습니다. 학생에게 나눠 줄 때는 정답을 뺀 학생용 사본을 쓰세요.

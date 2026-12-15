@@ -756,7 +756,10 @@ def main(argv: list[str] | None = None) -> int:
         doc = json.loads(Path(paths[0]).read_text(encoding="utf-8-sig"))
         warnings = render_hwpx(build_spec(doc, teacher=teacher), Path(paths[1]))
         messages = warnings + [f"주의: {item}" for item in (unanswered(doc) if teacher else [])]
-        if not teacher:     # 학생용에 답이 보이면 알린다 (check_worksheet_answers.py, 2026-12-15 품질 평가)
+        if teacher:         # 정답과 채점 기준·해설의 값이 다르면 알린다 (2026-12-15 재평가)
+            from check_worksheet_criteria import criteria_conflicts
+            messages += [f"확인 필요: {item}" for item in criteria_conflicts(doc)]
+        else:               # 학생용에 답이 보이면 알린다 (check_worksheet_answers.py, 2026-12-15 품질 평가)
             from check_worksheet_answers import answer_leaks
             messages += [f"확인 필요: {item}" for item in answer_leaks(doc)]
     except KeyError as error:
