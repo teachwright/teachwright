@@ -4,7 +4,7 @@
    형식은 docs/schema.md (Teachpod server/prompt.js 의 장면 형식과 cleanKind 한도를 옮겼다).
    글 양 한도는 src/budget.js, 지도는 src/maps.js, 영어 문장은 src/sentence.js, 시네마틱은 src/cine.js 가 맡는다. */
 import { chooseDesign, designChoiceMessage } from "./designs.js";
-import { budgetWarnings, tierOf } from "./budget.js";
+import { budgetWarnings, lessonWarnings, tierOf } from "./budget.js";
 import { check as sentenceCheck } from "./sentence.js";
 import { MAP_COLORS, MAP_BORDERS, mapWarnings, placeFinder } from "./maps.js";
 import { cineOn, deckCineErrors, slideCineCheck } from "./cine.js";
@@ -259,5 +259,6 @@ export function validateDeck(deck, opts = {}) {
     /* 꼴이 맞는 장면만 글 양을 잰다 (꼴이 틀리면 그 오류부터 고친다) */
     if (errors.length === before) budgetWarnings(s, budgetCtx).forEach(w);
   });
+  lessonWarnings(deck).forEach((m) => warnings.push(m));
   return { ok: errors.length === 0, errors, warnings };
 }

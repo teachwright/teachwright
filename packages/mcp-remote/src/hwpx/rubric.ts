@@ -29,10 +29,11 @@ const PARA_RE = /<hp:p .*?<\/hp:p>/s;
 const ADDR_RE = /(<hp:cellAddr colAddr="\d+" rowAddr=")\d+/;
 const LINESEG_RE = /<hp:linesegarray>.*?<\/hp:linesegarray>/s;
 
-type Level = [string, number];
+/** [기준 문장, 점수 또는 단계 이름]. 단계 이름은 점수를 쓰지 않는 초등 표에 쓴다 */
+type Level = [string, number | string];
 interface Element { name: string; levels: Level[]; feedback: string | null }
 interface Area { name: string; elements: Element[] }
-export interface RubricTask { title: string; standards: string[]; methods: unknown[]; areas: Area[]; base: [string, string][]; notes: string[]; scale: unknown }
+export interface RubricTask { title: string; standards: string[]; methods: unknown[]; areas: Area[]; stages: boolean; base: [string, string][]; notes: string[]; scale: unknown }
 type Get = (col: number, row: number) => string;
 
 const total = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
@@ -101,8 +102,15 @@ function checkLevels(levels: unknown, place: string): Level[] {
   checkCount(levels, RUBRIC_LIMITS.levels, `${place} 수준`);
   return levels.map((level: unknown, i) => {
     if (!Array.isArray(level) || level.length !== 2) throw new FormError(`${place} 수준 ${i + 1}: [기준 문장, 점수] 꼴이어야 함`);
-    return [needText(level[0], `${place} 수준 ${i + 1}`), score(level[1], `${place} 수준 ${i + 1}`)];
+    return [needText(level[0], `${place} 수준 ${i + 1}`), (typeof level[1] === 'string' ? needText : score)(level[1], `${place} 수준 ${i + 1}`)];
   });
+}
+
+/** 점수 대신 단계 이름을 쓰는 과제인지. 한 과제 안에서 섞으면 오류. */
+function usesStages(areas: Area[], where: string): boolean {
+  const kinds = new Set(areas.flatMap((area) => area.elements.flatMap((element) => element.levels.map(([, mark]) => typeof mark === 'string'))));
+  if (kinds.size > 1) throw new FormError(`${where}: 단계 이름과 점수를 섞어 쓸 수 없음. 모든 수준을 단계 이름이나 점수 한 가지로 적어 주세요`);
+  return kinds.has(true);
 }
 
 function checkFeedback(value: unknown, where: string): string | null {
@@ -154,9 +162,10 @@ function checkTask(task: unknown, where: string): RubricTask {
     throw new FormError(`${where}: 'notes'는 글 목록이어야 함`);
   }
   if (Array.isArray(notes)) checkCount(notes, RUBRIC_LIMITS.notes, `${where} 유의사항 줄`);
+  const areas = checkAreas(task.areas, where);
   return {
     title: needText(task.title, `${where} 제목`), standards: standards as string[], methods,
-    areas: checkAreas(task.areas, where), base: (base as unknown[][]).map((row) => [pyStr(row[0]), pyStr(row[1])]),
+    areas, stages: usesStages(areas, where), base: (base as unknown[][]).map((row) => [pyStr(row[0]), pyStr(row[1])]),
     notes: notes === undefined || notes === null ? [...DEFAULT_NOTES] : notes as string[], scale: task.scale,
   };
 }
@@ -171,7 +180,7 @@ function sums(elements: Element[]): number[] {
   let totals = new Set<number>([0]);
   for (const element of elements) {
     const next = new Set<number>();
-    for (const total of totals) for (const [, points] of element.levels) next.add(total + points);
+    for (const total of totals) for (const [, points] of element.levels) next.add(total + Number(points));
     totals = next;
     if (totals.size > SCALE_SUMS) throw new FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요");
   }
@@ -201,6 +210,7 @@ function scaleOf(task: RubricTask): string[] {
     const given = [...new Set(task.scale.map((value: unknown) => score(value, 'scale')))].sort((x, y) => y - x);
     return bandsOf(given, elements);
   }
+  if (task.stages) return [...new Set(elements.flatMap((element) => element.levels.map(([, mark]) => String(mark))))];
   return bandsOf(sums(elements), elements);
 }
 
@@ -226,37 +236,38 @@ function headRows(at: Get, task: RubricTask): [string[], number[]] {
   return [rows, [stdH, MIN_ROW, headerH]];
 }
 
-const maxScore = (element: Element): number => Math.max(...element.levels.map(([, s]) => s));
+const maxScore = (element: Element): number => Math.max(...element.levels.map(([, s]) => Number(s)));
+/** 이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다. */
+const pointsLine = (elements: Element[], stages: boolean): string[] => (stages ? [] : [`(${fmt(total(elements.map(maxScore)))}점)`]);
 
 function bodyRows(at: Get, task: RubricTask, start: number): [string[], number[]] {
-  const plan: { area: Area; element: Element; e: number; l: number; text: string; points: number; kind: number }[] = [];
+  const plan: { area: Area; element: Element; e: number; l: number; text: string; mark: string; kind: number }[] = [];
   for (const area of task.areas) {
     area.elements.forEach((element, e) => {
       element.levels.forEach(([text, points], l) => {
         const kind = plan.length === 0 ? 3 : l === 0 ? 7 : 4;
-        plan.push({ area, element, e, l, text, points, kind });
+        plan.push({ area, element, e, l, text, mark: typeof points === 'string' ? points : fmt(points), kind });
       });
     });
   }
-  const heights = plan.map(({ text, kind }) => rowHeight(text, widthOf(at(2, kind))));
+  const heights = plan.map(({ text, mark, kind }) => Math.max(rowHeight(text, widthOf(at(2, kind))), rowHeight(mark, widthOf(at(3, kind)))));
   const scale = scaleOf(task);
   const spanHeight = (from: number, span: number): number => total(heights.slice(from, from + span));
-  const rows = plan.map(({ area, element, e, l, text, points, kind }, position) => {
+  const rows = plan.map(({ area, element, e, l, text, mark, kind }, position) => {
     const rowNo = start + position;
     const height = heights[position] ?? 0;
     let cells = '';
     if (e === 0 && l === 0) {
       const span = total(area.elements.map((item) => item.levels.length));
-      const areaTotal = total(area.elements.map(maxScore));
-      cells += cell(at(0, 3), rowNo, spanHeight(position, span), texts(at(0, 3), [area.name, `(${fmt(areaTotal)}점)`]), span);
+      cells += cell(at(0, 3), rowNo, spanHeight(position, span), texts(at(0, 3), [area.name, ...pointsLine(area.elements, task.stages)]), span);
     }
     if (l === 0) {
       const span = element.levels.length;
       const source = kind === 3 ? at(1, 3) : at(1, 7);
-      cells += cell(source, rowNo, spanHeight(position, span), texts(source, [element.name, `(${fmt(maxScore(element))}점)`]), span);
+      cells += cell(source, rowNo, spanHeight(position, span), texts(source, [element.name, ...pointsLine([element], task.stages)]), span);
     }
     cells += cell(at(2, kind), rowNo, height, texts(at(2, kind), [text]));
-    cells += cell(at(3, kind), rowNo, height, texts(at(3, kind), [fmt(points)]));
+    cells += cell(at(3, kind), rowNo, height, texts(at(3, kind), [mark]));
     if (position === 0) cells += cell(at(4, 3), rowNo, total(heights), texts(at(4, 3), scale), plan.length);
     return cells;
   });
@@ -297,7 +308,8 @@ function tailRows(at: Get, task: RubricTask, start: number): [string[], number[]
 function table(baseTable: string, task: RubricTask, tableId: number): string {
   const at = cellsOf(baseTable);
   const [head, headH] = headRows(at, task);
-  const header = Array.from(baseTable.matchAll(/<hp:tr>(.*?)<\/hp:tr>/gs), (found) => found[1] ?? '')[2] ?? '';
+  const baseHeader = Array.from(baseTable.matchAll(/<hp:tr>(.*?)<\/hp:tr>/gs), (found) => found[1] ?? '')[2] ?? '';
+  const header = task.stages ? replaceEvery(baseHeader, '채점 기준 및 배점', '채점 기준') : baseHeader;
   const [body, bodyH] = bodyRows(at, task, 3);
   const [tail, tailH] = tailRows(at, task, 3 + body.length);
   const rows = [head[0] ?? '', head[1] ?? '', subAll(header, ADDR_RE, (_, start) => `${start}2`), ...body, ...tail];

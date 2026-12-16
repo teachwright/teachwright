@@ -90,8 +90,13 @@ jobs:
           python -m zipfile -c release/teachwright-gemini-web.zip dist/gemini-web
           ( cd release && sha256sum *.zip > SHA256SUMS.txt )
           ls -l release
+          python tools/release_check.py notes "$VERSION" > changes.md   # CHANGELOG.md 의 이 버전 부분. 없으면 여기서 멈춘다
           cat > release-notes.md <<EOF
           ## Teachwright ${VERSION}
+
+          $(cat changes.md)
+
+          ### 설치
 
           **claude.ai (웹·데스크톱 앱)**: 아래 Assets 에서 필요한 스킬 zip(\`lesson-plan.zip\` 등)을 받아 설정의 Skills 에 하나씩 올립니다. 압축은 풀지 않습니다. \`teachwright-\`로 시작하는 묶음은 claude.ai 에 올리지 않습니다.
 

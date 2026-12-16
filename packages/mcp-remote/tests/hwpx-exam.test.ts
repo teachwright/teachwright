@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { HwpxInputError } from '../src/hwpx/build.js';
-import { examSection, readExam } from '../src/hwpx/exam.js';
+import { answerWarnings, examSection, readExam } from '../src/hwpx/exam.js';
+import { plainText } from '../src/hwpx/sheet.js';
 
 // 기준 파일은 python tools/export_hwpx_template.py 가 shared/scripts/make_exam_plain.py + make_hwpx.py 로 만든 것
 const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -62,4 +63,23 @@ describe('평가 문항 입력 검사', () => {
     expect(examSection(parsed, false).preview).not.toContain('다가 맞다');
     expect(examSection(parsed, true).preview).toContain('1. 정답 ③. 다가 맞다');
   });
+});
+
+describe('밑줄 빈칸', () => {
+  const BLANKS = ['학년 ____ 반 ____ 번호 ____ 이름 ____', '학년 ___ 반 ___ 번호 ___ 이름 ________', '이름: ____________', '학년: ___ 반: ___ 번호: ___ 성명: ______'];
+
+  it('세 개 이상 이어진 밑줄은 글자 그대로 두고, 두 개짜리 짝만 표기로 읽는다', () => {
+    for (const line of BLANKS) expect(plainText(line)).toBe(line);
+    expect(plainText('__강조__ 는 이름 ____')).toBe('강조 는 이름 ____');
+  });
+});
+
+describe('정답 번호와 해설 견주기 (make_exam_plain.answer_warnings 와 같은 자료)', () => {
+  const cases = JSON.parse(readFileSync(new URL('./fixtures/hwpx-exam-warnings.json', import.meta.url), 'utf8')) as { name: string; item: object; warnings: string[] }[];
+  for (const { name, item, warnings } of cases) {
+    it(name, () => {
+      const written = { stem: '쓰시오.', points: 5, answer: '모범 답안', explanation: '해설' };
+      expect(answerWarnings(readExam({ title: '시험', subject: '과학', items: [written, { stem: '고르시오.', points: 4, ...item }] }))).toEqual(warnings);
+    });
+  }
 });

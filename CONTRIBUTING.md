@@ -54,10 +54,14 @@ npm run build   # 모든 패키지 빌드
 
 ### 배포하는 법 (관리자)
 
-1. **버전 올리기**: 아래 일곱 곳의 `version`을 같은 값(예: `0.2.0`)으로 바꿉니다. 저장소 안 패키지끼리의 의존 범위(`"@teachwright/curriculum": "^0.2.0"` 등)도 함께 바꾼 뒤 `npm install`로 `package-lock.json`을 고칩니다.
-   - `plugins/claude/.claude-plugin/plugin.json`, `plugins/codex/plugin.json`, `plugins/codex/.codex-plugin/plugin.json`
-   - `packages/curriculum`, `packages/mcp`, `packages/mcp-remote`, `packages/slides`의 `package.json`
-2. **확인**: `python tools/release_check.py versions --tag v0.2.0`이 버전을 한 줄로 찍으면 맞습니다. 시험(`python -m pytest -q`, `npm test`)도 통과시킵니다.
+1. **버전 올리기**: 아래 파일의 버전을 모두 같은 값(예: `0.2.0`)으로 바꿉니다. 저장소 안 패키지끼리의 의존 범위(`"@teachwright/curriculum": "^0.2.0"` 등)도 함께 바꾼 뒤 `npm install`로 `package-lock.json`을 고칩니다.
+   - `plugins/claude/.claude-plugin/plugin.json`, `plugins/codex/plugin.json`, `plugins/codex/.codex-plugin/plugin.json`, `plugins/antigravity/plugin.json`
+   - `packages/curriculum`, `packages/mcp`, `packages/mcp-remote`, `packages/slides`, `packages/website`의 `package.json`
+   - `packages/mcp-remote/server.json`의 `version`, `packages/mcp/src/server.ts`의 `SERVER_VERSION`
+   - 버전을 견주는 시험: `packages/mcp-remote/tests/handler.test.ts`, `packages/mcp/tests/stdio.e2e.test.ts`
+   - `CHANGELOG.md`: 맨 위에 `## 0.2.0 (날짜)` 부분을 더하고 선생님이 알아볼 말로 바뀐 점을 적습니다. 릴리스 노트에 이 부분이 그대로 들어가고, 없으면 배포가 멈춥니다.
+   - 내려받기 주소와 "v0.1.0에서 설치 확인" 같은 시험 기록은 여기서 바꾸지 않습니다. 새 릴리스로 다시 확인한 뒤에 고칩니다.
+2. **확인**: `python tools/release_check.py versions --tag v0.2.0`이 버전을 한 줄로 찍으면 맞습니다(`server.json`과 `SERVER_VERSION`은 이 검사가 아니라 `npm test`가 봅니다). `python tools/release_check.py notes 0.2.0`은 릴리스 노트에 들어갈 글을 보여 줍니다. 시험(`python -m pytest -q`, `npm test`)도 통과시킵니다.
 3. **미리 돌려 보기(선택)**: GitHub의 Actions → release → Run workflow를 `dry_run` 켠 채(기본값) 실행하면 시험·빌드·검사·zip 만들기까지만 하고 아무것도 올리지 않습니다. 만든 파일은 실행 결과의 Artifacts에서 받아 볼 수 있습니다.
 4. **태그**: main에 커밋한 뒤 `git tag v0.2.0` → `git push origin v0.2.0`.
 5. **워크플로**(`.github/workflows/release.yml`)가 시험 → 버전 검사 → 빌드 → GitHub 릴리스(스킬 zip, 플러그인 zip, Agent Skills zip) → `plugin`·`codex-plugin` 가지 갱신 → npm 배포 순서로 진행합니다. 이미 있는 npm 버전은 건너뜁니다.

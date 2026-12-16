@@ -20,6 +20,9 @@ from course_form_marks import check, edu, pen, rule, unmarked  # noqa: E402
 TODO = "[작성 필요]"
 TEXT_WIDTH = PAGE_WIDTH - 2 * SIDE_MARGINS["narrow"]          # 좁은 여백(좌우 15mm) 본문 너비
 CELL_PAD = 1020                                               # 칸 안쪽 좌우 여백 합
+# references/curriculum-lookup.md 의 출처 문장과 같다
+SOURCE_2022 = ("출처: 2022 개정 교육과정(교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). "
+               "데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)")
 CHANGE_NOTE = "※ 학교의 학사일정이나 교사의 교수·학습 재구성에 따라 변경될 수 있음"
 PROGRESS_HEAD = ["주", "기간\n(공제\n일수)", "단원명", "교육과정 성취기준", "수업 방법 및\n수업·평가 연계의 주안점",
                  "예정\n시간", "실시\n누계", "비고"]
@@ -225,4 +228,5 @@ def progress_table(plan: dict) -> dict:
 
 
 def progress_blocks(plan: dict) -> list[dict]:
-    return [section("Ⅰ", "교수학습 운영계획"), progress_table(plan), note(CHANGE_NOTE)]
+    source = [note(SOURCE_2022)] if "2022" in plan["info"]["curriculum"] else []
+    return [section("Ⅰ", "교수학습 운영계획"), progress_table(plan), *source, note(CHANGE_NOTE)]

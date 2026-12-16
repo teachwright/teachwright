@@ -45,8 +45,9 @@ NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # 경로 문자는 ASCII로 제한해서 "x.md를" 같은 조사가 경로에 붙지 않게 한다
 EXPLICIT_REF = re.compile(r"\b(references|scripts)/([A-Za-z0-9_\-./]*)")
 BARE_MD_REF = re.compile(r"`([A-Za-z0-9_\-/]+\.md)`")
+# 저장소 개발자용 실측 도구와 시험 입력도 뺀다: 호환 시험에서 AI가 교사 폴더에 시험용 문서를 만들었다 (2026-12-15)
 EXCLUDED_NAMES = re.compile(
-    r"^(test_.*\.py|testdata|__pycache__|.*\.pyc|\..*|.*\.(bak|tmp)|Thumbs\.db|desktop\.ini|~\$.*)$",
+    r"^(test_.*\.py|testdata|check_worksheet_pages\.py|verify_worksheet_hwp\.ps1|convert2|.*_legacy_snapshot\.json|__pycache__|.*\.pyc|\..*|.*\.(bak|tmp)|Thumbs\.db|desktop\.ini|~\$.*)$",
     re.IGNORECASE)
 ZIP_DATE_TIME = (1980, 1, 1, 0, 0, 0)
 ZIP_COMPRESS_LEVEL = 6      # zlib 기본값을 적어 둔다. 파이썬·zlib 버전이 달라져도 같은 입력이면 같은 zip이 나오게 고정

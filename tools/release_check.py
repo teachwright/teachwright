@@ -10,6 +10,9 @@
         npm 에 올릴 패키지가 공개 대상이고(private 아님), repository 가 이 저장소를 가리키는지 본다.
         npm publish --provenance 는 repository.url 이 빌드한 GitHub 저장소와 다르면 거부한다.
 
+    python tools/release_check.py notes 0.1.1
+        CHANGELOG.md 에서 그 버전 부분만 출력한다 (릴리스 노트에 넣는다). 그 버전이 없거나 비어 있으면 실패한다.
+
 종료 코드: 0 통과, 1 검사 실패.
 """
 
@@ -28,6 +31,7 @@ PACKAGES_GLOB = "packages/*/package.json"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 TAG_PREFIX = "v"
 REFS_TAGS = "refs/tags/"
+CHANGELOG = "CHANGELOG.md"
 DEPENDENCY_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies", "devDependencies")
 RANGE_PREFIXES = ("", "^", "~", "=")
 
@@ -110,6 +114,28 @@ def npm_metadata_errors(package_dir: Path, folder: str | None = None) -> list[st
     return errors
 
 
+def changelog_section(text: str, version: str) -> str:
+    """CHANGELOG 글에서 '## 0.1.1 (날짜)' 제목 아래, 다음 '## ' 제목 앞까지. 없거나 비어 있으면 ValueError."""
+    heading = re.compile(rf"^##[ \t]+{re.escape(version)}(?=\s|$).*$", re.M)
+    found = heading.search(text)
+    if not found:
+        raise ValueError(f"{CHANGELOG}에 '## {version}' 부분이 없음")
+    body = re.split(r"^##[ \t]", text[found.end():], maxsplit=1, flags=re.M)[0].strip()
+    if not body:
+        raise ValueError(f"{CHANGELOG}의 '## {version}' 부분이 비어 있음")
+    return body
+
+
+def _cmd_notes(args: argparse.Namespace, root: Path) -> int:
+    try:
+        body = changelog_section((root / CHANGELOG).read_text(encoding="utf-8-sig"), args.version)
+    except (OSError, ValueError) as error:
+        sys.stderr.write(f"오류: {error}\n")   # stdout 은 릴리스 노트로 가므로 오류를 섞지 않는다
+        return 1
+    sys.stdout.write(body + "\n")
+    return 0
+
+
 def _cmd_versions(args: argparse.Namespace, root: Path) -> int:
     try:
         expected = tag_version(args.tag) if args.tag else None
@@ -149,9 +175,11 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     versions.add_argument("--tag", help="예: v0.1.0 (없으면 Claude 플러그인 버전을 기준으로)")
     metadata = commands.add_parser("npm-metadata", help="npm 에 올릴 package.json 을 검사한다")
     metadata.add_argument("packages", nargs="+", help="저장소 안 패키지 폴더 (예: packages/mcp)")
+    notes = commands.add_parser("notes", help="CHANGELOG.md 에서 그 버전 부분을 출력한다")
+    notes.add_argument("version", help="예: 0.1.1")
     args = parser.parse_args(argv)
     root = root or Path(__file__).resolve().parent.parent
-    handlers = {"versions": _cmd_versions, "npm-metadata": _cmd_npm_metadata}
+    handlers = {"versions": _cmd_versions, "npm-metadata": _cmd_npm_metadata, "notes": _cmd_notes}
     return handlers[args.command](args, root)
 
 

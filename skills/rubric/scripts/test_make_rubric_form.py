@@ -182,3 +182,28 @@ def test_long_numeric_scale_from_the_ai_is_grouped_too():
     levels = [20, 16, 12, 8, 4]
     assert _scale(_task(levels, scale=list(range(100, 19, -2)))) == ["100~86", "84~70", "68~54", "52~38", "36~20"]
     assert _scale(_task(levels, scale=[20, 16, 12])) == ["20", "16", "12"]          # 짧으면 준 대로
+
+
+# ---------------------------------------------------------------- 초등: 점수 없이 단계 이름
+
+STAGE_TASK = {
+    "title": "1. 전기 회로 꾸미기", "standards": ["[6과15-01] 전기 회로의 특징을 말할 수 있다."], "methods": ["실험·실습"],
+    "areas": [{"name": "전기 회로 꾸미기", "elements": [
+        {"name": "회로 설계", "levels": [["길을 화살표로 나타냄.", "잘함"], ["길을 그림.", "보통"], ["부품만 그림.", "노력 요함"]]},
+        {"name": "회로 설명", "levels": [["두 가지를 말함.", "잘함"], ["한 가지를 말함.", "보통"], ["말하지 못함.", "노력 요함"]]}]}],
+}
+
+
+def test_stage_names_replace_every_score(tmp_path):
+    """단계 이름으로 주면 점수·만점·배점 글이 표에 하나도 없다 (2026-12-15 품질 평가 rubric #4)."""
+    xml = make(tmp_path, STAGE_TASK)
+    cells = re.findall(r"<hp:t>([^<]*)</hp:t>", re.search(r"<hp:tbl .*?</hp:tbl>", xml, re.S).group(0))
+    assert not [c for c in cells if re.fullmatch(r"[\d~.]+", c) or re.search(r"\d점|배점", c)]
+    assert "채점 기준" in cells
+    assert cells.count("잘함") == 3 and cells.count("노력 요함") == 3       # 요소 둘 + 평가 척도 칸 하나
+
+
+def test_stage_names_and_scores_do_not_mix(tmp_path):
+    mixed = {**STAGE_TASK, "areas": [{"name": "가", "elements": [{"name": "나", "levels": [["다", "잘함"], ["라", 2]]}]}]}
+    with pytest.raises(FormError, match="단계 이름과 점수를 섞"):
+        build(mixed, tmp_path / "x.hwpx")

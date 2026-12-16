@@ -1,6 +1,6 @@
 {
   "name": "@teachwright/curriculum",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Curriculum engine for Teachwright: load, look up and search national curriculum standards (first pack: Korea 2022)",
   "license": "MIT",
   "repository": {

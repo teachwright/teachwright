@@ -36,7 +36,7 @@ def build(tmp_path, doc, teacher=False):
     """(종료 코드, {zip 안 이름: 글}). 구역·머리 XML 이 파싱되는지도 본다."""
     source, out = tmp_path / "in.json", tmp_path / ("t.hwpx" if teacher else "s.hwpx")
     source.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-    code = make_worksheet.main([str(source), str(out)] + (["--teacher"] if teacher else []))
+    code = make_worksheet.main([str(source), str(out)] + (["--teacher"] if teacher else ["--allow-visible-answers"]))
     if code:
         return code, {}
     with zipfile.ZipFile(out) as package:

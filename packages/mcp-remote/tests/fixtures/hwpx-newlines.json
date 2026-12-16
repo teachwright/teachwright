@@ -1,0 +1,11 @@
+[
+{"name": "한 줄 바꿈", "input": "첫 줄\\n둘째 줄", "output": "첫 줄\n둘째 줄"},
+{"name": "윈도 꼴", "input": "첫 줄\\r\\n둘째 줄", "output": "첫 줄\n둘째 줄"},
+{"name": "지도안 교사 칸", "input": "◉ 떠올리게 한다.\\n○ “식물이 …?”\\n- 답한다", "output": "◉ 떠올리게 한다.\n○ “식물이 …?”\n- 답한다"},
+{"name": "영어 글", "input": "First\\nSecond\\nnote", "output": "First\nSecond\nnote"},
+{"name": "진짜 줄바꿈은 그대로", "input": "가\n나", "output": "가\n나"},
+{"name": "수식 안은 그대로", "input": "{{a \\n b}}\\n다음", "output": "{{a \\n b}}\n다음"},
+{"name": "코드 속 글은 그대로", "input": "printf(\"안녕\\n하세요\");", "output": "printf(\"안녕\\n하세요\");"},
+{"name": "따옴표 속 글자 이름은 그대로", "input": "'\\n' 은 줄바꿈 문자", "output": "'\\n' 은 줄바꿈 문자"},
+{"name": "LaTeX 명령은 그대로", "input": "x \\neq 3, \\nu", "output": "x \\neq 3, \\nu"}
+]

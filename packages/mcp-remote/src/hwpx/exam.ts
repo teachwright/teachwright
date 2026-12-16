@@ -231,6 +231,36 @@ export function answersSheet(exam: Exam): SheetSpec {
   return { title: '정답 및 해설', columns: 1, headerBlocks: 0, blocks: [...blocks, ...explanations(choice, written)] };
 }
 
+// ---------------------------------------------------------------- 정답 번호와 해설 견주기
+
+const MARKS = /\*\*|(?<!_)__(?!_)|\{\{|\}\}|\s/gu;
+const MIN_CHOICE_CHARS = 2;   // 한 글자 선지(가, ㄱ, 3)는 해설 어디에나 있어 견주지 않는다
+
+/** 해설에 글이 그대로 나온 선지 번호(0부터). 긴 선지부터 찾아 지워, 다른 선지에 든 짧은 선지를 잘못 세지 않는다. */
+function mentioned(choices: readonly string[], explanation: string): number[] {
+  const plain = choices.map((choice, index) => ({ index, choice: choice.replace(MARKS, '') })).sort((a, b) => [...b.choice].length - [...a.choice].length);
+  const found: number[] = [];
+  let rest = explanation.replace(MARKS, '');
+  for (const { index, choice } of plain) {
+    if ([...choice].length < MIN_CHOICE_CHARS) continue;
+    const pattern = new RegExp(`(?<![A-Za-z0-9.])${choice.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![A-Za-z0-9]|\\.[0-9])`, 'gu');
+    const next = rest.replace(pattern, '\n');
+    if (next !== rest) found.push(index);
+    rest = next;
+  }
+  return found;
+}
+
+/** 해설에 정답 선지의 글은 없고 다른 선지 하나의 글만 있으면 알린다 (make_exam_plain.answer_warnings). 막지는 않는다. */
+export function answerWarnings(exam: Exam): string[] {
+  return split(exam)[0].flatMap((item, index) => {
+    const answer = CIRCLED.indexOf(item.answer);
+    const found = answer >= 0 ? mentioned(item.choices, item.explanation) : [];
+    if (found.length !== 1 || found[0] === answer) return [];
+    return [`${index + 1}번: 정답은 ${CIRCLED[answer]}인데 해설에는 ${CIRCLED[found[0]!]}의 글만 나옵니다. 정답 번호(1부터)와 해설이 맞는지 확인하세요`];
+  });
+}
+
 /** 문서 정보 제목 (make_exam_plain 의 doc_title → make_hwpx._doc_title). */
 export function examDocTitle(exam: Exam, answers: boolean): string {
   return clean(plainText(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`));

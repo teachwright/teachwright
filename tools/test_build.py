@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from build import (
+    _skill_files,
     CLAUDE_AI_DESCRIPTIONS,
     MAX_SKILL_FILES,
     PLUGIN_MANIFESTS,
@@ -773,3 +774,13 @@ def test_zip_compression_level_is_fixed(tmp_path):
     first = zip_path.read_bytes()
     build._write_zip(zip_path, "skill", {"a.txt": source})
     assert zip_path.read_bytes() == first
+
+
+def test_developer_only_worksheet_tools_stay_out_of_the_bundle():
+    """호환 시험에서 AI가 실측 도구를 돌려 교사 폴더에 시험용 한글 파일을 만들었다 (문제 11, 2026-12-15)."""
+    root = Path(__file__).resolve().parents[1]
+    skill = root / "skills" / "worksheet"
+    names = set(_skill_files(skill))
+    for name in ("check_worksheet_pages.py", "verify_worksheet_hwp.ps1", "worksheet_legacy_snapshot.json", "convert2"):
+        assert not any(name in path for path in names), name
+        assert not any(name in path.read_text(encoding="utf-8") for path in (skill / "references").rglob("*.md")), name

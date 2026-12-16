@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from fill_exam import FillError, fill_exam
-from fill_exam_parse import choice_order_notes, read_exam
+from fill_exam_order import choice_order_notes
+from fill_exam_parse import read_exam
 from fill_hwpx import read_form
 from make_hwpx_check import validate_package
 

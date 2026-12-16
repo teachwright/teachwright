@@ -71,8 +71,8 @@ class AsciiCoreRulesTest(unittest.TestCase):
 
     def test_assessment_line_names_the_scripts_and_the_check(self):
         line = first_body_line("assessment-items")
-        for words in ("`python scripts/fill_exam.py`", "`python scripts/make_hwpx.py`",
-                      "`python scripts/make_hwpx.py --check FILE.hwpx` on every file", "all files exist and pass"):
+        for words in ("`python scripts/make_exam.py SPEC.json OUTDIR`", "teacher and student copies",
+                      "on an input error fix the spec and rerun", "all files exist and pass"):
             self.assertIn(words, line)
 
     def test_first_line_survives_a_cp949_read(self):

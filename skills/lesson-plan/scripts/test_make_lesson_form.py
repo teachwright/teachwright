@@ -309,3 +309,16 @@ def test_lookup_and_profile_requests_branch_before_lesson_questions():
     section = SKILL[SKILL.index("## 1. 정보 확인"):SKILL.index("> 지도안을 만들기 위해 알려 주세요.")]
     assert "references/curriculum-lookup.md" in section and "references/teacher-profile.md" in section
     assert "지도안 질문을 하지 않는다" in section
+
+
+def test_long_info_table_moves_below_the_title_and_can_split(tmp_path):
+    """긴 정보표가 한 쪽에 들지 않으면 종이 아래로 잘렸다 (agy 호환 시험 문제 7, 2026-12-15). 제목은 표 위에 남는다."""
+    rows = [{"label": f"항목{n}", "text": "긴 설명 글을 여러 줄에 걸쳐 적는다. " * 12} for n in range(12)]
+    long_xml, _ = build_xml(tmp_path, {**SPEC, "rows": rows})
+    (tmp_path / "out.hwpx").unlink()
+    short_xml, _ = build_xml(tmp_path, SPEC)
+    title, info = tables(long_xml)[:2]
+    assert 'treatAsChar="1"' in title and 'treatAsChar="0"' in info.split("<hp:tr>")[0]
+    assert "</hp:p>" in long_xml[long_xml.index(title) + len(title):long_xml.index(info)]
+    assert 'treatAsChar="1"' in tables(short_xml)[1].split("<hp:tr>")[0]
+    assert short_xml.index(tables(short_xml)[0]) + len(tables(short_xml)[0]) == short_xml.index(tables(short_xml)[1])

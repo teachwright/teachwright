@@ -1,15 +1,17 @@
 """학습지 학생용에 답이 드러나는지 점검한다 (2026-12-15 품질 평가: 이름표·제목·예시로 답이 보이던 문제).
 
 보는 답:
-  - 글 속 빈칸 [[답]] 의 답 (두 글자 이상). 학생용에서는 빈칸이 비지만, 같은 말이 제목·학습 목표·이름표·
+  - 글 속 빈칸 [[답]] 의 답. 학생용에서는 빈칸이 비지만, 같은 말이 제목·학습 목표·이름표·
     다른 문장·용어 풀이에 그대로 있으면 학생이 답을 보고 쓴다.
   - 숫자가 든 짧은 답 (문항·답 칸의 answer, 예: "x=3, y=6"). 개념 정리의 예시가 그 문항을 그대로 풀어 보여 주면 답이 보인다.
-O·X, 선택형 번호, 한 글자 답은 보지 않는다(어디에나 나오는 글이라 점검이 뜻이 없다).
+  - 한 글자 답(물, 빛)은 낱말로 홀로 쓰인 곳만 본다: "빛", "물 +", "물과". "물질", "빛에너지", "식물"은 답이 보인 것이 아니다.
+O·X, 선택형 번호는 보지 않는다(어디에나 나오는 글이라 점검이 뜻이 없다).
+교사용 정답이 채점 기준·해설과 맞는지도 함께 본다 (check_worksheet_criteria.py).
 
 쓰는 법:
   python check_worksheet_answers.py 입력.json [학생용.hwpx]
   입력 JSON 에서 답이 보이는 자리를 알려 주고, 학생용 hwpx 를 주면 만든 파일의 글(수식 포함)에서도 찾는다.
-  마지막 줄은 RESULT: PASS 또는 RESULT: FIX. 종료 코드: 0 통과, 1 답이 보임, 2 사용법·파일 오류.
+  마지막 줄은 RESULT: PASS 또는 RESULT: FIX. 종료 코드: 0 통과, 1 고칠 곳 있음, 2 사용법·파일 오류.
 파이썬에서: answer_leaks(doc) -> 알림 목록, hwpx_leaks(doc, 경로) -> 알림 목록
 """
 
@@ -22,6 +24,8 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+from check_worksheet_criteria import criteria_conflicts
+
 BLANK = re.compile(r"\[\[(.+?)\]\]", re.S)
 TAG = re.compile(r"\{\[[^\]\n]*\]\}|\{\[/\]\}")
 # 학생용에 나오지 않는 교사용 칸 (정답·해설·채점·지도 메모·교사용 정답지)
@@ -29,7 +33,10 @@ TEACHER_KEYS = frozenset({"answer", "answers", "explain", "point", "model", "acc
                           "teacher_sheet", "teacher", "notes", "review", "curriculum", "standards"})
 # 글이 아닌 값(디자인·크기·종류)
 SKIP_KEYS = frozenset({"fmt", "bd", "theme", "page", "image", "images", "kind", "layout", "align", "design", "deco"})
-MIN_TEXT_ANSWER = 2      # 한 글자 답(해, 수, 물 …)은 어디에나 있어 보지 않는다
+# 한 글자 답 뒤에 붙어도 그 낱말로 보는 조사
+PARTICLES = (r"(?:에서부터|으로부터|로부터|만으로|에서|으로|까지|부터|처럼|보다|마다|조차|뿐|만|에|로|과|와|이라|이나)(?:는|도|만|의|을|이)?"
+             r"|이|가|은|는|을|를|의|도|나|이다|이며|이고|이란|이라고|입니다|인")
+HANGUL_WORD = re.compile(r"[가-힣]")
 MIN_NUMBER_ANSWER = 3    # 정리한 뒤 세 글자 이상인 숫자 답만 본다 ("x=3y=6", "12cm")
 MAX_NUMBER_ANSWER = 40
 MAX_PLACES = 3
@@ -62,12 +69,20 @@ def _strings(value, path: str = ""):
             yield from _strings(item, f"{path}.{key}" if path else key)
 
 
+def _count(answer: str, text: str) -> int:
+    """글에 답이 나온 횟수. 한글 한 글자 답은 낱말로 홀로 쓰인 곳만 센다 ("할 수 있다"의 수는 뺀다)."""
+    if len(answer) != 1:
+        return text.count(answer)
+    alone = rf"(?<![가-힣A-Za-z0-9]){answer}(?:{PARTICLES})?(?![가-힣A-Za-z0-9])(?! (?:있|없|밖))"
+    return len(re.findall(alone, text))
+
+
 def _blank_answers(doc) -> list[str]:
     found: list[str] = []
     for _, text in _strings(doc):
         for answer in BLANK.findall(text):
             answer = _plain(answer)
-            if len(answer.replace(" ", "")) >= MIN_TEXT_ANSWER and answer not in found:
+            if (len(answer) > 1 or HANGUL_WORD.fullmatch(answer)) and answer not in found:
                 found.append(answer)
     return found
 
@@ -116,7 +131,7 @@ def answer_leaks(doc: dict) -> list[str]:
     squeezed = [(path, text) for path, text in squeezed if not CHOICE_PATH.search(path)]
     messages = []
     for answer in _blank_answers(doc):
-        where = [path for path, text in visible if answer in text]
+        where = [path for path, text in visible if _count(answer, text)]
         if where:
             messages.append(f"학생용에 빈칸 답 '{answer}'이(가) 보임: {_places(where)}. "
                             "빈칸 낱말을 바꾸거나, 그 자리(제목·이름표·다른 문장)의 말을 답이 드러나지 않게 고친다")
@@ -126,6 +141,40 @@ def answer_leaks(doc: dict) -> list[str]:
             messages.append(f"학생용에 문항 답 '{answer}'이(가) 보임: {_places(where)}. "
                             "개념 예시·단서·풀이 첫머리를 문항과 다른 수·식으로 바꾼다")
     return messages
+
+
+def label_hints(value) -> list[str]:
+    """같은 줄의 이름표가 빈칸 답의 일부인 곳("빛" 줄의 [[빛에너지]]). 답을 다 보인 것은 아니라 막지 않고 알린다."""
+    if isinstance(value, list):
+        return [hint for item in value for hint in label_hints(item)]
+    if not isinstance(value, dict):
+        return []
+    label, hints = value.get("label"), []
+    if isinstance(label, str) and _plain(label):
+        answers = [_plain(answer) for key, item in value.items() if key != "label" for _, text in _strings(item, key) for answer in BLANK.findall(text)]
+        hints = [f"이름표 '{_plain(label)}'이(가) 같은 줄 빈칸 답 '{answer}'의 일부라 답을 짐작하게 함. 이름표나 빈칸 낱말을 바꾼다"
+                 for answer in dict.fromkeys(answers) if _plain(label) in answer and _plain(label) != answer]
+    return hints + [hint for key, item in value.items() if key not in TEACHER_KEYS for hint in label_hints(item)]
+
+
+ALLOW_FLAG = "--allow-visible-answers"
+
+
+def student_gate(doc: dict, allowed: bool, target: Path) -> list[str]:
+    """학생용을 만들기 전 점검. 답이 보이면 만들지 않는다(ValueError). 경고만 했더니 AI가 지나치고 답이 보이는
+    학습지를 낸 일이 있다 (Codex 호환 시험 문제 12, 2026-12-15). 일부러 둔 것(allowed)이면 교사에게 알릴 말을 돌려준다."""
+    leaks = answer_leaks(doc)
+    hints = [f"확인 필요: {hint}" for hint in label_hints(doc)]
+    if not leaks:
+        return hints
+    if allowed:
+        return [f"확인 필요: {leak}" for leak in leaks] + ["교사에게 꼭 알리세요: 위 자리에는 답이 보입니다. 답변의 확인 필요 목록에 그대로 적어 주세요"] + hints
+    lines = [f"학생용에 답이 보여 파일을 만들지 않았습니다 ({len(leaks)}개)", *(f"- {leak}" for leak in leaks), *hints,
+             "위 자리를 모두 고친 뒤 학생용과 교사용을 다시 만드세요. 교사가 일부러 보이게 해 달라고 했을 때만 "
+             f"{ALLOW_FLAG}를 붙이고, 답이 보이는 자리를 교사에게 알리세요"]
+    if target.exists():
+        lines.append(f"옛 파일이 그대로 남아 있습니다: {target.name}. 고치기 전 파일이니 학생에게 주지 않게 하세요")
+    raise ValueError("\n".join(lines))
 
 
 def hwpx_text(path: Path) -> str:
@@ -146,7 +195,7 @@ def hwpx_leaks(doc: dict, path: Path) -> list[str]:
     allowed = [(p, _plain(BLANK.sub(" ", t))) for p, t in _strings(doc) if CHOICE_PATH.search(p) or QUESTION_TEXT.search(p)]
     leaks = []
     for answer in _blank_answers(doc):      # 보기에 나온 만큼은 빼고 센다
-        extra = plain.count(answer) - sum(t.count(answer) for p, t in allowed if CHOICE_PATH.search(p))
+        extra = _count(answer, plain) - sum(_count(answer, t) for p, t in allowed if CHOICE_PATH.search(p))
         if extra > 0:
             leaks.append(f"학생용 파일에 빈칸 답 '{answer}'이(가) 남음 ({extra}곳)")
     for answer in _number_answers(doc):     # 보기·문항 글에 나온 만큼은 빼고 센다
@@ -163,15 +212,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         doc = json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))
-        messages = answer_leaks(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
+        messages = answer_leaks(doc) + criteria_conflicts(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, ElementTree.ParseError) as error:
         sys.stderr.write(f"점검하지 못함: {error}\n")
         return 2
-    for message in messages:
+    for message in messages + [f"(확인) {hint}" for hint in label_hints(doc)]:
         print(f"- {message}")
     print("RESULT: FIX" if messages else "RESULT: PASS")
     return 1 if messages else 0
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

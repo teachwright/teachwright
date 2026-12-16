@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eval_artifacts as artifacts  # noqa: E402
 import run_evals as ev  # noqa: E402
 
 
@@ -158,11 +159,37 @@ def test_output_case_bad_judge_is_error(tmp_path):
     assert result["status"] == "error"
 
 
+def test_hwpx_text_moves_repeated_memos_to_the_end(tmp_path):
+    memo = ('<hp:fieldBegin type="MEMO" id="1"><hp:parameters><hp:stringParam>MEMO/65535</hp:stringParam></hp:parameters>'
+            "<hp:subList><hp:p><hp:t>값 확인</hp:t></hp:p></hp:subList></hp:fieldBegin>")
+    path = tmp_path / "a.hwpx"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("Contents/section0.xml", f"<hp:p>{memo}<hp:t>하나</hp:t></hp:p><hp:p>{memo}<hp:t>둘</hp:t></hp:p>")
+    assert artifacts.hwpx_text(path).split("\n") == ["하나", "둘", "", "[메모]", "값 확인"]
+
+
+def test_pptx_text_separates_screen_and_notes(tmp_path):
+    path = tmp_path / "a.pptx"
+    run = "<a:p><a:r><a:t>{}</a:t></a:r></a:p>"
+    with zipfile.ZipFile(path, "w") as zf:
+        for number, text in ((10, "열째"), (2, "둘째")):
+            zf.writestr(f"ppt/slides/slide{number}.xml", run.format(text))
+        zf.writestr("ppt/slides/_rels/slide2.xml.rels", '<Relationship Target="../notesSlides/notesSlide7.xml"/>')
+        zf.writestr("ppt/notesSlides/notesSlide7.xml", run.format("메모"))
+    assert artifacts.collect_artifacts(tmp_path, lambda p: {})[0]["text"].split("\n") == [
+        "[2장 화면]", "둘째", "[2장 발표자 노트]", "메모", "[10장 화면]", "열째"]
+
+
+def test_judge_sees_the_end_of_a_long_document(tmp_path):
+    (tmp_path / "긴글.txt").write_text("가" * 20500 + "끝문장", encoding="utf-8")
+    assert artifacts.collect_artifacts(tmp_path, lambda path: {})[0]["text"].endswith("끝문장")
+
+
 def test_hwpx_text_extracts_paragraphs(tmp_path):
     path = tmp_path / "t.hwpx"
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("Contents/section0.xml", "<hp:p><hp:t>하나</hp:t></hp:p><hp:p><hp:t>둘</hp:t></hp:p>")
-    assert ev.hwpx_text(path).split() == ["하나", "둘"]
+    assert artifacts.hwpx_text(path).split() == ["하나", "둘"]
 
 
 def test_load_cases_filters(tmp_path):
@@ -485,3 +512,46 @@ def test_planning_skill_evals_check_core_principles(skill, phrase):
     assert path.is_file(), f"{skill}: evals/{skill}.json 이 없음"
     assertions = [a for case in ev.read_json(path)["evals"] for a in case["assertions"]]
     assert any(phrase in a for a in assertions), f"{skill}: '{phrase}' 를 확인하는 assertion 이 없음"
+
+
+def test_short_input_keeps_names_in_the_cut_part():
+    """긴 도구 입력을 줄여도 잘린 뒤쪽에서 부른 파일 이름은 채점자에게 남는다 (2026-12-15 PPT 3번 거짓 실패)."""
+    text = ev.short_input({"command": "x" * 200 + "; python scripts/lookup.py 일차방정식; cat references/curriculum/INDEX.md"})
+    assert "lookup.py" in text and "INDEX.md" in text and len(text) < 300
+    assert ev.short_input({"command": "ls"}) == '{"command": "ls"}'
+
+
+def test_standard_sentences_are_checked_against_the_official_text():
+    """채점자가 고시 원문을 볼 수 없어 맞는 문장을 근거 없음으로 채점했다 (2026-12-15 전체 평가 2회차)."""
+    from eval_artifacts import standard_facts
+    right = "| [9과02-02] | 생물의 유기적 구성 단계를 이해하고, 동물과 식물을 비교하여 분석할 수 있다. |"
+    changed = "**[9과02-03]** 생물다양성을 이해하고 설명할 수 있다."
+    facts = standard_facts(f"{right}\n{changed}")
+    assert "같은 성취기준: 9과02-02\n" in facts and "원문과 다른 문장: [9과02-03]" in facts
+    assert standard_facts("성취기준은 [확인 필요]로 두었습니다.") == ""
+
+
+def test_plain_sentences_after_a_code_are_not_read_as_standards():
+    """코드 뒤의 보통 문장을 성취기준으로 읽어 맞는 답을 틀렸다고 채점했다 (2026-12-15 문항 1 재평가)."""
+    from eval_artifacts import standard_facts
+    facts = standard_facts("범위: [9과11-01]~[9과11-04]. 교과서 파일이 없어 해설로 범위를 잡았습니다.\n| 1 | [9과11-02] | 분석 |")
+    assert "원문과 다른" not in facts and "자료에 있는 코드: 9과11-01, 9과11-02, 9과11-03, 9과11-04" in facts
+    assert "자료에 없는 코드: 9과99-01" in standard_facts("[9과99-01]을 씁니다.")
+    made_up = standard_facts("[9과11-01] 우주의 탄생 과정을 설명할 수 있다.")          # 지어낸 문장
+    altered = standard_facts("[9과11-01] 원소와 화합물의 정의를 알고, 화학식으로 표현한다.")  # 조금 바꾼 문장
+    assert "원문과 다른 문장: [9과11-01]" in made_up and "원문과 다른 문장: [9과11-01]" in altered
+    assert standard_facts("차시 [01-03]과 [02-01]을 묶었다.") == ""                      # 성취기준 코드가 아닌 번호
+    assert "원문과 다른" not in standard_facts("[9수02-19] (다항식의 곱셈과 인수분해)를 마친 상태를 전제로 했습니다.")
+
+
+def test_every_standard_code_in_the_data_can_be_read():
+    from eval_artifacts import STANDARD_CODE, _standards
+    assert len(_standards()) > 4000 and not [code for code in _standards() if not STANDARD_CODE.fullmatch(f"[{code}]")]
+
+
+def test_judge_writes_the_reason_before_the_verdict():
+    """판정을 먼저 쓰게 했더니 "충족한다"고 설명하고도 실패로 표시하는 일이 있었다 (2026-12-15, 문항 3번)."""
+    out = stream(FINAL_TURN, {"type": "result", "result": "최종 답"})
+    prompt = ev.build_judge_prompt({"prompt": "p", "expected_output": "e", "assertions": ["가"]}, out, [])
+    shape = prompt[prompt.rindex('[{"index"'):]
+    assert shape.index('"reason"') < shape.index('"pass"') and "엄격한 채점자" in prompt

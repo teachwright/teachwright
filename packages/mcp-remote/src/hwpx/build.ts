@@ -69,7 +69,11 @@ export class HwpxInputError extends Error {}
 const BLOCK_TYPES = ['heading', 'paragraph', 'bullets', 'numbered', 'table', 'answer_box', 'blank', 'page_break'];
 const ALIGN_TO_PARA: Record<Align, ParaName> = { justify: 'body', left: 'left', center: 'center', right: 'right' };
 const KEEP_TARGETS: readonly string[] = ['table', 'answer_box'];
-const MARKUP = /\*\*(.+?)\*\*|__(.+?)__/gs;
+/**
+ * **굵게**·__밑줄__ 표기 (make_hwpx.MARKUP 과 같다). 영문·숫자에 붙은 짝(2**3**4)은 표기가 아니다.
+ * 밑줄은 정확히 두 개짜리 짝만 표기다. 세 개 이상 이어지면 손으로 쓰는 빈칸("이름 ____")이라 글자 그대로 둔다.
+ */
+export const MARKUP = /(?<![A-Za-z0-9])\*\*(.+?)\*\*(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?<!_)__(?!_)(.+?)(?<!_)__(?!_)(?![A-Za-z0-9])/gsu;
 const N = TEMPLATE.numbers;
 const TABLE_WIDTH = TEMPLATE.bodyWidth - 2 * N.tableOutMargin;
 

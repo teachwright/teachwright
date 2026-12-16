@@ -403,7 +403,7 @@ def test_bad_input_is_reported_in_korean_without_a_file(tmp_path, capsys):
     out = tmp_path / "a.hwpx"
     bad = {**DOC, "activities": [{"title": "활동", "parts": [{"kind": "card", "label": "개념"}]}]}
     assert make_worksheet.main([str(write_json(tmp_path, bad)), str(out)]) == 1
-    assert "만들지 못함" in capsys.readouterr().err
+    assert "입력 오류:" in capsys.readouterr().err
     assert not out.exists()
 
 
@@ -411,7 +411,7 @@ def test_unreadable_json_is_reported_in_korean(tmp_path, capsys):
     source = tmp_path / "in.json"
     source.write_text("{", encoding="utf-8")
     assert make_worksheet.main([str(source), str(tmp_path / "a.hwpx")]) == 1
-    assert "만들지 못함" in capsys.readouterr().err
+    assert "입력 오류:" in capsys.readouterr().err
 
 
 def test_generator_warnings_reach_the_teacher(tmp_path, capsys):

@@ -209,7 +209,7 @@ def test_too_many_terms_warns_about_the_side_column():
 def test_overflow_warning_reaches_the_cli(tmp_path, capsys):
     source = tmp_path / "in.json"
     source.write_text(json.dumps({**DOC, "topics": DOC["topics"] * 2}, ensure_ascii=False), encoding="utf-8")
-    assert make_worksheet.main([str(source), str(tmp_path / "a.hwpx")]) == 0
+    assert make_worksheet.main([str(source), str(tmp_path / "a.hwpx"), "--allow-visible-answers"]) == 0
     assert "확인: 1쪽 개념 정리가" in capsys.readouterr().err
 
 
@@ -276,7 +276,7 @@ def test_python_errors_never_reach_the_teacher_in_english(tmp_path, capsys):
     source.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
     assert make_worksheet.main([str(source), str(tmp_path / "a.hwpx")]) == 1
     error = capsys.readouterr().err
-    assert "만들지 못함" in error and "활동 1의 1번째 부품" in error
+    assert "입력 오류:" in error and "활동 1의 1번째 부품" in error
     assert not re.search(r"[A-Za-z]{4,} ", error.replace("JSON", ""))
 
 

@@ -23,20 +23,23 @@ import sys
 import tempfile
 import threading
 import time
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_artifacts import HwpxChecker, check_hwpx, collect_artifacts, standard_facts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_PREFIX = "teachwright:"
 ALLOWED_OUTPUT_TOOLS = "Bash Read Write Edit Glob Grep Skill"
-HWPX_CHECK = ROOT / "shared" / "scripts" / "make_hwpx_check.py"
-MAX_FILE_TEXT = 6000
 MAX_ASSISTANT_TEXT = 14000
-DROPPED_ENV = ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN")
+CALLED_FILE = re.compile(r"[\w.-]+\.(?:py|js|md|json)\b")
+MAX_CALLED_FILES = 12
+DROPPED_ENV = ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
+               "PYTHONUTF8", "PYTHONIOENCODING")      # 켜 두면 교사 컴퓨터에서 깨지는 출력이 평가에서 가려진다
 
 
 # ---------------------------------------------------------------- 자료형
@@ -78,7 +81,6 @@ def final_answer(out: RunOutput) -> str:
 
 STOPPED_NOTE = "중단된 실행(최종 답변 없음)"
 Executor = Callable[[RunRequest], RunOutput]
-HwpxChecker = Callable[[Path], dict]
 
 
 @dataclass
@@ -242,8 +244,12 @@ class StreamState:
 
 
 def short_input(data: dict) -> str:
+    """도구 입력을 짧게 줄인다. 잘린 뒤쪽에서 부른 스크립트·자료 이름은 남긴다 (성취기준 조회가 잘려 거짓 실패가 났다)."""
     text = json.dumps(data, ensure_ascii=False)
-    return text if len(text) <= 160 else text[:157] + "..."
+    if len(text) <= 160:
+        return text
+    names = list(dict.fromkeys(CALLED_FILE.findall(text[157:])))[:MAX_CALLED_FILES]
+    return text[:157] + "..." + (f" (잘린 뒤쪽에 나온 파일: {', '.join(names)})" if names else "")
 
 
 def consume_event(state: StreamState, event: dict) -> None:
@@ -454,58 +460,22 @@ def summarize_trigger(results: list[dict]) -> dict:
             "per_skill": per_skill}
 
 
-# ---------------------------------------------------------------- 산출물 수집
-
-def hwpx_text(path: Path) -> str:
-    """hwpx(zip) 의 본문 글자만 뽑는다."""
-    try:
-        with zipfile.ZipFile(path) as zf:
-            names = sorted(n for n in zf.namelist() if re.search(r"Contents/section\d+\.xml$", n))
-            xml = " ".join(zf.read(n).decode("utf-8", "replace") for n in names)
-    except (zipfile.BadZipFile, OSError) as exc:
-        return f"(hwpx 열기 실패: {exc})"
-    text = re.sub(r"</hp:p>", "\n", xml)
-    return re.sub(r"<[^>]+>", "", text)
-
-
-def check_hwpx(path: Path) -> dict:
-    """make_hwpx_check.py 로 구조를 검사한다."""
-    try:
-        proc = subprocess.run([sys.executable, str(HWPX_CHECK), str(path)], capture_output=True,
-                              timeout=90, cwd=ROOT)
-    except (subprocess.TimeoutExpired, OSError) as exc:
-        return {"ok": False, "message": f"검사 실행 실패: {exc}"}
-    message = (proc.stdout + proc.stderr).decode("utf-8", "replace").strip()
-    return {"ok": proc.returncode == 0, "message": message[:600]}
-
-
-def collect_artifacts(workdir: Path, checker: HwpxChecker) -> list[dict]:
-    """작업 폴더에 새로 생긴 파일 목록과 hwpx 검사·본문."""
-    artifacts = []
-    for path in sorted(p for p in workdir.rglob("*") if p.is_file() and not p.name.startswith(".")):
-        item = {"name": str(path.relative_to(workdir)), "size": path.stat().st_size}
-        if path.suffix.lower() == ".hwpx":
-            item["check"] = checker(path)
-            item["text"] = hwpx_text(path)[:MAX_FILE_TEXT]
-        elif path.suffix.lower() in (".md", ".txt", ".csv", ".json"):
-            item["text"] = path.read_text(encoding="utf-8", errors="replace")[:MAX_FILE_TEXT]
-        artifacts.append(item)
-    return artifacts
-
-
 # ---------------------------------------------------------------- LLM 채점
 
 def build_judge_prompt(case: dict, out: RunOutput, artifacts: list[dict]) -> str:
     files = "\n".join(_describe_artifact(a) for a in artifacts) or "(만들어진 파일 없음)"
     assertions = "\n".join(f"{i}. {a}" for i, a in enumerate(case["assertions"], 1))
     tools = "\n".join(out.tool_calls[-40:]) or "(도구 호출 없음)"
+    facts = "" if out.stopped else standard_facts(final_answer(out))
+    checked = f"[성취기준 자동 대조]\n{facts}\n\n" if facts else ""
     return (
-        "너는 교사용 AI 스킬의 출력을 채점하는 엄격한 채점자다. 아래 [응답]과 [만든 파일]만 근거로 "
+        "너는 교사용 AI 스킬의 출력을 채점하는 엄격한 채점자다. 아래 [응답], [만든 파일], 자동 대조 결과만 근거로 "
         "각 확인 항목이 사실인지 판정한다. 근거가 없으면 거짓이다. 이유는 한국어 한 줄로 쓴다.\n\n"
         f"[교사 요청]\n{case['prompt']}\n\n[기대 동작]\n{case['expected_output']}\n\n"
         f"[응답]\n{STOPPED_NOTE if out.stopped else final_answer(out)[-MAX_ASSISTANT_TEXT:]}\n\n"
-        f"[도구 호출]\n{tools}\n\n[만든 파일]\n{files}\n\n[확인 항목]\n{assertions}\n\n"
-        '출력은 JSON 배열 하나만: [{"index":1,"pass":true,"reason":"한 줄 이유"}, ...] '
+        f"[도구 호출]\n{tools}\n\n[만든 파일]\n{files}\n\n{checked}[확인 항목]\n{assertions}\n\n"
+        "항목마다 근거를 먼저 따져 reason에 쓰고, 그 결론과 같은 값을 pass에 쓴다. 항목에 적힌 조건만 보고, 적히지 않은 조건을 더하지 않는다.\n"
+        '출력은 JSON 배열 하나만: [{"index":1,"reason":"한 줄 이유","pass":true}, ...] '
         f"(항목 {len(case['assertions'])}개 모두)"
     )
 

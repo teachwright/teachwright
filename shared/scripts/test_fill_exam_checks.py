@@ -1,0 +1,159 @@
+"""<보기> 판정, 변인 문항, 정답 쏠림을 글로 고치지 않기 (Codex 호환 시험 10차 문제 25~27, 2026-12-15)."""
+import pytest
+
+from fill_exam_arrange import _explained, arrange_choices
+from fill_exam_checks import TWO_WAYS, reading_notes, shape_notes
+from fill_exam_order import choice_order_notes
+from fill_exam_spec import _validate, verdict_notes
+from fill_hwpx import FillError
+
+BOGI = {"type": "combo_table", "stem": "옳은 것만을 <보기>에서 있는 대로 고른 것은?", "points": 3, "bogi": ["양분은 생장에 쓰인다.", "호흡은 낮에만 한다.", "호흡은 에너지를 얻는다."],
+        "choices": ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ"], "answer": 4,
+        "verdicts": {"ㄱ": "맞음: 양분은 생장에 쓰인다", "ㄴ": "틀림: 밤에도 한다", "ㄷ": "맞음: 양분을 분해한다"}}
+KEEP = {"change": "빛의 세기", "keep": ["온도", "물의 양"], "measure": "기포 수"}
+VARIABLE = {"type": "combo_table", "stem": "빛의 세기가 광합성에 미치는 영향을 알아볼 때 같게 해야 하는 조건은?", "points": 3, "variables": KEEP,
+            "choices": ["물의 양", "빛의 세기", "기포의 수", "관찰한 사람", "기록한 종이"], "answer": 1}
+
+
+def check(base, **change):
+    item = {key: value for key, value in {**base, **change}.items() if value is not None}
+    return _validate({"items": [item]})[1]
+
+
+# ---------------------------------------------------------------- <보기>
+
+def test_statement_verdicts_make_the_explanation():
+    moved, _ = arrange_choices(check(BOGI))
+    texts = [block["text"] for block in _explained(3, moved[0][1], 3)]
+    assert texts == ["3번 정답 ④", "ㄱ 맞음: 양분은 생장에 쓰인다", "ㄴ 틀림: 밤에도 한다", "ㄷ 맞음: 양분을 분해한다", "따라서 ㄱ, ㄷ을 고른 ④가 정답이다."]
+    assert verdict_notes(moved) == []
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"answer": 3}, "정답은 4번인데 answer는 3번"),
+    ({"verdicts": {**BOGI["verdicts"], "ㄴ": "맞음: 낮에 한다"}}, "ㄱ, ㄴ, ㄷ을 고른 선지가 없음"),
+    ({"verdicts": {"ㄱ": "맞음: 가", "ㄴ": "틀림: 나"}}, "ㄱ, ㄴ, ㄷ마다"),
+    ({"verdicts": {**BOGI["verdicts"], "ㄴ": "틀림"}}, "까닭"),
+    ({"verdicts": ["오답: 가", "오답: 나", "오답: 다", "정답: 라", "오답: 마"]}, "ㄱ, ㄴ, ㄷ마다")])
+def test_statement_verdicts_must_fit_the_choices(change, message):
+    with pytest.raises(FillError, match=message):
+        check(BOGI, **change)
+
+
+def test_wrong_statements_can_be_asked():
+    stem = "옳지 않은 것만을 <보기>에서 있는 대로 고른 것은?"
+    check(BOGI, stem=stem, answer=2)
+    with pytest.raises(FillError):
+        check(BOGI, stem=stem, answer=1)
+
+
+def test_people_sets_can_use_statement_verdicts():
+    item = {**BOGI, "bogi": None, "choices": ["갑", "을", "갑, 병", "을, 병", "갑, 을, 병"], "answer": 3,
+            "verdicts": {"갑": "맞음: 가", "을": "틀림: 나", "병": "맞음: 다"}}
+    assert check(item)
+
+
+def test_moving_choices_keeps_statement_verdicts():
+    moved, notes = arrange_choices(check(BOGI, choices=["ㄴ, ㄷ", "ㄱ, ㄷ", "ㄱ", "ㄴ", "ㄱ, ㄴ"], answer=2))
+    assert moved[0][1]["answer"] == 4 and moved[0][1]["verdicts"] == BOGI["verdicts"] and notes
+
+
+# ---------------------------------------------------------------- 변인
+
+def test_variable_item_needs_its_plan():
+    assert check(VARIABLE)
+    with pytest.raises(FillError, match="variables"):
+        check(VARIABLE, variables=None)
+    for bad in ("빛", {"change": "빛"}, {**KEEP, "keep": []}, {**KEEP, "more": "가"}):
+        with pytest.raises(FillError, match="variables"):
+            check(VARIABLE, variables=bad)
+
+
+def test_answer_must_agree_with_the_plan():
+    """"같게 해야 하는 조건"의 정답이 알아보려는 "빛의 세기"였다 (10차 1번째 2번)."""
+    with pytest.raises(FillError, match="바꾸는 것"):
+        check(VARIABLE, answer=2)
+    with pytest.raises(FillError, match="같게 하는 것에 없음"):
+        check(VARIABLE, answer=4)
+    with pytest.raises(FillError, match="3번도"):
+        check(VARIABLE, choices=["물의 양", "빛의 세기", "온도", "관찰한 사람", "기록한 종이"])
+    check(VARIABLE, choices=["빛의 세기를 제외한 온도와 물의 양", "빛의 세기", "기포의 수", "사람", "종이"])
+
+
+def test_changed_condition_is_the_answer_when_asked():
+    stem = "다르게 해야 하는 조건은?"
+    check(VARIABLE, stem=stem, answer=2)
+    with pytest.raises(FillError, match="바꾸는 것"):
+        check(VARIABLE, stem=stem, answer=1)
+
+
+def test_other_stems_are_left_alone():
+    check(VARIABLE, stem="빛의 세기만 다르게 한 실험의 결과로 옳은 것은?", variables=None, answer=3)
+    check(VARIABLE, stem="온도를 같게 하는 까닭은?", answer=4)
+    check(VARIABLE, stem="같게 해야 하는 조건이 아닌 것은?", answer=2)
+
+
+def test_plan_is_written_in_the_explanation():
+    verdicts = ["정답: 결과에 영향을 준다", *[f"오답: 까닭 {n}" for n in range(4)]]
+    texts = [block["text"] for block in _explained(1, check(VARIABLE, verdicts=verdicts)[0][1], 3)]
+    assert texts[1] == "바꾸는 것: 빛의 세기 / 같게 하는 것: 온도, 물의 양 / 재는 것: 기포 수"
+
+
+# ---------------------------------------------------------------- 정답 쏠림
+
+def sentence(number, choices, answer):
+    return f"문항 {number}", {"type": "combo_table", "stem": "옳은 것은?", "points": 2, "layout": "5x1", "choices": choices, "answer": answer}
+
+
+STEPS = ["가", "가나", "가나다", "가나다라", "가나다라마"]
+
+
+def test_short_exam_is_not_told_to_rewrite_choices():
+    """쏠림을 고치라는 알림에 색 변화를 묻는 문항의 선지에서 색을 지웠다 (10차 3번째 2번)."""
+    notes = " ".join(choice_order_notes([sentence(n, STEPS, 3) for n in (1, 2, 3)]))
+    assert "③3" in notes and "선지 글은 고치지 말고" in notes and "새로 써서" not in notes and "길이를 비슷하게" not in notes
+
+
+def test_longer_exam_is_told_once_and_content_comes_first():
+    notes = " ".join(choice_order_notes([sentence(n, STEPS, answer) for n, answer in enumerate((3, 3, 3, 1, 5, 5), 1)]))
+    assert "한 번만" in notes and "답변에 밝히" in notes and "묻는 것" in notes
+
+
+def test_tool_swaps_choices_of_the_same_width_to_spread_answers():
+    same = ["잎의 엽록체", "뿌리의 세포", "줄기의 물관", "꽃잎의 세포", "씨앗의 껍질"]
+    named = [sentence(1, same, 1), sentence(2, [text[::-1] for text in same], 1), sentence(3, STEPS, 1)]
+    moved, notes = arrange_choices(named)
+    answers = [item["answer"] for _, item in moved]
+    assert len(set(answers)) == 3 and answers[2] == 1
+    for (_, old), (_, new) in zip(named, moved):
+        assert old["choices"][old["answer"] - 1] == new["choices"][new["answer"] - 1] and sorted(old["choices"]) == sorted(new["choices"])
+    assert any("폭이 같은 선지" in note for note in notes) and not choice_order_notes(moved)
+    assert arrange_choices(moved)[0] == moved
+    kept = [(where, {**item, "keep_order": "교사가 정함"}) for where, item in named]
+    assert arrange_choices(kept)[0] == kept
+
+
+def test_only_the_answer_in_a_different_shape_is_noted():
+    """"엽록체 / 핵과 액포 / 세포벽과 세포막…"처럼 정답만 하나짜리 (10차 3번째 1번)."""
+    choices = ["엽록체", "핵과 액포", "세포벽과 세포막", "핵과 미토콘드리아", "미토콘드리아와 리보솜"]
+    assert "정답만" in shape_notes([sentence(1, choices, 1)])[0]
+    assert not shape_notes([sentence(1, choices, 2), sentence(2, STEPS, 1)])
+
+
+# ---------------------------------------------------------------- 두 가지로 읽히는 부정, 답안 칸 (11차, 2026-12-16)
+
+@pytest.mark.parametrize("text", ["세포벽은 식물 세포에서만 관찰되지 않는다.", "두 잎은 모두 색이 변하지 않는다.", "기체는 항상 흡수되는 것이 아니다."])
+def test_negation_with_two_readings_is_noted(text):
+    note, = reading_notes([sentence(1, [text, *STEPS[1:]], 2)])
+    assert "두 가지로" in note and text in note
+
+
+@pytest.mark.parametrize("text", ["세포벽은 식물 세포에서만 관찰된다.", "양은 같지만 색은 변하지 않는다.", "낮에만 광합성을 하고 밤에는 하지 않는다.", "엽록체는 관찰되지 않는다."])
+def test_clear_sentences_are_left_alone(text):
+    assert not TWO_WAYS.search(text)
+
+
+def test_answer_heading_in_a_written_box_is_noted():
+    item = {"type": "written", "stem": "서술하시오.", "points": 5, "box": ["[서술형 답안]", "어떻게 저장되는지 설명하시오."]}
+    assert "자료를 넣는 곳" in reading_notes([("문항 1", item)])[0]
+    assert not reading_notes([("문항 1", {**item, "box": ["<자료>", "잎을 가렸다."]})])

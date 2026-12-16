@@ -86,3 +86,21 @@ python skills/worksheet/scripts/testdata/worksheet_page_samples.py --record <같
 
 생성기를 고쳐 어림이 달라지면 `--write-fixtures` 로 입력·어림값을 다시 쓰고 위 순서로 실측을 갱신한다.
 한글 없이 하는 확인은 `python -m pytest -q skills/worksheet/scripts/test_worksheet_pages_samples.py`(어림값이 기록과 같은지, 기준선 31/31 아래로 떨어지지 않는지).
+
+## 변환 입력 회귀와 한글 실측
+
+저장소 개발자용이다. 배포 묶음에는 넣지 않는다(`tools/build.py`의 `EXCLUDED_NAMES`).
+
+`skills/worksheet/scripts/fixtures/convert2/`에는 변환 2판의 f04·f10·f09·f13 원본 입력을 보관한다. 목표 쪽 수는 각각 1·1·2·1이다. 앞선 한글 실측은 각각 2·2·2·1이었으므로 수정본의 실측을 새로 해야 한다. 자동 시험의 어림 일치만으로 실제 쪽 수가 확인됐다고 보고하지 않는다.
+
+```powershell
+# 저장소 루트에서 기존 시험·기준 해시·새 회귀 시험
+python -m pytest skills/worksheet/scripts -q
+# 실제 입력 4개 + 자동 넘김/fill 비교 4개 + 새 부품 1개
+python skills/worksheet/scripts/check_worksheet_pages.py 결과폴더
+powershell -NoProfile -ExecutionPolicy Bypass -File skills/worksheet/scripts/verify_worksheet_hwp.ps1 -InDir 결과폴더
+$env:WORKSHEET_HWP_RESULT = '결과폴더/hwp-result.json'
+python -m pytest skills/worksheet/scripts -q
+```
+
+실측 도구는 공용 보안 모듈을 연결한 작업 전용 한글 인스턴스로만 열기·쪽 수 확인·PDF 저장·시험 복사본 저장·재열기를 수행한다. 모듈 연결이나 인스턴스 생성 실패 시 중단하고 오류를 결과 JSON에 기록한다. `WORKSHEET_HWP_RESULT`가 없으면 한글 실측 비교 시험 한 개만 건너뛴다.

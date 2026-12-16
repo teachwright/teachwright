@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from make_exam_plain import LIMITS, ExamError, answers_spec, exam_spec, main, read_exam, spec_of
+from make_exam_plain import LIMITS, ExamError, answer_warnings, answers_spec, exam_spec, main, read_exam, spec_of
 
 ITEM = {"stem": "옳은 것은?", "points": 4, "choices": ["가", "나", "다", "라", "마"], "answer": 3}
 
@@ -167,3 +167,20 @@ def test_command_line_reports_errors_and_usage(capsys):
     assert main([]) == 2
     out = capsys.readouterr().out
     assert "오류" in out and "--answers" in out
+
+
+CASES = json.loads((Path(__file__).resolve().parents[2] / "packages/mcp-remote/tests/fixtures/hwpx-exam-warnings.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
+def test_answer_number_is_compared_with_explanation(case):
+    """정답 번호가 해설과 어긋나면 알린다 (Gemini 웹 호환 시험, 2026-12-15). 같은 자료로 JS 도 본다."""
+    written = {"stem": "쓰시오.", "points": 5, "answer": "모범 답안", "explanation": "해설"}
+    assert answer_warnings(read_exam(exam([written, {"stem": "고르시오.", "points": 4, **case["item"]}]))) == case["warnings"]
+
+
+def test_command_line_shows_answer_warning(tmp_path, capsys):
+    item = {"stem": "고르시오.", "points": 4, **CASES[0]["item"]}
+    (tmp_path / "a.json").write_text(json.dumps(exam([item]), ensure_ascii=False), encoding="utf-8")
+    assert main([str(tmp_path / "a.json"), str(tmp_path / "a.hwpx"), "--answers"]) == 0
+    assert "확인 필요: 1번: 정답은 ②인데" in capsys.readouterr().out

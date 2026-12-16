@@ -178,6 +178,8 @@ codex mcp add teachwright -- node /절대/경로/packages/mcp/dist/cli.js
 
 ### 도구 12개
 
+로컬 서버(`npx -y teachwright-mcp`)와 원격 주소에 모두 있는 교육과정 도구입니다. 원격 주소(`https://mcp.teachwright.dev/mcp`)에는 학습지·채점 기준표·수업지도안·시험지를 한글 파일로 만드는 도구 4개가 더 있어 모두 16개입니다.
+
 | 하는 일 | 이렇게 물어보세요 |
 |---|---|
 | 낱말로 성취기준 찾기<br><sub><code>search_curriculum</code></sub> | "중학교 과학 광합성 성취기준 찾아 줘" |

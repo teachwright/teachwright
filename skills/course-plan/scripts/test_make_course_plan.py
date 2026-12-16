@@ -380,6 +380,17 @@ def test_elementary_tables_split_between_items_and_move_whole():
     assert sum(len(t["rows"]) for t in tables) == 8 * 3 and all(len(t["rows"]) % 3 == 0 for t in tables)
 
 
+def test_elementary_document_carries_standard_sentences_and_source(tmp_path):
+    """표의 좁은 칸에는 코드만 있어 문장과 고시 출처를 따로 싣는다 (2026-12-15 품질 평가 course-plan #3)."""
+    quotes = [quote for item in ELEMENTARY["evaluation"]["items"] for quote in item["standards"]]
+    body, warnings, _ = make(tmp_path, changed(ELEMENTARY, "info.curriculum", "2022 개정"))
+    assert quotes and all(quote["text"] in body for quote in quotes)
+    assert body.count("교육부 고시 제2022-33호") == 1
+    assert not [w for w in warnings if "공문서 표기" in w]          # 고시 번호 "제2024-3호"는 날짜가 아니다
+    body, _, _ = make(tmp_path, changed(ELEMENTARY, "evaluation.items.0.standards", ["[6국02-01]"]), "b.hwpx")
+    assert "[작성 필요]" in body
+
+
 def test_elementary_missing_level_text_is_marked(tmp_path):
     body, _, _ = make(tmp_path, changed(ELEMENTARY, "evaluation.items.0.criteria", {"잘함": "다 씀"}))
     assert "[작성 필요]" in body

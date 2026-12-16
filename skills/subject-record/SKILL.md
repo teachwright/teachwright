@@ -1,6 +1,6 @@
 ---
 name: subject-record
-description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 학교생활기록부 교과 세부능력 및 특기사항(교과세특)과 초등 교과학습발달상황(성취수준 및 특기사항) 문장 초안을 쓰고 기재요령 위반과 NEIS 바이트를 점검한다. 교사가 확인한 수업 자료(활동지, 산출물, 수행평가 채점 기록, 사진, 관찰 메모 등)를 근거로 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "세특 써 줘", "교과세특", "과목 세특", "세부능력 및 특기사항"이라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 학생 개인정보 지우기, 가명 처리, 내보내기 전 점검도 세 학생부 스킬이 모두 처리한다. 창의적 체험활동은 activity-record, 행동특성 및 종합의견은 behavior-record 스킬이 맡는다. 대화가 "세특:", "교과세특:", "과세특:", "과목세특:", "세부능력:", "교과발달:"로 시작하거나 "세특 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 교과 세특 요청일 때 이 스킬을 쓰고, 세특·창체·행특 중 어느 항목인지 드러나지 않으면 이 스킬이 받아 먼저 어느 항목인지 묻는다.
+description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 학교생활기록부 교과 세부능력 및 특기사항(교과세특)과 초등 교과학습발달상황(성취수준 및 특기사항) 문장 초안을 쓰고 기재요령 위반과 NEIS 바이트를 점검한다. 교사가 확인한 수업 자료(활동지, 산출물, 수행평가 채점 기록, 사진, 관찰 메모 등)를 근거로 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "세특 써 줘", "교과세특", "과목 세특", "세부능력 및 특기사항"이라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 개인정보 지우기, 가명 처리, "외부로 보내도 돼?", "개인정보 남아 있는지 봐 줘"도 문서 없이도 여기서 맡는다. 창체는 activity-record, 행특은 behavior-record 스킬이 맡는다. 대화가 "세특:", "교과세특:", "과세특:", "과목세특:", "세부능력:", "교과발달:"로 시작하거나 "세특 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 교과 세특 요청일 때 이 스킬을 쓰고, 세특·창체·행특 중 어느 항목인지 드러나지 않으면 이 스킬이 받아 먼저 어느 항목인지 묻는다.
 ---
 Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the draft as .txt files, run `python scripts/record_check.py --item subject --memo memo.txt draft.txt` (--split for several students), fix what it reports and run it again; never count bytes yourself; copy the notice lines it prints into the answer unchanged; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
 
@@ -21,7 +21,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 **학생부와 무관한 개인정보 요청이면 학생부 자료 요청 양식을 내지 않는다.** "개인정보 지워 줘", "가명 처리", "이 문서 내보내도 돼?"처럼 학생부 문장과 상관없는 요청은 `references/privacy-tasks.md` 절차로 바로 처리하고, 책임 안내도 쓰지 않는다.
 
 **교사에게 하는 안내·질문·설명은 모두 한국어로 쓴다.** (작업 중 도구 출력이 영어여도 답변은 한국어)
-**답변 순서는 `references/answer-order.md`를 따른다.** (작업 중 설명 문장을 답변 맨 위에 쓰지 않는다)
+**답변 순서는 `references/answer-order.md`를 따른다.** (진행 알림은 점검을 돌릴 때 한 줄, 답변 맨 위는 책임 안내 ">")
 
 ## 참고 자료
 
@@ -71,7 +71,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 - **자료에서 확인한 사실만** 쓴다. 자료와 메모에 없는 활동, 결과, 역량을 지어내지 않는다.
 - 자료를 받으면 `record-guide.md` 3-1의 **근거 자료 판별표로 먼저 가른다.** 학생부에 쓰려고 받은 글은 쓰지 않고 그 사실을 알린다. 학생이나 학부모에게 학생부용 글을 요구하면 안 된다는 점도 답변에서 직접 말한다.
-- 학생 결과물은 그 학생이 **무엇을 했는지 보여 주는 근거**로만 쓴다. 내용을 길게 옮기지 않고, 학생의 각오·다짐은 옮기지 않는다.
+- 학생 결과물을 받으면 답변에 늘 쓰고 지킨다: "학생 글은 무엇을 했는지 보여 주는 근거로만 쓰고, 내용을 길게 옮기지 않습니다." 학생의 각오·다짐은 옮기지 않는다.
 - **있는 근거로 먼저 쓴다.** 학생의 구체 행동이 하나라도 있으면 보류하지 않고 있는 만큼 초안을 쓴다. 보충 질문은 답변 전체에서 3개 이내다.
 - 자료가 "성실함", "잘함"처럼 평가어뿐이거나 메모가 없을 때만 쓰지 않고 **구체적 질문 2~3개**로 보충을 요청한다. 예: "어떤 활동에서 그런 모습을 보였나요? 결과물이나 발표 내용이 있었나요?"
 - 자료가 없고 교사가 메모만 주면 메모로 쓴다.

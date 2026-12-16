@@ -6,7 +6,7 @@
  * 시험(tests/hwpx-exam.test.ts)은 같은 입력으로 만든 본문이 파이썬 본문과 글자 하나까지 같은지 본다.
  * 경고(긴 수식·넓은 낱말)는 파일 모양과 상관없어 옮기지 않았다.
  */
-import { TEMPLATE, clean, escapeXml, type CharName, type ParaName } from './build.js';
+import { MARKUP, TEMPLATE, clean, escapeXml, type CharName, type ParaName } from './build.js';
 import { equationXml, splitEquations } from './equation.js';
 
 export type CellAlign = 'left' | 'center' | 'right';
@@ -47,8 +47,6 @@ const CELL_LINE_HEIGHT = 1300;
 const NARROW = new Set(" .,:;'\"()[]·-/|!?");
 const POINTS_AT_END = /\[\s*\p{Nd}+(?:\.\p{Nd}+)?\s*점\s*\]\s*$/u;
 const BOX_MARKER = /^[ㄱ-ㅎ]\.\s/u;
-// 영문·숫자에 붙은 짝(2**3**4)은 표기가 아니다 (make_hwpx.MARKUP 과 같다)
-const MARKUP = /(?<![A-Za-z0-9])\*\*(.+?)\*\*(?![A-Za-z0-9])|(?<![A-Za-z0-9])__(.+?)__(?![A-Za-z0-9])/gsu;
 const BOLD_OF: Partial<Record<CharName, CharName>> = { body: 'bold', cell: 'cell_bold' };
 const UNDERLINE_OF: Partial<Record<CharName, CharName>> = { body: 'body_ul', cell: 'cell_ul' };
 const BOLD_CHARS: ReadonlySet<CharName> = new Set(['bold', 'body_ul', 'title', 'h1', 'h2', 'cell_bold', 'cell_ul']);
@@ -79,7 +77,7 @@ export function equationPreview(value: string): string {
 
 /** 미리 보기·문서 정보용 글 (make_hwpx.plain_text). */
 export const plainText = (value: string): string => equationPreview(value.replace(MARKUP, (_, bold, under) => bold ?? under));
-const examPlain = (value: string): string => equationPreview(value.replace(/\*\*|__/g, ''));
+const examPlain = (value: string): string => equationPreview(value.replace(/\*\*|(?<!_)__(?!_)/g, ''));
 
 function wordWidth(value: string): number {
   let width = 0;

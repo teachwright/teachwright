@@ -1,7 +1,7 @@
 """수 선지 순서 점검: 한글 수식 분수·대분수·음수를 값으로 읽는지 본다."""
 import pytest
 
-from fill_exam_parse import choice_order_notes
+from fill_exam_order import choice_order_notes
 
 
 def notes(choices: list[str]) -> list[str]:

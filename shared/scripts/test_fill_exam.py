@@ -709,6 +709,10 @@ class FillsTest(ExamCase):
 
 
 class CommandLineTest(ExamCase):
+    def setUp(self):
+        super().setUp()
+        self.result = self.folder / "결과_원안지.hwpx"          # 정답이 표시된 파일은 이름에 원안지가 있어야 한다
+
     def run_main(self, *args: str) -> tuple[int, str]:
         output = io.StringIO()
         with redirect_stdout(output):

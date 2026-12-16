@@ -2,10 +2,10 @@
 
 Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Workers 서버다. claude.ai, ChatGPT처럼 프로그램을 설치할 수 없는 웹 앱에서 "원격 MCP 주소" 하나로 연결하려고 만들었다.
 
-- 도구와 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 도구 12개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준), `check_document`(문서 점검), `find_level_evidence`(성취수준 근거 찾기), `find_prerequisites`(선수·후속 성취기준, 지금은 수학·과학·국어·영어·사회). 성취수준 데이터와 선수학습 그래프도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
+- 교육과정 도구 12개와 그 답은 로컬 서버(`teachwright-mcp`, stdio)와 **똑같다.** 원격에는 한글 파일 도구 4개가 더 있어 모두 16개다(아래 "한글 파일 도구"). 둘 다 `teachwright-mcp`의 `createServer(curriculum)`를 쓴다. 교육과정 도구 12개: `search_curriculum`, `get_standard`, `list_subjects`, `get_subject`, `get_core_ideas`, `get_unit_context`(단원 맥락), `get_course_plan_context`(교과진도평가계획 맥락: 고려 사항, 교수⋅학습·평가의 방향과 방법), `check_alignment`(정렬 점검), `get_achievement_levels`(성취수준), `check_document`(문서 점검), `find_level_evidence`(성취수준 근거 찾기), `find_prerequisites`(선수·후속 성취기준, 지금은 수학·과학·국어·영어·사회). 성취수준 데이터와 선수학습 그래프도 함께 실어, `check_alignment`의 성취수준 점검과 `get_unit_context`·`get_course_plan_context`의 성취수준 개요도 로컬과 똑같이 나온다.
 - `check_alignment`는 교사가 쓴 글(최대 2만 자), `check_document`는 문서(원격은 최대 2만 자, 로컬은 6만 자. 무료 요금제 CPU 한도 때문이며 넘으면 나눠 부르라고 안내한다), `find_level_evidence`는 학생 활동 기록(최대 5천 자)을 받는다. Worker 코드는 그 글을 저장하거나 기록(log)에 남기지 않고 답만 계산해 돌려준다. 그래도 글이 인터넷으로 나가므로, 학생 이름 등 개인정보는 넣지 말고 가명으로 바꿔 보내야 한다(도구 설명에도 적혀 있다). 학생이 드러나는 글은 로컬 서버를 쓰는 편이 낫다.
 - 전송: MCP 공식 **Streamable HTTP**, **상태 없음**(세션 없음, 요청마다 새 서버), 응답은 JSON 한 번.
-- 인증 없음. 공개된 읽기 전용 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)만 내놓는다. 모든 도구에 `readOnlyHint: true`가 붙어 있다.
+- 인증 없음. 공개된 교육과정 데이터(2022 개정 교육과정 성취기준, CC BY 4.0)를 내놓는다. 교육과정 도구 12개에는 `readOnlyHint: true`가, 파일을 만드는 한글 파일 도구 4개에는 `readOnlyHint: false`가 붙어 있다.
 - 교수⋅학습 및 평가(`teaching-assessment.json`, 과목별 고려 사항과 교수⋅학습·평가의 방향·방법)는 교육부 고시 원문이라 원격에도 묶는다. 묶은 뒤에도 크기와 시작 시간이 상한 안이다(아래 "크기와 시간").
 - 교육과정 데이터(`data/kr/2022`)를 Worker 안에 함께 묶는다. 교육과정 조회에는 KV·R2·데이터베이스를 쓰지 않는다(한글 파일 보관에만 KV를 쓴다, 아래). 엔진은 `@teachwright/curriculum/core`의 `curriculumFromData`로 만든다(파일 시스템 없음, `nodejs_compat` 없음).
 
@@ -19,6 +19,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 | `/mcp` | GET, DELETE | 405 (상태 없는 서버라 알림 스트림·세션 종료가 없다. 명세대로 405로 답한다) |
 | `/`, `/health` | GET | 상태 확인 JSON (서버 이름·판, 성취기준 수, 데이터 출처) |
 | `/` | GET (Accept 에 `text/html`, 브라우저) | 소개 페이지 HTML (`src/landing.ts`). 숫자는 묶은 데이터에서 시작할 때 센다. 외부 스크립트·글꼴·추적 코드 없음. `Accept` 가 없거나 `*/*`·`application/json` 이 먼저면 위 JSON 을 그대로 준다 |
+| `/files/<id>/<이름>.hwpx` | GET, HEAD | 만든 한글 파일 받기. 만든 뒤 1시간까지 (KV 바인딩이 있을 때만) |
 | 모든 경로 | OPTIONS | CORS 사전 요청 |
 
 ## 남용 막기
@@ -27,7 +28,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 예상하지 못한 오류는 내용을 싣지 않고 고정 문구로만 답한다 (HTTP 500, 도구 오류 모두).
 - 결과 개수 상한은 도구에 이미 있다: 검색 `limit` 최대 50(기본 10), 과목 후보 최대 20개, `offset` 최대 10000. 검색 낱말은 10개까지.
 - CORS는 브라우저용 MCP 클라이언트가 쓰는 만큼만 연다: `Access-Control-Allow-Origin: *`, 메서드 `POST, GET, OPTIONS`, 헤더 `Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID`. 쿠키·인증을 쓰지 않으므로 `Allow-Credentials`는 주지 않는다.
-- 요청 수 제한은 코드에 넣지 않았다. 필요하면 배포 뒤 Cloudflare 대시보드의 요청 수 제한 규칙(WAF)이나 Workers Rate Limiting 바인딩을 쓴다 (설정법은 **확인 필요**).
+- 교육과정 도구에는 요청 수 제한을 코드에 넣지 않았다(한글 파일 만들기·받기에는 있다, 아래 "한글 파일 도구"). 필요하면 배포 뒤 Cloudflare 대시보드의 요청 수 제한 규칙(WAF)이나 Workers Rate Limiting 바인딩을 쓴다 (설정법은 **확인 필요**).
 
 ## 왜 이 방식인가 (2026-12-10 공식 문서 확인)
 
@@ -171,7 +172,7 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 
 - 개발자 문서 기준: **Plugins에서 + → "Add custom MCP server"** → 이름 입력 → Connection에 Server URL 입력 → 인증 **No authentication** → 위험 안내 확인 → **Create as a plugin** → 대화에서 쓰기 전에 설치.
 - 지원 전송: "SSE and streaming HTTP". 인증: OAuth, 인증 없음 등.
-- 도구에 `readOnlyHint`가 없으면 쓰기 동작으로 보고 매번 확인을 묻는다. 이 서버의 도구 8개는 모두 `readOnlyHint: true`다.
+- 도구에 `readOnlyHint`가 없으면 쓰기 동작으로 보고 매번 확인을 묻는다. 이 서버의 교육과정 도구 12개는 `readOnlyHint: true`, 한글 파일 도구 4개는 `false`다.
 - **확인 필요**: 개발자 모드를 켜는 메뉴 위치와 쓸 수 있는 요금제. 문서마다 다르다 (개발자 문서·검색 요약은 Plus·Pro·Business·Enterprise·Edu, 도움말 문서는 Business·Enterprise·Edu에 쓰기 동작 포함 기능을 베타로 배포한다고 적음). Business에서는 관리자만 켤 수 있다는 설명이 있다.
 - 도구 설명이 바뀌면 커넥터 설정에서 새로고침(Refresh)해야 한다는 안내가 있다 (**확인 필요**, 공식 문서 아닌 출처).
 
@@ -226,7 +227,6 @@ url = "https://mcp.teachwright.dev/mcp"
 - 채점 기준표·수업지도안은 스킬의 학교 양식 파일을 그대로 쓴다: `python tools/export_hwpx_forms.py`가 양식을 `src/hwpx/forms/*.json`으로, 파이썬 스크립트의 결과를 `tests/fixtures/hwpx-{rubric,lesson-*}.*`로 내보낸다. `tests/hwpx-forms.test.ts`가 JS 결과(본문·머리 정보·미리보기)를 그 기준 파일과 글자 하나까지 비교하고, `tools/test_export_hwpx_forms.py`가 기준 파일이 지금 스크립트와 같은지 본다. 스크립트나 양식을 고치면 export를 다시 돌린다.
 - 평가 문항은 학교 원안지 양식(`fill_exam.py`)이 아니라 일반 2단 문제지 경로(`shared/exam-paper-plain.md`)다. 원안지 채우기는 20문항에 JS로 25~35ms로 어림되어 무료 요금제 CPU 10ms에 들지 않는다(2026-12-13 측정). 도구 설명이 원안지는 플러그인에서 만들라고 안내한다. `sheet.ts`가 `make_hwpx.py`의 문제지 부분(표·합친 칸·답 칸·stem·choices·box·2단·쪽 번호)을, `exam.ts`가 `make_exam_plain.py`를 옮겼다. `python tools/export_hwpx_template.py`가 시험지 용지·문단 모양을 `template.json`에, 기준 본문을 `tests/fixtures/hwpx-exam*.*`에 쓰고 `tests/hwpx-exam.test.ts`가 글자 하나까지 비교한다. 문항 25개·글 전체(머리 글·자료 이름 포함) 1만 2천 자·`{{` 150개·`**` 100개까지(`{{`·`**`는 하나마다 줄 끝까지 짝을 찾아, 수를 따로 막지 않으면 한도 안 글로도 50~200ms가 걸렸다): 20문항 시험 예시가 로컬 Node에서 중앙값 3.4ms(95% 5.2ms), 상한 끝(자료 상자·<보기>·수식이 든 25문항)이 중앙값 7.5ms(95% 약 10ms)였다(zip CRC를 8바이트씩 셈하고 서식 항목을 한 번만 풀게 고친 뒤).
 - 입력 상한(파이썬 스크립트에는 없음, Worker CPU 10ms를 지키려고 둠): 글 전체 2만 자, 채점 기준표는 과제 6개·수준 행 모두 60개·척도 합 400가지, 수업지도안은 단계 12개·활동 행 모두 40개·`{{` 60개. 입력 형식의 `maxItems`와 같다. 상한 끝의 입력이 로컬 Node에서 약 10ms, 보통 입력은 4~7ms였다(2026-12-13).
-- 평가 문항(시험지)은 아직 없다: 기본 경로(`fill_exam.py`, 약 2,900줄)가 2단 시험지 양식·수식·칸 합치기를 써서 다음 차례로 미뤘다.
 
 - Workers KV 네임스페이스 바인딩 `HWPX_FILES`(이름 `teachwright-hwpx`)가 있을 때만 켜진다. 파일은 `expirationTtl` 1시간으로 저절로 지워지고, 코드도 만든 시각을 보고 1시간 뒤 거절한다.
 - 무료 요금제에서 KV 한도(쓰기 하루 1,000건, 00:00 UTC 초기화)를 넘으면 쓰기가 오류로 거절될 뿐 요금은 나가지 않는다([KV 한도](https://developers.cloudflare.com/kv/platform/limits/)). 그때 도구는 "오늘 한도가 찼다"고 답한다.

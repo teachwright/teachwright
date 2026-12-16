@@ -122,8 +122,8 @@ def test_relative_picture_resolves_beside_spec_file(tmp_path):
     folder.mkdir()
     (folder / "g.png").write_bytes(png(40, 20))
     spec = folder / "spec.json"
-    spec.write_text(json.dumps({"items": [item(picture="g.png")]}), encoding="utf-8")
-    out = tmp_path / "o.hwpx"
+    spec.write_text(json.dumps({"head": {"school": "○○중학교", "exam": "시험", "grade": 1, "subject": "과학"}, "items": [item(picture="g.png")]}), encoding="utf-8")
+    out = tmp_path / "원안지.hwpx"
     _run_fill(str(FORM), str(spec), str(out), False)
     assert "<hp:pic " in package(out)[0]
 

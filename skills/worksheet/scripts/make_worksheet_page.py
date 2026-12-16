@@ -24,7 +24,7 @@ MIN_SIDE, MIN_Y = round(8 * MM), round(4 * MM)    # 좁게를 해도 이보다 �
 HEADER_MIN = round(6 * MM)      # 머리말 글(9~10pt 한 줄)이 들어갈 머리말 칸 높이
 FOOT_GAP = "    "
 HEADER_ID = "2"                 # 꼬리말 ctrl 은 make_hwpx 가 id="1" 로 쓴다
-MARKS = re.compile(r"\{\[[^\]\n]*\]\}|\{\[/\]\}|\[\[|\]\]|\{\{|\}\}|\*\*|__")
+MARKS = re.compile(r"\{\[[^\]\n]*\]\}|\{\[/\]\}|\[\[|\]\]|\{\{|\}\}|\*\*|(?<!_)__(?!_)")
 
 
 def one_line(value) -> str:

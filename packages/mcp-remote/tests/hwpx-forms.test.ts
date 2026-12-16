@@ -23,6 +23,14 @@ describe('수행평가 채점 기준표: 파이썬 make_rubric_form.py 와 같�
     expect(lf(texts[PREVIEW] ?? '')).toBe(lf(fixture('hwpx-rubric.preview.txt')));
   });
 
+  it('점수 대신 단계 이름을 주면 파이썬과 같은 점수 없는 표가 되고, 섞으면 오류', () => {
+    const section = rubricTexts(parseRubric(json('hwpx-rubric-stages')))[SECTION] ?? '';
+    expect(section).toBe(fixture('hwpx-rubric-stages.section0.xml'));
+    expect(section).not.toMatch(/\(\d+점\)|배점/);
+    const mixed = { title: '과제', areas: [{ name: '영역', elements: [{ name: '요소', levels: [['기준', '잘함'], ['기준', 1]] }] }] };
+    expect(() => parseRubric(mixed)).toThrow('단계 이름과 점수를 섞어 쓸 수 없음');
+  });
+
   it('과제 하나만 주어도 된다', () => {
     const one = (json('hwpx-rubric') as { tasks: unknown[] }).tasks[1];
     expect(parseRubric(one)).toHaveLength(1);
@@ -51,7 +59,7 @@ describe('수행평가 채점 기준표: 파이썬 make_rubric_form.py 와 같�
 });
 
 describe('수업지도안: 파이썬 make_lesson_form.py 와 같은 결과', () => {
-  for (const name of ['hwpx-lesson-split', 'hwpx-lesson-integrated']) {
+  for (const name of ['hwpx-lesson-split', 'hwpx-lesson-integrated', 'hwpx-lesson-long']) {
     it(`${name}: 본문·머리 정보(늘린 문단 모양)·미리 보기가 글자 하나까지 같다`, () => {
       const texts = lessonTexts(parseLesson(json(name)));
       expect(texts[SECTION]).toBe(fixture(`${name}.section0.xml`));
