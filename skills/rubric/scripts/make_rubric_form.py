@@ -46,8 +46,8 @@ for folder in (SCRIPTS, SCRIPTS.parents[2] / "shared" / "scripts"):      # 스�
         sys.path.insert(0, str(folder))
         break
 from make_hwpx_check import validate_package  # noqa: E402
-from make_hwpx_save import file_error_message, hwpx_check, save_atomically, write_zip  # noqa: E402
-from make_hwpx_text import _clean  # noqa: E402
+from make_hwpx_save import file_error_message, hwpx_check, input_error, save_atomically, write_zip  # noqa: E402
+from make_hwpx_text import _clean, real_newlines  # noqa: E402
 
 FORM = SCRIPTS.parent / "assets" / "rubric_form.hwpx"
 SECTION = "Contents/section0.xml"
@@ -416,20 +416,23 @@ def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     if len(args) != 2:
         print("사용법: python make_rubric_form.py 입력.json 출력.hwpx")
         return 2
     try:
-        build(json.loads(Path(args[0]).read_text(encoding="utf-8-sig")), Path(args[1]))
+        build(real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))), Path(args[1]))
     except (FormError, ValueError) as error:      # JSON·글자 인코딩 오류도 ValueError
-        print(f"만들지 못함: {error}")
+        print(input_error(error))
         return 1
     except OSError as error:
         print(f"만들지 못함: {file_error_message(error)}")
         return 1
     print(f"완료: {args[1]}. 한글에서 열어 쪽이 넘어가는 자리를 확인해 주세요")
+    # 만들었다는 말로 답을 열어 책임 안내가 맨 위에 오지 않았다 (2026-12-16 전체 평가 4회차)
+    print("최종 답변의 첫 줄은 책임 안내(> AI가 만드는 것은 초안입니다.)이고, 만들고 검사한 일은 '만든 파일' 항목에 쓴다")
     return 0
 
 

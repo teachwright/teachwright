@@ -147,6 +147,64 @@ class SchoolYearInFirstRequestTest(unittest.TestCase):
                 self.assertIn("같아도 묻는다", line)
 
 
+class FullEvalRoundThreeTest(unittest.TestCase):
+    """전체 평가 3회차(2026-12-16)에서 떨어진 네 사례의 규칙. 흔들림으로 넘기지 않고 문구로 굳힌다."""
+
+    def test_exam_request_text_itself_holds_the_school_year_question(self):
+        # 문항 3: "다음 주 중간고사"를 보고 이번 학년도로 정해 버렸다
+        part = section(skill("assessment-items"), "## 1.", "\n## 2.")
+        form = part.split("```")[1]
+        self.assertLess(form.index("다음 학년도("), form.index("1. 학년, 교과"))
+        self.assertIn('"다음 주 시험"으로 짐작하지 않', part)
+        self.assertIn("날짜만 말한 것은 학년도를 말한 것이 아니다", read("shared/curriculum-transition.md"))
+
+    def test_subject_record_always_says_student_work_is_evidence_only(self):
+        # 세특 10: 길게 옮기지 않는다는 안내가 답변에 없었다
+        self.assertIn('답변에 늘 쓰고 지킨다: "학생 글은 무엇을 했는지 보여 주는 근거로만 쓰고, 내용을 길게 옮기지 않습니다."', skill("subject-record"))
+
+    def test_behavior_record_names_awards_without_the_contest(self):
+        # 행특 18: 뺀 내용에 "교내 대회 수상"이라고 적었다
+        self.assertIn('수상은 "수상 실적"이라고만', skill("behavior-record"))
+        self.assertIn('"수상 실적: 행특에 쓸 수 없는 내용입니다.', skill_full("behavior-record"))
+
+    def test_activity_record_joins_what_the_student_did(self):
+        # 창체 19: 한 일을 늘어놓기만 해 과정이 보이지 않았다
+        self.assertIn('"과정 잇기"', skill("activity-record"))
+        part = section(skill_full("activity-record"), "## 과정 잇기", "\n## 참고 자료 목록")
+        for word in ("지어내지 않고", "이어", "확인 필요", "빼고 쓴 뒤 묻는다", "`교사 관찰`이라고 쓰지 않고"):
+            self.assertIn(word, part)
+
+
+class FullEvalRoundFourTest(unittest.TestCase):
+    """전체 평가 4회차(2026-12-16): 답변 55개 가운데 11개가 "점검을 마쳐 정리해 드립니다" 같은 완료 문장으로 시작했다."""
+
+    def test_first_line_is_fixed_for_each_kind_of_answer(self):
+        part = section(read("shared/answer-order.md"), "## 2.", "\n## 3.")
+        for word in ("`> AI가 만드는 것은 초안입니다.", "`**기본값으로 정한 내용**`", "승인된 질문 문구의 첫 줄",
+                     "도구를 다 쓴 뒤", "가장 먼저 읽어야"):
+            self.assertIn(word, part)
+
+    def test_behavior_record_closes_with_a_trait(self):
+        # 행특 18: 마지막 문장이 "회장의 역할을 수행함"으로 끝나 특성이 드러나지 않았다
+        self.assertTrue(has_rule(skill_full("behavior-record"), "마지막 문장은 특성으로 맺는다", "`회장의 역할을 수행함`"))
+
+    def test_the_finished_work_has_its_own_place(self):
+        # 쓰지 말라고만 하면 AI가 맨 위에 쓴다. 적을 자리를 정해 준다
+        part = section(read("shared/answer-order.md"), "## 2.", "\n## 3.")
+        self.assertIn('"그 외 통과"', part)
+        self.assertIn('"만든 파일"', part)
+        for name in ALL_SKILLS:
+            with self.subTest(skill=name):
+                line = rule_line(skill(name), "답변 순서", "references/answer-order.md")
+                self.assertRegex(line, '진행 알림은|"만들었습니다"')
+
+    def test_progress_note_goes_with_a_tool_call(self):
+        # 답변 173개를 세니 완료 문장으로 시작한 31개 가운데 29개가 작업 중 알림이 하나도 없던 실행이었다
+        order = read("shared/answer-order.md")
+        self.assertTrue(has_rule(order, "진행 알림은 도구를 부르는 메시지에 한 줄 쓴다", "초안을 점검하겠습니다"))
+        self.assertNotIn("도구를 쓰기 전후에도 이런 문장을 남기지 않는다", order)
+
+
 class WorksheetDefaultsTest(unittest.TestCase):
     def test_concept_format_still_gets_a_same_page_challenge(self):
         # 학습지 평가 #3: 개념 정리 형식에 칸이 없다며 도전 과제를 넣지 않았다

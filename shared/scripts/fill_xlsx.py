@@ -46,7 +46,7 @@ from xml.sax.saxutils import escape
 
 from fill_xlsx_parse import (CellSpan, SharedString, SheetScan, cell_name, describe, local, parse_cell,
                              read_shared_strings, scan_sheet)
-from make_hwpx_save import file_error_message, save_atomically, write_zip
+from make_hwpx_save import file_error_message, input_error, save_atomically, unknown_keys, write_zip
 from make_hwpx_zip import PackageError, read_package, refuse_dtd, unsafe_name
 
 MAX_ENTRY_BYTES = 64 * 1024 * 1024      # 이보다 큰 항목은 읽지 않는다 (압축 폭탄 방지)
@@ -257,7 +257,7 @@ def _is_sheet_ref(value: object) -> bool:
 def _check_extra(fill: dict, allowed: set[str], where: str) -> None:
     extra = set(fill) - allowed
     if extra:
-        raise FillError(f"{where}: 모르는 항목 {', '.join(sorted(extra))}")
+        raise FillError(unknown_keys(f"{where}: ", extra, allowed))
 
 
 def _check_text(value: object, key: str, where: str, allow_empty: bool = False) -> None:
@@ -662,9 +662,9 @@ def _run_fill(source: str, spec_path: str, target: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     """통과면 0, 실패면 1, 사용법이 틀리면 2."""
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     try:
         if len(args) == 2 and args[0] == "--inspect":
             sys.stdout.write(inspect_form(Path(args[1])))
@@ -675,7 +675,7 @@ def main(argv: list[str] | None = None) -> int:
                              "        python fill_xlsx.py 양식.xlsx 지시.json 결과.xlsx\n")
             return 2
     except FillError as error:
-        sys.stdout.write(f"{error}\n")
+        sys.stdout.write(input_error(error) + "\n")
         return 1
     except OSError as error:
         sys.stdout.write(file_error_message(error) + "\n")

@@ -5,6 +5,8 @@ import re
 import subprocess
 import sys
 import zipfile
+from difflib import SequenceMatcher
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
@@ -13,6 +15,63 @@ HWPX_CHECK = ROOT / "shared" / "scripts" / "make_hwpx_check.py"
 MAX_FILE_TEXT = 24000  # 교과진도평가계획 본문이 2만 자쯤이라 그보다 짧으면 뒤쪽이 잘려 거짓 실패가 난다
 HwpxChecker = Callable[[Path], dict]
 MEMO_FIELD = re.compile(r'<hp:fieldBegin\b[^>]*type="MEMO".*?</hp:fieldBegin>', re.S)
+
+
+CURRICULUM = ROOT / "shared" / "curriculum"
+STANDARD_ROW = re.compile(r"^\|\s*\[([^\]]+)\]\s*\|\s*(.+?)\s*\|\s*$", re.M)
+STANDARD_QUOTE = re.compile(r"\[(\d{1,2}[가-힣][가-힣A-Za-z0-9ⅠⅡ()]*-\d{2}(?:-\d{2})?)\][*`]*\s*[|:]?\s*(?=[가-힣A-Za-z0-9‘“])([^\[\]\n|\"`]{4,}?다\.)")
+STANDARD_CODE = re.compile(r"\[(\d{1,2}[가-힣][가-힣A-Za-z0-9ⅠⅡ()]*-\d{2}(?:-\d{2})?)\]")
+STANDARD_RANGE = re.compile(STANDARD_CODE.pattern + r"\s*[~∼～–-]\s*" + STANDARD_CODE.pattern)
+MAX_WRONG_STANDARDS = 5
+SIMILAR_STANDARD = 0.5      # 이만큼 닮았으면 성취기준을 옮기다 바꾼 문장으로 본다
+
+
+def _norm_standard(text: str) -> str:
+    return re.sub(r"[\s‘’'\"“”*]", "", text.replace("⋅", "·").replace("∙", "·"))
+
+
+@lru_cache(maxsize=1)
+def _standards() -> dict[str, frozenset]:
+    """저장소 자료의 성취기준 {코드: 원문들}."""
+    found: dict[str, set] = {}
+    for path in CURRICULUM.rglob("*.md"):
+        for code, text in STANDARD_ROW.findall(path.read_text(encoding="utf-8")):
+            found.setdefault(code, set()).add(_norm_standard(text))
+    return {code: frozenset(texts) for code, texts in found.items()}
+
+
+def _quotes_standard(text: str, official: frozenset) -> bool:
+    """코드 뒤의 글이 성취기준을 옮긴 문장인가. "[9과11-04]. 교과서 파일이 없어 …" 같은 보통 문장은 견주지 않는다."""
+    plain = _norm_standard(text)
+    return plain.endswith("수있다.") or any(SequenceMatcher(None, plain, one).ratio() >= SIMILAR_STANDARD for one in official)
+
+
+def _codes_in_ranges(answer: str, standards: dict) -> set[str]:
+    """"[9과11-01]~[9과11-04]"처럼 범위로 적은 성취기준 사이의 코드들. 양 끝만 세어 가운데 코드가 없다고 채점한 일이 있다."""
+    inside = set()
+    for first, last in STANDARD_RANGE.findall(answer):
+        unit = first.rsplit("-", 1)[0]
+        if unit == last.rsplit("-", 1)[0]:
+            inside |= {code for code in standards if code.rsplit("-", 1)[0] == unit and first <= code <= last}
+    return inside
+
+
+def standard_facts(answer: str) -> str:
+    """답변에 적힌 성취기준 코드와 문장을 저장소의 고시 원문과 견준 결과. 채점자는 원문을 볼 수 없어 근거 없음으로
+    틀리게 채점한 일이 있다 (2026-12-15 전체 평가 2회차 단원 설계 4번)."""
+    standards = _standards()
+    codes = sorted(set(STANDARD_CODE.findall(answer)) | _codes_in_ranges(answer, standards))
+    if not codes:
+        return ""
+    quotes = list(dict.fromkeys(STANDARD_QUOTE.findall(answer)))
+    good = {code for code, text in quotes if _norm_standard(text) in standards.get(code, ())}
+    wrong = [f"[{code}] {text.strip()}" for code, text in quotes
+             if code in standards and code not in good and _quotes_standard(text, standards[code])]
+    known, unknown = [c for c in codes if c in standards], [c for c in codes if c not in standards]
+    lines = [f"2022 개정 자료에 있는 코드: {', '.join(known)}"] if known else []
+    lines += [f"2022 개정 자료에 없는 코드: {', '.join(unknown)}"] if unknown else []
+    lines += [f"문장이 고시 원문과 글자까지 같은 성취기준: {', '.join(sorted(good))}"] if good else []
+    return "\n".join(lines + [f"고시 원문과 다른 문장: {item}" for item in wrong[:MAX_WRONG_STANDARDS]])
 
 
 def hwpx_text(path: Path) -> str:

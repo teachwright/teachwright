@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import sys
 from copy import deepcopy
 from pathlib import Path
 
@@ -39,6 +40,9 @@ def prepare(output):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="실측할 문서를 저장할 폴더")
     prepare(parser.parse_args().output)

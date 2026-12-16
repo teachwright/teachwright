@@ -41,6 +41,20 @@ NOTICE_TOP = ("> AI가 만드는 것은 초안입니다. 검토와 최종 제출
 NOTICE_END = ("이 문장은 초안입니다. 2026학년도 기재요령에 따라 생성형 AI가 만든 글을 그대로 입력하면 안 되므로, "
               "선생님이 관찰한 사실과 맞는지, 허위나 과장이 없는지 확인하고 고쳐서 입력해 주세요.")
 
+# 통과하면 답변 틀을 맨 끝에 낸다. 점검을 마친 뒤 완료 문장으로 답을 열어 책임 안내가 맨 위에 오지 않았고,
+# 쓰지 말라는 안내만으로는 줄지 않았다 (2026-12-16 전체 평가 4회차). 점검했다는 말을 적을 자리도 틀 안에 둔다
+ANSWER_FRAME = f"""== 답변 틀: 최종 답변은 아래 '>' 줄에서 시작해 초안 안내 줄에서 끝난다. [ ] 자리만 채운다 ==
+{NOTICE_TOP}
+
+[학생마다: 가명, 항목 이름(초등 교과는 '성취수준 및 특기사항'), 글자 수 / 바이트, 통과한 문장]
+[있는 것만: 기본값으로 정한 내용, 근거 표, 뺀 내용, 문장을 쓰지 못한 학생]
+[확인 필요: 번호 목록 3개 이내. 점검을 마쳤다는 말은 목록 뒤 "그 외 통과" 한 줄로 쓴다]
+
+{NOTICE_END}
+== 틀 끝 ==
+선생님이 책임 안내를 가장 먼저 읽어야 하므로 '>' 줄이 답변의 첫 줄이다. 이 대화에서 책임 안내를 이미 냈으면 문장부터 쓴다.
+개인정보로 멈춘 답변에는 이 틀을 쓰지 않는다."""
+
 # 메모에 근거가 있어야 쓰는 평가어·역량어의 줄기. 초안에 있는데 메모에 없으면 알린다 (공통 규칙 1장 지어내지 않기)
 JUDGEMENT_STEMS = (
     "역량", "능력", "의사소통", "소통", "성실", "적극", "원만", "차분", "배려", "책임감", "리더십", "주도", "열정",
@@ -113,6 +127,8 @@ def format_result(item: str, results: list[dict], memo_given: bool) -> str:
         lines.append(f"RESULT: PASS ({len(results)}/{len(results)}) 통과")
     if not memo_given:
         lines.append("※ 메모 대조를 건너뛰었습니다. 새로 쓴 초안이면 --memo 메모.txt 로 다시 돌리세요.")
+    if not failed:
+        return "\n".join([*lines, "", ANSWER_FRAME])
     lines += ["", "== 답변에 그대로 넣을 문구 (줄이거나 바꾸지 않음) ==",
               "[대화의 첫 응답 맨 위. 개인정보로 멈춘 답변에는 쓰지 않음]", NOTICE_TOP, "",
               "[문장을 낸 답변의 맨 끝 한 줄]", NOTICE_END]
@@ -136,10 +152,10 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """명령줄 진입점. 종료 코드: 0 통과, 1 고칠 곳 있음, 2 읽기 실패·기록 없음."""
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     args = _parser().parse_args(argv)
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
     try:
         text = read_text(args.file)
         memo = read_text(args.memo) if args.memo else None

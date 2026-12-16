@@ -39,6 +39,11 @@ class ReleaseAssetsTest(unittest.TestCase):
             self.assertGreaterEqual(self.text.count(asset), 2, asset)   # 묶기 + 릴리스 노트
         self.assertIn("release/*.zip", self.text)   # 올리는 곳은 release/ 안의 모든 zip 이라 새 묶음도 자동으로 올라간다
 
+    def test_release_notes_include_this_version_of_the_changelog(self) -> None:
+        self.assertIn('release_check.py notes "$VERSION" > changes.md', self.bundle)   # 글을 쓰기 전에 꺼낸다
+        notes = self.text.split("cat > release-notes.md <<EOF", 1)[1].split("\n          EOF", 1)[0]
+        self.assertLess(notes.index("$(cat changes.md)"), notes.index("claude.ai"))   # 바뀐 점이 설치 안내보다 앞
+
     def test_install_guide_no_longer_says_assets_are_missing_from_release(self) -> None:
         guide = INSTALL.read_text(encoding="utf-8")
         for section in ("## 7. Antigravity", "## 8. Gemini 웹 앱", "## 9. ChatGPT"):

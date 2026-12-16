@@ -329,6 +329,9 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="명단으로 실명↔가명 바꾸기 (교사 PC에서만)")
     parser.add_argument("command", choices=("check", "hide", "restore"), help="check 찾기, hide 가명으로, restore 실명으로")
     parser.add_argument("file", nargs="?", help="글 파일 (없으면 표준입력)")
@@ -337,9 +340,6 @@ def main(argv: list[str] | None = None) -> int:
     # 'check --roster 명단 글.txt'처럼 옵션 뒤에 오는 file 도 받는다 (Python 3.11·3.12의 parse_args는 이를 거부함)
     args = parser.parse_intermixed_args(argv)
 
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
     if args.command == "restore" and not args.output:
         sys.stdout.write("restore는 -o 결과 파일이 필요합니다 (실명을 화면에 찍지 않기 위해)\n")
         return 2

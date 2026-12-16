@@ -11,16 +11,18 @@
 
 지시 JSON 형식:
 {
-  "fills": [                                              # 머리와 꼬리 고치기. fill_hwpx.py와 같다 (없어도 됨)
+  "head": {"school": "○○중학교", "year": 2026, "exam": "형성평가", "grade": 1, "subject": "과학"},   # 기본 원안지의 머리·꼬리 (fill_exam_title.py)
+  "fills": [                                              # 그 밖의 머리와 꼬리 고치기. fill_hwpx.py와 같다 (없어도 됨)
     {"find": "7쪽", "replace": "6쪽"},
     {"table": 1, "row": 3, "col": 3, "text": "내용"}
   ],
   "items": [
     {"type": "passage", "count": 2, "lead": "다음 글을 읽고 물음에 답하시오.",
      "paragraphs": [{"label": "(가)", "text": "지문"}, "표지 없는 지문"]},
-    {"type": "short_table", "stem": "문제", "points": 3.2, "choices": ["가", "나", "다", "라", "마"], "answer": 2},
+    {"type": "short_table", "stem": "문제", "points": 3.2, "choices": ["가", "나", "다", "라", "마"], "answer": 2,
+     "verdicts": ["오답: 까닭", "정답: 까닭", "오답: 까닭", "오답: 까닭", "오답: 까닭"]},
     {"type": "combo_table", "stem": "문제", "points": 3, "bogi": ["ㄱ 글", "ㄴ 글", "ㄷ 글"],
-     "choices": ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ"], "answer": 3},
+     "choices": ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ"], "answer": 3, "verdicts": {"ㄱ": "맞음: 까닭", "ㄴ": "맞음: 까닭", "ㄷ": "틀림: 까닭"}},
     {"type": "grid_table", "stem": "문제", "points": 3, "head": ["ⓐ", "ⓑ"],
      "rows": [["가", "나"], ["가", "다"], ["나", "다"], ["나", "라"], ["다", "라"]], "answer": 1},
     {"type": "paragraphs", "stem": "문제", "points": 4, "box": "자료 글", "choices": ["긴 문장 다섯 개"], "answer": 5},
@@ -29,11 +31,14 @@
      "choices": ["가", "나", "다", "라", "마"], "answer": 4},
     {"type": "combo_table", "stem": "문제", "points": 3, "picture": {"file": "그래프.png", "width_mm": 60},
      "choices": ["가", "나", "다", "라", "마"], "answer": 1},
-    {"type": "written", "stem": "서답형 문제", "points": 5}
+    {"type": "written", "stem": "서답형 문제", "points": 5, "box": "자료 글(없어도 됨)"}
   ]
 }
 
 - 번호는 다시 매긴다. stem과 choices에 번호와 ①를 쓰지 않아도 된다 (써도 지운다).
+- verdicts는 선지 순서대로 "정답: 까닭" 하나와 "오답: 까닭"들이다. 정답이 하나가 아니거나 answer와 다르면 만들지 않는다. 시험지에는 찍히지 않는다. <보기> 조합 문항과 변인 문항(variables)은 fill_exam_checks.py 상단 설명을 따른다.
+- 선지 순서(짧은 것부터, 작은 수부터 등)는 도구가 choices·verdicts·answer를 함께 옮겨 맞추고 알린다 (fill_exam_arrange.py).
+  교사가 선지 순서를 직접 정해 준 문항만 "keep_order"에 교사의 말을 적어 그대로 둔다.
 - box(자료 상자)와 bogi(<보기>)는 어느 선택지 유형에나 더할 수 있다. box는 글 하나나 문단 목록이다.
 - 같은 유형·선택지 수의 틀이 여럿이면 "layout": "5x1"(선지 표 행x칸)로 고른다. 없으면 가장 긴 선지의 폭으로 1x5 → 2x3 → 5x1 중
   가장 좁은 틀을 고르고(fill_exam_text.py), <보기> 유무가 맞는 틀을 쓴다. 맞는 layout이 없으면 다른 배치를 쓰고 알린다.
@@ -62,7 +67,9 @@ from pathlib import Path
 from xml.sax.saxutils import unescape
 
 from fill_exam_parse import _column_width, _last_line_room, _text_width  # noqa: F401  (시험에서도 씀)
-from fill_exam_parse import (box_body, choice_order_notes, fill_page_numbers, 
+from fill_exam_arrange import arrange_choices
+from fill_exam_order import choice_order_notes
+from fill_exam_parse import (box_body, fill_page_numbers,
     CIRCLED, COMBO_TABLE, GRID_TABLE, ITEM_START, PARAGRAPHS, POINTS_AT_END, SHORT_TABLE, WRITTEN,
     CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label,
     plainest, read_exam, run_counts)
@@ -71,17 +78,21 @@ from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
 from fill_exam_frames import _pick_frame, _reduced
 from fill_exam_reshape import reshape_table_xml
 from fill_exam_rows import fit_choice_rows
+from fill_exam_head import (count_notes, given_value_notes, head_fills, odd_value_notes, placeholder_notes, sample_notes,
+                            without_page_slots)
+from fill_exam_title import check_head, check_head_given, check_teacher_name, head_value_notes, named_fills, today_notes
+from make_hwpx_answers import exam_notes
 from fill_exam_text import TextShapes, glue_marker
-from make_hwpx_save import BLANK_PNG, PREVIEW_IMAGE, file_error_message
+from make_hwpx_save import BLANK_PNG, PREVIEW_IMAGE, file_error_message, input_error
 from fill_hwpx import (
     Edit, FillError, Form, apply_edits, changed_entries, is_count, is_text, plan_edits, publish, read_form, validate_spec)
 from fill_hwpx_parse import MEMO, OBJECT, Cell, Paragraph, SectionReader
 from make_hwpx import MARKUP
 from make_hwpx_equation import equation_script, equation_text_warnings, equation_xml, split_equations
-from make_hwpx_text import _clean, _xml_text
+from make_hwpx_text import _clean, _xml_text, real_newlines
 from fill_exam_spec import (  # noqa: F401  (시험과 다른 모듈도 여기서 가져다 씀)
     CHOICE_KINDS, COMMON_KEYS, ITEM_KEYS, LAYOUT, PASSAGE, PICTURE_GUIDE, SPEC_KEYS, _check_item, _numbered, _plain,
-    _texts, _validate)
+    _texts, _validate, verdict_notes)
 
 HEADER_ENTRY = "Contents/header.xml"
 NBSP = "\u00a0"                     # 한글 묶음 빈칸(hp:nbSpace)으로 바꿔 쓴다
@@ -102,8 +113,6 @@ TABLE_SIZE = re.compile(r"(<hp:tbl\b.*?)(<hp:sz\b[^>]*>)", re.S)
 NO_WIDTH_NOTE = "{where}: 칸 너비를 읽지 못해 선택지 길이를 점검하지 못했습니다. 한글에서 줄 넘침을 확인해 주세요"
 NO_KEEP_NOTE = ('양식의 문단 모양에서 "다음 문단과 함께" 설정을 찾지 못해 문제와 선택지가 단 끝에서 갈라질 수 있습니다. '
                 "한글에서 단 끝을 확인해 주세요")
-HEAD_COUNT = re.compile(r"(\d+)\s*문항")
-HEAD_TOTAL = re.compile(r"\((\d+(?:\.\d+)?)\s*점\)")
 MARKPEN_TAG = re.compile(r"</?hp:markpen(?:Begin|End)\b[^>]*>")
 MANIFEST_ITEM = re.compile(r'<opf:item\b[^>]*?\bhref="(BinData/[^"]+)"[^>]*/>')
 PICTURE_REF = re.compile(r'binaryItemIDRef="([^"]+)"')
@@ -354,19 +363,24 @@ class Writer:
                 writes[(row, col)] = self._cell(cell.paragraphs, [_plain(text)], None, is_answer)
         return self.table(frame.choice_table, writes)
 
+    def _data_box(self, value: object, where: str) -> str:
+        if self.exam.box is None:
+            raise FillError(f"{where}: 양식에 자료 상자 틀이 없음")
+        return self.box(value)
+
     def item(self, item: dict, number: int, where: str, notes: list[str]) -> str:
         frame = _pick_frame(self.exam, item, where, notes)
         parts = [self.stem(frame, item, number)]
         if frame.kind == WRITTEN:
+            if "box" in item:
+                parts.append(self._data_box(item["box"], where))
             if frame.box:
                 parts.append(self.table(frame.box, {}))
             return self._together(parts) + self.blank(frame.spacer or self.exam.spacer)
         if "picture" in item:
             parts += picture_parts(self.media, item["picture"], frame.stem, where)
         if "box" in item:
-            if self.exam.box is None:
-                raise FillError(f"{where}: 양식에 자료 상자 틀이 없음")
-            parts.append(self.box(item["box"]))
+            parts.append(self._data_box(item["box"], where))
         if "table" in item:
             parts += table_parts(self.media, item["table"], frame.stem, where, notes)
         if "dialogue" in item:
@@ -556,25 +570,69 @@ def _outside_plan(form: Form, exam: ExamForm, fills: list[dict]) -> list[Edit]:
         return []
     inside = [p for p in form.paragraphs if p.section == exam.section and exam.body_start <= p.start < exam.body_end]
     outside = tuple(p for p in form.paragraphs if p not in inside)
-    edits, _ = plan_edits(replace(form, paragraphs=outside), fills)
+    edits, _ = plan_edits(replace(form, paragraphs=without_page_slots(outside, fills)), fills)
     if any(e.section == exam.section and exam.body_start <= e.start < exam.body_end for e in edits):
         raise FillError("fills는 머리와 꼬리만 고칩니다. 문항 안의 표는 items로 적어 주세요")
     return edits
 
 
-def _head_notes(form: Form, exam: ExamForm, outside: list[Edit], named: list[tuple[str, dict]], count: int) -> list[str]:
-    """머리에 적힌 문항 수와 총점이 지시와 다르면 알린다. 고치는 것은 교사의 몫이다."""
+def _head_texts(form: Form, exam: ExamForm, outside: list[Edit]) -> list[str]:
     edits = [edit for edit in outside if edit.section == exam.section]
     xml = apply_edits(form.section_xml[exam.section], [*edits, Edit(exam.section, exam.body_start, exam.body_end, "")])
-    text = "\n".join(p.text for p in SectionReader(xml, exam.section).read().paragraphs if p.kind != MEMO)
-    notes = [f"머리에 적힌 {found}문항이 지시의 문항 수 {count}개와 다릅니다. fills로 고치거나 확인해 주세요"
-             for found in dict.fromkeys(HEAD_COUNT.findall(text)) if int(found) != count]
-    points = [float(item["points"]) for _, item in named if "points" in item]
-    if len(points) == count:
-        total = round(sum(points), 1)
-        notes += [f"머리에 적힌 {found}점이 지시의 배점 합계 {total:g}점과 다릅니다. 확인해 주세요"
-                  for found in dict.fromkeys(HEAD_TOTAL.findall(text)) if float(found) != total]
-    return notes
+    return [p.text for p in SectionReader(xml, exam.section).read().paragraphs if p.kind != MEMO]
+
+
+MAX_SAME_PLACES = 4          # 같은 자리 표시가 양식에 나오는 횟수의 상한
+
+
+def _add_fill(form: Form, exam: ExamForm, given: list[dict], extra: dict) -> list[dict]:
+    """given에 extra를 더한 fills. 이미 고친 자리와 겹치면 나머지 자리만 하나씩 더하고, 넣을 자리가 없으면 given 그대로."""
+    each = [{"find": extra["find"], "replace": extra["replace"], "nth": number} for number in range(1, MAX_SAME_PLACES + 1)] if extra.get("all") else []
+    result = list(given)
+    for one in (extra, *each):
+        try:
+            _outside_plan(form, exam, [*result, one])
+        except FillError:
+            continue
+        result.append(one)
+        if one is extra:
+            break
+    return result
+
+
+def _with_head_values(form: Form, exam: ExamForm, spec: dict, fills: list[dict], items: list[dict]) -> tuple[list[dict], list[str]]:
+    """head의 값과, 이미 적힌 학교급·학년·과목으로 남은 자리 표시를 맞춘 fills. (fills, 알림)
+
+    head가 있으면 칸을 짚은 fills → head → 글을 찾는 fills 순서로 채운다. 찾는 글("정기시험")을 먼저 바꾸면 head가 채울 자리
+    ("0학기 제0회 정기시험")를 잃는다 (호환 시험 문제 20, 2026-12-15)."""
+    given, notes, applied = list(fills), [], set()
+    if "head" in spec:
+        values = check_head(spec["head"])
+        given = [fill for fill in fills if "find" not in fill]
+        _outside_plan(form, exam, given)
+        for key, extra in named_fills(values, items, form.tables):
+            longer = _add_fill(form, exam, given, extra)
+            applied |= {key} if len(longer) > len(given) else set()
+            given = longer
+        for fill in (fill for fill in fills if "find" in fill):
+            _outside_plan(form, exam, [fill])        # 지시 자체가 틀렸으면 여기서 오류
+            longer = _add_fill(form, exam, given, fill)
+            if len(longer) == len(given):
+                notes.append(f"fills의 '{fill['find']}'은 head나 다른 fills가 채운 자리라 쓰지 않았습니다")
+            given = longer
+        notes += head_value_notes(values, applied, items)
+    for extra in head_fills(_head_texts(form, exam, _outside_plan(form, exam, given)), given, form.tables):
+        longer = _add_fill(form, exam, given, extra)
+        if len(longer) > len(given):        # 남은 자리는 placeholder_notes가 알린다
+            notes.append(f"머리에 적은 값에 맞춰 '{extra['find']}' 자리를 '{extra['replace']}'(으)로 바꿨습니다. 다르면 fills로 고쳐 주세요")
+        given = longer
+    return given, notes
+
+
+def _head_notes(form: Form, exam: ExamForm, outside: list[Edit], named: list[tuple[str, dict]]) -> list[str]:
+    """머리·꼬리에 적힌 문항 수·점수와 남은 자리 표시를 알린다 (fill_exam_head.py). 고치는 것은 교사의 몫이다."""
+    texts = _head_texts(form, exam, outside)
+    return count_notes(texts, [item for _, item in named if item["type"] != PASSAGE]) + placeholder_notes(texts)
 
 
 def _strings(value: object) -> list[str]:
@@ -654,14 +712,19 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     xml = form.section_xml[exam.section]
     header_xml = form.entries[HEADER_ENTRY].decode("utf-8")
     notes = list(equation_text_warnings(spec.get("items")))
-    notes += choice_order_notes(named)
+    named, moved = arrange_choices(named)
+    notes += moved + choice_order_notes(named) + verdict_notes(named)
     manifest = form.entries.get(MANIFEST, b"").decode("utf-8", "ignore")
     writer = Writer(exam, xml, header_xml, student, manifest, base_dir)
     body, count = _build_body(writer, named, notes)
     if writer.keep_failed:
         notes.append(NO_KEEP_NOTE)
+    fills, changed = _with_head_values(form, exam, spec, fills, [item for _, item in named])
     outside = _outside_plan(form, exam, fills)
-    notes += _head_notes(form, exam, outside, named, count)
+    notes += changed
+    notes += _head_notes(form, exam, outside, named) + given_value_notes(fills) + today_notes(fills)
+    head = _head_texts(form, exam, outside)
+    notes += sample_notes(head, fills) + odd_value_notes(fills, head, form.tables)
     entries = changed_entries(form, [*outside, Edit(exam.section, exam.body_start, exam.body_end, body)])
     entries[HEADER_ENTRY] = writer.media.header(writer.header_with_shapes(header_xml)).encode("utf-8")
     _check_no_old_text(form, exam, body, spec)
@@ -683,22 +746,26 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
 
 def _run_fill(source: str, spec_path: str, target: str, student: bool) -> str:
     try:
-        spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+        spec = real_newlines(json.loads(Path(spec_path).read_text(encoding="utf-8-sig")))
     except (OSError, UnicodeDecodeError, ValueError) as error:
         raise FillError(f"지시 파일을 읽을 수 없음: {error}") from error
+    _validate(spec)                             # 문항의 오류를 머리와 파일 이름보다 먼저 알린다
+    check_head_given(Path(source), spec)
+    if not student:
+        check_teacher_name(target)
     result = fill_exam(Path(source), spec, Path(target), student, Path(spec_path).resolve().parent)
-    kind = "학생용, 정답 표시 없음" if student else "원안지"
+    kind = "학생용, 정답 표시 없음" if student else "원안지, 정답에 형광펜 표시 있음. 학생용은 --student로 따로 만듦"
     lines = [f"완료: {target} (문항 {result.items}개, {kind}). 쪽과 단이 넘어가는 자리는 한글에서 확인해 주세요",
-             *(f"참고: {note}" for note in result.notes)]
+             *(f"참고: {note}" for note in [*result.notes, *exam_notes(spec, Path(spec_path))])]
     return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
     """통과면 0, 실패면 1, 사용법이 틀리면 2."""
     args = list(sys.argv[1:] if argv is None else argv)
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     student = "--student" in args
     if student:
         args.remove("--student")
@@ -712,7 +779,7 @@ def main(argv: list[str] | None = None) -> int:
                              "        python fill_exam.py 양식.hwpx 지시.json 결과.hwpx [--student]\n")
             return 2
     except FillError as error:
-        sys.stdout.write(f"{error}\n")
+        sys.stdout.write(input_error(error) + "\n")
         return 1
     except OSError as error:
         sys.stdout.write(file_error_message(error) + "\n")

@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from fill_exam import _last_line_room, _text_width, fill_exam
-from fill_exam_parse import choice_order_notes, inspect_exam
+from fill_exam_order import choice_order_notes
+from fill_exam_parse import inspect_exam
 from fill_hwpx import FillError
 
 FORM = Path(__file__).resolve().parents[2] / "skills" / "assessment-items" / "assets" / "exam_form.hwpx"
@@ -104,6 +105,17 @@ def test_footer_gets_automatic_page_numbers(tmp_path, student):
     words = re.sub(r"<[^>]+>", "", words)
     assert "전체 ([TOTAL_PAGE])쪽 가운데 ([PAGE])쪽" in words                  # 양식의 괄호와 글은 그대로
     assert "(0)" not in words
+
+def test_weekday_fill_leaves_page_numbers_alone(tmp_path):
+    """요일 "(0)"을 모두 바꿔도 꼬리말 쪽 번호 자리는 그대로 자동 번호가 된다 (호환 시험 문제 10, 2026-12-15)."""
+    out = tmp_path / "out.hwpx"
+    spec = {"fills": [{"find": "(0)", "replace": "(화)", "all": True}],
+            "items": [{"type": "combo_table", "stem": "옳은 것은?", "points": 4, "choices": CHOICES, "answer": 1}]}
+    result = fill_exam(FORM, spec, out)
+    xml = section(out)
+    assert "(화)" in xml and "(화)쪽" not in xml and "(화)</hp:t>" not in xml[xml.index("<hp:footer"):xml.index("</hp:footer>")]
+    assert 'numType="TOTAL_PAGE"' in xml and any("(화)" in note for note in result.notes)
+
 
 def test_line_room_estimate():
     em = 1000

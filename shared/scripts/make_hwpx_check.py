@@ -168,9 +168,9 @@ def validate_package(path: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     """python make_hwpx_check.py 파일.hwpx: 통과면 0, 문제가 있으면 1, 사용법이 틀리면 2."""
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     if len(args) != 1:
         sys.stdout.write("사용법: python make_hwpx_check.py 파일.hwpx\n")
         return 2

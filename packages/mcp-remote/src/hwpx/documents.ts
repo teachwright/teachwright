@@ -6,7 +6,7 @@
  * 링크 보관·한도는 tool.ts 의 documentTool 이 모든 문서에 똑같이 붙인다.
  */
 import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec } from './build.js';
-import { EXAM_LIMITS, prepareExam } from './exam.js';
+import { EXAM_LIMITS, answerWarnings, prepareExam } from './exam.js';
 import { LESSON_LIMITS, lessonTitle, prepareLesson } from './lesson.js';
 import { METHODS, RUBRIC_LIMITS, prepareRubric } from './rubric.js';
 
@@ -18,6 +18,8 @@ export const EXAM_TOOL_NAME = 'make_exam_hwpx';
 /** 검사를 마친 입력: 파일 이름과, 한도 문을 지난 뒤에 부를 만들기. */
 export interface PreparedDocument {
   fileName: string;
+  /** 파일은 만들되 응답에 함께 알릴 것 */
+  warnings?: string[];
   build(moment: Date): Promise<Uint8Array>;
 }
 
@@ -53,7 +55,7 @@ const BLOCK_SCHEMA = {
   type: 'object',
   properties: {
     type: { type: 'string', enum: ['heading', 'paragraph', 'bullets', 'numbered', 'table', 'answer_box', 'blank', 'page_break'] },
-    text: text('heading·paragraph 글. **굵게**, __굵게+밑줄__, 줄바꿈 \\n'),
+    text: text('heading·paragraph 글. **굵게**, __굵게+밑줄__. 줄을 바꾸려면 실제 줄바꿈을 넣으세요'),
     level: { type: 'integer', minimum: 1, maximum: 6, description: 'heading 단계 (1 큰 글씨, 2 이상 작은 글씨)' },
     align: { type: 'string', enum: ['justify', 'left', 'center', 'right'] },
     items: { type: 'array', items: { type: 'string' }, maxItems: HWPX_LIMITS.items, description: 'bullets·numbered 항목' },
@@ -121,7 +123,7 @@ const RUBRIC_TASK_SCHEMA = {
                   minItems: 1,
                   maxItems: RUBRIC_LIMITS.levels,
                   items: { type: 'array', items: SCORE_OR_TEXT, minItems: 2, maxItems: 2 },
-                  description: '수준별 [기준 문장, 점수] 목록. 높은 수준부터, 점수는 수 (예: [["…을 근거와 함께 설명함", 10], ["…을 설명함", 8]])',
+                  description: '수준별 [기준 문장, 점수] 목록. 높은 수준부터, 점수는 수 (예: [["…을 근거와 함께 설명함", 10], ["…을 설명함", 8]]). 점수를 쓰지 않는 초등은 점수 자리에 단계 이름 (예: [["…을 설명함", "잘함"], ["…을 말함", "보통"]]). 둘을 섞지 않음',
                 },
                 feedback: text('가장 낮은 수준 학생에게 줄 다음 행동 (선택). 있으면 표 아래 "피드백 계획"에 한 줄'),
               },
@@ -171,12 +173,12 @@ const STEP_SCHEMA = {
   type: 'object',
   properties: {
     content: text('학습내용 (분리형의 둘째 칸. 통합형이면 활동 첫 줄에 "◉ 학습내용"으로 들어감)'),
-    teacher: text('교사 활동. 줄마다 \\n, 주요 활동은 "◉ ", 발문은 "○ “…?”"'),
+    teacher: text('교사 활동. 줄마다 실제 줄바꿈으로 나누고, 주요 활동은 "◉ ", 발문은 "○ “…?”"'),
     student: text('학생 예상 반응. 줄마다 "- "'),
-    materials: text('자료 및 유의점. "▣ PPT\\n※ 유의점"'),
+    materials: text('자료 및 유의점. 한 줄에 하나씩: "▣ PPT", 다음 줄에 "※ 유의점"'),
     time: text('시간 (예: "5\'")'),
     group: text('통합형: 학습 형태 (전체·모둠·짝·개인)'),
-    activity: text('통합형: 교수·학습 활동 한 칸 ("◉ 활동\\n○ “발문?”\\n- 학생 반응"). 없으면 teacher 다음 줄에 student 를 이어 씀'),
+    activity: text('통합형: 교수·학습 활동 한 칸 (한 줄에 하나씩 "◉ 활동", "○ “발문?”", "- 학생 반응". 줄은 실제 줄바꿈으로). 없으면 teacher 다음 줄에 student 를 이어 씀'),
     assess: text('통합형: 평가 방법 (없으면 비움)'),
   },
 };
@@ -259,7 +261,7 @@ const EXAM_ITEM_SCHEMA = {
     box: { ...texts('자료 상자 문단 (선택). "ㄱ. "으로 시작하면 내어쓰기'), maxItems: EXAM_LIMITS.box },
     box_label: text('자료 상자 맨 위 가운데 이름 (선택, 예: "<자료>")'),
     bogi: { ...texts('<보 기> 상자 문단 (선택, 예: ["ㄱ. …", "ㄴ. …"])'), maxItems: EXAM_LIMITS.box },
-    answer: { anyOf: [{ type: 'integer' }, { type: 'string' }], description: '정답. 선택형은 선지 번호(1~5), 서답형은 모범 답안. 문제지에는 들어가지 않고 정답·해설 파일에만 들어감' },
+    answer: { anyOf: [{ type: 'integer' }, { type: 'string' }], description: '정답. 선택형은 1부터 세는 선지 번호(첫 선지가 1, 0부터 세지 않음)이고 해설과 맞는지 확인할 것. 서답형은 모범 답안. 문제지에는 들어가지 않고 정답·해설 파일에만 들어감' },
     explanation: text('해설 (정답·해설 파일에만)'),
     lines: { type: 'integer', minimum: 1, maximum: EXAM_LIMITS.lines, description: '서답형 답 칸 줄 수 (기본 4)' },
   },
@@ -276,6 +278,7 @@ export const EXAM_DOCUMENT: HwpxDocument = {
     'part 를 "exam"(학생용 문제지, 정답 없음)으로 한 번, 같은 items 로 "answers"(정답·해설)로 한 번 더 불러 두 파일을 따로 만드세요.',
     `${EQUATION_RULE} 같은 지문을 여러 문항이 함께 쓰는 공통 지문, 그림은 넣을 수 없습니다.`,
     '이 도구는 일반 2단 시험지입니다. 학교 원안지 양식(정답 형광펜·결재란이 있는 양식)은 Claude Code·Codex 플러그인(Teachwright 스킬)에서 만들 수 있다고 교사에게 알려 주세요(https://teachwright.dev/install).',
+    '파일을 준 뒤에는 선생님이 꼭 한 번 문항·정답·배점을 직접 확인하고 쓰시라고 알려 주세요.',
   ],
   inputSchema: {
     type: 'object' as const,
@@ -302,7 +305,7 @@ export const EXAM_DOCUMENT: HwpxDocument = {
   prepare(input) {
     const answers = isAnswersPart(input);
     const { exam, build } = prepareExam(input, answers);
-    return { fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'), build };
+    return { fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'), warnings: answerWarnings(exam), build };
   },
 };
 

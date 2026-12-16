@@ -38,6 +38,9 @@ def split_student_flag(args: list[str]) -> tuple[list[str], bool] | None:
     return paths, STUDENT_FLAG in args
 
 
+RETRY = "프로그램 고장이 아니라 입력에서 고칠 곳입니다. 위 내용대로 고쳐 같은 명령을 다시 실행하세요. 다른 방법으로 만들거나 그만두지 않습니다"
+
+
 def describe_os_error(error: OSError) -> str:
     """운영체제의 영어 오류 문구 대신 한국어로 알린다."""
     where = f": {error.filename}" if getattr(error, "filename", None) else ""

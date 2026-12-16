@@ -12,6 +12,7 @@ from pathlib import Path
 from build import PLUGIN_MANIFESTS
 from release_check import (
     REPO_URL,
+    changelog_section,
     main,
     npm_metadata_errors,
     tag_version,
@@ -19,6 +20,34 @@ from release_check import (
 )
 
 REPO = Path(__file__).resolve().parent.parent
+
+
+CHANGES = "# 바뀐 점\n\n## 0.1.10 (2027-01-01)\n\n- 열\n\n## 0.1.1 (2026-12-16)\n\n### 고친 것\n\n- 하나\n\n## 0.1.0\n\n"
+
+
+class ChangelogNotesTest(unittest.TestCase):
+    def test_takes_only_the_asked_version(self) -> None:
+        self.assertEqual(changelog_section(CHANGES, "0.1.1"), "### 고친 것\n\n- 하나")
+        self.assertEqual(changelog_section(CHANGES, "0.1.10"), "- 열")
+
+    def test_missing_or_empty_version_is_an_error(self) -> None:
+        for version in ("0.2.0", "0.1.0"):
+            with self.assertRaises(ValueError):
+                changelog_section(CHANGES, version)
+
+    def test_command_fails_without_writing_to_the_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "CHANGELOG.md").write_text(CHANGES, encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = main(["notes", "9.9.9"], Path(folder))
+        self.assertEqual((code, out.getvalue()), (1, ""))
+        self.assertIn("9.9.9", err.getvalue())
+
+    def test_repository_changelog_has_the_current_version(self) -> None:
+        version, errors = version_errors(REPO)
+        self.assertEqual(errors, [])
+        self.assertTrue(changelog_section((REPO / "CHANGELOG.md").read_text(encoding="utf-8"), version))
 
 
 def write_json(path: Path, data: dict) -> None:

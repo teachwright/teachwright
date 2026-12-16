@@ -104,6 +104,8 @@ from make_worksheet_theme import Look, apply_theme, head_style, render_hwpx, sec
 from make_worksheet_layout import aligned, card_head, cards, columns, fill_pages, fit_question  # noqa: E402
 from make_worksheet_parts import thin_header, paste_box, graph_paper, notebook, pictures  # noqa: E402
 from make_worksheet_open import open_cells  # noqa: E402
+from make_hwpx_save import file_error_message, input_error  # noqa: E402
+from make_hwpx_text import real_newlines  # noqa: E402
 # 색과 [[답]] 표기는 개념 정리 모듈 한 곳에 둔다 (앱 디자인 학습지 판 3: 모든 교과가 같은 파랑 한 계열)
 from make_worksheet_concept import (  # noqa: E402
     BLANK_MARK, GRAY, NAVY, SKY_LINE, TINT, TYPED_BLANK, WHITE, has_answer, text_list)
@@ -747,32 +749,33 @@ def unanswered(doc: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    from check_worksheet_answers import ALLOW_FLAG, student_gate
     teacher = TEACHER_FLAG in args
-    paths = [arg for arg in args if arg != TEACHER_FLAG]
+    paths = [arg for arg in args if arg not in (TEACHER_FLAG, ALLOW_FLAG)]
     if len(paths) != 2:
         sys.stderr.write(f"사용법: python make_worksheet.py 입력.json 출력.hwpx [{TEACHER_FLAG}]\n")
         return 2
     try:
-        doc = json.loads(Path(paths[0]).read_text(encoding="utf-8-sig"))
-        warnings = render_hwpx(build_spec(doc, teacher=teacher), Path(paths[1]))
+        doc = real_newlines(json.loads(Path(paths[0]).read_text(encoding="utf-8-sig")))
+        spec = build_spec(doc, teacher=teacher)
+        gate = [] if teacher else student_gate(doc, ALLOW_FLAG in args, Path(paths[1]))
+        warnings = render_hwpx(spec, Path(paths[1]))
         messages = warnings + [f"주의: {item}" for item in (unanswered(doc) if teacher else [])]
         if teacher:         # 정답과 채점 기준·해설의 값이 다르면 알린다 (2026-12-15 재평가)
             from check_worksheet_criteria import criteria_conflicts
             messages += [f"확인 필요: {item}" for item in criteria_conflicts(doc)]
-        else:               # 학생용에 답이 보이면 알린다 (check_worksheet_answers.py, 2026-12-15 품질 평가)
-            from check_worksheet_answers import answer_leaks
-            messages += [f"확인 필요: {item}" for item in answer_leaks(doc)]
+        messages += gate
     except KeyError as error:
-        sys.stderr.write(f"만들지 못함: '{error.args[0]}' 값이 필요함\n")
+        sys.stderr.write(input_error(error) + "\n")
         return 1
     except json.JSONDecodeError as error:
-        sys.stderr.write(f"만들지 못함: JSON 모양이 맞지 않음 ({error.lineno}째 줄 {error.colno}째 글자 근처)\n")
+        sys.stderr.write(input_error(f"JSON 모양이 맞지 않음 ({error.lineno}째 줄 {error.colno}째 글자 근처)") + "\n")
         return 1
     except (TypeError, AttributeError, IndexError):
-        sys.stderr.write("만들지 못함: 입력 값의 모양이 맞지 않음 (목록·글·숫자 자리를 확인하세요)\n")
+        sys.stderr.write(input_error("입력 값의 모양이 맞지 않음 (목록·글·숫자 자리를 확인하세요)") + "\n")
         return 1
     except (ValueError, OSError) as error:
-        sys.stderr.write(f"만들지 못함: {error}\n")
+        sys.stderr.write((file_error_message(error) if isinstance(error, OSError) else input_error(error)) + "\n")
         return 1
     for message in messages:        # 생성기 경고는 "주의:", "확인:"이 이미 붙어 있다
         sys.stderr.write(f"{message}\n")
@@ -780,4 +783,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

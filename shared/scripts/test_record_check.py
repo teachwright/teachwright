@@ -90,6 +90,22 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn(NOTICE_TOP, out)
         self.assertIn(NOTICE_END, out)
 
+    def test_pass_output_ends_with_the_answer_frame(self):
+        # 전체 평가 4회차: "점검을 마쳐 정리해 드립니다"로 답을 열었다. 쓰지 말라는 안내만으로는 줄지 않아 틀을 준다
+        _, out = self.run_main("--item", "행특", "--memo", self.write("m.txt", MEMO), self.write("d.txt", GOOD))
+        frame = out.split("== 답변 틀", 1)[1]
+        order = [frame.index(word) for word in (NOTICE_TOP, "통과한 문장", "그 외 통과", NOTICE_END, "틀 끝")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("첫 줄", frame.split("틀 끝", 1)[1])
+        self.assertIn("개인정보로 멈춘 답변", frame)
+        self.assertIn("항목 이름(초등 교과는 '성취수준 및 특기사항')", frame)   # 세특 2: 틀에 자리가 없어 빠졌다
+
+    def test_fix_output_has_no_answer_frame_yet(self):
+        _, out = self.run_main("--item", "행특", "--memo", self.write("m.txt", MEMO), self.write("d.txt", BAD))
+        self.assertNotIn("== 답변 틀", out)
+        self.assertIn(NOTICE_TOP, out)
+        self.assertIn(NOTICE_END, out)
+
     def test_fail_reports_each_student(self):
         draft = self.write("d.txt", f"{GOOD}\n---\n{BAD}\n")
         code, out = self.run_main("--item", "behavior", "--split", "--memo", self.write("m.txt", MEMO), draft)

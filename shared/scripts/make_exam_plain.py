@@ -295,6 +295,34 @@ def answers_spec(exam: dict) -> dict:
             "blocks": blocks + _explanations(choice, written)}
 
 
+# ---------------------------------------------------------------- 정답 번호와 해설 견주기
+
+_MARKS = re.compile(r"\*\*|(?<!_)__(?!_)|\{\{|\}\}|\s")
+MIN_CHOICE_CHARS = 2        # 한 글자 선지(가, ㄱ, 3)는 해설 어디에나 있어 견주지 않는다
+
+
+def _mentioned(choices: list[str], explanation: str) -> list[int]:
+    """해설에 글이 그대로 나온 선지 번호(0부터). 긴 선지부터 찾아 지워, 다른 선지에 든 짧은 선지를 잘못 세지 않는다."""
+    rest, found = _MARKS.sub("", explanation), []
+    for index, choice in sorted(enumerate(_MARKS.sub("", choice) for choice in choices), key=lambda pair: -len(pair[1])):
+        pattern = re.compile(rf"(?<![A-Za-z0-9.]){re.escape(choice)}(?![A-Za-z0-9]|\.[0-9])")
+        if len(choice) >= MIN_CHOICE_CHARS and pattern.search(rest):
+            found.append(index)
+            rest = pattern.sub("\n", rest)
+    return found
+
+
+def answer_warnings(exam: dict) -> list[str]:
+    """해설에 정답 선지의 글은 없고 다른 선지 하나의 글만 있으면 알린다. 해설이 오답을 설명하는 때도 있어 막지는 않는다."""
+    out = []
+    for number, item in enumerate(_split(exam)[0], 1):
+        answer = CIRCLED.find(item["answer"]) if len(item["answer"]) == 1 else -1
+        found = _mentioned(item["choices"], item["explanation"]) if answer >= 0 else []
+        if len(found) == 1 and found[0] != answer:
+            out.append(f"{number}번: 정답은 {CIRCLED[answer]}인데 해설에는 {CIRCLED[found[0]]}의 글만 나옵니다. 정답 번호(1부터)와 해설이 맞는지 확인하세요")
+    return out
+
+
 def spec_of(raw, answers: bool = False) -> dict:
     exam = read_exam(raw)
     return answers_spec(exam) if answers else exam_spec(exam)
@@ -308,12 +336,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from make_hwpx import build_hwpx  # noqa: PLC0415  (스크립트 폴더를 경로에 넣은 뒤)
+    from make_hwpx_save import file_error_message, input_error  # noqa: PLC0415
+    from make_hwpx_text import real_newlines  # noqa: PLC0415
 
     try:
-        spec = spec_of(json.loads(Path(paths[0]).read_text(encoding="utf-8")), "--answers" in args)
-        warnings = build_hwpx(spec, Path(paths[1]))
+        raw = real_newlines(json.loads(Path(paths[0]).read_text(encoding="utf-8")))
+        spec = spec_of(raw, "--answers" in args)
+        warnings = [*build_hwpx(spec, Path(paths[1])), *(f"확인 필요: {line}" for line in answer_warnings(read_exam(raw)))]
     except (OSError, ValueError) as error:
-        print(f"오류: {error}")
+        print(file_error_message(error) if isinstance(error, OSError) else input_error(error))
         return 1
     for warning in warnings:
         print(warning)
@@ -322,4 +353,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     sys.exit(main())

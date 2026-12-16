@@ -70,7 +70,7 @@ from pptx.util import Emu, Inches, Pt
 from make_pptx_base import (COMPARE_ITEM_RATIO, COMPARE_MIN_RATIO, MIN_CHOICE_H, OUTPUT_SUFFIX,
                             QUIZ_SHORT_CHOICE_UNITS, STEP_CIRCLE_RATIO, TABLE_CELL_PAD, TABLE_FONT_OFFSET,
                             TABLE_MIN_FONT, THEMES, Deck, est_lines, line_h, paginate, text_units)
-from make_deck_check import (ACTIVITY_FACTS, describe_os_error, read_input_json, split_student_flag,
+from make_deck_check import (RETRY, ACTIVITY_FACTS, describe_os_error, read_input_json, split_student_flag,
                              use_utf8_output)
 from pptx_safety import check_image_size, check_inside_folder, stamp_properties
 from slide_check import polish
@@ -646,7 +646,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(f"입력 오류: {describe_os_error(error)}\n")
         return 1
     except (ValueError, KeyError, TypeError, AttributeError) as error:   # JSON 문법 오류도 read_input_json이 ValueError로 바꾼다
-        sys.stdout.write(f"입력 오류: {error}\n")
+        sys.stdout.write(f"입력 오류: {error}\n{RETRY}\n")
         return 1
     except Exception as error:  # noqa: BLE001 - 어떤 입력에도 traceback 대신 안내 문구를 보인다
         sys.stdout.write(f"입력 오류: 예상하지 못한 입력입니다 ({type(error).__name__})\n")

@@ -14,7 +14,7 @@ import fill_exam
 from fill_exam import _without_numbering
 
 FORM = Path(__file__).resolve().parents[2] / "skills" / "assessment-items" / "assets" / "exam_form.hwpx"
-SPEC = {"items": [
+SPEC = {"head": {"school": "○○중학교", "exam": "시험", "grade": 1, "subject": "과학"}, "items": [
     {"type": "passage", "count": 2, "lead": "다음 글을 읽고 물음에 답하시오.",
      "paragraphs": [{"label": "(가)", "text": "식물은 잎에서 빛에너지로 양분을 만든다."}]},
     {"type": "combo_table", "layout": "5x1", "stem": "광합성이 일어나는 세포 소기관은?", "points": 3,

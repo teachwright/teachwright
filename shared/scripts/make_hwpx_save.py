@@ -87,6 +87,25 @@ def _move_without_overwrite(temp_path: Path, target: Path) -> None:
         raise FileExistsError(f"이미 있는 파일이라 덮어쓰지 않음: {target.name}. 다른 이름을 적어 주세요") from error
 
 
+RETRY = ("프로그램 고장이 아니라 입력에서 고칠 곳입니다. 위 내용대로 입력(또는 결과 파일 이름)을 고쳐 같은 명령을 다시 실행하세요. "
+         "다른 방법으로 파일을 만들거나 그만두지 않습니다")
+OTHER_FAILURES = ("파일 오류:", "출력 오류:", "내부 오류:", "양식 오류:")
+
+
+def input_error(problem: object) -> str:
+    """입력 때문에 만들지 못했을 때 명령줄에 낼 글. "문항 4: 모르는 항목 box"만 냈더니 AI가 실행 실패로 알고
+    한글 파일을 하나도 만들지 않고 그만둔 일이 있다 (Codex 호환 시험 문제 15, 2026-12-15)."""
+    text = f"'{problem.args[0]}' 값이 필요함" if isinstance(problem, KeyError) and problem.args else str(problem)
+    if text.startswith(OTHER_FAILURES):
+        return text
+    return f"{text if text.startswith('입력 오류:') else f'입력 오류: {text}'}\n{RETRY}"
+
+
+def unknown_keys(where: str, extra: set, allowed: set) -> str:
+    """모르는 항목 이름과 쓸 수 있는 이름을 함께 알리는 글."""
+    return f"{where}모르는 항목 {', '.join(sorted(map(str, extra)))}. 쓸 수 있는 항목: {', '.join(sorted(allowed))}"
+
+
 def file_error_message(error: OSError) -> str:
     """파일을 읽거나 저장하지 못했을 때 명령줄에 낼 한 문장. 덮어쓰기 거부와 잠긴 파일을 나누어 알린다."""
     if isinstance(error, FileExistsError):

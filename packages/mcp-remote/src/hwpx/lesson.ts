@@ -169,6 +169,11 @@ function sizeOf(tc: string): [number, number] {
   return [Number(found[1]), Number(found[2])];
 }
 
+/** 정보표 높이 어림이 이보다 크면 한 쪽에 들지 못할 수 있다 (본문 높이 71,435. 한글이 그린 높이는 어림보다 클 수 있다). */
+const LONG_INFO = 45000;
+/** 표 하나를 담는 문단의 시작 */
+const HOLDER = '<hp:p id="0" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="6">';
+
 function resize(table: string, rows: string[], heights: number[], inline = false): string {
   const opening = subAll(group(/^<hp:tbl [^>]*>/, table), /rowCnt="\d+"/, () => `rowCnt="${rows.length}"`);
   let sizes = group(/<hp:sz [^>]*\/>.*?<hp:inMargin [^>]*\/>/s, table);
@@ -274,6 +279,12 @@ function label(value: string): string {
   return value;
 }
 
+/** 정보표를 넣는다. 짧으면 양식처럼 제목과 한 문단에, 길면 제목 아래 새 문단에 두어 쪽을 넘어 나뉘게 한다. */
+function placeInfo(head: string, info: string, made: string): string {
+  if (!made.slice(0, made.indexOf('<hp:tr>')).includes('treatAsChar="0"')) return replaceOnce(head, info, made);
+  return `${replaceOnce(head, info, '')}${HOLDER}${made}<hp:t/></hp:run></hp:p>`;
+}
+
 function infoTable(writer: Writer, table: string, spec: LessonSpec): string {
   const at = cellsOf(table);
   const labelW = sizeOf(at(0, 2))[0];
@@ -315,7 +326,7 @@ function infoTable(writer: Writer, table: string, spec: LessonSpec): string {
   });
   const both = (heights[prepRow] ?? 0) + (heights[prepRow + 1] ?? 0);
   rows[prepRow] = subFirst(rows[prepRow] ?? '', /(<hp:cellSz width="\d+" height=")0"/, (_, start) => `${start}${both}"`);
-  return resize(table, rows, heights);
+  return resize(table, rows, heights, total(heights) > LONG_INFO);
 }
 
 function labelParagraphs(value: string): string {
@@ -461,12 +472,11 @@ export function lessonTexts(spec: LessonSpec): Record<string, string> {
   const titleXml = titleTable(writer, title, spec);        // 파이썬과 같은 차례로 만든다 (수식 번호·문단 모양 번호가 이 차례로 붙음)
   head = replaceOnce(head, title, titleXml);
   const infoXml = infoTable(writer, info, spec);
-  head = replaceOnce(head, info, infoXml);
+  head = placeInfo(head, info, infoXml);
   head = subAll(head, /<hp:linesegarray>.*?<\/hp:linesegarray>/s, () => '');
-  const holder = '<hp:p id="0" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="6">';
-  let body = `${holder}${activityTable(writer, activity, spec)}<hp:t/></hp:run></hp:p>`;
+  let body = `${HOLDER}${activityTable(writer, activity, spec)}<hp:t/></hp:run></hp:p>`;
   if (spec.evaluation.length) {          // 빈 줄 하나를 두고 평가 계획표
-    body += `${holder}<hp:t/></hp:run></hp:p>${holder}${evaluationTable(writer, activity, spec)}<hp:t/></hp:run></hp:p>`;
+    body += `${HOLDER}<hp:t/></hp:run></hp:p>${HOLDER}${evaluationTable(writer, activity, spec)}<hp:t/></hp:run></hp:p>`;
   }
   return {
     [SECTION]: section.slice(0, first) + head + body + section.slice(end),

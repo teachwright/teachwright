@@ -15,7 +15,7 @@ import re
 
 from make_hwpx_equation import equation_preview
 from make_hwpx_layout import _table_position
-from make_hwpx_lint import _word_width
+from make_hwpx_lint import MARKS, _word_width
 from make_hwpx_options import _bool_option, _choice, _int_option, _list_or_empty
 from make_hwpx_text import _clean, as_text
 
@@ -55,7 +55,7 @@ EXAM_PARA_STYLES = {
 
 def _plain(text: str) -> str:
     """폭 어림용 글: **굵게**·__밑줄__ 표기를 떼고 수식은 보이는 글로."""
-    return equation_preview(re.sub(r"\*\*|__", "", text))
+    return equation_preview(MARKS.sub("", text))
 
 
 def _points_label(points) -> str:

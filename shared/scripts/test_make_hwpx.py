@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from make_hwpx import PARA_STYLES, build_hwpx, validate_package
+from make_hwpx import PARA_STYLES, build_hwpx, plain_text, validate_package
 
 NS = {
     "hh": "http://www.hancom.co.kr/hwpml/2011/head",
@@ -610,6 +610,30 @@ class CheckScriptCliTest(unittest.TestCase):
         code, out = self.run_check()
         self.assertEqual(code, 2)
         self.assertIn("사용법", out)
+
+
+class BlankLineTest(unittest.TestCase):
+    """세 개 이상 이어진 밑줄은 손으로 쓰는 빈칸이라 글자 그대로 둔다 (원격 도구 호환 시험, 2026-12-15)."""
+    BLANKS = ("학년 ____ 반 ____ 번호 ____ 이름 ____", "학년 ___ 반 ___ 번호 ___ 이름 ________", "이름: ____________",
+              "학년: ___ 반: ___ 번호: ___ 성명: ______")
+
+    def runs(self, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "a.hwpx"
+            build_hwpx({"blocks": [{"type": "paragraph", "text": text}, {"type": "table", "rows": [[text]]}]}, path)
+            with zipfile.ZipFile(path) as archive:
+                section = ElementTree.fromstring(archive.read("Contents/section0.xml"))
+        return ["".join(t.itertext()) for t in section.findall(".//hp:run/hp:t", NS) if "".join(t.itertext()).strip()]
+
+    def test_blanks_stay_as_typed_in_one_run(self):
+        for text in self.BLANKS:
+            with self.subTest(text=text):
+                self.assertEqual(self.runs(text), [text, text])
+                self.assertEqual(plain_text(text), text)
+
+    def test_pairs_of_two_are_still_marks(self):
+        self.assertEqual(self.runs("__강조__ 는 이름 ____"), ["강조", " 는 이름 ____"] * 2)
+        self.assertEqual(plain_text("__강조__ 는 이름 ____"), "강조 는 이름 ____")
 
 
 if __name__ == "__main__":

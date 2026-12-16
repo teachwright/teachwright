@@ -309,6 +309,7 @@ describe('한글 파일 요청 수 제한', () => {
     let counted = 0;
     const exam = hwpxTools(store, BASE, () => 2_000, () => { counted += 1; return null; })[3]!;
     expect(exam.description).toContain('학교 원안지 양식');
+    expect(exam.description).toContain('선생님이 꼭 한 번 문항·정답·배점을 직접 확인');
     expect(exam.description).toContain('플러그인');
     const spec = JSON.parse(fixture('hwpx-exam.json')) as Record<string, unknown>;
     const paper = await exam.call(spec);
@@ -328,6 +329,20 @@ describe('한글 파일 요청 수 제한', () => {
     expect(badPoints.isError).toBe(true);
     expect(counted).toBe(2);
     expect(store.files.size).toBe(2);
+  });
+
+  it('시험지 도구: 정답 번호와 해설이 어긋나면 파일은 만들고 문제지·정답지 응답에 모두 알린다', async () => {
+    const store = memoryStore();
+    const exam = hwpxTools(store, BASE, () => 2_000)[3]!;
+    const item = { stem: '광합성이 일어나는 곳은?', points: 4, choices: ['엽록체', '미토콘드리아', '액포', '리보솜', '골지체'], answer: 2, explanation: '광합성이 일어나는 곳은 엽록체이다.' };
+    for (const part of ['exam', 'answers']) {
+      const made = await exam.call({ title: '형성평가', subject: '과학', part, items: [item] });
+      expect(made.isError).toBeFalsy();
+      expect(made.content.map((piece) => (piece.type === 'text' ? piece.text : '')).join('')).toContain('1번: 정답은 ②인데 해설에는 ①의 글만');
+      const right = await exam.call({ title: '형성평가', subject: '과학', part, items: [{ ...item, answer: 1 }] });
+      expect(right.structuredContent).not.toHaveProperty('warnings');
+    }
+    expect(store.files.size).toBe(4);
   });
 
   it('새 도구의 잘못된 입력은 한도를 세지 않고 오류로 답한다', async () => {

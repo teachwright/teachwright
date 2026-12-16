@@ -268,9 +268,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="문제 목록을 JSON으로 출력")
     args = parser.parse_args(argv)
 
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     try:
         text = read_text(args.file) if args.file else decode_text(sys.stdin.buffer.read())
     except (OSError, UnicodeDecodeError) as error:
