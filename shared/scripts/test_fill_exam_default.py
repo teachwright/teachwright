@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from fill_exam import _last_line_room, _text_width, fill_exam
+from fill_exam_key import arranged_order, basis_of
 from fill_exam_order import choice_order_notes
 from fill_exam_parse import inspect_exam
 from fill_hwpx import FillError
@@ -41,8 +42,8 @@ def test_default_form_has_every_frame():
 
 
 def test_layout_picks_the_choice_table(tmp_path):
-    items = [{"type": "combo_table", "layout": "2x3", "stem": "가", "points": 3, "choices": CHOICES, "answer": 1},
-             {"type": "combo_table", "layout": "5x1", "stem": "나", "points": 3, "choices": CHOICES, "answer": 2},
+    items = [{"type": "combo_table", "layout": "2x3", "stem": "가", "points": 3, "choices": CHOICES, "order_by": "길이", "answer": 1},
+             {"type": "combo_table", "layout": "5x1", "stem": "나", "points": 3, "choices": CHOICES, "order_by": "길이", "answer": 2},
              {"type": "combo_table", "stem": "다", "points": 3, "bogi": ["하나", "둘", "셋"],
               "choices": ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"], "answer": 3}]
     out = tmp_path / "out.hwpx"
@@ -51,7 +52,7 @@ def test_layout_picks_the_choice_table(tmp_path):
 
 
 def test_unknown_layout_falls_back_with_a_note(tmp_path):
-    item = {"type": "combo_table", "layout": "4x4", "stem": "가", "points": 3, "choices": CHOICES, "answer": 1}
+    item = {"type": "combo_table", "layout": "4x4", "stem": "가", "points": 3, "choices": CHOICES, "order_by": "길이", "answer": 1}
     result = fill_exam(FORM, {"items": [item]}, tmp_path / "out.hwpx")
     assert any("layout 4x4" in note for note in result.notes)
 
@@ -62,7 +63,7 @@ def test_points_follow_the_last_word_with_a_plain_space(tmp_path):
     long_stem = "다음 대화의 빈칸에 들어갈 말로 가장 알맞은 것은?"
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "5x1", "stem": long_stem, "points": 9,
-                                "choices": CHOICES, "answer": 1}]}, out)
+                                "choices": CHOICES, "order_by": "길이", "answer": 1}]}, out)
     xml = section(out)
     assert "알맞은 것은? [9점]" in xml and "<hp:nbSpace/>[9점]" not in xml
     assert "<hp:lineBreak/>[9점]" not in xml and " " not in xml
@@ -73,7 +74,7 @@ def test_points_written_in_the_stem_get_one_plain_space(tmp_path):
     out = tmp_path / "out.hwpx"
     stem = "다음 중 옳은 것은?   [9점]"
     fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "5x1", "stem": stem,
-                                "choices": CHOICES, "answer": 1}]}, out)
+                                "choices": CHOICES, "order_by": "길이", "answer": 1}]}, out)
     xml = section(out)
     assert "옳은 것은? [9점]" in xml and "<hp:nbSpace/>[9점]" not in xml
 
@@ -81,11 +82,11 @@ def test_points_written_in_the_stem_get_one_plain_space(tmp_path):
 def test_points_in_stem_and_points_key_are_not_doubled(tmp_path):
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "5x1", "stem": "옳은 것은? [5점]", "points": 5,
-                                "choices": CHOICES, "answer": 1}]}, out)
+                                "choices": CHOICES, "order_by": "길이", "answer": 1}]}, out)
     assert "[5점] [5점]" not in section(out) and "옳은 것은? [5점]" in section(out)
     with pytest.raises(FillError):
         fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "5x1", "stem": "옳은 것은? [4점]", "points": 5,
-                                    "choices": CHOICES, "answer": 1}]}, tmp_path / "bad.hwpx")
+                                    "choices": CHOICES, "order_by": "길이", "answer": 1}]}, tmp_path / "bad.hwpx")
 
 
 def test_short_stem_keeps_points_on_the_same_line(tmp_path):
@@ -110,7 +111,7 @@ def test_weekday_fill_leaves_page_numbers_alone(tmp_path):
     """요일 "(0)"을 모두 바꿔도 꼬리말 쪽 번호 자리는 그대로 자동 번호가 된다 (호환 시험 문제 10, 2026-12-15)."""
     out = tmp_path / "out.hwpx"
     spec = {"fills": [{"find": "(0)", "replace": "(화)", "all": True}],
-            "items": [{"type": "combo_table", "stem": "옳은 것은?", "points": 4, "choices": CHOICES, "answer": 1}]}
+            "items": [{"type": "combo_table", "stem": "옳은 것은?", "points": 4, "choices": CHOICES, "order_by": "길이", "answer": 1}]}
     result = fill_exam(FORM, spec, out)
     xml = section(out)
     assert "(화)" in xml and "(화)쪽" not in xml and "(화)</hp:t>" not in xml[xml.index("<hp:footer"):xml.index("</hp:footer>")]
@@ -141,12 +142,15 @@ def item(choices: list[str], answer: int) -> dict:
     return {"type": "combo_table", "stem": "가", "points": 3, "choices": choices, "answer": answer}
 
 
-def test_staircase_order_is_checked():
-    rising = item(["I'm worried.", "I'm sorry to hear that.", "It's too late to join it.", "I don't like poems at all.",
-                   "I'm looking forward to it."], 5)
-    falling = item(list(reversed(rising["choices"])), 1)
-    assert not choice_order_notes([("문항 1", rising)])
-    assert any("계단식" in note for note in choice_order_notes([("문항 1", falling)]))
+def test_staircase_order_is_kept_and_reversed_one_is_moved():
+    """order_by "길이"면 도구가 인쇄 폭이 좁은 것부터 늘 정렬한다 (바147)."""
+    rising = {**item(["I'm worried.", "I'm sorry to hear that.", "It's too late to join it.", "I don't like poems at all.",
+                      "I'm looking forward to it."], 5), "order_by": "길이"}
+    falling = {**rising, "choices": list(reversed(rising["choices"])), "answer": 1}
+    printed = [[one["choices"][at] for at in arranged_order(one)] for one in (rising, falling)]
+    assert printed[0] == printed[1]                          # 넣는 순서와 상관없이 같은 순서 (느슨함 0.5 없음)
+    widths = [_text_width(text, 1) for text in printed[0]]
+    assert widths == sorted(widths)
 
 
 def test_repeated_answer_sequence_is_reported():
@@ -191,10 +195,8 @@ def test_same_answer_streak_is_not_reported_twice():
 def test_pair_choices_checked_by_head_group_not_length():
     grouped = item(["acting - solution", "action - solving", "actor - solve", "actor - solution", "actor - solving"], 4)
     split = item(["cools - safely", "cools - quickly", "warms - safely", "cleans - quickly", "warms - quickly"], 1)
-    assert not choice_order_notes([("문항 1", grouped)])
-    split_notes = choice_order_notes([("문항 1", split)])
-    assert any("앞 칸이 같은 것끼리" in note for note in split_notes)
-    assert not any("계단식" in note for note in split_notes)
+    assert basis_of(grouped).name == "짝 선지" and arranged_order(grouped) == [0, 1, 3, 2, 4]      # 같은 묶음 안은 글 순서
+    assert arranged_order(split) == [3, 1, 0, 4, 2]          # 길이가 아니라 앞 칸 묶음. 자료에 없는 말은 글 순서
 
 
 def test_labels_combos_and_numbers_follow_their_own_order():
@@ -202,8 +204,8 @@ def test_labels_combos_and_numbers_follow_their_own_order():
     combos = item(["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄴ, ㄷ"], 2)
     numbers = item(["2", "4", "10", "12", "100"], 3)
     shuffled = item(["10", "2", "4", "12", "100"], 3)
-    assert not choice_order_notes([("문항 1", labelled), ("문항 2", combos), ("문항 3", numbers)])
-    assert any("작은 수부터" in note for note in choice_order_notes([("문항 1", shuffled)]))
+    assert [arranged_order(one) for one in (labelled, combos, numbers)] == [[0, 1, 2, 3, 4]] * 3
+    assert arranged_order(shuffled) == [1, 2, 0, 3, 4]
 
 
 def test_answer_spread_is_checked():
@@ -235,7 +237,7 @@ def test_item_paragraphs_keep_lines_together(tmp_path):
     """문두 문단 하나가 단 끝에서 두 단으로 쪼개지지 않게 문단 보호(keepLines)도 켠다."""
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "5x1", "stem": "가", "points": 3, "box": "자료",
-                                "choices": CHOICES, "answer": 1}]}, out)
+                                "choices": CHOICES, "order_by": "길이", "answer": 1}]}, out)
     with zipfile.ZipFile(out) as package:
         header = package.read("Contents/header.xml").decode("utf-8")
     stem_ref = re.search(r'<hp:p [^>]*paraPrIDRef="(\d+)"[^>]*>(?:(?!</hp:p>).)*?1\.', section(out), re.S).group(1)
@@ -355,7 +357,7 @@ def test_default_form_has_the_two_column_and_grid_choice_frames():
 def test_two_column_choices_pick_the_3x2_frame(tmp_path):
     out = tmp_path / "out.hwpx"
     result = fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "3x2", "stem": "가", "points": 3,
-                                         "choices": CHOICES, "answer": 1}]}, out)
+                                         "choices": CHOICES, "order_by": "길이", "answer": 1}]}, out)
     assert layouts(section(out)) == ["3x2"]
     assert not any("layout" in note for note in result.notes)
 
@@ -363,7 +365,7 @@ def test_two_column_choices_pick_the_3x2_frame(tmp_path):
 def test_two_column_frame_reduces_to_four_choices(tmp_path):
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [{"type": "combo_table", "layout": "3x2", "stem": "가", "points": 3,
-                                "choices": CHOICES[:4], "answer": 2}]}, out)
+                                "choices": CHOICES[:4], "order_by": "길이", "answer": 2}]}, out)
     assert layouts(section(out)) == ["2x2"]
 
 

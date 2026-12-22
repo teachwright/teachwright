@@ -205,6 +205,16 @@ def test_load_cases_filters(tmp_path):
     assert len(ev.load_trigger_cases(tmp_path)) == 1
 
 
+def test_powershell_is_allowed_only_for_answers_and_cannot_delete(tmp_path):
+    base = dict(prompt="p", cwd=tmp_path, plugin_dir=tmp_path)
+    out = ev.build_command(ev.RunRequest(kind="output", **base))
+    allowed, denied = out[out.index("--allowedTools") + 1:out.index("--disallowedTools")], out[out.index("--disallowedTools") + 1:]
+    assert "PowerShell" in allowed
+    assert {"WebFetch", "WebSearch", "PowerShell(Remove-Item:*)", "PowerShell(del:*)"} <= set(denied)
+    for kind in ("trigger", "judge"):
+        assert not any("PowerShell" in part for part in ev.build_command(ev.RunRequest(kind=kind, **base)))
+
+
 def test_build_command_per_kind(tmp_path):
     base = dict(prompt="p", cwd=tmp_path, plugin_dir=tmp_path)
     trig = ev.build_command(ev.RunRequest(kind="trigger", **base))
@@ -555,3 +565,77 @@ def test_judge_writes_the_reason_before_the_verdict():
     prompt = ev.build_judge_prompt({"prompt": "p", "expected_output": "e", "assertions": ["가"]}, out, [])
     shape = prompt[prompt.rindex('[{"index"'):]
     assert shape.index('"reason"') < shape.index('"pass"') and "엄격한 채점자" in prompt
+
+
+# r50 (바126 훅을 평가에서도 돌림, main 요청 2026-12-18): 대화 기록을 남겨 훅이 돌게 하고, 되돌린 뒤의 마지막 답을 최종 답변으로 잡는다
+BUILT_TEXT = "학습지를 만들기 위해 알려 주세요.\n\n1. 단원·차시"
+PASS_TURN = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash",
+                                                            "input": {"command": "python make_answer.py --skill worksheet"}}]}},
+             {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1",
+                                                       "content": f"RESULT: PASS\r\n===== 완성본 시작 =====\r\n{BUILT_TEXT.replace(chr(10), chr(13) + chr(10))}\r\n===== 완성본 끝 =====\r\n"}]}}]
+POLISHED = BUILT_TEXT.replace("만들기 위해", "만들려면")
+HOOK_FEEDBACK = {"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "Stop hook feedback:\n방금 낸 답변이 make_answer.py 완성본과 다릅니다."}]}}
+
+
+def said(text):
+    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+
+
+def test_output_runs_keep_the_transcript_so_the_stop_hook_can_read_it(tmp_path):
+    base = dict(prompt="p", cwd=tmp_path, plugin_dir=tmp_path)
+    assert "--no-session-persistence" not in ev.build_command(ev.RunRequest(kind="output", **base))
+    for kind in ("trigger", "judge"):          # 훅이 견줄 완성본이 없는 실행은 기록을 남기지 않는다
+        assert "--no-session-persistence" in ev.build_command(ev.RunRequest(kind=kind, **base))
+
+
+def test_answer_after_the_hook_is_the_final_answer_and_the_first_is_kept():
+    out = stream(*PASS_TURN, said(POLISHED), HOOK_FEEDBACK, said(BUILT_TEXT), {"type": "result", "result": BUILT_TEXT})
+    assert ev.final_answer(out) == BUILT_TEXT and out.first_answer == POLISHED and out.hook_reverts == 1
+    out = stream(*PASS_TURN, said(POLISHED), HOOK_FEEDBACK, said(BUILT_TEXT), {"type": "result", "result": ""})
+    assert ev.final_answer(out) == BUILT_TEXT          # result가 비어도 되돌리기 앞의 답을 섞지 않는다
+
+
+def test_without_the_hook_nothing_new_is_set():
+    out = stream(*PASS_TURN, said(BUILT_TEXT), {"type": "result", "result": BUILT_TEXT})
+    assert out.first_answer == "" and out.hook_reverts == 0
+
+
+def test_hook_feedback_is_only_a_plain_user_text_not_a_tool_result():
+    tool_echo = {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "Stop hook feedback: 글자만 같음"}]}}
+    out = stream(*PASS_TURN, said(POLISHED), tool_echo, said(BUILT_TEXT), {"type": "result", "result": BUILT_TEXT})
+    assert out.hook_reverts == 0
+
+
+def test_results_json_marks_the_revert_and_keeps_old_fields(tmp_path):
+    def executor(req):
+        if req.kind == "judge":
+            return ok(result_text='[{"pass": true, "evidence": "e"}]')
+        return stream(*PASS_TURN, said(POLISHED), HOOK_FEEDBACK, said(BUILT_TEXT), {"type": "result", "result": BUILT_TEXT})
+    case = {"skill": "worksheet", "id": 1, "name": "a", "prompt": "p", "expected_output": "e", "assertions": ["x"]}
+    result = ev.run_output_case(case, 1, make_cfg(tmp_path, executor))
+    tool = result["answer_tool"]
+    assert tool["state"] == "같음" and tool["diff"] == [] and "sent_back" in tool          # 기존 칸은 마지막 답변 기준 그대로 (\r\n과 \n은 같음)
+    assert tool["hook_reverted"] is True and tool["hook_reverts"] == 1 and tool["first_answer"] == POLISHED and tool["first_state"] == "다름"
+    assert result["response"] == BUILT_TEXT
+
+
+def test_summary_counts_hook_reverts():
+    results = [{"skill": "worksheet", "id": 1, "run": 1, "answer_tool": {"state": "같음", "diff": [], "hook_reverted": True, "hook_reverts": 1, "first_state": "다름"}},
+               {"skill": "worksheet", "id": 2, "run": 1, "answer_tool": {"state": "같음", "diff": []}}]
+    text = "\n".join(ev.match_markdown(results))
+    assert "훅이 되돌린 실행: 1/2" in text and "worksheet #1 (실행 1): 첫 답변 다름 → 마지막 답변 같음" in text
+
+
+def said_in(message_id, text):
+    return {"type": "assistant", "message": {"id": message_id, "content": [{"type": "text", "text": text}]}}
+
+
+def test_non_error_hook_feedback_is_seen_as_a_new_answer_message_without_a_tool_between():
+    """훅이 additionalContext로 되돌리면 stream-json에 user 이벤트가 없고, 메시지 번호가 다른 글 답변이 바로 이어진다 (2.1.348에서 확인)."""
+    out = stream(*PASS_TURN, said_in("msg_a", POLISHED), said_in("msg_b", BUILT_TEXT), {"type": "result", "result": BUILT_TEXT})
+    assert ev.final_answer(out) == BUILT_TEXT and out.first_answer == POLISHED and out.hook_reverts == 1
+    out = stream(*PASS_TURN, said_in("msg_a", "첫 줄"), said_in("msg_a", "같은 메시지의 둘째 조각"), {"type": "result", "result": "첫 줄\n같은 메시지의 둘째 조각"})
+    assert out.hook_reverts == 0          # 같은 메시지의 여러 조각은 되돌림이 아니다
+    progress = {"type": "assistant", "message": {"id": "msg_a", "content": [{"type": "text", "text": "돌립니다"}, {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls"}}]}}
+    out = stream(progress, {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "a"}]}}, said_in("msg_b", "끝"), {"type": "result", "result": "끝"})
+    assert out.hook_reverts == 0          # 도구 뒤의 새 메시지는 되돌림이 아니다

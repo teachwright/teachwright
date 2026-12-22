@@ -6,7 +6,7 @@
   - 숫자가 든 짧은 답 (문항·답 칸의 answer, 예: "x=3, y=6"). 개념 정리의 예시가 그 문항을 그대로 풀어 보여 주면 답이 보인다.
   - 한 글자 답(물, 빛)은 낱말로 홀로 쓰인 곳만 본다: "빛", "물 +", "물과". "물질", "빛에너지", "식물"은 답이 보인 것이 아니다.
 O·X, 선택형 번호는 보지 않는다(어디에나 나오는 글이라 점검이 뜻이 없다).
-교사용 정답이 채점 기준·해설과 맞는지도 함께 본다 (check_worksheet_criteria.py).
+교사용 정답이 채점 기준·해설과 맞는지(check_worksheet_criteria.py), 선택형 정답 번호가 맞는지(check_worksheet_choice.py)도 함께 본다.
 
 쓰는 법:
   python check_worksheet_answers.py 입력.json [학생용.hwpx]
@@ -24,12 +24,13 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+from check_worksheet_choice import answer_problems
 from check_worksheet_criteria import criteria_conflicts
 
 BLANK = re.compile(r"\[\[(.+?)\]\]", re.S)
 TAG = re.compile(r"\{\[[^\]\n]*\]\}|\{\[/\]\}")
 # 학생용에 나오지 않는 교사용 칸 (정답·해설·채점·지도 메모·교사용 정답지)
-TEACHER_KEYS = frozenset({"answer", "answers", "explain", "point", "model", "accept", "tip", "blank_notes",
+TEACHER_KEYS = frozenset({"answer", "answer_text", "answers", "explain", "point", "model", "accept", "tip", "blank_notes",
                           "teacher_sheet", "teacher", "notes", "review", "curriculum", "standards"})
 # 글이 아닌 값(디자인·크기·종류)
 SKIP_KEYS = frozenset({"fmt", "bd", "theme", "page", "image", "images", "kind", "layout", "align", "design", "deco"})
@@ -170,6 +171,7 @@ def student_gate(doc: dict, allowed: bool, target: Path) -> list[str]:
     if allowed:
         return [f"확인 필요: {leak}" for leak in leaks] + ["교사에게 꼭 알리세요: 위 자리에는 답이 보입니다. 답변의 확인 필요 목록에 그대로 적어 주세요"] + hints
     lines = [f"학생용에 답이 보여 파일을 만들지 않았습니다 ({len(leaks)}개)", *(f"- {leak}" for leak in leaks), *hints,
+             "줄을 지울 때는 그 줄을 가리키는 앞 문장(\"다음과 같다\")도 함께 고치세요",
              "위 자리를 모두 고친 뒤 학생용과 교사용을 다시 만드세요. 교사가 일부러 보이게 해 달라고 했을 때만 "
              f"{ALLOW_FLAG}를 붙이고, 답이 보이는 자리를 교사에게 알리세요"]
     if target.exists():
@@ -212,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         doc = json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))
-        messages = answer_leaks(doc) + criteria_conflicts(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
+        messages = answer_leaks(doc) + answer_problems(doc) + criteria_conflicts(doc) + (hwpx_leaks(doc, Path(args[1])) if len(args) == 2 else [])
     except (OSError, json.JSONDecodeError, zipfile.BadZipFile, ElementTree.ParseError) as error:
         sys.stderr.write(f"점검하지 못함: {error}\n")
         return 2

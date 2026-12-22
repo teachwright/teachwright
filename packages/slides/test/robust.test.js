@@ -140,3 +140,15 @@ function unzip(buf) {
   return files;
 }
 const slideXml = (buf) => unzip(buf).get("ppt/slides/slide1.xml");
+
+test("정답을 1부터 세어 해설과 어긋난 확인 문제는 알림으로 짚는다", () => {
+  const quiz = (answer, explain = "엽록체에 광합성 색소가 있다.") => ({ type: "quiz", q: "광합성이 일어나는 곳은?", options: ["핵", "엽록체", "세포막", "액포"], answer, explain });
+  const told = (scene) => validateDeck({ title: "t", slides: [scene] }).warnings.filter((m) => m.includes("정답 번호"));
+  assert.equal(told(quiz(2)).length, 1);
+  assert.match(told(quiz(2))[0], /③ 세포막.*② 엽록체.*첫 보기가 0/);
+  assert.equal(told(quiz(1)).length, 0);
+  assert.equal(told(quiz(2, "세포막이 아니라 엽록체에서 일어난다.")).length, 0);
+  assert.equal(told({ type: "free", title: "t", blocks: [{ kind: "quiz", ...quiz(2), type: undefined }] }).length, 1);
+  assert.equal(told({ type: "free", title: "t", blocks: [{ kind: "quiz2", items: [quiz(2), quiz(1)] }] }).length, 1);
+  assert.equal(told(quiz("1")).length, 0);
+});

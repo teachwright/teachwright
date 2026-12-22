@@ -167,8 +167,22 @@ class ClassSlidesManifestTest(unittest.TestCase):
             self.assertFalse(any(k.startswith(f"scripts/slides/{folder}") for k in shipped), folder)
         expected = {f"scripts/slides/{p.relative_to(SLIDES).as_posix()}" for item in SLIDES_RUNTIME
                     for p in ([SLIDES / item] if (SLIDES / item).is_file() else (SLIDES / item).rglob("*"))
-                    if p.is_file()}
+                    if p.is_file() and p.name not in ("LICENSE.txt", "LICENSE")}
         self.assertEqual(shipped, expected)
+
+    def test_same_license_is_shipped_once(self):
+        """PPT 엔진의 LICENSE는 저장소 LICENSE와 같은 글이라 스킬의 LICENSE 하나만 넣는다. 글이 달라지면 둘 다 넣는다."""
+        self.assertEqual((SLIDES / "LICENSE").read_bytes(), (REPO / "LICENSE").read_bytes())
+        self.assertNotIn("scripts/slides/LICENSE", self.files)
+        self.assertIn((SLIDES / "LICENSE").read_text(encoding="utf-8").strip(), self.files["LICENSE"].read_text(encoding="utf-8"))
+
+    def test_merged_font_licenses_hold_every_text(self):
+        merged = self.files["scripts/slides/fonts/LICENSES.txt"].read_text(encoding="utf-8")
+        texts = sorted((SLIDES / "fonts").glob("*/LICENSE.txt"))
+        self.assertGreater(len(texts), 10)
+        for path in texts:
+            with self.subTest(font=path.parent.name):
+                self.assertIn(f"===== fonts/{path.parent.name} =====\n\n{path.read_text(encoding='utf-8').rstrip()}\n", merged)
 
     def test_package_json_declares_es_modules_for_node_18(self):
         meta = json.loads(self.files["scripts/slides/package.json"].read_text(encoding="utf-8"))

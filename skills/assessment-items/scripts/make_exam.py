@@ -8,16 +8,20 @@
     python make_exam.py 지시.json 결과폴더                      # 파일을 만든다
     python make_exam.py 지시.json 결과폴더 --form 학교양식.hwpx  # 학교 시험지 양식 (머리와 꼬리는 fills로 고친다)
 
-지시 JSON은 fill_exam.py와 같고(head, fills, items. 선택형마다 verdicts가 있어야 한다), 아래 둘을 더한다.
+지시 JSON은 fill_exam.py와 같고(head, fills, items. 선택형마다 verdicts가 있어야 한다), 아래를 더한다.
 {
   "key": [                                # 정답및채점기준에 넣을 글. make_hwpx.py의 blocks와 같다. 서답형이 있으면 꼭 적는다
     {"type": "heading", "level": 2, "text": "서답형 1 채점 기준"},
     {"type": "table", "header": ["평가 요소", "채점 요소", "배점", "수행 수준"], "rows": [["...", "...", "10점", "..."]]},
     {"type": "paragraph", "text": "예시 답안: ..."}
   ],
+  "judged": {"3F2A": "눈에 띄지 않음: 오답도 모두 세포 안 구조라 낱말 수로 답이 좁혀지지 않음"},   # 도구가 "[판단 3F2A]"로 알린 곳을 고치지 않을 때. 문항을 고치면 표시가 바뀐다
+  "clues": {"code": "도구가 알린 표시", "items": {"1": {"fact": "정답을 알게 하는 사실", "near": {"4": "4번을 읽어도 좁혀지지 않는 까닭"}}}},   # 모든 문항 쌍의 단서를 대조한 기록. 문항이 둘 이상이면 꼭 있어야 한다
+  # 서답형 하나에 물음이 (1), (2)로 나뉘면 그 문항의 clues에 "parts": {"1": "까닭", "2": "까닭"}도 적는다 (fill_exam_parts.py)
+  "trials": {"1": [{"시킨 것만": ["답 글", 5, "그 답이 들어가는 칸의 말", "문두의 말"], "답만": [...], "까닭만": [...], "자료만": [...], "다른 까닭": [...]}]},   # 서답형 채점표로 본보기 답을 매겨 본 기록. 부분 점수가 있는 채점 요소마다 꼭 있어야 한다 (fill_exam_trial.py)
   "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]}   # 문항정보표 (있을 때만 만든다)
 }
-점수표, 선택형 정답표, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
+점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
 """
 
 from __future__ import annotations
@@ -35,9 +39,12 @@ if not (SCRIPT_DIR / "fill_exam.py").exists():
 
 from exam_standards import standard_notes  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
-from fill_exam_arrange import answer_columns, expand_blocks  # noqa: E402
+from fill_exam_arrange import ORDER_TITLE, answer_columns, arrange_choices, expand_blocks  # noqa: E402
+from fill_exam_judge import ask, require_judged, settle  # noqa: E402
+from fill_exam_pairs import open_pairs  # noqa: E402
 from fill_exam_parse import WRITTEN  # noqa: E402
 from fill_exam_spec import PASSAGE, _validate  # noqa: E402
+from fill_exam_trial import open_trials  # noqa: E402
 from make_hwpx import build_hwpx  # noqa: E402
 from make_hwpx_answers import CIRCLED, check_key, explained_by_hand  # noqa: E402
 from make_hwpx_check import refuse_foreign_target, validate_package  # noqa: E402
@@ -94,7 +101,8 @@ def key_spec(spec: dict, exam: str, folder: Path) -> dict:
         raise ValueError(f"key에 선택형 {', '.join(map(str, by_hand))}번의 해설이 있음. 선택형 해설은 verdicts에서 만드니 지우고, 덧붙일 까닭은 verdicts에 적어 주세요")
     blocks = _score_table(chosen, written)
     if chosen:
-        blocks += [{"type": "heading", "level": 2, "text": "선택형 정답"}, {"type": "exam_table", "exam": exam}]
+        blocks += [{"type": "heading", "level": 2, "text": "선택형 정답"}, {"type": "exam_table", "exam": exam},
+                   {"type": "heading", "level": 2, "text": ORDER_TITLE}, {"type": "exam_order", "exam": exam}]      # 도구가 정한 기준 (바147)
     blocks += given
     if chosen:
         blocks += [{"type": "heading", "level": 2, "text": "선택형 해설"}, {"type": "exam_explain", "exam": exam}]
@@ -132,7 +140,7 @@ def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[
         notes += [f"{name}: {note}" for note in build_hwpx(document, folder / name)]
     head = spec.get("head") if isinstance(spec.get("head"), dict) else {}
     written = json.dumps([spec.get("key"), spec.get("info")], ensure_ascii=False)
-    notes += standard_notes(written, str(head.get("exam", "")), str(head.get("subject", "")))
+    notes += [ask(note, ("다른 영역",), note) for note in standard_notes(written, str(head.get("exam", "")), str(head.get("subject", "")))]
     names = [TEACHER, STUDENT, *(name for name, _ in documents)]
     problems = [f"{name}: {problem}" for name in names for problem in validate_package(folder / name)]
     if problems:
@@ -188,18 +196,42 @@ def publish_all(made: Path, target: Path, names: list[str]) -> None:
         raise
 
 
+def _pairs_of(spec: dict) -> list[str]:
+    named = arrange_choices(_validate(spec)[1])[0]
+    return open_pairs(named, spec.get("clues"), spec.get("key")) + open_trials(named, spec.get("trials"), spec.get("key"), spec)
+
+
+def _pairs_early(source: Path) -> list[str]:
+    """다른 오류로 멈춘 --check에 붙일 대조 알림. 지시를 읽지 못하면 없다(먼저 난 오류를 알린다)."""
+    try:
+        return _pairs_of(real_newlines(json.loads(source.read_text(encoding="utf-8-sig"))))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return []
+
+
 def run(source: Path, target: Path, form: Path, check: bool) -> str:
     """임시 폴더에 모두 만들어 본 뒤 결과 폴더에 쓴다."""
     refuse_changed(target, form)
     with tempfile.TemporaryDirectory(prefix="make_exam_") as temp:
-        names, notes = make_files(source, form, Path(temp))
+        try:
+            names, notes = make_files(source, form, Path(temp))
+        except ValueError as error:
+            if check and (early := _pairs_early(source)):          # 다른 오류를 고친 다음 실행까지 기다리지 않게 함께 알린다
+                raise type(error)(f"{error}\n문항 사이의 단서와 서답형 매겨 보기도 함께 고칩니다\n" + "\n".join(early)) from error
+            raise
         if INFO not in names and (target / INFO).exists():
             raise ValueError(f"결과 폴더에 전에 만든 {INFO}가 있어 새 시험지와 어긋날 수 있음. info를 함께 적거나 다른 폴더 이름을 적어 주세요")
+        spec = real_newlines(json.loads(source.read_text(encoding="utf-8-sig")))
+        judged, pairs = spec.get("judged"), _pairs_of(spec)
+        notes, waiting = settle(notes, judged) if check else (require_judged(notes, judged, pairs), [])
+        waiting += pairs if check else []
         if not check:
             publish_all(Path(temp), target, names)
     said = "".join(f"참고: {note}\n" for note in notes)
     if check:
-        return f"미리 보기: 파일 {len(names)}개를 만들 수 있습니다(아직 만들지 않음). 아래 알림을 고친 뒤 --check 없이 실행하세요\n{said}"
+        todo = "".join(f"- {question}\n" for question in waiting)
+        first = f"판단이 필요한 곳 {len(waiting)}개. 문항을 고치거나 지시의 judged·clues·trials에 적어야 파일이 나옵니다\n{todo}" if waiting else ""
+        return f"미리 보기: 파일 {len(names)}개를 만들어 보았습니다(아직 만들지 않음). 아래를 고친 뒤 --check 없이 실행하세요\n{first}{said}"
     return (f"완료: {target} (파일 {len(names)}개, 구조 검사 통과)\n  {TEACHER}: 교사용. 정답에 형광펜이 있으니 학생에게 나눠 주지 않습니다\n"
             f"  {STUDENT}: 학생에게 나눠 줄 문제지\n" + "".join(f"  {name}\n" for name in names[2:]) + said)
 

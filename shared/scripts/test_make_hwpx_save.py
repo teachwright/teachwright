@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -30,6 +31,32 @@ class SaveCase(unittest.TestCase):
         self.assertNotEqual(seen[0], self.target)
         self.assertEqual(seen[0].parent, self.target.parent)
         self.assertEqual(list(self.folder.iterdir()), [self.target])
+
+    def test_short_lock_by_another_program_is_waited_out(self):          # 백신이 막 만든 임시 파일을 잠깐 붙잡는다 (r49 전체 시험, WinError 5)
+        import make_hwpx_save
+        real, calls = make_hwpx_save.os.replace, []
+
+        def locked_twice(source, target):
+            calls.append(target)
+            if len(calls) < 3:
+                raise PermissionError(5, "액세스가 거부되었습니다")
+            real(source, target)
+
+        with unittest.mock.patch.object(make_hwpx_save.os, "replace", locked_twice), unittest.mock.patch.object(make_hwpx_save.time, "sleep"):
+            save_atomically(self.target, lambda path: path.write_bytes(b"ok"), existing="replace")
+        self.assertEqual((self.target.read_bytes(), len(calls)), (b"ok", 3))
+
+    def test_long_lock_is_reported_not_hidden(self):
+        import make_hwpx_save
+
+        def always_locked(source, target):
+            raise PermissionError(5, "액세스가 거부되었습니다")
+
+        with unittest.mock.patch.object(make_hwpx_save.os, "rename", always_locked), unittest.mock.patch.object(make_hwpx_save.os, "link", always_locked), \
+                unittest.mock.patch.object(make_hwpx_save.time, "sleep"):
+            with self.assertRaises(PermissionError):
+                save_atomically(self.target, lambda path: path.write_bytes(b"ok"))
+        self.assertEqual(list(self.folder.iterdir()), [])          # 임시 파일도 남기지 않는다
 
     def test_failed_check_leaves_nothing(self):
         def check(path: Path) -> None:

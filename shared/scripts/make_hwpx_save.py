@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import os
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 from typing import Callable, Iterable
@@ -71,18 +72,33 @@ def save_atomically(target: Path, write: Callable[[Path], None],
         if existing == REFUSE_EXISTING:
             _move_without_overwrite(temp_path, target)
         else:
-            os.replace(temp_path, target)
+            _while_locked(os.replace, temp_path, target)
     finally:
         temp_path.unlink(missing_ok=True)
+
+
+LOCK_TRIES, LOCK_WAIT = 10, 0.2          # 백신·동기화 프로그램이 막 만든 파일을 잠깐 붙잡으면 옮기기가 WinError 5로 실패한다. 2초까지 기다린다
+
+
+def _while_locked(move: Callable[[Path, Path], None], source: Path, target: Path) -> None:
+    """옮기기를 하되, 다른 프로그램이 잠깐 잠근 것이면 조금 기다렸다 다시 한다. 오래 잠겨 있으면 그 오류를 그대로 낸다."""
+    for attempt in range(LOCK_TRIES):
+        try:
+            move(source, target)
+            return
+        except PermissionError:
+            if attempt == LOCK_TRIES - 1:
+                raise
+            time.sleep(LOCK_WAIT)
 
 
 def _move_without_overwrite(temp_path: Path, target: Path) -> None:
     """대상이 이미 있으면 바꾸지 않고 FileExistsError. 확인과 옮기기 사이에 생긴 파일도 덮어쓰지 않는다."""
     try:
         if os.name == "nt":
-            os.rename(temp_path, target)       # 윈도우의 rename은 대상이 있으면 실패한다
+            _while_locked(os.rename, temp_path, target)       # 윈도우의 rename은 대상이 있으면 실패한다
         else:
-            os.link(temp_path, target)         # 대상이 있으면 실패한다. 임시 이름은 finally에서 지운다
+            _while_locked(os.link, temp_path, target)         # 대상이 있으면 실패한다. 임시 이름은 finally에서 지운다
     except FileExistsError as error:
         raise FileExistsError(f"이미 있는 파일이라 덮어쓰지 않음: {target.name}. 다른 이름을 적어 주세요") from error
 

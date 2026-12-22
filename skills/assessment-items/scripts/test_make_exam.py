@@ -9,10 +9,11 @@ import make_exam  # 먼저 불러야 저장소에서 shared/scripts를 찾는다
 import fill_exam
 import make_hwpx
 from fill_exam_order import choice_order_notes
+from test_fill_exam_pairs import with_clues
 
 HEAD = {"school": "○○중학교", "year": 2026, "exam": "광합성 형성평가", "grade": 1, "subject": "과학"}
 CHOICES = ["빛이 세지면 기포 수가 늘 줄어든다.", "빛이 4 이상이면 속도가 같다.", "기포는 질소이다.", "빛이 없어도 기포 수는 같다.", "물이 없다."]
-ITEM = {"type": "combo_table", "stem": "옳은 것은?", "points": 60, "answer": 2, "layout": "5x1", "choices": CHOICES,
+ITEM = {"type": "combo_table", "stem": "옳은 것은?", "points": 60, "answer": 2, "layout": "5x1", "choices": CHOICES, "order_by": "길이",
         "verdicts": ["오답: 줄지 않았다", "정답: 4와 5가 같다", "오답: 산소이다", "오답: 빛이 없으면 0이다", "오답: 물에서 했다"]}
 WRITTEN = {"type": "written", "stem": "까닭을 쓰시오.", "points": 40}
 KEY = [{"type": "heading", "level": 2, "text": "서답형 1 채점 기준"}, {"type": "paragraph", "text": "예시 답안: 빛이 필요하다."}]
@@ -21,7 +22,7 @@ INFO = {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 
 
 
 def write(folder, spec, name="지시.json"):
-    (folder / name).write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    (folder / name).write_text(json.dumps(with_clues(spec), ensure_ascii=False), encoding="utf-8")
     return str(folder / name)
 
 
@@ -52,6 +53,21 @@ def test_one_command_makes_teacher_student_and_key_files(tmp_path, capsys):
     answer = "①②③④⑤"[order.index(CHOICES[1])]
     assert f"1번 정답 {answer}" in key and answer in words(out / make_exam.INFO) and "별첨" in words(out / make_exam.INFO)
     assert "60점" in key and "40점" in key and "100점" in key and "예시 답안" in key
+    assert "선지 순서 기준" in key and "1번: 짧은 것부터 (AI가 정함) (인쇄 폭" in key        # 도구가 정한 기준 (바147)
+    import answer_file_values                                                       # 답변에도 같은 줄을 도구가 붙인다
+    lines = answer_file_values._order_lines(out / make_exam.KEY, 1)
+    assert len(lines) == 1 and lines[0].startswith("1번: 짧은 것부터")
+    widths = [float(one) for one in lines[0].split("인쇄 폭 ")[1].rstrip(")").split(" → ")]
+    assert widths == sorted(widths) and len(widths) == len(order)                      # 시험지에 찍힌 순서의 폭
+
+
+def test_files_need_a_record_of_every_pair(tmp_path, capsys):
+    """바166: 문항 쌍을 대조한 기록이 없으면 하나도 만들지 않고, 미리 보기는 적을 꼴을 알린다."""
+    out, source = tmp_path / "결과", tmp_path / "지시.json"
+    source.write_text(json.dumps(exam(), ensure_ascii=False), encoding="utf-8")
+    assert make_exam.main([str(source), str(out)]) == 1 and not out.exists()
+    assert "[대조]" in capsys.readouterr().out
+    assert make_exam.main([str(source), str(out), "--check"]) == 0 and '"clues"' in capsys.readouterr().out
 
 
 def test_check_leaves_no_file(tmp_path, capsys):
@@ -151,11 +167,11 @@ def test_hand_written_choice_explanations_are_refused(tmp_path, capsys):
 
 
 def test_items_with_the_same_answer_are_noted():
-    long = {**ITEM, "choices": ["물", "흙", "불", "쇠", "빛을 받은 잎에서 녹말이 만들어진다"], "answer": 5}
+    long = {**ITEM, "order": None, "choices": ["물", "흙", "불", "쇠", "빛을 받은 잎에서 녹말이 만들어진다"], "answer": 5}
     named = [(f"문항 {number}", long) for number in (1, 2, 3, 4, 5)]
     notes = " ".join(choice_order_notes(named))
     assert "분포가 고르지 않음(①0 ②0 ③0 ④0 ⑤5)" in notes and "문항 1, 문항 2, 문항 3, 문항 4, 문항 5: 정답 선지가 가장 깁니다" in notes
-    even = [(f"문항 {number}", {**ITEM, "choices": ["가나", "다라", "마바", "사아", "자차"], "answer": number}) for number in (1, 2, 3)]
+    even = [(f"문항 {number}", {**ITEM, "order": None, "choices": ["가나", "다라", "마바", "사아", "자차"], "answer": number}) for number in (1, 2, 3)]
     assert choice_order_notes(even) == []
 
 
@@ -272,3 +288,46 @@ def test_hand_explanation_beside_an_exam_block_is_refused(tmp_path, capsys):
     blocks = [{"type": "exam_table", "exam": "지시.json"}, {"type": "heading", "text": "1번 해설"}, {"type": "paragraph", "text": "① 물에서 했다."}]
     assert make_hwpx.main([write(tmp_path, {"blocks": blocks}, "정답.json"), str(tmp_path / "정답.hwpx")]) == 1
     assert "exam_explain" in capsys.readouterr().out
+
+
+def test_paper_key_and_info_agree_when_choices_are_moved(tmp_path):
+    """길이로 옮긴 문항, 도구가 옮긴 수 선지, ㄱㄴㄷ 조합 문항의 번호가 문제지·해설·정답표·문항정보표에서 같다 (2026-12-17 검토)."""
+    grams = {**ITEM, "order_by": None, "points": 20, "stem": "질량은?", "choices": ["50 g", "10 g", "40 g", "20 g", "30 g"], "answer": 3,
+             "verdicts": ["오답: 더 무겁다", "오답: 너무 가볍다", "정답: 저울의 값이다", "오답: 절반이다", "오답: 물을 뺐다"]}
+    combo = {"type": "combo_table", "stem": "<보기>에서 옳은 것을 모두 고른 것은?", "points": 20, "answer": 4, "bogi": ["잎은 초록색이다.", "잎은 파란색이다.", "잎에는 기공이 있다."],
+             "choices": ["ㄴ", "ㄱ", "ㄱ, ㄴ, ㄷ", "ㄱ, ㄷ", "ㄴ, ㄷ"], "verdicts": {"ㄱ": "맞음: 초록색이다", "ㄴ": "틀림: 파랗지 않다", "ㄷ": "맞음: 기공이 있다"}}
+    items = [{**ITEM, "points": 20}, grams, combo, WRITTEN]
+    rows = [[str(number), "선택형", "빛", "[9과12-01]", "분석", "보통", "20", ""] for number in (1, 2, 3)] + [INFO["rows"][1]]
+    out = tmp_path / "결과"
+    assert make_exam.main([write(tmp_path, exam(items=items, info={**INFO, "rows": rows})), str(out)]) == 0
+    key, info = words(out / make_exam.KEY), words(out / make_exam.INFO)
+    answers = []
+    for file in (make_exam.TEACHER, make_exam.STUDENT):
+        paper, seen = re.sub("<[^>]*>", "", words(out / file)), []          # 원안지의 형광펜 표지를 걷는다
+        parts = [paper[paper.index(one["stem"].replace("<", "&lt;").replace(">", "&gt;")):] for one in items]
+        for item, part in zip(items[:3], parts):
+            spots = [part.index(mark) for mark in "①②③④⑤"]
+            assert spots == sorted(spots)
+            shown = [re.sub(r"\s", "", part[start + 1:end]) for start, end in zip(spots, [*spots[1:], len(part)])]
+            right = re.sub(r"\s", "", item["choices"][item["answer"] - 1])
+            [place] = [at for at, text in enumerate(shown[:4] + [shown[4][:len(right)]]) if text == right]
+            seen.append("①②③④⑤"[place])
+        answers.append(seen)
+    assert answers[0] == answers[1] == ["④", "④", "③"]
+    for number, mark in enumerate(answers[0], 1):
+        assert f"{number}번 정답 {mark}" in key
+    assert re.findall("[①-⑤]", info) == answers[0] and "④ 정답: 저울의 값이다" in key and "④ 정답: 4와 5가 같다" in key
+
+
+def test_a_rubric_with_partial_points_needs_sample_answers_graded(tmp_path, capsys):
+    """서답형 채점표에 부분 점수가 있으면 본보기 답을 매겨 본 기록(trials)이 있어야 파일이 나온다 (r75 문항 1)."""
+    key = [KEY[0], {"type": "table", "header": ["채점 요소", "배점", "수행 수준"],
+                    "rows": [["까닭", "40점", "빛의 세기를 들어 까닭을 씀"], ["", "20점", "빛이라고만 씀"], ["", "0점", "자료만 옮기거나 쓰지 않음"]]}, KEY[1]]
+    item = {**WRITTEN, "stem": "기포 수가 달라진 까닭을 빛의 세기를 들어 쓰시오."}
+    out = tmp_path / "결과"
+    assert make_exam.main([write(tmp_path, exam(items=[ITEM, item], key=key)), str(out)]) == 1
+    assert "[매겨 보기]" in capsys.readouterr().out and not out.exists()
+    none = "없음: 까닭 하나만 묻는 요소라 답과 까닭이 나뉘지 않음"
+    trials = {"1": [{"시킨 것만": ["빛이 세졌기 때문이다.", 40, "빛의 세기를 들어", "빛의 세기를 들어"], "답만": none, "까닭만": none,
+                     "자료만": ["기포 수가 달라졌다.", 0, "자료만 옮기거나"], "다른 까닭": ["빛 때문이다.", 20, "빛이라고만 씀"]}]}
+    assert make_exam.main([write(tmp_path, exam(items=[ITEM, item], key=key, trials=trials)), str(out)]) == 0, capsys.readouterr().out

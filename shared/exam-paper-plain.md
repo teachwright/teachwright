@@ -14,6 +14,8 @@ python scripts/make_exam_plain.py 문항.json 문제지_학생용.hwpx
 python scripts/make_exam_plain.py 문항.json 정답및해설.hwpx --answers
 ```
 
+선택형은 문항마다 다시 풀어 `"answer": 4, "answer_text": "토양의 산성도"`처럼 정답 선지의 번호(첫 선지가 1, 문항 번호가 아님)와 글을 함께 적는다. 둘이 다르면 만들지 않고, 정답·해설은 `answer_text`가 있어야 만든다. 만든 뒤 나오는 "정답 확인" 줄을 문항과 한 번 더 견준다.
+
 공통 지문, 그림, 표형 선지가 필요하면 아래 블록으로 `make_hwpx.py` 명세를 직접 짠다.
 
 ## 구성

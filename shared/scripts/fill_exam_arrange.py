@@ -1,11 +1,13 @@
-"""선지를 순서대로 옮기고, 옮긴 순서 그대로 정답표와 해설을 만든다. 표준 라이브러리만 쓴다.
+"""선지를 기준대로 옮기고, 옮긴 순서 그대로 정답표와 해설, 선지 순서 기준을 만든다. 표준 라이브러리만 쓴다.
 
 알리기만 했더니 AI가 손으로 옮기다 해설의 선지 번호만 어긋나거나 같은 알림을 열 번 받는 일이 있었다 (Codex 호환 시험 문제 17·18,
 2026-12-15). fill_exam.py와 make_hwpx.py가 같은 지시에 이 파일을 써서 시험지와 해설의 순서가 늘 같다. 지시 파일은 고치지 않는다.
+순서는 문항마다 기준 하나의 열쇠로 늘 정한다(fill_exam_key.py, 바147 2026-12-20). 어림한 순서를 내밀고 판단을 묻던 길은 없앴다.
 
 make_hwpx.py 입력(정답및채점기준, 문항정보표)에 쓰는 블록. exam은 같은 폴더의 fill_exam.py 지시 파일 이름이다.
     {"type": "exam_table", "exam": "지시.json"}                  선택형 정답표 (문항 | 배점 | 정답)
     {"type": "exam_explain", "exam": "지시.json"}                선택형 해설 ("1번 정답 ③"과 선지별 까닭. verdicts에서 가져온다)
+    {"type": "exam_order", "exam": "지시.json"}                  선지 순서 기준 ("4번: 대상 순서(A → B → C). …" 한 줄씩. 도구가 정한다)
     {"type": "table", "exam": "지시.json", "header": [..., "정답"], "rows": [...]}   문항정보표의 선택형 정답 칸을 채운다
 """
 
@@ -17,7 +19,8 @@ from collections import Counter
 from pathlib import Path
 
 from fill_exam_checks import statement_lines, variable_line
-from fill_exam_order import _choice_plain, _circled, _context, _grouped, _wanted_order, same_width_swaps, order_basis_note
+from fill_exam_key import BasisError, arranged_order, basis_line, basis_of, same_key_swaps
+from fill_exam_order import _choice_plain, _circled
 from fill_exam_parse import CIRCLED, GRID_TABLE, WRITTEN
 from fill_exam_spec import CHOICE_KINDS, PASSAGE, VERDICT, _validate
 from fill_hwpx import FillError
@@ -25,8 +28,8 @@ from make_hwpx_answers import ANSWER_HEADS, NUMBER_HEADS, WRITTEN_WORD
 from make_hwpx_text import real_newlines
 
 NUMBER_MARK = re.compile(f"[{CIRCLED}]")
-WHOLE_CHOICE = re.compile(r"\s*(?:위의\s|모두\s|정답\s?없|해당\s?없|답\s?없|없다\.?\s*$|없음\.?\s*$)")     # 다른 선지를 가리키거나 끝에 두는 선지
-BLOCK_KEYS = {"exam_table": {"type", "exam"}, "exam_explain": {"type", "exam", "level"}}
+BLOCK_KEYS = {"exam_table": {"type", "exam"}, "exam_explain": {"type", "exam", "level"}, "exam_order": {"type", "exam"}}
+ORDER_TITLE = "선지 순서 기준"
 FEW, SOME = 5, 10                                             # 정답표 묶음 수를 가르는 문항 수
 
 
@@ -36,31 +39,31 @@ def _strings(value: object) -> str:
     return " ".join(map(_strings, value)) if isinstance(value, list) else str(value)
 
 
+def _without_order(items: list[dict]) -> list[dict]:
+    """order의 "②①③"은 선지 번호를 가리키는 글이 아니다."""
+    return [{key: value for key, value in item.items() if key != "order"} for item in items]
+
+
+LEANS = re.compile(r"위와 달리|앞의\s*(?:두|세|네)?\s*(?:설명|선지)|그다음에는|앞 선지")          # 앞 선지를 이어받는 말 (2026-12-17 검토)
+
+
 def _points_at_choices(item: dict, others: list[dict], number: int) -> bool:
-    """문두·자료·선지·판정이나 다른 문항이 선지 번호(①~⑤)를 가리키면 옮기지 않는다."""
-    if NUMBER_MARK.search(_strings({key: value for key, value in item.items() if key != "choices"})):
+    """문두·자료·선지·판정이나 다른 문항이 선지 번호(①~⑤)를 가리키거나, 선지가 앞 선지를 이어받으면("위와 달리") 참.
+    이런 문항은 옮기면 글이 어긋난다."""
+    if NUMBER_MARK.search(_strings({key: value for key, value in item.items() if key not in ("choices", "order")})):
         return True
     choices = [_choice_plain(choice) for choice in item.get("choices", [])]
-    if any(WHOLE_CHOICE.match(text) or NUMBER_MARK.search(text[1:]) for text in choices):      # 맨 앞의 ①은 번호로 적은 것
+    if any(NUMBER_MARK.search(text[1:]) or LEANS.search(text) for text in choices):      # 맨 앞의 ①은 번호로 적은 것
         return True
     named = re.compile(rf"(?<!\d){number}\s*번")
-    return any(named.search(text) and NUMBER_MARK.search(text) for text in map(_strings, others))
-
-
-def _order_of(item: dict) -> tuple[str, list[int]] | None:
-    """(까닭, 놓을 순서). 이미 맞거나 따질 수 없으면 None."""
-    if item["type"] == GRID_TABLE:
-        found = "표 선지는 앞 칸이 같은 것끼리 붙여 놓습니다", _grouped([_choice_plain(row[0]) for row in item["rows"]])
-    elif item["type"] in CHOICE_KINDS:
-        found = _wanted_order(item["choices"], _context(item))
-    else:
-        return None
-    return found if found and found[1] != sorted(found[1]) else None
+    return any(named.search(text) and NUMBER_MARK.search(text) for text in map(_strings, _without_order(others)))
 
 
 def _moved(item: dict, order: list[int]) -> dict:
-    lists = {key: [item[key][index] for index in order] for key in ("choices", "rows", "verdicts") if isinstance(item.get(key), list)}
-    return {**item, **lists, "answer": order.index(item["answer"] - 1) + 1}
+    """선지·판정·steps를 함께 옮긴 문항. order를 적었던 문항은 "①②③…"(그대로)로 바꿔 둔다: 옮긴 문항을 다시 넣어도 같은 순서다."""
+    lists = {key: [item[key][index] for index in order] for key in ("choices", "rows", "verdicts", "steps") if isinstance(item.get(key), list)}
+    kept = {"order": CIRCLED[:len(order)]} if item.get("order") else {}
+    return {**item, **lists, **kept, "answer": order.index(item["answer"] - 1) + 1}
 
 
 def _shown(item: dict) -> str:
@@ -69,13 +72,13 @@ def _shown(item: dict) -> str:
 
 
 def _spread(items: list[dict], free: set[int]) -> dict[int, list[int]]:
-    """정답 번호가 고르게 되도록 폭이 같은 선지끼리 맞바꿀 자리. {문항 자리: 놓을 순서}. free에 든 문항만 옮긴다.
+    """정답 번호가 고르게 되도록 열쇠가 같은 선지끼리 맞바꿀 자리. {문항 자리: 놓을 순서}. free에 든 문항만 본다.
 
-    AI에게 글을 고쳐 맞추라고 하면 내용이 망가진다 (호환 시험 문제 26, 2026-12-15)."""
+    AI에게 글을 고쳐 맞추라고 하면 내용이 망가진다 (호환 시험 문제 26, 2026-12-15). 권하기만 하고, 쓰려면 AI가 order에 적는다."""
     swaps: dict[int, list[int]] = {}
     answers = {index: item["answer"] for index, item in enumerate(items) if "answer" in item}
     sizes = {index: len(items[index].get("choices") or items[index].get("rows") or []) for index in answers}
-    choices = {index: same_width_swaps(items[index]) for index in sorted(free)}
+    choices = {index: same_key_swaps(items[index], basis_of(items[index])) for index in sorted(free)}
     better = True
     while better:
         better = False
@@ -88,40 +91,56 @@ def _spread(items: list[dict], free: set[int]) -> dict[int, list[int]]:
     return swaps
 
 
+def _spread_note(named: list, swaps: dict[int, list[int]], placed: dict[int, list[int]]) -> list[str]:
+    """swaps는 옮긴 뒤의 자리라서, 지시의 지금 번호(placed: 새 자리마다 옛 자리)로 바꿔 알린다."""
+    if not swaps:
+        return []
+    shown = ", ".join(f"{named[index][0]} \"order\": \"{_circled([placed[index][at] for at in order])}\"" for index, order in sorted(swaps.items()))
+    return [f"정답 번호가 한쪽으로 몰렸습니다. 순서 기준이 같은 선지(폭이 같은 선지 등)끼리 바꾸면 풀리는 문항: {shown}. "
+            "그 문항에 order를 적어 다시 만드세요(지금 번호로 적습니다). choices·verdicts·answer는 손으로 옮기지 않습니다"]
+
+
+def _basis(where: str, item: dict):
+    try:
+        return basis_of(item)
+    except BasisError as error:
+        raise FillError(f"{where}: {error}") from None
+
+
 def arrange_choices(named: list[tuple[str, dict]]) -> tuple[list[tuple[str, dict]], list[str]]:
-    """(선지·판정·정답 번호를 함께 옮긴 문항들, 알림). 번호를 가리키는 문항과 keep_order 문항은 그대로 둔다."""
-    items, orders, notes, free, number = [], {}, [], set(), 0
+    """(선지·판정·정답 번호를 기준대로 함께 옮긴 문항들, 알림). 선지 번호를 가리켜 옮길 수 없는데 순서가 기준과 다르면 FillError."""
+    items, notes, free, placed, number = [], [], set(), {}, 0
     for index, (where, item) in enumerate(named):
         number += item["type"] != PASSAGE
-        others = [other for _, other in named if other is not item]
-        found = _order_of(item)
-        if found and item.get("keep_order"):
-            notes.append(f"{where}: {found[0]}. keep_order가 있어 옮기지 않았습니다. 교사가 이 순서를 직접 정해 준 것이 아니면 keep_order를 지우고 다시 만드세요")
-        fixed = item.get("keep_order") or _points_at_choices(item, others, number)
-        if found and not fixed and not _order_of(_moved(item, found[1])):
-            orders[index] = found
-            item = _moved(item, found[1])
+        if item["type"] not in CHOICE_KINDS and item["type"] != GRID_TABLE:
+            items.append(item)
+            continue
+        basis = _basis(where, item)
+        order = arranged_order(item, basis)
+        fixed = _points_at_choices(item, [other for _, other in named if other is not item], number)
+        placed[index] = order
+        if order != sorted(order):
+            if fixed:
+                raise FillError(f"{where}: 문두·자료·판정이나 다른 문항이 선지 번호(①~⑤)를 가리키거나 선지가 앞 선지를 이어받아(「위와 달리」) 옮길 수 없는데, 선지가 순서 기준({basis.name})과 다릅니다. "
+                                "번호 대신 내용을 적어 도구가 옮길 수 있게 하거나, 선지를 기준 순서로 다시 적어 주세요")
+            item = _moved(item, order)
+            told = basis_line(number, item).split(": ", 1)[1]
+            notes.append(f"{where}: 선지 순서 기준은 {told}. 도구가 {_circled(order)} 순서로 옮겼습니다(지시는 고치지 않아도 됩니다). "
+                         f"시험지의 선지: {_shown(item)} / 정답 {CIRCLED[item['answer'] - 1]}")
         items.append(item)
-        if not fixed and item["type"] in CHOICE_KINDS:
+        if not fixed and item["type"] in CHOICE_KINDS and "order" not in named[index][1]:
             free.add(index)
-    for index, swap in _spread(items, free).items():
-        reason, before = orders.get(index) or ("정답 번호가 고르게 되도록 폭이 같은 선지끼리 자리를 바꿨습니다", list(range(len(swap))))
-        orders[index] = reason, [before[at] for at in swap]
-        items[index] = _moved(items[index], swap)
-    for index, (reason, order) in sorted(orders.items()):
-        notes.append(f"{named[index][0]}: {reason.rstrip('.')}. 도구가 {_circled(order)} 순서로 옮겼습니다(지시는 고치지 않아도 됩니다). "
-                     f"시험지의 선지: {_shown(items[index])} / 정답 {CIRCLED[items[index]['answer'] - 1]}. 답변의 문항 미리보기도 이 순서로 적으세요")
     arranged = [(where, item) for (where, _), item in zip(named, items)]
-    return arranged, notes + order_basis_note(arranged)
+    return arranged, notes + _spread_note(named, _spread(items, free), placed)
 
 
 def arranged_spec(spec: dict) -> dict:
     """원안지 지시를 시험지에 찍히는 순서로. 지시가 바르지 않으면 그대로 돌려준다 (알리는 일은 fill_exam.py가 한다)."""
     try:
         _, named = _validate(spec)
+        return {**spec, "items": [item for _, item in arrange_choices(named)[0]]}
     except (FillError, TypeError, KeyError, AttributeError):
         return spec
-    return {**spec, "items": [item for _, item in arrange_choices(named)[0]]}
 
 
 # ---------------------------------------------------------------- 정답표와 해설 블록
@@ -229,8 +248,12 @@ def expand_blocks(spec: dict, folder: Path) -> dict:
             if extra:
                 raise ValueError(f"{kind}: 모르는 항목 {', '.join(sorted(extra))}. 쓸 수 있는 항목: {', '.join(sorted(BLOCK_KEYS[kind]))}")
             items = _exam_items(block.get("exam"), folder)
-            blocks += [_answer_table(items)] if kind == "exam_table" else [
-                one for number, item in items for one in _explained(number, item, block.get("level", 3))]
+            if kind == "exam_table":
+                blocks.append(_answer_table(items))
+            elif kind == "exam_order":
+                blocks += [{"type": "paragraph", "text": basis_line(number, item)} for number, item in items]
+            else:
+                blocks += [one for number, item in items for one in _explained(number, item, block.get("level", 3))]
         elif kind == "table" and "exam" in block:
             blocks.append(_filled_answers(block, _exam_items(block["exam"], folder)))
         else:

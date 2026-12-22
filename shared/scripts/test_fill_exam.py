@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
 from fill_exam import fill_exam, inspect_exam, main
+from fill_exam_judge import ask
 from fill_hwpx import FillError
 from make_hwpx import build_hwpx, validate_package
 from test_fill_hwpx import LINESEG, OPEN_P, SECTION, cell, para, run, table, text
@@ -118,8 +119,10 @@ def full_body() -> list[str]:
 
 
 def item_short(answer: int = 2, **more: object) -> dict:
-    return {"type": "short_table", "stem": "새 짧은 문제", "points": 3, "answer": answer,
-            "choices": ["새가", "새나", "새다", "새라", "새마"], **more}
+    """짧은 말 선지는 순서 기준을 적는다 (바147). 도구가 값으로 아는 선지를 줄 때는 order_by=None으로 뺀다."""
+    item = {"type": "short_table", "stem": "새 짧은 문제", "points": 3, "answer": answer,
+            "choices": ["새가", "새나", "새다", "새라", "새마"], "order_by": "길이", **more}
+    return {key: value for key, value in item.items() if value is not None}
 
 
 def item_combo(answer: int = 3) -> dict:
@@ -442,7 +445,7 @@ class AnswerMarkTest(ExamCase):
         self.assertNotIn("markpen", self.fill(source, item_short()))
 
     def test_marked_equation_choice_is_inside_the_highlight(self):
-        xml = self.fill(self.exam(), item_short(1, choices=["{{1/2}}", "{{1/3}}", "{{1/4}}", "{{1/5}}", "{{1/6}}"]))
+        xml = self.fill(self.exam(), item_short(1, choices=["{{1/2}}", "{{1/3}}", "{{1/4}}", "{{1/5}}", "{{1/6}}"], order_by=None))
         inside = re.findall(r"<hp:markpenBegin[^>]*/>(.*?)<hp:markpenEnd", xml, re.S)[1]
         self.assertIn("<hp:equation", inside)
 
@@ -545,8 +548,8 @@ class FrameChoiceTest(ExamCase):
 
     def test_wrong_choice_count_is_refused_for_each_type(self):
         six = ["가", "나", "다", "라", "마", "바"]       # 틀보다 많은 선택지는 줄여 쓸 수 없다 (적은 쪽은 줄여 쓴다)
-        cases = ((item_short(1, choices=six), 6), ({**item_combo(1), "choices": six}, 6),
-                 (item_paragraphs(1, choices=six), 6), ({**item_grid(), "rows": [["가", "나", "다"]] * 4}, 4))
+        cases = ((item_short(1, choices=six), 6), ({**item_combo(1), "choices": six, "order_by": "길이"}, 6),
+                 (item_paragraphs(1, choices=six, order_by="길이"), 6), ({**item_grid(), "rows": [["가", "나", "다"]] * 4}, 4))
         for item, count in cases:
             with self.subTest(kind=item["type"]):
                 self.refused(self.exam(), {"items": [item]}, "문항 1", f"선택지가 {count}개", "5개")
@@ -566,7 +569,7 @@ class FrameChoiceTest(ExamCase):
     def test_fitting_equation_choice_is_not_noted(self):
         wide = short_table(1010).replace('cellSz width="1000"', 'cellSz width="5000"').replace(
             '<hp:sz width="5000"', '<hp:sz width="25000"')
-        self.fill(self.form(stem(1, "옛"), wide), item_short(choices=["{{1/2}}"] * 5))
+        self.fill(self.form(stem(1, "옛"), wide), item_short(choices=["{{1/2}}"] * 5, order_by=None))
         self.assertFalse(any("칸보다 길어" in note for note in self.outcome.notes))
 
 
@@ -730,9 +733,14 @@ class CommandLineTest(ExamCase):
         self.assertIn("문항: 5개", output)
 
     def test_fill_and_student(self):
-        source, spec = str(self.exam()), self.spec_file({"items": [item_short()]})
+        item = item_short()
+        judged = {ask("", ("두 줄로 둠",), item["choices"]).code: "두 줄로 둠: 시험용 양식의 칸이 좁아서 생기는 줄바꿈임"}
+        source = str(self.exam())
+        self.assertEqual(self.run_main(source, self.spec_file({"items": [item]}), str(self.result))[0], 1)
+        self.assertFalse(self.result.exists())
+        spec = self.spec_file({"items": [item], "judged": judged})
         code, output = self.run_main(source, spec, str(self.result))
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 0, output)
         self.assertIn("원안지", output)
         target = self.folder / "학생.hwpx"
         code, output = self.run_main(source, spec, str(target), "--student")

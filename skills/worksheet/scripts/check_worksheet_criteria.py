@@ -19,7 +19,9 @@ MARKS = {"O": "O", "○": "O", "X": "X", "×": "X"}
 # 계수·식의 일부(3x=, +y=, )x=)가 아닌 홀로 선 문자 = 값
 ASSIGN = re.compile(r"(?<![0-9A-Za-z)\]+\-*/^_])(?=([A-Za-z])=([^,;→가-힣\n]+))")
 NUMBER = re.compile(r"(-?\d+(?:\.\d+)?(?:/\d+)?)\s*(?:mm|cm|km|m|kg|g|s|mL|L|%|°|℃|N|J|V|A|W|Ω)?")
-STATED = re.compile(rf"(?:정답|답)(?:은|이|:)?\s*(?:([{CIRCLED}])|(\d{{1,2}})\s*번|([OX○×])(?![A-Za-z]))")
+# "오답 ①", "정답은 ①이 아니라", "답이 2번 모두 같다"(횟수)는 정답을 말한 것이 아니다
+STATED = re.compile(rf"(?<!오)답(?:은|이|:)?\s*(?:([{CIRCLED}])|(\d{{1,2}})\s*번(?=이[다고며므]|입니다|임|\s*[.,)]|\s*$)|([OX○×])(?![A-Za-z]))"
+                    r"(?!\s*번?[이가]?\s*아니)")
 WRONG = re.compile(r"오답|틀[리린렸]|잘못|실수|않|아니|거짓")
 RIGHT = re.compile(r"정답|만점|바른|구하면|맞")
 
@@ -83,16 +85,14 @@ def _shown(values: set[Fraction], letter: str) -> str:
 
 
 def _stated_conflict(item: dict, text: str) -> str | None:
-    """'정답은 ③', '정답은 X' 라고 적은 글이 answer 와 다르면 (적힌 답)."""
-    answer = item.get("answer")
+    """'정답은 ③', '정답은 X' 라고 적은 글이 answer 와 다르면 (적힌 답). 같은 답을 말한 곳이 하나라도 있으면 None."""
+    answer, wrong = item.get("answer"), []
     for circled, number, mark in STATED.findall(text):
         if mark and isinstance(answer, str) and answer.strip() in MARKS:
-            if MARKS[mark] != MARKS[answer.strip()]:
-                return mark
+            wrong.append(mark if MARKS[mark] != MARKS[answer.strip()] else None)
         elif not mark and _option(item):
-            if (CIRCLED.index(circled) + 1 if circled else int(number)) != answer:
-                return circled or f"{number}번"
-    return None
+            wrong.append((circled or f"{number}번") if (CIRCLED.index(circled) + 1 if circled else int(number)) != answer else None)
+    return wrong[0] if wrong and None not in wrong else None
 
 
 def _item_conflicts(item: dict, path: str) -> list[str]:

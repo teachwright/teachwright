@@ -443,8 +443,8 @@ class FirstRequestTest(unittest.TestCase):
 
     @staticmethod
     def first_request(text: str) -> list[str]:
-        """1절 첫 요청 문구의 번호 항목들 (1부터 이어지는 첫 목록만, 뒤의 점검 목록은 빼고)."""
-        part = text[text.index("## 1. 한 번에 요청하기"):text.index("\n## 2.")]
+        """ask-text.md 첫 요청 문구의 번호 항목들 (1부터 이어지는 첫 목록만)."""
+        part = text[text.index("## 질문 문구"):]
         first = []
         for number in re.findall(r"^(?:> )?(\d+)\. ", part, re.M):
             if number != str(len(first) + 1):
@@ -454,7 +454,7 @@ class FirstRequestTest(unittest.TestCase):
 
     def test_rubric_asks_three_grouped_items_and_defers_the_rest(self):
         text = skill("rubric")
-        self.assertEqual(self.first_request(text), ["1", "2", "3"])
+        self.assertEqual(self.first_request(read("skills/rubric/references/ask-text.md")), ["1", "2", "3"])
         for sentence in ("> 2. 점수: 총점, 평가 영역 수와 영역별 점수", "수행평가에 참여하지 않은 학생의 점수",
                          APPROVED["규정 문장 요청"], APPROVED["기본점수 질문"],
                          APPROVED["나머지 제안"]):
@@ -463,7 +463,7 @@ class FirstRequestTest(unittest.TestCase):
             self.assertNotIn(old, text)
 
     def test_worksheet_and_items_ask_three_grouped_questions(self):
-        sheet, items = skill("worksheet"), skill("assessment-items")
+        sheet, items = (read(f"skills/{name}/references/ask-text.md") for name in ("worksheet", "assessment-items"))
         self.assertEqual(self.first_request(sheet), ["1", "2", "3"])
         self.assertEqual(self.first_request(items), ["1", "2", "3"])
         self.assertIn("3. 학생 수준 차이: 같은 쪽 도전 과제 / 기초·기본·심화 따로", sheet)
@@ -487,9 +487,9 @@ class FirstRequestTest(unittest.TestCase):
         start, end = rule_line(part, "한 줄 요청이면", "초안을 먼저 만든다"), rule_line(part, "꼭 확인받아야")
         rule = part[part.index(start):part.index(end)]
         self.assertEqual(missing_rules(rule, {
-            "먼저 묻지 않음": ("위 문구로 먼저 묻지 않는다",), "점수 기본값": ("수준별 점수 기본값",),
+            "먼저 묻지 않음": ("위 명령으로 먼저 묻지 않는다",), "점수 기본값": ("수준별 점수 기본값",),
             "규정 값 비움": ("`○점 [확인 필요]`",), "기본값 자리": ("책임 안내 바로 아래", "기본값으로 정한 내용"),
-            "받지 못한 것만": ("받지 못한 항목만", "문구 그대로 묻는다"), "기본값 표시": ("`(기본값)`",),
+            "받지 못한 것만": ("받지 못한 항목만", "도구가 문구를 넣는다"), "기본값 표시": ("`(기본값)`",),
             "평가계획은 예외": ("평가계획 요청은", "쓰지 않")}), [])
         self.assertTrue(has_rule(part, "초안 뒤에", "네 값", "확인받는다"))
         self.assertNotIn("이 순서로 묻고, 네 값을 받기 전에는 자료를 만들지 않는다.", part)   # 옛 무조건 규칙
@@ -508,12 +508,12 @@ class FirstRequestTest(unittest.TestCase):
 
     def test_partial_material_wording_is_fixed(self):
         slides, plan = skill("class-slides"), skill("lesson-plan")
-        self.assertTrue(has_rule(slides, "이미 받은 자료는", "1번 괄호에서 빼고"))
+        self.assertTrue(has_rule(slides, "이미 올린 자료는", "받음"))
         self.assertIn("쓰시는 학교 양식(hwpx) (주시면 그 파일에 내용을 채웁니다. "
                       "hwp 파일이면 한글에서 hwpx로 저장해 주세요)", plan)
         self.assertIn("교과서 해당 쪽 PDF (주시면 내용과 쪽수를 맞춥니다)", plan)
         for text in (slides, plan):
-            self.assertTrue(has_rule(text, "문구에 다른 말을 더하지 않는다"))
+            self.assertTrue(has_rule(text, "--ask", "교사가 말하지 않은 것만"))      # 승인 문구에 없는 말은 도구가 막는다
 
 
 class TestFindingsTest(unittest.TestCase):

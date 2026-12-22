@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -10,6 +11,7 @@ STUDENT_FLAG = "--student"
 OUTPUT_SUFFIX = ".pptx"
 ACTIVITY_FACTS = (("시간", "time"), ("모둠", "group"), ("역할", "roles"), ("준비물", "materials"), ("산출물", "output"))
 SHOWN_CHARS = 30
+MARKS = "①②③④⑤⑥⑦⑧⑨⑩"
 TEXT_FIELDS = ("title", "tag", "subtitle", "caption", "key", "notes", "reveal_notes", "question", "explain",
                "output", "time", "group", "roles", "materials", "unit", "meta")
 LIST_FIELDS = {
@@ -179,6 +181,33 @@ def check_slide(where: str, kind: str, spec: dict) -> None:
         if spec.get(field) is not None and not isinstance(spec[field], list):
             raise ValueError(f"{where}: {field}는 목록이어야 함 ({LIST_HINT})")
     _check_by_kind(where, kind, spec)
+
+
+def _mentioned(choices: list[str], explain: str) -> list[int]:
+    """해설에 글이 그대로 나온 보기(0부터). 두 글자 이상만, 긴 보기부터 본다. shared/scripts/make_exam_plain.py의 _mentioned와 같은 방법이다."""
+    rest, found = re.sub(r"\*\*|\s", "", explain), []
+    texts = [re.sub(r"\*\*|\s", "", choice) for choice in choices]
+    for index, text in sorted(enumerate(texts), key=lambda pair: -len(pair[1])):
+        pattern = re.compile(rf"(?<![A-Za-z0-9])(?<![0-9]\.){re.escape(text)}(?![A-Za-z0-9]|\.[0-9])")
+        if len(text) >= 2 and pattern.search(rest):
+            found.append(index)
+            rest = pattern.sub("\n", rest)
+    return found
+
+
+def answer_warnings(slides: list[dict]) -> list[str]:
+    """해설에 정답 보기의 글은 없고 다른 보기 하나의 글만 있으면 알린다. 학습지·시험지는 1부터, PPT는 0부터 세어 섞이기 쉽다."""
+    out = []
+    for number, spec in enumerate(slides, 1):
+        choices, answer, explain = spec.get("choices") or spec.get("reasons") or [], spec.get("answer"), spec.get("explain")
+        if spec.get("type") not in ("check", "quiz") or not explain or type(answer) is not int or answer not in range(len(choices)):
+            continue
+        choices = [str(choice) for choice in choices]           # 보기 1, 2, 3과 해설 2를 숫자로 적어도 멈추지 않는다
+        found = _mentioned(choices, " ".join(map(str, explain)) if isinstance(explain, list) else str(explain))
+        if len(found) == 1 and found[0] != answer:
+            out.append(f"{number}번째 장: 정답 번호와 해설이 다를 수 있음. 정답은 {MARKS[answer]} {choices[answer]}인데 해설에는 {MARKS[found[0]]} "
+                       f"{choices[found[0]]}의 말만 나옴. answer는 첫 보기가 0인 번호다. 다시 풀어 맞는 쪽으로 고치세요")
+    return out
 
 
 def validate_deck(doc, kinds) -> None:

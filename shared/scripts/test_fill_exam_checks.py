@@ -1,4 +1,5 @@
 """<보기> 판정, 변인 문항, 정답 쏠림을 글로 고치지 않기 (Codex 호환 시험 10차 문제 25~27, 2026-12-15)."""
+import re
 import pytest
 
 from fill_exam_arrange import _explained, arrange_choices
@@ -12,7 +13,7 @@ BOGI = {"type": "combo_table", "stem": "옳은 것만을 <보기>에서 있는 �
         "verdicts": {"ㄱ": "맞음: 양분은 생장에 쓰인다", "ㄴ": "틀림: 밤에도 한다", "ㄷ": "맞음: 양분을 분해한다"}}
 KEEP = {"change": "빛의 세기", "keep": ["온도", "물의 양"], "measure": "기포 수"}
 VARIABLE = {"type": "combo_table", "stem": "빛의 세기가 광합성에 미치는 영향을 알아볼 때 같게 해야 하는 조건은?", "points": 3, "variables": KEEP,
-            "choices": ["물의 양", "빛의 세기", "기포의 수", "관찰한 사람", "기록한 종이"], "answer": 1}
+            "choices": ["물의 양", "빛의 세기", "기포의 수", "관찰한 사람", "기록한 종이"], "order_by": "길이", "answer": 1}
 
 
 def check(base, **change):
@@ -102,7 +103,7 @@ def test_plan_is_written_in_the_explanation():
 # ---------------------------------------------------------------- 정답 쏠림
 
 def sentence(number, choices, answer):
-    return f"문항 {number}", {"type": "combo_table", "stem": "옳은 것은?", "points": 2, "layout": "5x1", "choices": choices, "answer": answer}
+    return f"문항 {number}", {"type": "combo_table", "stem": "옳은 것은?", "points": 2, "layout": "5x1", "choices": choices, "order_by": "길이", "answer": answer}
 
 
 STEPS = ["가", "가나", "가나다", "가나다라", "가나다라마"]
@@ -119,18 +120,20 @@ def test_longer_exam_is_told_once_and_content_comes_first():
     assert "한 번만" in notes and "답변에 밝히" in notes and "묻는 것" in notes
 
 
-def test_tool_swaps_choices_of_the_same_width_to_spread_answers():
-    same = ["잎의 엽록체", "뿌리의 세포", "줄기의 물관", "꽃잎의 세포", "씨앗의 껍질"]
-    named = [sentence(1, same, 1), sentence(2, [text[::-1] for text in same], 1), sentence(3, STEPS, 1)]
+def test_swaps_that_spread_answers_are_only_suggested():
+    """정답 쏠림을 풀 맞바꿈은 순서 기준이 같은 선지(폭이 같은 선지)끼리만 권하고, 바꾸는 것은 AI가 order에 적을 때다 (2026-12-17, 바147)."""
+    same = ["잎은 초록색이다.", "꽃은 노란색이다.", "흙은 축축해진다.", "씨는 동그래진다.", "물은 투명해진다."]
+    named = [sentence(1, same, 1), sentence(2, same, 1), sentence(3, STEPS, 1)]
     moved, notes = arrange_choices(named)
-    answers = [item["answer"] for _, item in moved]
-    assert len(set(answers)) == 3 and answers[2] == 1
-    for (_, old), (_, new) in zip(named, moved):
-        assert old["choices"][old["answer"] - 1] == new["choices"][new["answer"] - 1] and sorted(old["choices"]) == sorted(new["choices"])
-    assert any("폭이 같은 선지" in note for note in notes) and not choice_order_notes(moved)
-    assert arrange_choices(moved)[0] == moved
-    kept = [(where, {**item, "keep_order": "교사가 정함"}) for where, item in named]
-    assert arrange_choices(kept)[0] == kept
+    assert [one["choices"] for _, one in moved][:2] == [sorted(same)] * 2          # 폭이 같으면 글 순서 (넣는 순서와 상관없이 같다)
+    [note] = [one for one in notes if "폭이 같은 선지" in one]
+    assert "order를 적어" in note and "문항 3" not in note
+    orders = dict(re.findall(r'(문항 \d) "order": "([①-⑤]+)"', note))
+    followed, _ = arrange_choices([(where, {**one, "order": orders[where]} if where in orders else one) for where, one in named])
+    assert len({one["answer"] for _, one in followed}) == 3
+    for (_, old), (_, new) in zip(named, followed):
+        assert old["choices"][old["answer"] - 1] == new["choices"][new["answer"] - 1]
+    assert arrange_choices(followed)[0] == followed
 
 
 def test_only_the_answer_in_a_different_shape_is_noted():

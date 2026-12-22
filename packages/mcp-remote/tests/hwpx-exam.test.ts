@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { HwpxInputError } from '../src/hwpx/build.js';
-import { answerWarnings, examSection, readExam } from '../src/hwpx/exam.js';
+import { answerLines, answerTextGate, answerWarnings, examSection, readExam } from '../src/hwpx/exam.js';
 import { plainText } from '../src/hwpx/sheet.js';
 
 // 기준 파일은 python tools/export_hwpx_template.py 가 shared/scripts/make_exam_plain.py + make_hwpx.py 로 만든 것
@@ -82,4 +82,26 @@ describe('정답 번호와 해설 견주기 (make_exam_plain.answer_warnings 와
       expect(answerWarnings(readExam({ title: '시험', subject: '과학', items: [written, { stem: '고르시오.', points: 4, ...item }] }))).toEqual(warnings);
     });
   }
+});
+
+describe('정답 번호와 정답 선지의 글 견주기 (make_exam_plain 과 같은 자료, 문제 35)', () => {
+  const cases = JSON.parse(readFileSync(new URL('./fixtures/hwpx-exam-answer-text.json', import.meta.url), 'utf8')) as { name: string; item: object; answer?: string; error?: string; missing?: boolean }[];
+  const base = { stem: '환경 요인에 해당하지 않는 것은?', points: 4, choices: ['빛의 세기', '이산화탄소 농도', '온도', '토양의 산성도'] };
+  const read = (...items: object[]) => readExam({ title: '시험', subject: '과학', items: items.map((item) => ({ ...base, ...item })) });
+  for (const { name, item, answer, error, missing } of cases) {
+    it(name, () => {
+      if (error) return expect(() => read(item)).toThrow(error);
+      const parsed = read(item);
+      expect(parsed.items[0]!.answer).toBe(answer);
+      if (missing) expect(() => answerTextGate(parsed)).toThrow('answer_text');
+      else expect(() => answerTextGate(parsed)).not.toThrow();
+    });
+  }
+
+  it('틀린 곳을 한 번에 모두 알리고, 정답을 선지 글과 함께 되돌린다', () => {
+    const wrong = () => read({ answer: 1, answer_text: '온도' }, { answer: 2, answer_text: '온도' });
+    expect(wrong).toThrow('1번째 문항');
+    expect(wrong).toThrow('2번째 문항');
+    expect(answerLines(read({ answer: 4, answer_text: '토양의 산성도' }, { choices: ['가'.repeat(60), '나'], answer: 1 }))).toEqual(['1번 ④ 토양의 산성도', `2번 ① ${'가'.repeat(40)}…`]);
+  });
 });

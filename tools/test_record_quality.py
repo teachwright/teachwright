@@ -13,11 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "shared" / "scripts")]
 
-from record_lint import INNER, NEGATIVE, STYLE, lint  # noqa: E402
+from record_lint import ALWAYS_PRIOR, ERROR_WORDS, OUTSIDE_FIX, INNER, NEGATIVE, STYLE, lint  # noqa: E402
 from skill_rules import skill, skill_full  # noqa: E402
 from test_skill_wiring import NEGATIVE as WIRING_NEGATIVE, RECORD_SKILLS  # noqa: E402
 
-RECORD_BANNED = re.compile(f"{NEGATIVE}|{STYLE}")
+RECORD_BANNED = re.compile(f"{NEGATIVE}|{STYLE}|{ERROR_WORDS.pattern}|{ALWAYS_PRIOR.pattern}|{OUTSIDE_FIX.pattern}")      # 바로잡은 '고치기 전의 잘못'으로 옮겼다 (바140)
 EXAMPLE_CODES = ("negative", "style", "inner", "time")   # 예문 검사에 쓰는 점검기 항목
 
 # 예문 줄: `> ` 인용, `- 고친 예:/쓸 말:/쌓은 문장:`, 수준별 예문(`- 상:/중:/하:/노력형:`), 권장 동사 목록
@@ -161,7 +161,7 @@ class RecordRuleConsistencyTest(unittest.TestCase):
     def test_unrelated_privacy_requests_skip_the_record_form(self):
         text = skill("subject-record")      # 순서는 SKILL.md 본문 안에서 본다
         branch = text.index("references/privacy-tasks.md` 절차")
-        self.assertLess(branch, text.index("학생부 문장을 쓰기 위해"))
+        self.assertLess(branch, text.index('--ask "자료"'))
 
     def test_rubric_is_not_said_to_make_a_score_sheet(self):
         for text in (self.skills["subject-record"], self.sources["shared/record-guide.md"]):

@@ -92,7 +92,7 @@ class SlideRequestTest(unittest.TestCase):
     APPROVED_ITEMS = tuple(f"> {item}" for item in APPROVED["PPT 첫 질문"])
 
     def test_first_request_is_the_four_approved_items(self):
-        request = section(skill("class-slides"), "> 수업 PPT를 만들기 위해 알려 주세요.", "\n\n")
+        request = section(read("skills/class-slides/references/ask-text.md"), "> 수업 PPT를 만들기 위해 알려 주세요.", "\n\n")
         self.assertEqual(re.findall(r"^> \d\. .*$", request, re.M), list(self.APPROVED_ITEMS))
         self.assertNotIn("있으면 알려 주세요", request)
         self.assertEqual(skill("class-slides").count(self.APPROVED_ITEMS[0][2:]), 1)    # 같은 요청을 두 번 하지 않는다
@@ -248,7 +248,8 @@ class RubricLevelWordingTest(unittest.TestCase):
         self.assertIn(APPROVED["수행평가 끝 줄"], text)
         line = rule_line(text, "책임 안내 바로 아래", "평가계획서 양식")
         self.assertIsNotNone(line)
-        self.assertIn("\"학교 평가계획서 양식 파일을 올려 주세요.", line)
+        self.assertIn("--use 평가계획", line)
+        self.assertIn("\"학교 평가계획서 양식 파일을 올려 주세요.", read("skills/rubric/references/ask-text.md"))
         self.assertTrue(has_rule(text, "답변에 쓰는 말"))
         design = section(text, "[수행평가 설계]\n- 평가:", "```")
         self.assertNotIn("최저 합", design)
@@ -275,7 +276,11 @@ class ItemCrossClueTest(unittest.TestCase):
         self.assertTrue(has_rule(text, "정답을 가린 검토", "다른 문항들만 읽고", "검토 에이전트"))
 
     def test_check_list_items_match_the_marks(self):
-        self.assertTrue(has_rule(skill("assessment-items"), "목록의 항목", "`[확인 필요]`로 시작"))
+        # 본문 규칙과 파일 안내가 어긋나 표시 없이 ○만 남았다 (7회차 문항 5, 2026-12-17)
+        self.assertTrue(has_rule(skill("assessment-items"), "`[확인 필요]`로 두고", "그대로 인쇄되는", "`○`"))
+        last = next(line for line in skill("assessment-items").splitlines() if line.startswith("8. 확인 필요"))
+        self.assertIn("`[확인 필요]`로 시작", last)
+        self.assertIn("도구", last)
 
     def test_ratio_line_has_a_fixed_place(self):
         self.assertTrue(has_rule(skill("assessment-items"), "3번 바로 아래", "예시 표보다 앞"))

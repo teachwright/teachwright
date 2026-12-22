@@ -61,7 +61,7 @@ APPROVED = {
     "규정 문장 요청": "학교 학업성적관리규정의 해당 문장을 붙여 주시면 그대로 맞춥니다",
     "나머지 제안": "나머지는 제가 제안한 뒤 확인받겠습니다.",
     "수업 디자인 저장": "선생님 계정에 수업 디자인을 저장해도 될까요?",
-    "PPT 첫 질문": ("1. 학년, 교과, 차시 (지도안, 교과서 쪽 PDF, PPT 템플릿이 있으면 함께 올려 주세요)",
+    "PPT 첫 질문": ("1. 학년, 교과, 단원·차시 (지도안, 교과서 쪽 PDF, PPT 템플릿이 있으면 함께 올려 주세요)",
                  "2. 슬라이드 수 (기본: 12장 안팎)",
                  "3. 인터넷 자료(영상·사진) 제안이 필요한가요?",
                  "4. 학생에게 나눠 줄 파일인가요? (그렇다면 정답과 노트를 뺀 학생용 사본을 함께 만듭니다)"),
@@ -103,7 +103,8 @@ MOVED_DETAIL_DOCS = {name: skill_docs(name) for name in ALL_SKILLS}
 def skill_full(name: str) -> str:
     """SKILL.md 뒤에 그 스킬이 가리키는 스킬 폴더의 참고 문서를 이어 붙인 글."""
     parts = [skill(name)]
-    parts += [read(f"skills/{name}/references/{doc}") for doc in MOVED_DETAIL_DOCS.get(name, ())]
+    # ask-text.md의 "완성된 모양"은 같은 문구의 본보기다. 도구 출력과 같은지는 test_make_answer_ask_text.py가 본다
+    parts += [read(f"skills/{name}/references/{doc}").split("\n## 완성된 모양\n")[0] for doc in MOVED_DETAIL_DOCS.get(name, ())]
     return "\n\n".join(parts)
 
 

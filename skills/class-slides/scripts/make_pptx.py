@@ -70,7 +70,7 @@ from pptx.util import Emu, Inches, Pt
 from make_pptx_base import (COMPARE_ITEM_RATIO, COMPARE_MIN_RATIO, MIN_CHOICE_H, OUTPUT_SUFFIX,
                             QUIZ_SHORT_CHOICE_UNITS, STEP_CIRCLE_RATIO, TABLE_CELL_PAD, TABLE_FONT_OFFSET,
                             TABLE_MIN_FONT, THEMES, Deck, est_lines, line_h, paginate, text_units)
-from make_deck_check import (RETRY, ACTIVITY_FACTS, describe_os_error, read_input_json, split_student_flag,
+from make_deck_check import (RETRY, ACTIVITY_FACTS, answer_warnings, describe_os_error, read_input_json, split_student_flag,
                              use_utf8_output)
 from pptx_safety import check_image_size, check_inside_folder, stamp_properties
 from slide_check import polish
@@ -592,7 +592,7 @@ def build_pptx(spec: dict, out_path: Path, student: bool = False) -> list[str]:
         RENDERERS[slide["type"]](deck, normalize(slide))
     # 생성기가 이미 넘침을 알린 장은 다듬기 단계가 같은 경고를 또 내지 않게 알려 준다 ("3쪽 ..." -> "3번째 장: ...")
     known = [re.sub(r"^(\d+)쪽 ", lambda found: f"{found.group(1)}번째 장: ", warning) for warning in deck.warnings]
-    deck.warnings.extend(polish(deck.prs, known))
+    deck.warnings.extend(polish(deck.prs, known) + answer_warnings(spec["slides"]))
     stamp_properties(deck.prs)
     deck.prs.save(str(out_path))
     return deck.warnings

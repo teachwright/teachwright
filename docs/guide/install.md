@@ -152,6 +152,7 @@ claude plugin install teachwright@teachwright
 - **지우기**: Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다.
 - 플러그인에는 스킬 10개가 모두 들어 있습니다. 골라 설치하는 방식이 아닙니다.
 - 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)도 함께 연결됩니다. 따로 `claude mcp add`를 하지 않아도 됩니다. 연결 상태는 Claude Code 안에서 `/mcp`로 확인합니다.
+- 플러그인에는 답변 확인 훅(Stop 훅, `hooks/answer_stop_hook.py`)이 들어 있습니다. 스킬의 `make_answer.py`가 완성본을 냈는데 마지막 답변이 그 완성본과 다르면, Claude에게 완성본을 한 번 더 그대로 내게 합니다. 대화 기록을 읽기만 하고 파일과 네트워크는 건드리지 않습니다. 이 훅은 Claude Code 플러그인에서만 돌고, Codex·Antigravity·claude.ai 웹에서는 돌지 않거나 따로 신뢰(승인)가 필요합니다. `python` 명령이 없는 PC에서는 훅이 돌지 않을 뿐 대화는 막히지 않습니다. **확인함 (2026-12-18, Claude Code 2.1.348)**: 완성본을 다듬어 낸 답에 훅이 완성본을 돌려주었고, 두 번째 답이 완성본과 같았습니다. 오류 알림은 뜨지 않고, 화면에는 두 번째 답이 이어서 나옵니다.
 - Claude Code에서는 클로드 앱의 슬라이드와 디자인 기능이 없어 수업 PPT를 파이썬 생성기로 만듭니다. 이 생성기를 쓰려면 파이썬과 `python-pptx`가 필요합니다.
 - **확인함 (2026-12-13, v0.1.0, Claude Code 2.1.346)**: 위 두 줄을 그대로 실행하니 `plugin` 가지에서 0.1.0이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다. 업데이트 명령은 아직 새 판이 없어 시험하지 못했습니다.
 

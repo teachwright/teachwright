@@ -54,6 +54,7 @@ ZIP_COMPRESS_LEVEL = 6      # zlib 기본값을 적어 둔다. 파이썬·zlib �
 MARKETPLACE_FILE = "marketplace.json"   # 저장소용 마켓플레이스 파일. 플러그인 복사에서 뺀다
 CLAUDE_PLUGIN_DIR = "plugins/claude"     # Claude Code 플러그인 설정 원본 (.claude-plugin/plugin.json)
 CODEX_PLUGIN_DIR = "plugins/codex"       # Codex 플러그인 설정 원본 (plugin.json, .codex-plugin/plugin.json)
+STOP_HOOK = "tools/answer_stop_hook.py"   # Claude Code 플러그인의 hooks/에 넣는 Stop 훅 (바126). hooks.json은 plugins/claude/hooks/에 있다
 # 플러그인 매니페스트 (저장소 안 경로). 이름과 버전이 모두 같아야 한다
 PLUGIN_MANIFESTS = (
     f"{CLAUDE_PLUGIN_DIR}/.claude-plugin/plugin.json",
@@ -84,8 +85,12 @@ SHARED_SUBDIR = {"references": "", "scripts": "scripts"}
 # 끝이 "/" 이면 폴더 전체다. 제외한 파일을 스킬 자기 문서(SKILL.md, 스킬 폴더의 문서)가 언급하면 빌드 오류,
 # 여러 스킬이 함께 쓰는 shared 문서가 언급하면 경고다 (shared 문서는 스킬마다 고칠 수 없으므로).
 _RECORD_ONLY = ("references/record-guide.md", "references/record-check-scripts.md", "scripts/neis_bytes.py",
-                "scripts/record_lint.py", "scripts/record_overlap.py", "scripts/privacy_map.py")  # 학생부 세 스킬만 쓴다
+                "scripts/record_lint.py", "scripts/record_memo.py", "scripts/record_overlap.py", "scripts/privacy_map.py",
+                "scripts/record_check.py", "scripts/answer_record.py", "scripts/answer_record_build.py", "scripts/answer_saved.py",
+                "scripts/answer_left_out.py")  # 학생부 세 스킬만 쓴다
 _EXAM_FORM_ONLY = ("scripts/fill_exam.py", "scripts/fill_exam_parse.py", "scripts/fill_exam_spec.py")  # 시험지 양식 채우기: 문항 스킬만
+_RUBRIC_ONLY = ("scripts/answer_told_file.py",)  # 요청의 평가 영역 수·총점과 만든 채점기준표 견주기 (r51 바130): 수행평가만 쓴다
+_NO_FILE_VALUES = ("scripts/answer_file_values.py",)  # 만든 hwpx에서 값 읽기 (r56): 학습지·학생부는 읽지 않고, 수업 PPT는 파일 200개 상한이라 answer_reading.slide_count로 센다
 # 엑셀 양식 채우기(fill_xlsx)는 양식을 받는 네 스킬 모두에 넣는다 (test_skill_wiring 이 요구하는 정책)
 _NO_CURRICULUM = ("references/curriculum/",)  # 성취기준 데이터를 쓰지 않는 스킬
 _NO_SUBJECT_COMPETENCIES = ("references/subject-competencies.md",)  # 교과 역량 이름표: 세특·지도안만 쓴다
@@ -93,24 +98,25 @@ _UNIT_ONLY_CURRICULUM = ("references/curriculum/teaching-assessment/",)  # 과�
 _LESSON_ONLY_CURRICULUM = ("references/curriculum/core-ideas/", "references/curriculum/content-elements/",
                            *_UNIT_ONLY_CURRICULUM)
 SKILL_EXCLUDES: dict[str, tuple[str, ...]] = {
-    "activity-record": _NO_CURRICULUM,
+    "activity-record": _NO_CURRICULUM + _RUBRIC_ONLY + _NO_FILE_VALUES,
     # 행특·창체만 쓰므로 교과 역량 이름표는 필요 없다. curriculum-transition.md는 교사 프로필의 학년도·교육과정 판별(2절)에 쓰므로 둔다
-    "behavior-record": _NO_CURRICULUM + _NO_SUBJECT_COMPETENCIES,
-    "subject-record": _LESSON_ONLY_CURRICULUM,
-    "assessment-items": _RECORD_ONLY + _LESSON_ONLY_CURRICULUM,
-    "class-slides": _RECORD_ONLY + _LESSON_ONLY_CURRICULUM,
+    "behavior-record": _NO_CURRICULUM + _NO_SUBJECT_COMPETENCIES + _RUBRIC_ONLY + _NO_FILE_VALUES,
+    "subject-record": _LESSON_ONLY_CURRICULUM + _RUBRIC_ONLY + _NO_FILE_VALUES,
+    "assessment-items": _RECORD_ONLY + _LESSON_ONLY_CURRICULUM + _RUBRIC_ONLY,
+    "class-slides": _RECORD_ONLY + _LESSON_ONLY_CURRICULUM + _RUBRIC_ONLY + _NO_FILE_VALUES,
     "rubric": _RECORD_ONLY + _EXAM_FORM_ONLY + _LESSON_ONLY_CURRICULUM,
-    "worksheet": _RECORD_ONLY + _EXAM_FORM_ONLY + _LESSON_ONLY_CURRICULUM,
-    "lesson-plan": _RECORD_ONLY + _EXAM_FORM_ONLY + _UNIT_ONLY_CURRICULUM,
-    "unit-design": _RECORD_ONLY + _EXAM_FORM_ONLY,
+    "worksheet": _RECORD_ONLY + _EXAM_FORM_ONLY + _LESSON_ONLY_CURRICULUM + _RUBRIC_ONLY + _NO_FILE_VALUES,
+    "lesson-plan": _RECORD_ONLY + _EXAM_FORM_ONLY + _UNIT_ONLY_CURRICULUM + _RUBRIC_ONLY,
+    "unit-design": _RECORD_ONLY + _EXAM_FORM_ONLY + _RUBRIC_ONLY,
     # 교과진도평가계획: 교수⋅학습 및 평가 원문과 핵심 아이디어는 쓰고, 내용 요소는 쓰지 않는다
-    "course-plan": _RECORD_ONLY + _EXAM_FORM_ONLY + ("references/curriculum/content-elements/",),
+    "course-plan": _RECORD_ONLY + _EXAM_FORM_ONLY + ("references/curriculum/content-elements/",) + _RUBRIC_ONLY,
 }
 
 # 스킬 안에 통째로 넣는 저장소 패키지: 스킬 이름 -> ((스킬 안 폴더, 저장소 안 패키지 폴더, 넣을 항목), ...).
 # 슬라이드 엔진은 실행에 필요한 것만 넣는다. examples/·test/·scripts/(글꼴 다시 고르기)·README.md는 뺀다.
 # package.json은 "type": "module"을 Node에 알려야 하므로 넣는다 (없으면 Node 18이 src/*.js를 CommonJS로 읽는다)
 SLIDES_RUNTIME = ("package.json", "LICENSE", "THIRD-PARTY-NOTICES.md", "bin", "src", "engine", "fonts", "docs")
+FONT_LICENSE = re.compile(r"/fonts/[^/]+/LICENSE\.txt$")
 SKILL_PACKAGES: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     "class-slides": (("scripts/slides", "packages/slides", SLIDES_RUNTIME),),
 }
@@ -468,7 +474,23 @@ def package_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]]:
                 errors.append(f"{name}: 패키지 '{package}/{item}'이(가) 없거나 링크라 넣을 수 없음")
                 continue
             files.update(_expand(source, f"{target}/{item}") if source.is_dir() else {f"{target}/{item}": source})
-    return files, errors
+    return _without_same_license(root, _merged_font_licenses(files)), errors
+
+
+def _merged_font_licenses(files: dict[str, Path]) -> dict[str, Path]:
+    """글꼴마다 든 라이선스 전문 대신 모두 모은 fonts/LICENSES.txt 하나를 넣는다 (파일 200개 상한).
+    모은 파일이 전문과 같은지는 test_slides_package.py가 본다."""
+    if not any(path.endswith("/fonts/LICENSES.txt") for path in files):
+        return files
+    return {path: source for path, source in files.items() if not FONT_LICENSE.search(path)}
+
+
+def _without_same_license(root: Path, files: dict[str, Path]) -> dict[str, Path]:
+    """저장소 LICENSE와 글자까지 같은 패키지의 LICENSE는 빼고 넣는다. 스킬마다 든 LICENSE가 같은 글이다 (파일 200개 상한)."""
+    own = root / "LICENSE"
+    if not own.is_file():
+        return files
+    return {path: source for path, source in files.items() if not (path.endswith("/LICENSE") and source.read_bytes() == own.read_bytes())}
 
 
 def plugin_only_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]]:
@@ -631,6 +653,8 @@ def _write_outputs(root: Path, manifests: dict[str, dict[str, Path]], target: Pa
     zip_dir.mkdir(parents=True)
     plugin_dirs = [target / OUT_CLAUDE_PLUGIN / plugin_name, target / OUT_CODEX_PLUGIN / plugin_name]
     _plugin_shell(root, CLAUDE_PLUGIN_DIR, plugin_dirs[0])
+    if (root / CLAUDE_PLUGIN_DIR / "hooks" / "hooks.json").is_file():          # 최종 답변이 완성본과 다르면 한 번 되돌리는 훅 (바126). hooks.json이 있으면 훅 파일도 반드시 넣는다
+        shutil.copy2(root / STOP_HOOK, plugin_dirs[0] / "hooks" / Path(STOP_HOOK).name)
     _plugin_shell(root, CODEX_PLUGIN_DIR, plugin_dirs[1])
     short_descriptions, errors = load_claude_ai_descriptions(root, list(manifests))
     if errors:  # check()가 이미 막지만, 짧은 설명 없이 긴 설명 zip이 나가지 않게 한 번 더 막는다
@@ -654,7 +678,7 @@ def output_errors(dist: Path, manifests: dict[str, dict[str, Path]], plugin_name
     """
     errors: list[str] = []
     expected_manifests = {
-        dist / OUT_CLAUDE_PLUGIN / plugin_name: (".claude-plugin/plugin.json",),
+        dist / OUT_CLAUDE_PLUGIN / plugin_name: (".claude-plugin/plugin.json", *(("hooks/hooks.json", f"hooks/{Path(STOP_HOOK).name}") if root and (root / CLAUDE_PLUGIN_DIR / "hooks").is_dir() else ())),
         dist / OUT_CODEX_PLUGIN / plugin_name: ("plugin.json", ".codex-plugin/plugin.json"),
     }
     for plugin_dir, wanted in expected_manifests.items():

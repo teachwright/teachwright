@@ -5,6 +5,7 @@
  * 학교 원안지 양식(fill_exam.py)은 무료 요금제 CPU 한도(10ms)에 들지 않아 플러그인(스킬)에서만 쓴다.
  */
 import { HwpxInputError, clean, packageHwpx } from './build.js';
+import { CIRCLED, MARKS, bare, findChoice, listedChoice, namesAll, readNumbers } from './choice-text.js';
 import { SheetError, buildSheetSection, plainText, type Cell, type CellSpec, type Layout, type SheetBlock, type SheetSpec } from './sheet.js';
 
 export const EXAM_LIMITS = {
@@ -14,7 +15,6 @@ export const EXAM_LIMITS = {
 const STRAY = /[\x00-\x08\x0e-\x1f\x7f\x85\ufeff]/g;
 const EQUATION_MARK = /\{(?=\{)/g;
 const BOLD_MARK = /\*(?=\*)/g;
-const CIRCLED = [...'①②③④⑤'];
 const KINDS = ['regular', 'quiz'] as const;
 const LAYOUTS: readonly Layout[] = ['auto', '1x5', '2x3', '5x1'];
 const DEFAULT_LINES = 4;
@@ -25,6 +25,10 @@ const REGULAR_NOTES = ['선택형은 답안지에 컴퓨터용 사인펜으로 �
 interface ExamItem {
   stem: string; points: number; box: string[]; boxLabel: string; bogi: string[];
   choices: string[]; layout: Layout; lines: number; answer: string; explanation: string;
+  /** 정답 선지의 글을 받았는지 */
+  stated: boolean;
+  /** 정답 번호와 글이 다를 때 고칠 말 */
+  problem: string;
 }
 
 export interface Exam {
@@ -60,6 +64,60 @@ function points(value: unknown, where: string): number {
   return value;
 }
 
+// ---------------------------------------------------------------- 정답 번호와 정답 선지의 글 (문제 35: 선지 번호 자리에 문항 번호를 적음)
+
+const ECHO_CHARS = 40;
+const SEVERAL_GUIDE = '정답이 둘 이상이면 "②, ④"처럼 번호만 적습니다';
+
+const short = (value: string): string => {
+  const letters = [...value];
+  return letters.length <= ECHO_CHARS ? value : `${letters.slice(0, ECHO_CHARS).join('')}…`;
+};
+
+/** answer 가 가리키는 선지 번호들과, 선지의 글까지 적었는지. */
+function pointed(choices: readonly string[], answer: unknown, where: string): { numbers: number[]; stated: boolean } {
+  if (Array.isArray(answer)) return fail(`${where}: answer는 선지 번호 하나여야 함. ${SEVERAL_GUIDE}`);
+  const written = pyStrip(text(answer, `${where} answer`));
+  if (!written) return { numbers: [], stated: false };
+  const { numbers: same, head } = findChoice(choices, written);
+  const numbers = readNumbers(written);
+  const listed = numbers.length > 1 ? listedChoice(choices, written) : 0;
+  if (listed) return { numbers: [listed], stated: true };       // 선지의 글이 "2, 3"처럼 수를 늘어놓은 것
+  if (numbers.length && numbers.every((number) => number >= 1 && number <= choices.length)) {
+    return { numbers, stated: numbers.length > 1 || (same.length === 1 && same[0] === numbers[0]) };
+  }
+  // 범위 밖의 수를 선지의 글로 읽으면 문항 번호가 지나간다
+  if (Number.isInteger(answer) || (numbers.length && !same.length)) fail(`${where}: answer는 1~${choices.length} (선지 번호). 문항 번호가 아닙니다. ${SEVERAL_GUIDE}`);
+  if (!same.length) fail(`${where}: answer "${short(written)}"와 같은 선지가 없음. 선지 번호(첫 선지가 1)나 정답 선지의 글을 그대로 적어 주세요. ${SEVERAL_GUIDE}`);
+  if (head && !same.includes(head)) fail(`${where}: answer "${short(written)}"의 글은 ${same[0]}번 선지임. 문항을 다시 풀어 번호와 글을 맞춰 주세요`);
+  return { numbers: same.slice(0, 1), stated: true };
+}
+
+type Answer = Pick<ExamItem, 'answer' | 'stated' | 'problem'>;
+
+function choiceAnswer(choices: readonly string[], raw: Record<string, unknown>, where: string): Answer {
+  const given = pyStrip(text(raw.answer_text, `${where} answer_text`));
+  const { numbers, stated } = pointed(choices, raw.answer, where);
+  if (numbers.length > 1) {
+    const shown = numbers.map((one) => CIRCLED[one - 1]).join(', ');
+    if (!given || namesAll(choices, numbers, given)) return { answer: shown, stated: true, problem: '' };
+    return { answer: '', stated: false, problem: `${where}: answer는 ${shown}인데 answer_text는 "${short(given)}"임. 문항을 다시 풀어 맞는 쪽으로 고치고, `
+      + '정답이 둘 이상이면 answer_text에 그 선지들의 글을 쉼표로 이어 모두 적어 주세요' };
+  }
+  const number = numbers[0] ?? 0;
+  if (!given) return { answer: number ? CIRCLED[number - 1]! : '', stated, problem: '' };
+  const { numbers: same, head } = findChoice(choices, given);
+  const wrong = (problem: string): Answer => ({ answer: '', stated: false, problem: `${where}: ${problem}` });
+  const mine = number ? ` (answer ${number}번 선지는 "${short(choices[number - 1]!)}")` : '';
+  if (!same.length) return wrong(`answer_text "${short(given)}"와 같은 선지가 없음${mine}. 정답 선지의 글을 choices에 적은 그대로 적어 주세요`);
+  if (head && !same.includes(head)) return wrong(`answer_text "${short(given)}"의 글은 ${same[0]}번 선지임. 문항을 다시 풀어 번호와 글을 맞춰 주세요`);
+  if (number && !same.includes(number)) {
+    return wrong(`answer는 ${number}번(${short(choices[number - 1]!)})인데 answer_text는 ${same[0]}번 선지의 글임. 문항을 다시 풀어 맞는 쪽으로 고쳐 주세요. `
+      + 'answer는 문항 번호가 아니라 선지 번호(첫 선지가 1)입니다. 해설도 그 답과 맞는지 보세요');
+  }
+  return { answer: CIRCLED[(number || same[0]!) - 1]!, stated: true, problem: '' };
+}
+
 function readItem(raw: unknown, index: number): ExamItem {
   const where = `${index}번째 문항`;
   if (!isRecord(raw)) return fail(`${where}: {stem, points, …} 꼴이어야 함`);
@@ -70,11 +128,7 @@ function readItem(raw: unknown, index: number): ExamItem {
   if (!LAYOUTS.includes(layout)) fail(`${where}: layout은 ${LAYOUTS.join(', ')} 가운데 하나`);
   const lines = raw.lines ?? DEFAULT_LINES;
   if (typeof lines !== 'number' || !Number.isInteger(lines) || lines < 1 || lines > EXAM_LIMITS.lines) fail(`${where}: lines는 1~${EXAM_LIMITS.lines} 정수`);
-  let answer = raw.answer;
-  if (choices.length && typeof answer === 'number' && Number.isInteger(answer)) {
-    if (answer < 1 || answer > choices.length) fail(`${where}: answer는 1~${choices.length} (선지 번호)`);
-    answer = CIRCLED[answer - 1];
-  }
+  const answer = choices.length ? choiceAnswer(choices, raw, where) : { answer: text(raw.answer, `${where} answer`), stated: true, problem: '' };
   return {
     stem: text(raw.stem, `${where} stem`, true),
     points: points(raw.points, where),
@@ -84,7 +138,7 @@ function readItem(raw: unknown, index: number): ExamItem {
     choices,
     layout,
     lines: lines as number,
-    answer: text(answer, `${where} answer`),
+    ...answer,
     explanation: text(raw.explanation, `${where} explanation`),
   };
 }
@@ -108,6 +162,8 @@ export function readExam(raw: unknown): Exam {
     items: rawItems.map((item, index) => readItem(item, index + 1)),
   };
   checkTotals(exam);
+  const problems = exam.items.map((item) => item.problem).filter(Boolean);
+  if (problems.length) fail(problems.join('\n'));
   return exam;
 }
 
@@ -233,7 +289,6 @@ export function answersSheet(exam: Exam): SheetSpec {
 
 // ---------------------------------------------------------------- 정답 번호와 해설 견주기
 
-const MARKS = /\*\*|(?<!_)__(?!_)|\{\{|\}\}|\s/gu;
 const MIN_CHOICE_CHARS = 2;   // 한 글자 선지(가, ㄱ, 3)는 해설 어디에나 있어 견주지 않는다
 
 /** 해설에 글이 그대로 나온 선지 번호(0부터). 긴 선지부터 찾아 지워, 다른 선지에 든 짧은 선지를 잘못 세지 않는다. */
@@ -243,7 +298,7 @@ function mentioned(choices: readonly string[], explanation: string): number[] {
   let rest = explanation.replace(MARKS, '');
   for (const { index, choice } of plain) {
     if ([...choice].length < MIN_CHOICE_CHARS) continue;
-    const pattern = new RegExp(`(?<![A-Za-z0-9.])${choice.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![A-Za-z0-9]|\\.[0-9])`, 'gu');
+    const pattern = new RegExp(`(?<![A-Za-z0-9])(?<![0-9]\\.)${choice.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?![A-Za-z0-9]|\\.[0-9])`, 'gu');
     const next = rest.replace(pattern, '\n');
     if (next !== rest) found.push(index);
     rest = next;
@@ -251,13 +306,46 @@ function mentioned(choices: readonly string[], explanation: string): number[] {
   return found;
 }
 
-/** 해설에 정답 선지의 글은 없고 다른 선지 하나의 글만 있으면 알린다 (make_exam_plain.answer_warnings). 막지는 않는다. */
+const NEGATIVE_STEM = /않은|않는|아닌|틀린|없는|잘못/u;
+const DENIES = /아니|아닌|않|없|무관|틀리|틀린|잘못/u;
+
+/** "해당하지 않는 것"을 묻는데 해설이 정답까지 넣어 하나만 빼고 다 말하면, 빠진 선지(0부터)가 정답일 수 있다. 없으면 -1. */
+function leftOut(item: ExamItem, answer: number, found: readonly number[]): number {
+  const left = item.choices.map((_, index) => index).filter((index) => !found.includes(index));
+  if (item.choices.length < 3 || left.length !== 1 || left[0] === answer || !NEGATIVE_STEM.test(item.stem)) return -1;
+  const denied = item.explanation.split(/[.!?\n]/u).some((line) => DENIES.test(line) && mentioned([item.choices[answer]!], line).length > 0);
+  return denied || [...bare(item.choices[left[0]!]!)].length < MIN_CHOICE_CHARS ? -1 : left[0]!;
+}
+
+/** 해설이 다른 선지를 정답으로 보는 듯하면 알린다 (make_exam_plain.answer_warnings). 추측이라 막지는 않는다. */
 export function answerWarnings(exam: Exam): string[] {
   return split(exam)[0].flatMap((item, index) => {
     const answer = CIRCLED.indexOf(item.answer);
     const found = answer >= 0 ? mentioned(item.choices, item.explanation) : [];
-    if (found.length !== 1 || found[0] === answer) return [];
-    return [`${index + 1}번: 정답은 ${CIRCLED[answer]}인데 해설에는 ${CIRCLED[found[0]!]}의 글만 나옵니다. 정답 번호(1부터)와 해설이 맞는지 확인하세요`];
+    if (found.length === 1 && found[0] !== answer) {
+      return [`${index + 1}번: 정답은 ${CIRCLED[answer]}인데 해설에는 ${CIRCLED[found[0]!]}의 글만 나옵니다. 정답 번호(1부터)와 해설이 맞는지 확인하세요`];
+    }
+    const left = found.length ? leftOut(item, answer, found) : -1;
+    if (left < 0) return [];
+    return [`${index + 1}번: 정답은 ${CIRCLED[answer]}인데 해설은 ${CIRCLED[left]}만 빼고 나머지 선지를 모두 말합니다. "않는 것"을 묻는 문항이면 ${CIRCLED[left]}가 정답일 수 있으니 다시 풀어 확인하세요`];
+  });
+}
+
+/** 정답·해설은 정답 선지의 글까지 받아야 만든다. 번호만으로는 문항 번호를 잘못 적어도 알 수 없다. */
+export function answerTextGate(exam: Exam): void {
+  const missing = split(exam)[0].flatMap((item, index) => (item.answer && !item.stated ? [`${index + 1}번`] : []));
+  if (missing.length) {
+    fail(`정답·해설을 만들려면 선택형마다 정답 선지의 글이 필요함 (${missing.join(', ')}). 문항을 다시 풀고 "answer_text"에 정답 선지의 글을 choices에 적은 그대로 더해 주세요. `
+      + 'answer_text를 넣을 수 없으면 answer에 "④ 정답 선지의 글"처럼 기호와 글을 함께 적어도 됩니다');
+  }
+}
+
+/** 선택형 정답을 선지의 글과 함께 되돌린다 (AI와 교사가 번호만 보고 지나치지 않게). */
+export function answerLines(exam: Exam): string[] {
+  return split(exam)[0].flatMap((item, index) => {
+    if (!item.answer) return [];
+    const choice = item.choices[CIRCLED.indexOf(item.answer)];
+    return [`${index + 1}번 ${item.answer}${choice === undefined ? '' : ` ${short(choice)}`}`];
   });
 }
 
@@ -279,6 +367,7 @@ export function examSection(exam: Exam, answers: boolean): { section: string; pr
 /** 검사하고 본문까지 미리 만든 뒤 묶기만 남긴다 (한도 문을 지나기 전에 입력 오류를 모두 찾으려고). */
 export function prepareExam(raw: unknown, answers: boolean): { exam: Exam; build(moment: Date): Promise<Uint8Array> } {
   const exam = readExam(raw);
+  if (answers) answerTextGate(exam);
   const { section, preview } = examSection(exam, answers);
   return { exam, build: (moment) => packageHwpx(section, preview, examDocTitle(exam, answers), moment) };
 }

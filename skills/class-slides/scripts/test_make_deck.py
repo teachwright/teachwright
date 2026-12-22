@@ -494,3 +494,24 @@ def test_a_few_stray_letters_on_the_last_line_shrink_the_font_slightly():
     tidy = make_deck.tidy_size(text, width, 1.5, 27)
     assert make_deck.MIN_FONT <= tidy < 27 and not make_deck.has_short_tail(text, width, tidy)
     assert make_deck.fit_size(text, width, 1.5, 27) == 27       # 칸에 들어가기만 하면 fit_size는 그대로 둔다
+
+
+@pytest.mark.parametrize("kind", ["check", "quiz"])
+@pytest.mark.parametrize("answer, warned", [(2, True), (1, False)])
+def test_answer_counted_from_one_is_warned(kind, answer, warned):
+    """PPT는 0부터 센다. 1부터 센 번호를 적으면 다른 보기가 정답으로 공개된다 (호환 시험 문제 30, 2026-12-16)."""
+    from make_deck_check import answer_warnings
+    slide = {"type": kind, "question": "광합성이 일어나는 곳은?", "choices": ["핵", "엽록체", "세포막"], "answer": answer,
+             "explain": "엽록체에 광합성 색소가 있다."}
+    told = answer_warnings([slide])
+    assert bool(told) == warned
+    if warned:
+        assert "1번째 장" in told[0] and "③ 세포막" in told[0] and "② 엽록체" in told[0] and "첫 보기가 0" in told[0]
+
+
+def test_number_choices_and_explanations_do_not_stop_the_deck():
+    """보기나 해설이 숫자면 알리기만 하는 점검이 멈춰 PPT가 나오지 않았다 (2026-12-17 검토)."""
+    from make_deck_check import answer_warnings
+    quiz = {"type": "quiz", "question": "1+1은?", "choices": [1, 2, 3], "answer": 1, "explain": "2이다"}
+    assert answer_warnings([quiz, {**quiz, "explain": 2}, {**quiz, "explain": [2, "둘"]}, {**quiz, "explain": {"가": 1}}]) == []
+    assert len(answer_warnings([{**quiz, "choices": [10, 20], "explain": 10}])) == 1

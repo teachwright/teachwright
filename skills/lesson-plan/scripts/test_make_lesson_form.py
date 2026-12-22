@@ -306,7 +306,7 @@ def test_skill_layout_values_exist_and_elementary_uses_integrated():
 
 
 def test_lookup_and_profile_requests_branch_before_lesson_questions():
-    section = SKILL[SKILL.index("## 1. 정보 확인"):SKILL.index("> 지도안을 만들기 위해 알려 주세요.")]
+    section = SKILL[SKILL.index("## 1. 정보 확인"):SKILL.index("make_answer.py --skill lesson-plan --said")]
     assert "references/curriculum-lookup.md" in section and "references/teacher-profile.md" in section
     assert "지도안 질문을 하지 않는다" in section
 

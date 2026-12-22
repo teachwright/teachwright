@@ -396,3 +396,11 @@ class ThemeNameTest(unittest.TestCase):
         with self.assertRaises(ValueError) as err:
             validate({"theme": "원고지", "slides": slides}, check_files=False)
         self.assertIn("board(고대비)", str(err.exception))
+
+
+def test_quiz_answer_counted_from_one_is_warned(tmp_path):
+    """make_deck.py와 같이 정답 번호(0부터)와 해설이 어긋나면 알린다 (호환 시험 문제 30, 2026-12-16)."""
+    quiz = {"type": "quiz", "question": "광합성이 일어나는 곳은?", "choices": ["핵심", "엽록체", "세포막"], "explain": "엽록체에서 일어난다."}
+    for answer, count in ((2, 1), (1, 0)):
+        told = make_pptx.build_pptx({"subject": "과학", "unit": "식물", "slides": [{**quiz, "answer": answer}]}, tmp_path / "a.pptx")
+        assert sum("정답 번호" in line for line in told) == count

@@ -582,6 +582,20 @@ class HardeningBuildTest(unittest.TestCase):
             self.assertEqual(build(root), [])
             self.assertEqual(self.zip_names(root), {"sample-skill/SKILL.md", "sample-skill/references/a.md"})
 
+    def test_python_cache_never_reaches_any_output(self):
+        """평가나 시험을 돌리면 생기는 __pycache__와 .pyc는 zip에도, 플러그인 묶음에도 들어가지 않는다."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(Path(tmp))
+            write(root / "shared/scripts/tool.py", "x = 1\n")
+            write(root / "skills/sample-skill/references/b.md", "`scripts/tool.py`")
+            for place in ("skills/sample-skill/__pycache__/a.cpython-314.pyc", "skills/sample-skill/scripts/__pycache__/b.cpython-314.pyc",
+                          "shared/__pycache__/c.pyc", "shared/scripts/__pycache__/tool.cpython-314.pyc", "shared/scripts/tool.pyc"):
+                write(root / place, "x")
+            self.assertEqual(build(root), [])
+            made = [path.relative_to(root).as_posix() for path in (root / "dist").rglob("*")] + list(self.zip_names(root))
+            self.assertTrue(made)
+            self.assertEqual([name for name in made if "__pycache__" in name or name.endswith(".pyc")], [])
+
     def test_linked_subdirectory_inside_skill_dir_is_not_zipped(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(Path(tmp))

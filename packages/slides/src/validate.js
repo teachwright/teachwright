@@ -45,9 +45,10 @@ const RULES = {
   image: (s, e, w) => { need(s, "title", e); if (!isObj(s.image)) e("image{src 또는 sim, alt, caption}가 필요합니다."); sub(s.spots, "spots", "h", e, w); sub(s.boxes, "boxes", "t", e, w); },
   embed: (s, e, w) => { need(s, "title", e); if (s.url != null && s.url !== "" && !/^https?:\/\//.test(String(s.url))) e("url은 http:// 또는 https:// 로 시작해야 합니다."); },
   numbers: (s, e) => { need(s, "title", e); list(s, "nums", e, { min: 1, max: 4, fields: ["v"] }); },
-  quiz: (s, e) => {
+  quiz: (s, e, w) => {
     need(s, "q", e); list(s, "options", e, { min: 2, max: 5, str: true });
     if (Array.isArray(s.options) && !(Number.isInteger(s.answer) && s.answer >= 0 && s.answer < s.options.length)) e("answer는 정답 보기 번호(0부터 " + (s.options.length - 1) + "까지 정수)여야 합니다.");
+    answerWarning(s, w);
   },
   order: (s, e) => { need(s, "title", e); list(s, "items", e, { min: 2, max: 6, fields: ["t"] }); },
   think: (s, e) => { need(s, "title", e); list(s, "items", e, { min: 1, max: 4, str: true }); },
@@ -96,11 +97,29 @@ const RULES = {
         if (!isObj(a) || !Number.isInteger(a.c) || !Number.isInteger(a.w) || a.c < 1 || a.c > 12 || a.w < 1 || a.c + a.w - 1 > 12) e(p + ".at는 {c(1~12), w, r(1~4), h} 꼴이고 c+w-1이 12를 넘지 않아야 합니다.");
       }
       if (b.kind === "quiz" && (!Array.isArray(b.options) || !Number.isInteger(b.answer) || b.answer < 0 || b.answer >= b.options.length)) e(p + "(quiz): options[2~5]와 그 안의 정답 번호 answer(0부터)가 필요합니다.");
+      if (b.kind === "quiz") answerWarning(b, w);
+      if (b.kind === "quiz2" && Array.isArray(b.items)) b.items.filter(isObj).forEach((x) => answerWarning(x, w));
       if (b.kind === "sim") simCheck(b.sim, p + ".sim", e);
       blockParts(b, p, e, w);
     });
   }
 };
+
+/* 해설에 정답 보기의 글은 없고 다른 보기 하나의 글만 있으면 알린다. 학습지·시험지는 1부터, 슬라이드는 0부터 세어 섞이기 쉽다. */
+function answerWarning(b, w) {
+  if (!Array.isArray(b.options) || !b.options.every(isStr) || !nonEmpty(b.explain) || !Number.isInteger(b.answer) || !b.options[b.answer]) return;
+  const bare = (t) => t.replace(/\*\*|\s/g, "");
+  let rest = bare(b.explain);
+  const found = b.options.map((t, i) => [bare(t), i]).sort((x, y) => y[0].length - x[0].length).filter(([t]) => {
+    const find = new RegExp("(?<![A-Za-z0-9])(?<![0-9]\\.)" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z0-9]|\\.[0-9])", "g");
+    if (t.length < 2 || rest.search(find) < 0) return false;
+    rest = rest.replace(find, "\n");
+    return true;
+  });
+  if (found.length !== 1 || found[0][1] === b.answer) return;
+  const named = (i) => "①②③④⑤"[i] + " " + b.options[i];
+  w("정답 번호와 해설이 다를 수 있습니다. 정답은 " + named(b.answer) + "인데 해설에는 " + named(found[0][1]) + "의 말만 나옵니다. answer는 첫 보기가 0인 번호입니다. 다시 풀어 맞는 쪽으로 고치세요.");
+}
 
 function need(s, k, e) { if (!nonEmpty(s[k])) e(k + " 칸(글)이 필요합니다."); }
 function list(s, k, e, o = {}) {

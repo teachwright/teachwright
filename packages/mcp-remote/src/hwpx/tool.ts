@@ -127,10 +127,11 @@ export function documentTool(doc: HwpxDocument, store: HwpxFileStore, baseUrl: s
       const url = `${baseUrl}${FILES_PATH}${id}/${encodeURIComponent(name)}`;
       const until = new Date(expires).toISOString();
       const warnings = prepared.warnings ?? [];
+      const notes = prepared.notes ?? [];
       const notice = warnings.length ? `\n확인 필요 (교사에게 알리고, 틀렸으면 고쳐 다시 만드세요):\n${warnings.map((line) => `- ${line}`).join('\n')}` : '';
       return {
-        content: [{ type: 'text', text: `한글 파일을 만들었습니다: ${url}\n이 링크는 ${until}(UTC)까지 1시간 동안 받을 수 있습니다. 파일 이름: ${name} (${bytes.length.toLocaleString('ko-KR')}바이트)${notice}` }],
-        structuredContent: { url, fileName: name, bytes: bytes.length, expiresAt: until, ...(warnings.length ? { warnings } : {}) },
+        content: [{ type: 'text', text: `한글 파일을 만들었습니다: ${url}\n이 링크는 ${until}(UTC)까지 1시간 동안 받을 수 있습니다. 파일 이름: ${name} (${bytes.length.toLocaleString('ko-KR')}바이트)${notice}${notes.map((line) => `\n${line}`).join('')}` }],
+        structuredContent: { url, fileName: name, bytes: bytes.length, expiresAt: until, ...(warnings.length ? { warnings } : {}), ...(notes.length ? { notes } : {}) },
       };
     },
   };

@@ -51,8 +51,9 @@ def body_cells(table: dict):
 
 class KeptPromisesTest(unittest.TestCase):
     def test_opening_notice_and_page_range_question_stay(self):
-        self.assertIn("양식은 그 파일에 내용을 채우고", SKILL)
-        self.assertIn("교과서 몇 쪽부터 몇 쪽까지 지도안에 담을까요?", SKILL)
+        # 질문 문구는 도구가 읽는 references/ask-text.md 에 있다. SKILL.md 에는 그 명령만 둔다 (2026-12-17)
+        self.assertIn("양식은 그 파일에 내용을 채우고", SKILL_FULL)
+        self.assertIn("교과서 몇 쪽부터 몇 쪽까지 지도안에 담을까요?", SKILL_FULL)
 
     def test_school_form_comes_first(self):
         self.assertIn("초등교육과 게시물", SKILL_FULL)
