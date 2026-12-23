@@ -10,12 +10,12 @@
  */
 import { REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS } from './content.mjs';
 
-export const RELEASE_TAG = 'v0.1.0';
+export const RELEASE_TAG = 'v0.1.1';
 export const RELEASE_PAGE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const INSTALL_PAGE_URL = `${SITE_ORIGIN}/install`;
 export const releaseFile = (name) => `${REPO_URL}/releases/download/${RELEASE_TAG}/${name}`;
 
-/** v0.1.0 릴리스에 올라간 파일 (SHA256SUMS.txt 와 같은 목록). 내려받기 단추는 이 안에서만 고른다. */
+/** RELEASE_TAG 릴리스에 올라간 파일 (SHA256SUMS.txt 와 같은 목록). 내려받기 단추는 이 안에서만 고른다. */
 export const RELEASE_ASSETS = [
   ...SKILLS.map((skill) => `${skill.id}.zip`),
   'teachwright-agent-skills.zip', 'teachwright-antigravity.zip', 'teachwright-chatgpt-plugin.zip',

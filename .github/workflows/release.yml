@@ -94,6 +94,8 @@ jobs:
           cat > release-notes.md <<EOF
           ## Teachwright ${VERSION}
 
+          > **쓰기 전에 선생님이 꼭 확인해 주세요.** AI가 만든 초안입니다. 시험 문항·정답·배점·채점 기준과 학교생활기록부 문장은 틀릴 수 있으니 직접 확인하고 고쳐 쓰세요. 학생 이름 같은 개인정보는 넣지 마세요.
+
           $(cat changes.md)
 
           ### 설치
@@ -112,7 +114,7 @@ jobs:
 
           **Gemini 웹 앱**: \`teachwright-gemini-web.zip\` 을 풀면 스킬별 가벼운 zip 이 나옵니다. 하나씩 Gemini 의 스킬에 올립니다. 한글(hwpx) 파일은 만들지 못합니다.
 
-          **교육과정 MCP**: \`npx -y teachwright-mcp\`
+          **교육과정 도구만 (MCP)**: 앱의 커넥터에 \`https://mcp.teachwright.dev/mcp\` 를 넣습니다 (로그인 없음).
 
           자세한 설치 안내: https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/guide/install.md
           EOF

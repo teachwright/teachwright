@@ -44,6 +44,12 @@ class ReleaseAssetsTest(unittest.TestCase):
         notes = self.text.split("cat > release-notes.md <<EOF", 1)[1].split("\n          EOF", 1)[0]
         self.assertLess(notes.index("$(cat changes.md)"), notes.index("claude.ai"))   # 바뀐 점이 설치 안내보다 앞
 
+    def test_release_notes_ask_teachers_to_check_and_skip_unpublished_npm_package(self) -> None:
+        notes = self.text.split("cat > release-notes.md <<EOF", 1)[1].split("\n          EOF", 1)[0]
+        self.assertLess(notes.index("선생님이 꼭 확인해 주세요"), notes.index("$(cat changes.md)"))   # 바뀐 점보다 먼저 보인다
+        self.assertIn("https://mcp.teachwright.dev/mcp", notes)
+        self.assertNotIn("npx", notes)   # teachwright-mcp 는 npm 에 아직 없다
+
     def test_install_guide_no_longer_says_assets_are_missing_from_release(self) -> None:
         guide = INSTALL.read_text(encoding="utf-8")
         for section in ("## 7. Antigravity", "## 8. Gemini 웹 앱", "## 9. ChatGPT"):

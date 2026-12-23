@@ -111,7 +111,7 @@ describe('설치 안내: 앱마다 같은 틀', () => {
     assert.ok(page.includes('agy plugin install ./teachwright'));
   });
 
-  it('내려받기는 모두 v0.1.0 릴리스 파일이다', () => {
+  it('내려받기는 모두 RELEASE_TAG 릴리스 파일이다', () => {
     const links = [...page.matchAll(/href="(https:\/\/github\.com\/teachwright\/teachwright\/releases\/download\/[^"]+)"/g)].map((match) => match[1]);
     assert.ok(links.length >= 12);
     for (const link of links) {
