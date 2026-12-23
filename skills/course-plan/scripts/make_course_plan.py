@@ -44,12 +44,13 @@ for folder in (SCRIPTS, SCRIPTS.parents[2] / "shared" / "scripts"):      # 스�
         break
 sys.path.insert(0, str(SCRIPTS))
 from make_hwpx import build_hwpx  # noqa: E402
-from make_hwpx_save import file_error_message  # noqa: E402
+from make_hwpx_save import file_error_message, input_error  # noqa: E402
 from make_course_plan_check import plan_warnings  # noqa: E402
 from make_course_plan_elementary import elementary_blocks  # noqa: E402
 from make_course_plan_input import CoursePlanError, read_plan  # noqa: E402,F401  (CoursePlanError는 여기서도 쓰게)
 from make_course_plan_layout import title_of  # noqa: E402
 from make_hwpx_check import validate_package  # noqa: E402
+from make_hwpx_text import real_newlines  # noqa: E402
 from make_hwpx_save import OWN_FILES_ONLY, hwpx_check, save_atomically, write_zip  # noqa: E402
 from course_form_marks import MARK_RE, apply_marks, count_marks  # noqa: E402
 from make_course_plan_form import FormError, build_form  # noqa: E402
@@ -120,7 +121,7 @@ def build(spec: dict, out_path: Path, form: Path | None = None) -> list[str]:
 def _run(source: Path, target: Path, form: Path | None = None) -> tuple[str | None, list[str]]:
     """JSON을 읽어 만든다. (실패 문장 또는 None, 경고 목록). 읽기와 쓰기 오류를 나누어 알린다."""
     try:
-        spec = json.loads(source.read_text(encoding="utf-8-sig"))
+        spec = real_newlines(json.loads(source.read_text(encoding="utf-8-sig")))
     except OSError as error:
         return f"입력 파일을 읽지 못함 - {file_error_message(error)}", []
     except ValueError as error:          # JSON 문법, 글자 인코딩
@@ -136,16 +137,16 @@ def _run(source: Path, target: Path, form: Path | None = None) -> tuple[str | No
     except FormError as error:
         return f"양식 오류: {error}", []
     except (ValueError, KeyError, TypeError, AttributeError, RuntimeError) as error:   # RuntimeError: 만든 뒤 검사 실패
-        return f"입력 오류: {error}", []
+        return input_error(error).splitlines()[0] if isinstance(error, KeyError) else f"입력 오류: {error}", []
     except Exception as error:  # noqa: BLE001  예상 밖 입력도 추적 로그 대신 안내 문장으로
         return f"내부 오류: 예상하지 못한 입력입니다 ({type(error).__name__})", []
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     form = None
     if len(args) == 4 and args[2] == "--form":
         form, args = Path(args[3]), args[:2]
@@ -154,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     failure, warnings = _run(Path(args[0]), Path(args[1]), form)
     if failure:
-        sys.stdout.write(f"만들지 못함: {failure}\n")
+        sys.stdout.write((input_error(failure) if failure.startswith("입력 오류:") else f"만들지 못함: {failure}") + "\n")
         return 1
     sys.stdout.write(f"만들었습니다: {args[1]}\n")
     sys.stdout.write("".join(f"점검: {warning}\n" for warning in warnings))

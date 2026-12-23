@@ -41,7 +41,7 @@ from xml.etree import ElementTree
 
 from fill_hwpx_parse import BODY, MEMO, OBJECT, SAME_AS_SPACE, Cell, Char, Paragraph, SectionReader, Table
 from make_hwpx_check import MIMETYPE, validate_package
-from make_hwpx_save import BLANK_PNG, PREVIEW_IMAGE, file_error_message, hwpx_check, save_atomically, write_zip
+from make_hwpx_save import BLANK_PNG, PREVIEW_IMAGE, file_error_message, hwpx_check, input_error, save_atomically, unknown_keys, write_zip
 from make_hwpx_text import _clean, _xml_text
 from make_hwpx_zip import PackageError, read_package, refuse_dtd
 
@@ -221,7 +221,7 @@ def is_text(value: object) -> bool:
 def _validate_find(fill: dict, where: str) -> None:
     extra = set(fill) - FIND_KEYS
     if extra:
-        raise FillError(f"{where}: 모르는 항목 {', '.join(sorted(extra))}")
+        raise FillError(unknown_keys(f"{where}: ", extra, FIND_KEYS))
     if not isinstance(fill["find"], str) or not _normalized(fill["find"]) or OBJECT in fill["find"]:
         raise FillError(f"{where}: find는 비어 있지 않은 글이어야 함")
     if not is_text(fill.get("replace")):
@@ -237,7 +237,7 @@ def _validate_find(fill: dict, where: str) -> None:
 def _validate_cell(fill: dict, where: str) -> None:
     extra = set(fill) - CELL_KEYS
     if extra:
-        raise FillError(f"{where}: 모르는 항목 {', '.join(sorted(extra))}")
+        raise FillError(unknown_keys(f"{where}: ", extra, CELL_KEYS))
     for key in ("table", "row", "col"):
         if not is_count(fill.get(key)):
             raise FillError(f"{where}: {key}는 1 이상의 정수여야 함")
@@ -502,9 +502,9 @@ def _run_fill(source: str, spec_path: str, target: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     """통과면 0, 실패면 1, 사용법이 틀리면 2."""
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     try:
         if len(args) == 2 and args[0] == "--inspect":
             sys.stdout.write(inspect_form(Path(args[1])))
@@ -515,7 +515,7 @@ def main(argv: list[str] | None = None) -> int:
                              "        python fill_hwpx.py 양식.hwpx 지시.json 결과.hwpx\n")
             return 2
     except FillError as error:
-        sys.stdout.write(f"{error}\n")
+        sys.stdout.write(input_error(error) + "\n")
         return 1
     except OSError as error:
         sys.stdout.write(file_error_message(error) + "\n")

@@ -213,6 +213,8 @@ def _cross_line(line: str) -> str:
             opening = found.start() + len(found.group(1))
             body = opening + len(found.group(2))
             closing = body + len(found.group(3))
+            if found.group(2) == "__" and "_" in (joined[body:body + 1], joined[closing - 1:closing], joined[closing + 2:closing + 3]):
+                continue                            # 세 개 이상 이어진 밑줄은 손으로 쓰는 빈칸이지 표기가 아니다
             if SEP in joined[opening:closing + 2]:
                 crossings.append((opening, body, closing, found.group(2)))
     if not crossings:

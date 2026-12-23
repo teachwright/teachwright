@@ -13,8 +13,8 @@
 {
   "title": "Ⅱ. 집합과 명제 – 2. 명제",            # 맨 위 "Ⅰ" 옆 제목 줄
   "mark": "Ⅰ",                                  # 제목 앞 상자 글 (선택, 기본 Ⅰ)
-  "topic": "Ⅱ. 집합과 명제", "period": "1/8",      # 대주제, 차시
-  "subtopic": "01 명제와 조건 (p.77~79)", "time": "50분",   # 소주제, 시간
+  "topic": "Ⅱ. 집합과 명제", "period": "1/○",      # 대주제, 차시(전체 차시를 모르면 ○)
+  "subtopic": "01 명제와 조건", "time": "50분",   # 소주제(교과서 쪽수는 교사가 준 때만), 시간(초 40·중 45·고 50분)
   "goals": ["…를 설명할 수 있다.", "…를 구할 수 있다."], # 학습 목표 (번호는 자동)
   "rows": [{"label": "성취기준", "text": "[10공수2-02-04] …"}],   # 학습 목표 아래에 더할 행 (선택)
   "style": "전체 → 짝 → 개인",                       # 수업 형태
@@ -58,8 +58,8 @@ for folder in (SCRIPTS, SCRIPTS.parents[2] / "shared" / "scripts"):      # 스�
         break
 from make_hwpx_check import validate_package  # noqa: E402
 from make_hwpx_equation import equation_xml, split_equations  # noqa: E402
-from make_hwpx_save import file_error_message, hwpx_check, save_atomically, write_zip  # noqa: E402
-from make_hwpx_text import _clean  # noqa: E402
+from make_hwpx_save import file_error_message, hwpx_check, input_error, save_atomically, write_zip  # noqa: E402
+from make_hwpx_text import _clean, real_newlines  # noqa: E402
 
 FORM = SCRIPTS.parent / "assets" / "lesson_plan_form.hwpx"
 SECTION, HEADER = "Contents/section0.xml", "Contents/header.xml"
@@ -96,6 +96,11 @@ PREP_PARA, PREP_CHAR = "4", "15"
 LABEL_PARA, LABEL_CHAR = "3", "13"
 HANG = 1000                                  # "◉ ", "- " 폭만큼 내어쓰기 (HWPUNIT)
 LINE, PAD = 1300, 600                        # 10pt 한 줄 높이(130%), 칸 위아래 여백 어림
+
+
+# 정보표 높이 어림이 이보다 크면 한 쪽에 들지 못할 수 있다 (본문 높이 71,435. 한글이 그린 높이는 어림보다 클 수 있다)
+LONG_INFO = 45000
+HOLDER = '<hp:p id="0" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="6">'     # 표 하나를 담는 문단의 시작
 
 
 class FormError(ValueError):
@@ -278,6 +283,13 @@ def _title_table(writer: Writer, table: str, spec: dict) -> str:
     return _resize(table, [row], [_size(cells[(0, 0)])[1]])
 
 
+def _place_info(head: str, info: str, made: str) -> str:
+    """정보표를 넣는다. 짧으면 양식처럼 제목과 한 문단에, 길면 제목 아래 새 문단에 두어 쪽을 넘어 나뉘게 한다."""
+    if 'treatAsChar="0"' not in made[:made.index("<hp:tr>")]:
+        return head.replace(info, made, 1)
+    return f"{head.replace(info, '', 1)}{HOLDER}{made}<hp:t/></hp:run></hp:p>"
+
+
 def _label(text: str) -> str:
     """정보표 머리칸: 한글 네 글자는 양식처럼 "성 취\\n기 준"으로, 나머지는 그대로."""
     plain = text.replace(" ", "")
@@ -324,7 +336,7 @@ def _info_table(writer: Writer, table: str, spec: dict) -> str:
         heights.append(h)
     both = heights[prep_row] + heights[prep_row + 1]
     rows[prep_row] = re.sub(r'(<hp:cellSz width="\d+" height=")0"', rf'\g<1>{both}"', rows[prep_row], count=1)
-    return _resize(table, rows, heights)
+    return _resize(table, rows, heights, inline=sum(heights) > LONG_INFO)
 
 
 def _activity_head(cells: dict, layout: str) -> tuple[list[str], list[int]]:
@@ -480,12 +492,11 @@ def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
     first = section.index("<hp:p ")
     end = section.index("</hp:p>", section.index(info) + len(info)) + len("</hp:p>")      # 표 세 개를 담은 첫 문단의 끝
     head = section[first:end].replace(activity, "", 1)
-    head = head.replace(title, _title_table(writer, title, spec), 1).replace(info, _info_table(writer, info, spec), 1)
-    head = re.sub(r"<hp:linesegarray>.*?</hp:linesegarray>", "", head, flags=re.S)
-    holder = '<hp:p id="0" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="6">'
-    body = f"{holder}{_activity_table(writer, activity, spec)}<hp:t/></hp:run></hp:p>"
+    head = head.replace(title, _title_table(writer, title, spec), 1)
+    head = re.sub(r"<hp:linesegarray>.*?</hp:linesegarray>", "", _place_info(head, info, _info_table(writer, info, spec)), flags=re.S)
+    body = f"{HOLDER}{_activity_table(writer, activity, spec)}<hp:t/></hp:run></hp:p>"
     if spec["evaluation"]:          # 빈 줄 하나를 두고 평가 계획표
-        body += f"{holder}<hp:t/></hp:run></hp:p>{holder}{_evaluation_table(writer, activity, spec)}<hp:t/></hp:run></hp:p>"
+        body += f"{HOLDER}<hp:t/></hp:run></hp:p>{HOLDER}{_evaluation_table(writer, activity, spec)}<hp:t/></hp:run></hp:p>"
     entries[SECTION] = (section[:first] + head + body + section[end:]).encode("utf-8")
     entries[HEADER] = writer.header.encode("utf-8")
     if "Preview/PrvText.txt" in entries:
@@ -497,15 +508,16 @@ def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     if len(args) != 2:
         print("사용법: python make_lesson_form.py 입력.json 출력.hwpx")
         return 2
     try:
-        build(json.loads(Path(args[0]).read_text(encoding="utf-8-sig")), Path(args[1]))
+        build(real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))), Path(args[1]))
     except (FormError, ValueError) as error:      # JSON·글자 인코딩 오류도 ValueError
-        print(f"만들지 못함: {error}")
+        print(input_error(error))
         return 1
     except OSError as error:
         print(f"만들지 못함: {file_error_message(error)}")

@@ -23,7 +23,7 @@ Teachpod 의 지도 자료 만들기 스크립트가 아래 원본을 줄이고 
 
 ## 글꼴 (`fonts/`) — SIL Open Font License 1.1
 
-글꼴마다 폴더 안 `LICENSE.txt` 에 저작권 문구와 라이선스 전문이 있다. 라이선스 원문: https://openfontlicense.org
+글꼴마다 폴더 안 `LICENSE.txt` 에 저작권 문구와 라이선스 전문이 있고, 모두 모은 것이 `fonts/LICENSES.txt` 다(스킬 묶음에는 모은 파일만 들어간다). 라이선스 원문: https://openfontlicense.org
 
 | 폴더 | 글꼴 | 저작권 | 출처 |
 |---|---|---|---|

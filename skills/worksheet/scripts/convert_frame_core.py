@@ -187,8 +187,10 @@ def choice(d, s, n):
         if s.get("pictures"):    # 그림 보고 고르기: 보기마다 그림 붙이는 칸(설명 글)
             item["pictures"] = True
         right = q.get("answer")
-        if isinstance(right, int) and not isinstance(right, bool) and 1 <= right <= len(options):
+        if right is not None:      # 틀린 번호도 그대로 넘겨 생성기가 막게 한다. 버리면 답이 빠진 정답지가 나온다(check_worksheet_choice)
             item["answer"] = right
+        if q.get("answer_text"):
+            item["answer_text"] = q["answer_text"]
         if answer_text(q.get("explain")):
             item["explain"] = answer_text(q["explain"])
         parts.append({"kind": "question", "number": i, "item": item})
@@ -221,7 +223,7 @@ def ox(d, s, n):
         if s.get("big"):         # 초등 저학년: 큰 O · X 네모 칸
             item["boxes"] = True
         right = pick(d.get("answers"), k)
-        if right and right.upper() in ("O", "X"):
+        if right:
             item["answer"] = right.upper()
         if pick(d.get("explains"), k):
             item["explain"] = pick(d.get("explains"), k)

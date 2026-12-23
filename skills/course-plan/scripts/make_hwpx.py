@@ -85,7 +85,7 @@ from make_hwpx_design import (
     DOT_MARKS, RUN_SIZE, WIDE_DOT_FONTS, blank_style, plain_dot_style, border_fill_xml, char_look, char_style, collect_designs, item_look_key, marked_style)
 from make_hwpx_design import _border_fill, _margin, _para_pr  # noqa: E402,F401  (헤더 XML 조각: 디자인 모듈에 둠)
 from make_hwpx_shapes import PX, read_shape, shape_xml
-from make_hwpx_text import BACKSLASH_FOR_HANGUL_FONTS, _clean, _xml_text, as_text, update_metadata, _outline_marker  # noqa: F401  (여기서도 쓸 수 있게 다시 내보냄)
+from make_hwpx_text import BACKSLASH_FOR_HANGUL_FONTS, _clean, _xml_text, as_text, update_metadata, _outline_marker, real_newlines  # noqa: F401  (여기서도 쓸 수 있게 다시 내보냄)
 from make_hwpx_cells import (  # noqa: F401  (표 칸 모양·크기 어림. 여기서도 쓸 수 있게 다시 내보냄)
     ANSWER_LINE_HEIGHT, CELL_ALIGNS, CELL_FULL_CHAR_WIDTH, CELL_HALF_CHAR_WIDTH, CELL_LINE_HEIGHT, CELL_MARGIN_X,
     CELL_MARGIN_Y, CELL_PADDING_X, CELL_PADDING_Y, CELL_VALIGNS, MAX_LINES, ROW_HEIGHT, MAX_SPAN, MAX_TABLE_COLS, MAX_TABLE_ROWS,
@@ -93,9 +93,10 @@ from make_hwpx_cells import (  # noqa: F401  (표 칸 모양·크기 어림. 여
 from make_hwpx_options import (  # noqa: F401
     _bool_option, _choice, _int_option, _item_spec, _list_or_empty, _start_option, _validate_spec)
 from make_hwpx_exam import EXAM_PARA_STYLES, exam_handlers
-from make_hwpx_lint import date_warnings, wide_words, with_auto_keep
+from make_hwpx_answers import key_document, key_notes
+from make_hwpx_lint import UNDER, date_warnings, wide_words, with_auto_keep
 from make_hwpx_check import LANG_ATTRS, MIMETYPE, refuse_foreign_target, validate_package  # noqa: F401  (validate_package는 여기서도 쓸 수 있게 다시 내보냄)
-from make_hwpx_save import OWN_FILES_ONLY, hwpx_check, save_atomically
+from make_hwpx_save import OWN_FILES_ONLY, hwpx_check, input_error, save_atomically
 
 SKELETON = Path(__file__).with_name("make_hwpx_skeleton.hwpx")
 FONT_FACE = "맑은 고딕"
@@ -271,7 +272,7 @@ def _design_char_pr(char_id: int, key: str, font_ids: dict) -> str:
 _NOT_WORD_BEFORE = r"(?<![A-Za-z0-9])"
 _NOT_WORD_AFTER = r"(?![A-Za-z0-9])"
 MARKUP = re.compile(
-    rf"{_NOT_WORD_BEFORE}\*\*(.+?)\*\*{_NOT_WORD_AFTER}|{_NOT_WORD_BEFORE}__(.+?)__{_NOT_WORD_AFTER}", re.S)
+    rf"{_NOT_WORD_BEFORE}\*\*(.+?)\*\*{_NOT_WORD_AFTER}|{_NOT_WORD_BEFORE}{UNDER}(.+?){UNDER}{_NOT_WORD_AFTER}", re.S)
 # 칸 글 속 ~~빈칸~~ (음영 + 밑줄)까지 읽는 표기. 칸에서만 쓴다
 BLANK_MARKUP = re.compile(MARKUP.pattern + r"|~~(.+?)~~", re.S)
 
@@ -760,15 +761,15 @@ def _run(source: str, target: str) -> tuple[str | None, list[str]]:
     """JSON을 읽어 hwpx를 만든다. (실패하면 오류 문장, 성공하면 None) 과 표기 경고 목록을 돌려준다."""
     reading = True
     try:
-        spec = json.loads(Path(source).read_text(encoding="utf-8-sig"))
+        spec = key_document(real_newlines(json.loads(Path(source).read_text(encoding="utf-8-sig"))), Path(source))
         reading = False
-        return None, build_hwpx(spec, Path(target))
+        return None, key_notes(spec, Path(source)) + build_hwpx(spec, Path(target))     # 정답 번호가 어긋나면 만들기 전에 멈춘다
     except PermissionError as error:
         failure = f"입력 오류: {error}" if reading else "출력 오류: 한글에서 파일이 열려 있으면 닫고 다시 실행해 주세요"
     except OSError as error:
         failure = f"{'입력' if reading else '출력'} 오류: {error}"
     except (ValueError, KeyError, TypeError, RuntimeError) as error:
-        failure = f"입력 오류: {error}"
+        failure = input_error(error)
     except Exception as error:  # 예상 밖 입력(너무 깊은 중첩 등)도 추적 로그 대신 안내 문장으로 알린다
         failure = f"내부 오류: 예상하지 못한 입력입니다 ({type(error).__name__})"
     return failure, []
@@ -776,9 +777,9 @@ def _run(source: str, target: str) -> tuple[str | None, list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     if len(args) == 2 and args[0] == "--check":
         problems = validate_package(Path(args[1]))
         sys.stdout.write("통과\n" if not problems else "\n".join(problems) + "\n")

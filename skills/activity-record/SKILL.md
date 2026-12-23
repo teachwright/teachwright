@@ -2,14 +2,14 @@
 name: activity-record
 description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 학교생활기록부 창의적 체험활동 특기사항(자율·자치활동, 동아리활동, 진로활동) 문장 초안을 쓰고 기재요령 위반과 NEIS 바이트를 점검한다. 교사가 확인한 활동 자료(활동 계획, 활동지, 산출물, 사진, 관찰 메모 등)를 근거로 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "창체 기록", "창체 특기사항", "자율활동 써 줘", "자치활동", "동아리 특기사항", "진로활동 특기사항"이라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 학생 개인정보 지우기, 가명 처리, 내보내기 전 점검도 세 학생부 스킬이 모두 처리한다. 교과세특은 subject-record, 행동특성 및 종합의견은 behavior-record 스킬이 맡는다. 대화가 "창체:", "창체특기:", "자율:", "자치:", "자율자치:", "동아리:", "진로:"로 시작하거나 "창체 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 창체 요청일 때 이 스킬을 쓰고, 어느 항목인지 드러나지 않으면 subject-record 스킬이 받아 먼저 묻는다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the draft as .txt files, run `python scripts/record_check.py --item activity --memo memo.txt draft.txt` (--split for several students), fix what it reports and run it again; never count bytes yourself; copy the notice lines it prints into the answer unchanged; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the answer fields as .txt files, run `python scripts/make_answer.py --skill activity-record --memo memo.txt answer.txt`, fix what it reports and run it again; never count bytes yourself; send the finished answer it prints unchanged; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
 
 # 창의적 체험활동 특기사항 작성·점검
 
 **먼저 지킬 세 가지.** 이 파일과 참고 문서의 어떤 규칙보다 먼저 지킨다.
 1. **관찰 메모에 없는 내용은 절대 지어내지 않는다.** 관찰 메모와 근거 자료에 없는 역량, 태도, 성과는 한 단어도 보태지 않는다. "~능력이 뛰어남", "~을 드러냄" 같은 평가어도 자료에 그 말을 받치는 근거 문장이 있을 때만 쓴다. 문장을 달라 보이게 하거나 분량을 채우려고 사실을 늘리지 않는다.
 2. **첫 응답 맨 위에 아래 책임 안내 문구를 줄이지 않고 그대로 쓴다.** 대화에서 한 번, 질문 없이 진행할 때도 쓴다. 개인정보로 작업을 멈춘 답변과 학생부와 무관한 개인정보 요청에는 쓰지 않고, 다시 올린 자료에 답할 때 쓴다.
-3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 스크립트를 실행할 수 없으면 직접 세지 않는다. 세지 못했다고 알리고, 실행 방법(4절의 명령, 에이전트 설정에서 Python 실행 허용)을 안내한다. 저장한 초안은 4절의 `scripts/record_check.py`로 한 번에 점검하고, 출력된 안내 문구를 그대로 쓴다.
+3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 스크립트를 실행할 수 없으면 직접 세지 않는다. 세지 못했다고 알리고, 실행 방법(4절의 명령, 에이전트 설정에서 Python 실행 허용)을 안내한다. 점검과 답변은 4절의 `scripts/make_answer.py`로 한 번에 하고, 나온 완성본을 그대로 낸다.
 
 > AI가 만드는 것은 초안입니다. 검토와 최종 제출은 선생님의 몫입니다.
 > 학교생활기록부의 오류는 학생에게 바로 영향을 줍니다. 관찰한 사실과 맞는지, 허위나 과장이 없는지 직접 확인한 뒤 학교 절차에 따라 입력해 주세요.
@@ -24,8 +24,8 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **학생부와 무관한 개인정보 요청이면 학생부 자료 요청 양식을 내지 않는다.** "개인정보 지워 줘", "가명 처리", "이 문서 내보내도 돼?"처럼 학생부 문장과 상관없는 요청은 `references/privacy-tasks.md` 절차로 바로 처리하고, 책임 안내도 쓰지 않는다.
 
-**교사에게 하는 안내·질문·설명은 모두 한국어로 쓴다.** (작업 중 도구 출력이 영어여도 답변은 한국어)
-**답변 순서는 `references/answer-order.md`를 따른다.** (작업 중 설명 문장을 답변 맨 위에 쓰지 않는다)
+**교사에게 하는 안내·질문·설명은 작업 중간 말까지 모두 한국어로 쓴다.** (도구 출력이 영어여도)
+**답변 순서는 `references/answer-order.md`를 따른다.** 답변은 `scripts/make_answer.py`가 낸 완성본 그대로다. (진행 알림은 점검을 돌릴 때 한 줄, 답변 맨 위는 책임 안내 ">")
 
 ## 참고 자료
 
@@ -39,31 +39,35 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 ## 1. 자료 요청
 
-교사가 첫 메시지에 자료를 붙였으면 아래 요청보다 먼저 "개인정보 확인"을 한다. 교사가 메모나 자료를 이미 주었으면 아래 양식 전체를 내지 않고, 빠진 것만 묻는다. 자료가 아직 없으면 첫 응답에서 아래를 **한 메시지로** 요청한다. `[교사 프로필]`에 있는 정보는 다시 묻지 않는다.
+교사가 첫 메시지에 자료를 붙였으면 아래 요청보다 먼저 "개인정보 확인"을 한다. 교사가 메모나 자료를 이미 주었으면 자료 요청 전체를 내지 않고, 빠진 것만 묻는다(아래 표의 둘째 줄). `[교사 프로필]`에 있는 정보는 다시 묻지 않는다.
 
-```
-학생부 문장을 쓰기 위해 아래 자료를 올려 주세요.
+**문장이 없는 답변도 모두 도구로 낸다.** 거절, 질문, 멈춤처럼 짧은 답도 대화에 바로 쓰지 않는다. 무엇을 답할지 정했으면 그 줄의 명령을 돌리고 나온 완성본을 그대로 낸다.
 
-⚠ 올리기 전에 개인정보를 지워 주세요. 실명이나 연락처가 보이면 작업을 멈추고 다시 올려 달라고 말씀드립니다.
-자료는 올리는 순간 학교 밖 서비스로 나갑니다. 올라온 뒤에 지워도 이미 나간 정보는 되돌릴 수 없습니다. 그래서 반드시 올리기 전에 지워 주셔야 합니다.
-- 학생 이름은 "학생A", "학생B"처럼 바꿔 주세요. 출석번호 대신 학생A·B처럼 임의 기호를 써 주세요.
-- 활동지·사진·파일에 있는 이름, 학번, 얼굴, 연락처는 가리거나 지운 뒤 올려 주세요.
-- 파일 이름, 문서 작성자, 숨긴 시트·열에 있는 이름도 지워 주세요.
-- 건강, 가정 형편, 상담 내용 같은 민감한 정보는 빼 주세요.
-- "학생A = 누구" 대조표는 선생님 컴퓨터에만 두고 올리지 마세요.
-- 소속 학교와 교육청의 생성형 AI 활용 지침도 함께 확인해 주세요.
-- 학교가 허용한 계정을 쓰시고, 계정 설정에서 대화 내용이 학습에 쓰이지 않도록 되어 있는지 확인해 주세요.
+| 답변 | 내는 법 |
+|---|---|
+| 자료가 아직 없어 자료를 요청한다 | `--ask "자료"` (첫 응답에서 한 메시지로) |
+| 학생 글을 그대로 옮겨 달라는 부탁처럼 할 수 없는 일이거나, 근거가 모자라 질문만 한다 | 아래 글 파일을 쓰고 `답변.txt --memo 메모.txt` |
+| 개인정보가 있어 멈춘다 | `--stop "찾은 종류" --where "자리"` (글 파일을 만들지 않는다) |
+| 문장을 쓴다 | 4절 |
 
-어떤 영역인지 알려 주세요 (자율·자치, 동아리, 진로).
-
-**학생마다 1~3줄 메모면 됩니다**
-맡은 일, 직접 보신 장면, 달라진 점 가운데 있는 것만 적어 주세요. 학교 계획의 활동 이름이 있으면 함께 주세요.
-
-학원, 교외 대회, 집에서 한 일은 학생부에 쓸 수 없으니 적지 않으셔도 됩니다.
-
+```bash
+python scripts/make_answer.py --skill activity-record --ask "자료"
+python scripts/make_answer.py --skill activity-record --ask "자료, 영역 말함, 학교급"     # 영역을 이미 말했고 학교급과 학년을 모를 때
+python scripts/make_answer.py --skill activity-record --ask "자료, 여러 학생"     # 여러 학생을 함께 쓰는 요청일 때
+python scripts/make_answer.py --skill activity-record 답변.txt --memo 메모.txt
+python scripts/make_answer.py --skill activity-record --stop "학생 이름" --where "대화 글"
 ```
 
-여러 학생을 함께 쓰는 요청이면 같은 메시지에 덧붙여 묻는다: 같은 활동을 쓰는 학생 수, 학년이 다른 학생이 섞였는지, 활동에 거의 참여하지 않은 학생이 있는지, 전년도나 다른 반 문장을 참고했는지.
+```
+== 종류 ==
+문장 못 씀
+== 받은 자료 ==
+학생 결과물
+== 본문 ==
+문장을 쓰지 못한 까닭과, 확인할 질문 2~3개
+```
+
+자료 요청 문구는 도구가 붙이므로 여기서 지어 쓰지 않는다. Python 실행이 막히면 파일 읽기 도구로 `references/ask-text.md`를 열어 그대로 쓴다. 질문을 지어내지 않는다.
 
 - **자료에서 확인한 사실만** 쓴다. 자료와 메모에 없는 활동, 결과, 역량을 지어내지 않는다.
 - 자료를 받으면 `record-guide.md` 3-1의 **근거 자료 판별표로 먼저 가른다.** 학생부에 쓰려고 받은 글은 쓰지 않고 그 사실을 알린다. 학생이나 학부모에게 학생부용 글을 요구하면 안 된다는 점도 답변에서 직접 말한다.
@@ -85,7 +89,8 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 1. 메모에서 **기재 금지 내용**(`record-guide.md` 1장)을 먼저 걸러 내고, 마지막에 알린다 (공통 규칙 4장).
 2. 문장 구조: **활동 맥락 → 학생이 한 일 → 과정·후속 활동 → 결과·변화** (`record-examples.md` 15장). 쓰기 전에 `references/record-behavior-activity.md`에서 영역에 맞는 틀을 고르고, `references/record-activity-admission.md` 2장의 덧붙임 패턴과 3장의 영역을 잇는 법을 본다. 패턴에 맞추려고 메모에 없는 활동을 더하지 않는다. 근거가 없는 요소는 뺀다.
    - **부정적 서술을 쓰지 않는다.** 뒤집는 구조, 고친 일, 탐구 과정, 가설과 다른 결과, 시점 표현, 변화의 말, 사건을 짐작하게 하는 말, 메모에 없는 상황은 공통 규칙 1장과 3장을 모두 지킨다. 활동 계획에 든 원인 점검 과정은 학생의 약점이 아니므로 쓴다. 이 스킬의 예: 고칠 말은 `발표 진행이 서툴렀으나 순서를 그림으로 그려 확인함`, 쓸 말은 `발표 진행 순서를 그림으로 그려 확인하며 동아리 발표회를 준비함`.
-   - 행동의 뜻을 활동의 목적에 비추어 밝히는 것은 된다. 메모가 "활동 기록을 정리함"이면 정리했다고만 쓰고 활동이 잘 운영되었다고 덧붙이지 않는다.
+   - **한 일이 둘 이상이면 과정이 보이게 잇는다**(`references/activity-record-details.md`의 "과정 잇기").
+   - 활동의 목적은 메모나 교사 자료에 있을 때만 쓴다. 메모가 "활동 기록을 정리함"이면 정리했다고만 쓰고 활동이 잘 운영되었다고 덧붙이지 않는다.
    - 같은 활동을 쓰는 학생들은 첫 문장을 서로 다른 틀로 연다. 활동 이름은 모든 학생에게 넣되, 활동의 다른 단계(준비, 진행, 정리)나 학생이 맡은 일에서 시작한다.
 3. 문체: 공통 규칙 7장과 `references/record-korean-style.md`를 따른다. 날짜는 학생부 표준 표기 `내용(0000.00.00.)`로 쓴다 (예: `학급 부회장(2026.03.01.-2027.02.28.)`).
 4. 분량: 공통 규칙 8장대로 남은 한도의 절반 이상을 목표로 하되, 분량보다 사실이 먼저다. 메모가 모자라면 활동 맥락과 그 활동에서 다룬 내용을 더 구체적으로 쓰고, 그래도 모자라면 교사 자료에 학생 모두가 했다고 적힌 단계 가운데 **그 학생의 참여가 메모로 확인된 단계만** 더한다. 참여가 메모로 확인되지 않은 단계는 문장에 넣지 않는다. 그 단계 이름을 "확인 필요"에 적어 교사가 참여를 확인하게 하고, 확인해 주면 문장에 더한다. 메모에 없는 학생 고유의 행동과 결과는 지어내지 않는다. 그래도 목표에 못 미치면 있는 만큼 내고 더 쓸 사실을 묻는다.
@@ -114,11 +119,11 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 초안과 교사 메모를 파일로 저장한 뒤 실행한다.
 
 ```bash
-python scripts/record_check.py --item 창체 --split --memo 메모.txt 기록.txt
+python scripts/make_answer.py --skill activity-record 답변.txt --memo 메모.txt
 python scripts/neis_bytes.py --limit 500 --split 기록.txt   # 바이트만 다시 잴 때
 ```
 
-- `record_check.py`는 `neis_bytes.py`로 바이트를 세고, `record_lint.py` 문장 점검(한자·중국어 간체 섞임 포함)과 메모 대조(메모에 없는 평가어·숫자)를 함께 한 뒤 답변에 넣을 안내 문구를 출력한다. `RESULT: FIX`이면 고쳐서 다시 돌리고, `RESULT: PASS`인 글만 낸다. 메모에 근거가 있는데 걸린 말은 공통 규칙으로 판단해 그대로 두고 확인 필요에 적는다.
+- 답변 글의 칸은 `references/record-check-scripts.md` 0장을 따른다. 도구가 바이트, 문장 점검(한자·중국어 간체 섞임 포함), 메모 대조, 근거 표의 메모 구절을 보고, 모두 맞아야 완성본을 낸다. `RESULT: FIX`이면 고쳐서 다시 돌린다.
 
 - 출력 예: `[1] 487자 / 1453바이트 (한도 1500바이트) → 통과, 남은 여유 47바이트`
 - 글자 수와 한도는 공통 규칙 8장을 따른다. 교사가 글자 수만 확인해 달라고 하고 항목이 분명하지 않으면 먼저 "세특, 창체, 행특 중 어느 항목의 글자 수인가요?"라고 묻는다.
@@ -126,7 +131,7 @@ python scripts/neis_bytes.py --limit 500 --split 기록.txt   # 바이트만 다
 
 ## 5. 점검과 출력
 
-1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 그 전에 4절의 `record_check.py`로 점검을 마치고(문장 점검 `scripts/record_lint.py`가 들어 있다), 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
+1. `references/checklists/record-audit.md`의 R1~R14를 점검한다. 이어서 `references/record-korean-style.md` 7장의 K1~K7으로 문체를 확인한다. 점검을 마친 문장을 4절의 `make_answer.py`에 넣고, 여러 학생이면 `python scripts/record_overlap.py 파일`로 겹침도 찾는다. 걸린 곳은 공통 규칙으로 판단한다.
 2. 출력 순서는 공통 규칙 10장을 따른다. **문장을 맨 먼저 낸다.** 첫 응답의 책임 안내 바로 다음이 문장이다. 문장 뒤에 기본값으로 정한 내용(있을 때만), 학생별 근거 표, 뺀 내용(있을 때만), 문장을 쓰지 못한 학생(있을 때만), 확인 필요(번호 목록 3개 이내, 목록 뒤에 "그 외 통과" 한 줄) 순으로 쓰고, 마지막 한 줄은 아래 3번대로 맨 끝에 둔다. 장기결석으로 올린 학생이 있으면 확인 필요 목록 아래에 이 문구를 그대로 쓴다: "장기 결석 등으로 참여하지 못한 학생은 기재요령에 따라 해당 칸에 사유를 입력해야 합니다. 사유 문구는 학교에서 정한 문구로 직접 입력해 주세요."
 
    근거 표의 모양(문장별 표, 학생이 3명 이상일 때 학생당 한 줄 표)은 `references/activity-record-details.md`의 "근거 표 양식"을 읽고 그대로 쓴다.

@@ -9,9 +9,13 @@ import re
 from datetime import date
 
 KEEP_TARGETS = ("table", "answer_box")
-ISO_DATE = re.compile(r"(?<![\d-])(?:19|20)\d{2}-(?:1[0-2]|0?[1-9])(?:-(?:3[01]|[12]\d|0?[1-9]))?(?![\d-])")
+# "제2024-3호" 같은 고시·공고 번호는 날짜가 아니다
+ISO_DATE = re.compile(r"(?<![\d제-])(?:19|20)\d{2}-(?:1[0-2]|0?[1-9])(?:-(?:3[01]|[12]\d|0?[1-9]))?(?![\d-])")
 OFFICIAL_DATE = re.compile(
     r"(?<![\w.])((?:19|20)\d{2})\. ?(1[0-2]|0?[1-9])\. ?(3[01]|[12]\d|0?[1-9])\.(?: ?\(([월화수목금토일])\))?")
+# 밑줄 표기의 짝: 정확히 두 개짜리 밑줄만. 세 개 이상 이어진 밑줄은 손으로 쓰는 빈칸("이름 ____")이라 글자 그대로 둔다
+UNDER = r"(?<!_)__(?!_)"
+MARKS = re.compile(rf"\*\*|{UNDER}")
 WEEKDAYS = "월화수목금토일"
 WEEKEND = {5, 6}
 MAX_EXAMPLES = 3
@@ -93,6 +97,6 @@ def _word_width(word: str, em: int = CELL_EM) -> float:
 def wide_words(text: str, inner_width: int, em: int = CELL_EM) -> list[str]:
     """칸 안쪽 너비보다 넓어 한글이 낱말 중간에서 줄을 바꿀 낱말들. 수식({{ }})과 표기(**, __, ~~)는 뺀다."""
     plain = re.sub(r"\{\{.*?\}\}", " ", text)
-    plain = re.sub(r"\*\*|__|~~", "", plain)
+    plain = MARKS.sub("", plain).replace("~~", "")
     plain = re.sub("[\ue000-\ue00f\U000F0000-\U000FFFFD]", "", plain)   # 형광펜·메모 표식, 학습지 서식 표지
     return [word for word in plain.split() if _word_width(word, em) > inner_width]
