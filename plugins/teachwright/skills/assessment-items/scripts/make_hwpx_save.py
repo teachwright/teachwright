@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import os
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 from typing import Callable, Iterable
@@ -71,20 +72,54 @@ def save_atomically(target: Path, write: Callable[[Path], None],
         if existing == REFUSE_EXISTING:
             _move_without_overwrite(temp_path, target)
         else:
-            os.replace(temp_path, target)
+            _while_locked(os.replace, temp_path, target)
     finally:
         temp_path.unlink(missing_ok=True)
+
+
+LOCK_TRIES, LOCK_WAIT = 10, 0.2          # 백신·동기화 프로그램이 막 만든 파일을 잠깐 붙잡으면 옮기기가 WinError 5로 실패한다. 2초까지 기다린다
+
+
+def _while_locked(move: Callable[[Path, Path], None], source: Path, target: Path) -> None:
+    """옮기기를 하되, 다른 프로그램이 잠깐 잠근 것이면 조금 기다렸다 다시 한다. 오래 잠겨 있으면 그 오류를 그대로 낸다."""
+    for attempt in range(LOCK_TRIES):
+        try:
+            move(source, target)
+            return
+        except PermissionError:
+            if attempt == LOCK_TRIES - 1:
+                raise
+            time.sleep(LOCK_WAIT)
 
 
 def _move_without_overwrite(temp_path: Path, target: Path) -> None:
     """대상이 이미 있으면 바꾸지 않고 FileExistsError. 확인과 옮기기 사이에 생긴 파일도 덮어쓰지 않는다."""
     try:
         if os.name == "nt":
-            os.rename(temp_path, target)       # 윈도우의 rename은 대상이 있으면 실패한다
+            _while_locked(os.rename, temp_path, target)       # 윈도우의 rename은 대상이 있으면 실패한다
         else:
-            os.link(temp_path, target)         # 대상이 있으면 실패한다. 임시 이름은 finally에서 지운다
+            _while_locked(os.link, temp_path, target)         # 대상이 있으면 실패한다. 임시 이름은 finally에서 지운다
     except FileExistsError as error:
         raise FileExistsError(f"이미 있는 파일이라 덮어쓰지 않음: {target.name}. 다른 이름을 적어 주세요") from error
+
+
+RETRY = ("프로그램 고장이 아니라 입력에서 고칠 곳입니다. 위 내용대로 입력(또는 결과 파일 이름)을 고쳐 같은 명령을 다시 실행하세요. "
+         "다른 방법으로 파일을 만들거나 그만두지 않습니다")
+OTHER_FAILURES = ("파일 오류:", "출력 오류:", "내부 오류:", "양식 오류:")
+
+
+def input_error(problem: object) -> str:
+    """입력 때문에 만들지 못했을 때 명령줄에 낼 글. "문항 4: 모르는 항목 box"만 냈더니 AI가 실행 실패로 알고
+    한글 파일을 하나도 만들지 않고 그만둔 일이 있다 (Codex 호환 시험 문제 15, 2026-12-15)."""
+    text = f"'{problem.args[0]}' 값이 필요함" if isinstance(problem, KeyError) and problem.args else str(problem)
+    if text.startswith(OTHER_FAILURES):
+        return text
+    return f"{text if text.startswith('입력 오류:') else f'입력 오류: {text}'}\n{RETRY}"
+
+
+def unknown_keys(where: str, extra: set, allowed: set) -> str:
+    """모르는 항목 이름과 쓸 수 있는 이름을 함께 알리는 글."""
+    return f"{where}모르는 항목 {', '.join(sorted(map(str, extra)))}. 쓸 수 있는 항목: {', '.join(sorted(allowed))}"
 
 
 def file_error_message(error: OSError) -> str:

@@ -12,7 +12,7 @@ path 는 JSON 안 위치를 점으로 이은 글(목록은 0부터 센 번호). 
 activities.0.parts.2.answer
 
 지키는 규칙
-- 정답 칸(answer · answers · explain · explains · model · point · points · accept)과 그 안의 값만 바꾼다.
+- 정답 칸(answer · answer_text · answers · explain · explains · model · point · points · accept)과 그 안의 값만 바꾼다.
 - 고친 값은 원래 값과 종류가 같아야 한다(숫자는 숫자, 글은 글). 빈 글은 받지 않는다.
 - 확인이 필요한 글 정답 끝에는 " [확인 필요]" 를 붙인다.
 - --frame 을 주면 고친 뒤 틀 규격을 다시 검사하고, 어긋나면 고친 것을 버리고 원래 내용을 쓴다.
@@ -25,7 +25,7 @@ import json
 import sys
 from pathlib import Path
 
-ANSWER_KEYS = frozenset({"answer", "answers", "explain", "explains", "model", "point", "points", "accept"})
+ANSWER_KEYS = frozenset({"answer", "answer_text", "answers", "explain", "explains", "model", "point", "points", "accept"})
 WHY_MAX, LIST_MAX = 80, 40
 DOUBT = "[확인 필요]"
 

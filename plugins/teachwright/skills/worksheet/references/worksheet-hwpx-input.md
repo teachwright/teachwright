@@ -91,7 +91,7 @@ SKILL.md 6절에서 `scripts/make_worksheet.py`의 입력 JSON을 쓸 때 본다
 }
 ```
 
-문항의 `item.kind`는 `선택형`·`단답형`·`O·X`·`서술형`이다. 학교급에 맞춘 문항 모양은 7절을 본다. `options`(2~5개), `cols`(1~5), `source`, `source_note`, `answer`, `explain`, `starter`, `lines`(서술형 1~8), `point`는 기존 문항과 같다. 정답·해설은 교사용에만 들어가고 `[[답]]`도 학생용에서 가린다. 본문 `check`·`stars`는 문서 끝의 `check`·`closing`과 별개이므로 끝맺음을 추가하지 않으려면 `closing: "none"`을 지정한다.
+문항의 `item.kind`는 `선택형`·`단답형`·`O·X`·`서술형`이다. 학교급에 맞춘 문항 모양은 7절을 본다. `options`(2~5개), `cols`(1~5), `source`, `source_note`, `answer`, `explain`, `starter`, `lines`(서술형 1~8), `point`는 기존 문항과 같다. **선택형 `answer`는 정답 보기의 번호이고 첫 보기가 1이다(0부터 세지 않는다). 문항 번호가 아니다. `answer_text`에 정답 보기의 글을 그대로 함께 적는다** (예: `"answer": 2, "answer_text": "엽록체"`). 둘이 다르면 파일을 만들지 않는다. O·X는 `"O"`나 `"X"`, 보기 상자(`choices`)는 번호가 아니라 낱말을 적는다. 번호가 보기에 없거나 해설이 다른 보기를 정답으로 말하면 `make_worksheet.py`가 파일을 만들지 않고 자리를 알린다. 정답·해설은 교사용에만 들어가고 `[[답]]`도 학생용에서 가린다. 본문 `check`·`stars`는 문서 끝의 `check`·`closing`과 별개이므로 끝맺음을 추가하지 않으려면 `closing: "none"`을 지정한다.
 
 ## 5. 선택 테마
 
@@ -130,23 +130,9 @@ SKILL.md 6절에서 `scripts/make_worksheet.py`의 입력 JSON을 쓸 때 본다
 
 쪽 수와 `fill`은 높이 어림에 따른다. 짧은 표·합친 칸의 통째 이동과 긴 표의 행별 넘김을 구분한다. `fill`은 자동 넘김 뒤 현재 쪽의 사용 높이에서 남는 높이를 구하고 조판 오차 여유를 남긴다. 실제 한글의 줄바꿈·수식·글꼴 대체에 따라 달라질 수 있으므로 `확인:` 경고가 나온 문서는 내용을 줄이고 한글에서 쪽 수를 확인한다.
 
-## 6. 변환 입력 회귀와 한글 실측
+## 6. 쪽 수 확인
 
-`scripts/fixtures/convert2/`에는 변환 2판의 f04·f10·f09·f13 원본 입력을 보관한다. 목표 쪽 수는 각각 1·1·2·1이다. 앞선 한글 실측은 각각 2·2·2·1이었으므로 수정본의 실측을 새로 해야 한다. 자동 시험의 어림 일치만으로 실제 쪽 수가 확인됐다고 보고하지 않는다.
-
-저장소 개발자용 명령이다. 교사 작업에서는 쓰지 않는다.
-
-```powershell
-# 저장소 루트에서 기존 시험·기준 해시·새 회귀 시험
-python -m pytest skills/worksheet/scripts -q
-# 실제 입력 4개 + 자동 넘김/fill 비교 4개 + 새 부품 1개
-python skills/worksheet/scripts/check_worksheet_pages.py 결과폴더
-powershell -NoProfile -ExecutionPolicy Bypass -File skills/worksheet/scripts/verify_worksheet_hwp.ps1 -InDir 결과폴더
-$env:WORKSHEET_HWP_RESULT = '결과폴더/hwp-result.json'
-python -m pytest skills/worksheet/scripts -q
-```
-
-실측 도구는 공용 보안 모듈을 연결한 작업 전용 한글 인스턴스로만 열기·쪽 수 확인·PDF 저장·시험 복사본 저장·재열기를 수행한다. 모듈 연결이나 인스턴스 생성 실패 시 중단하고 오류를 결과 JSON에 기록한다. `WORKSHEET_HWP_RESULT`가 없으면 한글 실측 비교 시험 한 개만 건너뛴다. `thin_header`는 명시적으로 넣는 부품이며 자동으로 넘어간 모든 쪽에 반복되는 머리말은 아니다.
+생성기의 쪽 수는 어림이다. 한글에서 열어 보지 않았으면 쪽 수를 확인했다고 보고하지 않는다. `thin_header`는 명시적으로 넣는 부품이며 자동으로 넘어간 모든 쪽에 반복되는 머리말은 아니다.
 
 ## 7. 글 서식, 쪽 설정, 표 칸 꾸밈, 그림, 학교급 부품
 

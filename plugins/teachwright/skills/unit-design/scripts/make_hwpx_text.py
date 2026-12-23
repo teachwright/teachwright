@@ -22,6 +22,25 @@ def _xml_text(text: str) -> str:
     return escape(cleaned).replace("\n", "<hp:lineBreak/>")
 
 
+# 줄바꿈 대신 들어온 글자 "\\n". 수식 {{ }}, 함수에 넣은 코드 글 ("…\\n"), 따옴표 바로 앞, LaTeX 명령(\\nu, \\neq)은 그대로 둔다.
+# 서버(packages/mcp-remote/src/hwpx/newlines.ts)와 같은 규칙이고, 같은 자료(hwpx-newlines.json)로 시험한다.
+_TYPED_NEWLINE = re.compile(r"""\{\{.*?\}\}|\(["'][^"'\n]*["']|\\(?:r\\)?n(?!["']|(?:u|e|eq|i|ot|otin|eg|abla|mid|ewline)(?![A-Za-z]))""")
+_NEWLINE_DEPTH = 64
+
+
+def real_newlines(value, depth: int = 0):
+    """입력 JSON 속 글자 "\\n"(역슬래시와 n)을 진짜 줄바꿈으로 바꾼 새 값 (Gemini 웹 호환 시험, 2026-12-15)."""
+    if isinstance(value, str):
+        return _TYPED_NEWLINE.sub(lambda m: "\n" if m[0][0] == "\\" else m[0], value) if "\\n" in value else value
+    if depth >= _NEWLINE_DEPTH:
+        return value
+    if isinstance(value, list):
+        return [real_newlines(item, depth + 1) for item in value]
+    if isinstance(value, dict):
+        return {key: real_newlines(item, depth + 1) for key, item in value.items()}
+    return value
+
+
 def as_text(value) -> str:
     """JSON에서 온 값을 글자로: None은 빈칸, 숫자는 그대로 글자로."""
     return "" if value is None else str(value)

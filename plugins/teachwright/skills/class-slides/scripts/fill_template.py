@@ -63,7 +63,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu
 
 from fill_template_shapes import ADD_SHAPES, add_shapes, check_add, check_crop, open_cropped, style_runs
-from make_deck_check import describe_os_error, read_input_json
+from make_deck_check import RETRY, describe_os_error, read_input_json
 from make_pptx_base import split_bold
 from pptx_safety import check_image_size, check_inside_folder, check_pptx, stamp_properties
 from slide_check import SHORT_TAIL_RATIO
@@ -579,10 +579,9 @@ def _run(args: list[str]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except (AttributeError, ValueError, OSError):
-        pass  # 이미 바뀌었거나 바꿀 수 없는 출력 스트림
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     usage = "사용법: python fill_template.py --inspect 양식.pptx | python fill_template.py 입력.json 출력.pptx\n"
     if len(args) != 2:
         sys.stdout.write(usage)
@@ -596,7 +595,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(f"입력 오류: {describe_os_error(error)}\n")
         return 1
     except (ValueError, KeyError, TypeError, AttributeError) as error:  # JSON 문법 오류도 read_input_json이 ValueError로 바꾼다
-        sys.stdout.write(f"입력 오류: {error}\n")
+        sys.stdout.write(f"입력 오류: {error}\n{RETRY}\n")
         return 1
     except Exception as error:  # noqa: BLE001 - 어떤 입력에도 traceback 대신 안내 문구를 보인다
         sys.stdout.write(f"입력 오류: 예상하지 못한 입력입니다 ({type(error).__name__})\n")

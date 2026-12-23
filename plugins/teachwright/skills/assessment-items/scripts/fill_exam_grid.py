@@ -21,7 +21,7 @@ from fill_exam_media import CELL_MARGIN, FALLBACK_WIDTH, MEDIA_TYPES, MM, TABLE_
 from fill_exam_parse import _text_width
 from fill_exam_spec import _plain
 from fill_hwpx import FillError
-from make_hwpx_lint import wide_words
+from make_hwpx_lint import MARKS, wide_words
 
 RULE_WIDTH = "0.12 mm"                  # 표 테두리 (자료 상자 0.36pt와 같은 가는 실선)
 HEAD_SHADE = "#E6E6E6"                  # 머리 칸 바탕. 흑백으로 인쇄해도 글이 또렷한 연한 회색
@@ -69,7 +69,7 @@ def _ruled(media) -> tuple[str, str]:
 
 
 def _shown(text: str) -> str:
-    return text.replace("**", "").replace("__", "")
+    return MARKS.sub("", text)
 
 
 def column_widths(spec: dict, cells: list[list[str]], total: int) -> list[int]:

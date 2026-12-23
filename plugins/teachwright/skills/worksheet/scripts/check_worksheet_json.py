@@ -24,6 +24,7 @@ from pathlib import Path
 import check_worksheet_cells as cells
 import check_worksheet_fmt as fmt
 import check_worksheet_table as table
+from check_worksheet_choice import answer_notes, answer_problems, empty_leads
 
 SKIP_KEYS = ("fmt", "bd")        # 열쇠 경로·선 값에는 글이 없으니 안으로 들어가지 않는다
 
@@ -135,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         _write(sys.stderr, "오류: 학습지 JSON 은 { … } 꼴이어야 해요")
         return 1
     result, notes = clean(doc, args.level)
+    notes += [f"확인 필요: {line}" for line in answer_problems(result) + answer_notes(result) + empty_leads(result)]
     for line in notes:
         _write(sys.stderr, line)
     if not notes:

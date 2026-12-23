@@ -17,6 +17,8 @@ ITEM_HEAD = ["시기", "성취기준", "단원명\n(영역)", "평가 요소", "
 ITEM_WIDTHS = [9, 15, 15, 14, 17, 10, 20]
 CRITERIA_HEAD = ["성취기준", "평가 요소", "단계", "채점 기준"]
 CRITERIA_WIDTHS = [14, 22, 10, 54]
+STANDARD_HEAD = ["성취기준", "성취기준 문장"]
+STANDARD_WIDTHS = [18, 82]
 
 
 def _codes(item: dict, inner: int) -> str:
@@ -61,8 +63,20 @@ def criteria_tables(evaluation: dict) -> list[dict]:
     return kept_tables([head(text) for text in CRITERIA_HEAD], groups, CRITERIA_WIDTHS)
 
 
+def standards_blocks(evaluation: dict) -> list[dict]:
+    """평가에 쓴 성취기준의 코드와 문장을 한 번씩 적은 표. 좁은 칸에는 코드만 들어가기 때문에 따로 싣는다."""
+    quotes: dict[str, str] = {}
+    for item in evaluation["items"]:
+        for quote in item["standards"]:
+            quotes[quote["code"]] = quotes.get(quote["code"]) or quote["text"]
+    if not quotes:
+        return []
+    rows = [[cell(code), cell(text or TODO, align="left")] for code, text in quotes.items()]
+    return [{"type": "table", "header": [head(text) for text in STANDARD_HEAD], "rows": rows, "widths": STANDARD_WIDTHS}]
+
+
 def _items_blocks(evaluation: dict) -> list[dict]:
-    blocks = [section("Ⅳ", "성취기준별 평가 계획")]
+    blocks = [section("Ⅳ", "성취기준별 평가 계획"), *standards_blocks(evaluation)]
     if not evaluation["items"]:
         return blocks + [{"type": "paragraph", "text": TODO},
                          section("Ⅴ", "평가 세부 기준"), {"type": "paragraph", "text": TODO}]

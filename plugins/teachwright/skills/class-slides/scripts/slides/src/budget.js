@@ -155,6 +155,47 @@ function mapCheck(s, ctx, w) {
   arr(m.points).forEach((e, i) => { if (isObj(e) && typeof e.label === "string" && llen(e.label) > MAP.label) w("map.points[" + i + "].label이 " + llen(e.label) + "자입니다(이름표 " + MAP.label + "자). name 에 지명, 긴 설명은 text·notes 로 옮기세요."); });
 }
 
+/* 확인 문항(quiz)의 유형. 참·거짓 → 틀린 말 찾기 → 하나 고르기 순으로 본다 */
+const TRUE_FALSE = /^(참|거짓|맞다|틀리다|옳다|그르다|[OX○×])(?![가-힣A-Za-z])/;
+const FIND_WRONG = /틀린|잘못|(옳|맞|알맞|바르|적절하)지 않은|아닌 것/;
+function quizKind(s) {
+  const options = arr(s.options).map(str);
+  if (options.length && options.every((o) => TRUE_FALSE.test(o.trim()))) return "참·거짓";
+  return FIND_WRONG.test(str(s.q)) ? "틀린 말 찾기" : "하나 고르기";
+}
+const MIN_QUIZ_TO_MIX = 2;
+function quizWarnings(slides) {
+  const quizzes = slides.filter((s) => isObj(s) && s.type === "quiz");
+  if (quizzes.length < MIN_QUIZ_TO_MIX || quizzes.some((s) => quizKind(s) !== "하나 고르기")) return [];
+  return ["확인 문항(quiz) " + quizzes.length + "개가 모두 하나 고르기입니다. 하나는 참·거짓 + 근거나 틀린 말 찾기로 바꾸세요."];
+}
+
+/* 초등 수업의 설명 장: 항목 3개 이하 (class-slides 스킬의 학교급별 기준) */
+const ELEMENTARY = /초등|초\s?[1-6](?!\d)/;
+const ELEMENTARY_ITEMS = 3;
+const EXPLAIN_LISTS = { content: "items", cards: "cards", timeline: "rows", flow: "steps", table: "rows", order: "items", numbers: "nums" };
+const EXPLAIN_INTENTS = ["설명", "비교", "순서"];
+function elementaryWarnings(deck, slides) {
+  const cover = slides.find((s) => isObj(s) && s.type === "cover") || {};
+  if (![deck.title, deck.short, cover.kicker, cover.subtitle].some((t) => ELEMENTARY.test(str(t)))) return [];
+  return slides.flatMap((s, i) => {
+    const key = isObj(s) && EXPLAIN_INTENTS.includes(str(s.intent)) ? EXPLAIN_LISTS[s.type] : "";
+    const n = key ? arr(s[key]).length : 0;
+    return n > ELEMENTARY_ITEMS ? [(i + 1) + "번째 장면(" + s.type + "): 초등 설명 장의 " + key + "가 " + n + "개입니다(" + ELEMENTARY_ITEMS + "개까지). 3개씩 묶어 장을 나누거나 그림으로 보이세요."] : [];
+  });
+}
+
+/**
+ * 수업 덱 전체를 보는 알림: 확인 문항의 유형, 초등 설명 장의 항목 수.
+ * @param {object} deck 덱
+ * @returns {string[]}
+ */
+export function lessonWarnings(deck) {
+  if (deck.kind === "talk") return [];
+  const slides = arr(deck.slides);
+  return [...quizWarnings(slides), ...elementaryWarnings(deck, slides)];
+}
+
 /**
  * 장면 하나의 글 양 알림. 덱을 바꾸지 않는다.
  * @param {object} s 장면

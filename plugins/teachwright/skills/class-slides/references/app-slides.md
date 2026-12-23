@@ -149,7 +149,7 @@ node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --su
 - 그림은 png·jpg로 준비한다. 움직이는 그림(`image.sim`)은 PPTX에서 움직이지 않으니, 움직임이 꼭 필요하면 HTML도 함께 만든다.
 - "알림"이 나오면 읽고 고칠 수 있으면 고친다(없는 그림 파일, 움직이지 않는 그림 등).
 - 학생용: `pptx deck.json -o 학생용.pptx --student`(노트·정답·예상 답이 빠진다).
-- 글 크기는 어림으로 맞춘다. Windows와 PowerPoint가 있으면 `scripts/render_slides.ps1`로 그림을 내보내 넘침이 없는지 본다.
+- 글 크기는 어림으로 맞춘다. Windows와 PowerPoint가 있으면 `scripts/render_slides.ps1`로, LibreOffice가 있으면 `soffice --headless --convert-to pdf 수업.pptx`로 그림을 내보내 넘침이 없는지 본다. 둘 다 없으면 그림으로 확인하지 못했다고 답변에 한 줄 적고, 교사에게 열어서 넘치는 장이 없는지 봐 달라고 한다.
 
 넘겨줄 때 "PowerPoint와 한쇼에서 열립니다. 정답은 클릭하면 나옵니다."라고 안내한다.
 

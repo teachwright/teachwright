@@ -10,6 +10,7 @@
            "date": "2026-11-20", "semester_periods": "48차시 (3학점 × 16회)"},       # date는 YYYY-MM-DD
   "stage1": {"standards": [{"code": "[10한사1-01-03]", "text": "…", "know": "…", "do": "…"}],
              "core_ideas": ["…"], "content_elements": {"지식⋅이해": ["…"], "과정⋅기능": ["…"], "가치⋅태도": ["…"]},
+             "learners": {"prior": "선수 학습", "misconceptions": "예상 오개념"},        # 교사가 준 것만. 없으면 [학습자 실태 입력 필요]
              "concepts": ["…"], "understandings": ["…"], "essential_questions": ["…"],
              "questions": {"사실": ["…"], "개념": ["…"], "논쟁": ["…"]}},
   "stage2": {"grasps": {"goal": "…", "role": "…", "audience": "…", "situation": "…", "product": "…", "standards": "…"},
@@ -38,12 +39,12 @@ for folder in (SCRIPTS, SCRIPTS.parents[2] / "shared" / "scripts"):      # 스�
         sys.path.insert(0, str(folder))
         break
 from make_hwpx import build_hwpx  # noqa: E402
-from make_hwpx_save import file_error_message  # noqa: E402
+from make_hwpx_save import file_error_message, input_error  # noqa: E402
 from make_unit_design_layout import (  # noqa: E402
     BAND_CHIP_MAX_W, CHECK, CHIP_MAX_W, GRASPS_PARTS, LABEL_MAX_W, LABEL_PAD, NEXT_NOTE, band_blocks,
     codes_of as _codes, concept_row, criteria_table, evidence_table, flow_table, footer_blocks, grasps_cards,
     idea_boxes, info_strip, key_boxes, kind_of as _kind, next_table, note_line, question_box, run_note, section_strip,
-    standards_table, sub_title, text_of as _text, timeline_box, too_long)
+    learner_table, standards_table, sub_title, text_of as _text, timeline_box, too_long)
 
 ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 PERIOD = re.compile(r"^\s*(\d+)\s*(?:차시)?\s*(?:[~∼\-–]\s*(\d+)\s*(?:차시)?)?\s*$")   # "3", "3~4", "3차시", "3~4차시"
@@ -248,7 +249,7 @@ def _timeline_blocks(spec: dict, warnings: list[str]) -> list[dict]:
 
 def _stage1_blocks(stage1: dict) -> list[dict]:
     return [section_strip("Ⅰ", "바라는 결과", "1단계"), sub_title("성취기준 분석"), standards_table(stage1),
-            idea_boxes(stage1), concept_row(stage1), key_boxes(stage1), question_box(stage1)]
+            learner_table(stage1), idea_boxes(stage1), concept_row(stage1), key_boxes(stage1), question_box(stage1)]
 
 
 def _stage2_blocks(spec: dict, warnings: list[str]) -> list[dict]:
@@ -309,22 +310,22 @@ def _run(source: Path, target: Path) -> tuple[str | None, list[str]]:
     except OSError as error:
         return file_error_message(error), []
     except (ValueError, KeyError, TypeError, AttributeError, RuntimeError) as error:   # RuntimeError: 만든 뒤 검사 실패
-        return f"입력 오류: {error}", []
+        return input_error(error).splitlines()[0] if isinstance(error, KeyError) else f"입력 오류: {error}", []
     except Exception as error:  # noqa: BLE001  예상 밖 입력도 추적 로그 대신 안내 문장으로
         return f"내부 오류: 예상하지 못한 입력입니다 ({type(error).__name__})", []
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    reconfigure = getattr(sys.stdout, "reconfigure", None)
-    if reconfigure is not None:
-        reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     if len(args) != 2:
         sys.stdout.write("사용법: python make_unit_design.py 단원설계.json 단원설계.hwpx\n")
         return 2
     failure, warnings = _run(Path(args[0]), Path(args[1]))
     if failure:
-        sys.stdout.write(f"만들지 못함: {failure}\n")
+        sys.stdout.write((input_error(failure) if failure.startswith("입력 오류:") else f"만들지 못함: {failure}") + "\n")
         return 1
     sys.stdout.write(f"만들었습니다: {args[1]}\n")
     sys.stdout.write("".join(f"점검: {warning}\n" for warning in warnings))

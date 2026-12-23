@@ -26,6 +26,7 @@ from pathlib import Path
 from fill_exam_parse import _text_width, box_body
 from make_hwpx_equation import FRACTION_HEIGHT, equation_script, equation_width, split_equations
 from fill_hwpx import FillError
+from make_hwpx_lint import MARKS
 from make_hwpx_shapes import PX, shape_xml
 
 HERE = Path(__file__).resolve().parent
@@ -281,7 +282,7 @@ def _words(part: str, em: int) -> list[tuple[float, bool]]:
 
 def wrap_layout(text: str, inner_width: int, em: int) -> tuple[int, int]:
     """(줄 수, 분수 수식이 든 줄 수). 한글이 낱말 단위로 줄을 바꿀 때의 어림. 칸보다 긴 낱말은 글자 단위로 끊긴다."""
-    shown = text.replace("**", "").replace("__", "")
+    shown = MARKS.sub("", text)
     room = max(inner_width, em)
     space = _text_width(" ", em) * BUBBLE_SLACK
     lines = fraction_lines = 0
