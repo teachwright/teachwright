@@ -6,6 +6,7 @@ import {
   GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
 } from './content.mjs';
 import { APPS_CSS, connectList, worksWith } from './apps-view.mjs';
+import { RELEASE_TAG } from './install-guide.mjs';
 import { ARROW, GITHUB_ICON, INSTALL_PATH, escapeHtml, pageBottom, pageTop } from './layout.mjs';
 import { percent } from './stats.mjs';
 
@@ -29,7 +30,7 @@ function hero(stats, templates, toolCount) {
   return `<header class="hero">
 <div class="glow" aria-hidden="true"></div>
 <div class="wrap">
-<p class="eyebrow"><span class="dot"></span>오픈소스 · MIT · v0.1.0</p>
+<p class="eyebrow"><span class="dot"></span>오픈소스 · MIT · ${RELEASE_TAG}</p>
 <img class="hero-logo" src="img/logo.svg" width="72" height="72" alt="">
 <h1>Teachwright</h1>
 <p class="lead">교육과정 MCP와 교사용 스킬을 Claude, ChatGPT, Gemini, Codex 같은 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음</p>

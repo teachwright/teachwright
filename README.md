@@ -19,7 +19,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/%EC%BD%94%EB%93%9C-MIT-2f5bd3" alt="코드 라이선스 MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/%EB%8D%B0%EC%9D%B4%ED%84%B0-CC%20BY%204.0-2f5bd3" alt="데이터 라이선스 CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="시험(CI) 상태"></a>
-  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v0.1.0-e07a2f" alt="릴리스 v0.1.0">
+  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v0.1.1-e07a2f" alt="릴리스 v0.1.1">
 </p>
 
 <br>
@@ -36,7 +36,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- 상태: v0.1.0 첫 릴리스 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v0.1.0))
+- 상태: v0.1.1 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v0.1.1))
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
 ## 무엇을 하나
@@ -88,7 +88,7 @@
 | [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
-✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>
@@ -178,7 +178,7 @@ codex mcp add teachwright -- node /절대/경로/packages/mcp/dist/cli.js
 
 ### 도구 12개
 
-로컬 서버(`npx -y teachwright-mcp`)와 원격 주소에 모두 있는 교육과정 도구입니다. 원격 주소(`https://mcp.teachwright.dev/mcp`)에는 학습지·채점 기준표·수업지도안·시험지를 한글 파일로 만드는 도구 4개가 더 있어 모두 16개입니다.
+로컬 서버([저장소를 받아 빌드](#연결하기))와 원격 주소에 모두 있는 교육과정 도구입니다. 원격 주소(`https://mcp.teachwright.dev/mcp`)에는 학습지·채점 기준표·수업지도안·시험지를 한글 파일로 만드는 도구 4개가 더 있어 모두 16개입니다.
 
 | 하는 일 | 이렇게 물어보세요 |
 |---|---|
