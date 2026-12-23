@@ -25,7 +25,7 @@
                                                            # 단계 표. 이름이 없으면 1단계, 2단계...
     {"kind": "space", "lines": 6, "label": "풀이", "answer": "답"},   # 줄 없는 빈 공간
     {"kind": "hint", "label": "도움말", "text": "다음 문항 바로 앞에 놓을 도움"},
-    {"kind": "choices", "label": "보기", "items": ["낱말", "낱말"], "answer": "낱말"},   # 보기 상자
+    {"kind": "choices", "label": "보기", "items": ["낱말", "낱말"], "answer": "낱말"},   # 보기 상자. answer는 번호가 아니라 낱말
     {"kind": "challenge", "label": "도전 과제", "text": "과제", "lines": 3, "answer": "답"}
   ],
    "time": "10분", "model": "칸보다 긴 예시 답안", "accept": "인정 답안", "point": "채점 포인트", "tip": "지도 메모"
@@ -48,7 +48,7 @@
   "side": {"title": "한눈에 보는 연표", "items": [["1961", "5·16 군사 정변"]]},   # 오른쪽 둘째 칸 (선택)
   "questions": [                                                   # 형성평가 (선택). 정답은 학생용에 안 들어감
     {"kind": "선택형", "text": "문항", "source": "제시문(선택)", "source_note": "— 출처(선택)",
-     "options": ["…", "…", "…", "…", "…"], "answer": 1, "cols": 3, "explain": "해설"},
+     "options": ["…", "…", "…", "…", "…"], "answer": 1, "cols": 3, "explain": "해설"},   # answer: 정답 보기의 번호. 첫 보기가 1(0부터 세지 않음)
     {"kind": "단답형", "text": "문항", "answer": "답"},
     {"kind": "O·X", "text": "문항", "answer": "X", "explain": "해설"},
     {"kind": "서술형", "text": "문항", "starter": "성과는 …, 한계는 …", "lines": 3, "answer": "예시 답", "point": "채점 기준"}],
@@ -65,7 +65,7 @@ answer, time, model, accept, point, tip, curriculum, standards는 학생용 파�
 date: true 또는 날짜 글, info: {"교과서": "110~113쪽"}, score: true 또는 점수 칸 글,
 frame_name: 틀 이름, pages: 예상 쪽 수 상한. 넘으면 '확인:' 경고를 출력한다.
 부품 page_break, columns(widths: [62,38], cols: [[왼쪽 부품], [오른쪽 부품]]),
-question(number: 1, item: {kind: "선택형"/"단답형"/"O·X"/"서술형", text, options, answer}),
+question(number: 1, item: {kind: "선택형"/"단답형"/"O·X"/"서술형", text, options, answer}. 선택형 answer는 첫 보기가 1),
 check(items: [체크 문장]), stars(text: 별점 문장)를 본문에 넣을 수 있다.
 활동의 page_break_before: true도 지원한다. 부품마다 align을 덮어쓸 수 있다.
 theme: main/sub/tint/line/accent/ink 색, title_font/body_font 글꼴,
@@ -750,6 +750,7 @@ def unanswered(doc: dict) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     from check_worksheet_answers import ALLOW_FLAG, student_gate
+    from check_worksheet_choice import answer_gate, answer_lines, answer_notes, empty_leads
     teacher = TEACHER_FLAG in args
     paths = [arg for arg in args if arg not in (TEACHER_FLAG, ALLOW_FLAG)]
     if len(paths) != 2:
@@ -758,13 +759,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         doc = real_newlines(json.loads(Path(paths[0]).read_text(encoding="utf-8-sig")))
         spec = build_spec(doc, teacher=teacher)
+        answer_gate(doc)
         gate = [] if teacher else student_gate(doc, ALLOW_FLAG in args, Path(paths[1]))
         warnings = render_hwpx(spec, Path(paths[1]))
         messages = warnings + [f"주의: {item}" for item in (unanswered(doc) if teacher else [])]
         if teacher:         # 정답과 채점 기준·해설의 값이 다르면 알린다 (2026-12-15 재평가)
             from check_worksheet_criteria import criteria_conflicts
             messages += [f"확인 필요: {item}" for item in criteria_conflicts(doc)]
-        messages += gate
+            messages += [f"정답 확인(다시 풀어 견주세요): {item}" for item in answer_lines(doc)]
+        messages += [f"확인 필요: {item}" for item in answer_notes(doc) + empty_leads(doc)] + gate
     except KeyError as error:
         sys.stderr.write(input_error(error) + "\n")
         return 1

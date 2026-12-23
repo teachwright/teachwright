@@ -8,6 +8,7 @@ make_hwpx.py와 fill_exam.py의 명령줄이 부른다. 표준 라이브러리�
 from __future__ import annotations
 
 import importlib
+import itertools
 import json
 import re
 from pathlib import Path
@@ -236,12 +237,54 @@ def _is_fill_spec(spec: dict) -> bool:
     return isinstance(items, list) and bool(items) and all(isinstance(item, dict) and "type" in item for item in items)
 
 
+LISTED_SUMS = re.compile(r"점수\s?조합[^\n]*?더[^\n(]*\((\d+(?:\.\d+)?\s*점?(?:\s*,\s*\d+(?:\.\d+)?\s*점?){3,})\)")          # "더한다(9, 7, 5, 4, 3, 2, 0점)"
+POINT_CELL = re.compile(r"\s*(\d+(?:\.\d+)?)\s*점?\s*")
+POINT_LINE = re.compile(r"(?:^|\n)\s*(\d+(?:\.\d+)?)\s*점\s*[:：]")
+
+
+def _levels(table: dict) -> list[set[float]]:
+    """채점 요소마다 줄 수 있는 점수들. 점수가 다시 커지는 줄부터 새 요소다. 읽지 못하는 표는 빈 목록."""
+    if "배점" not in "".join(map(_text, table.get("header") or [])):
+        return []
+    parts, last = [], None
+    for row in table.get("rows") or []:
+        cells = [_text(cell) for cell in row] if isinstance(row, list) else []
+        inside = {float(one) for cell in cells for one in POINT_LINE.findall(cell)}          # 한 칸에 "5점: …", "3점: …"
+        point = next((float(found[1]) for cell in cells if (found := POINT_CELL.fullmatch(cell))), None)
+        if len(inside) > 1:
+            parts, last = [*parts, inside], None
+        elif point is None:
+            return []
+        else:
+            parts = [*parts, {point}] if last is None or point >= last else [*parts[:-1], parts[-1] | {point}]
+            last = point
+    return parts if all(len(part) > 1 for part in parts) else []
+
+
+def _sum_notes(spec: dict) -> list[str]:
+    """부분 점수 조합에 늘어놓은 합이 배점표로 나올 수 있는 합과 다르면 알린다 (r66 문항 1 r8: 5·3·0점과 4·2·0점에 6점)."""
+    notes, parts = [], []
+    for block in spec.get("blocks") or []:
+        if not isinstance(block, dict):
+            continue
+        parts = _levels(block) if block.get("type") == "table" else [] if block.get("type") == "heading" else parts
+        listed = LISTED_SUMS.search(_text(block)) if parts else None
+        said = {float(one) for one in re.findall(r"\d+(?:\.\d+)?", listed[1])} if listed else set()
+        can = {sum(one) for one in itertools.product(*parts)} if listed else set()
+        if said != can:
+            notes.append(f"- 부분 점수 조합 '{listed[1]}'이 채점표와 다름. 나올 수 있는 합: {', '.join(f'{one:g}' for one in sorted(can, reverse=True))}점. "
+                         "합을 늘어놓지 말고 \"채점 요소마다 따로 채점하여 더한다\"로 적어도 됨")
+    return notes
+
+
 def check_key(spec: dict) -> None:
     """정답표·해설 제목·해설 속 정답 번호가 한 문서 안에서 다르면 만들지 않는다. 맞는 문서에서는 다를 수 없는 값이고,
     알리기만 하면 AI가 지나치는 일이 있다 (호환 시험 문제 12, 2026-12-15). 옆 파일과의 차이는 key_notes가 알리기만 한다."""
     notes = _compare(key_answers(spec), {}, "") if isinstance(spec, dict) else []
     if notes:
         raise ValueError("정답 번호가 문서 안에서 서로 달라 파일을 만들지 않았습니다\n" + "\n".join(note.replace("확인 필요: ", "- ", 1) for note in notes))
+    if sums := _sum_notes(spec) if isinstance(spec, dict) else []:
+        raise ValueError("채점 기준의 점수가 서로 달라 파일을 만들지 않았습니다\n" + "\n".join(sums))
 
 
 def key_notes(spec: dict, source: Path) -> list[str]:

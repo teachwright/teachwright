@@ -37,8 +37,9 @@
 
 - 번호는 다시 매긴다. stem과 choices에 번호와 ①를 쓰지 않아도 된다 (써도 지운다).
 - verdicts는 선지 순서대로 "정답: 까닭" 하나와 "오답: 까닭"들이다. 정답이 하나가 아니거나 answer와 다르면 만들지 않는다. 시험지에는 찍히지 않는다. <보기> 조합 문항과 변인 문항(variables)은 fill_exam_checks.py 상단 설명을 따른다.
-- 선지 순서(짧은 것부터, 작은 수부터 등)는 도구가 choices·verdicts·answer를 함께 옮겨 맞추고 알린다 (fill_exam_arrange.py).
-  교사가 선지 순서를 직접 정해 준 문항만 "keep_order"에 교사의 말을 적어 그대로 둔다.
+- 선지 순서는 문항마다 기준 하나로 도구가 정해 choices·verdicts·answer를 함께 옮긴다 (fill_exam_key.py, fill_exam_arrange.py). 표지·표 이름·값·조합은 도구가 글자로 안다.
+  그 밖의 문장·짧은 말 선지는 "order_by"를 적는다: "길이"(짧은 것부터), "차례"+"steps": [선지마다 차례 번호], "대상"+"targets": [자료의 대상 이름]. 없으면 만들지 않는다.
+  "order": "②①③④⑤"는 순서 기준이 같은 선지(폭이 같은 선지 등)끼리 정답 자리를 바꿀 때만 쓴다. 교사가 순서를 직접 정해 준 문항만 "keep_order"에 교사의 말을 적는다.
 - box(자료 상자)와 bogi(<보기>)는 어느 선택지 유형에나 더할 수 있다. box는 글 하나나 문단 목록이다.
 - 같은 유형·선택지 수의 틀이 여럿이면 "layout": "5x1"(선지 표 행x칸)로 고른다. 없으면 가장 긴 선지의 폭으로 1x5 → 2x3 → 5x1 중
   가장 좁은 틀을 고르고(fill_exam_text.py), <보기> 유무가 맞는 틀을 쓴다. 맞는 layout이 없으면 다른 배치를 쓰고 알린다.
@@ -68,6 +69,14 @@ from xml.sax.saxutils import unescape
 
 from fill_exam_parse import _column_width, _last_line_room, _text_width  # noqa: F401  (시험에서도 씀)
 from fill_exam_arrange import arrange_choices
+from fill_exam_checks import bogi_lines
+from fill_exam_clues import clue_notes
+from fill_exam_particle import particle_notes
+from fill_exam_rubric import rubric_notes
+from fill_exam_scoring import scoring_notes
+from fill_exam_trial import open_trials
+from fill_exam_judge import ask, require_judged
+from fill_exam_pairs import open_pairs, teacher_notes
 from fill_exam_order import choice_order_notes
 from fill_exam_parse import (box_body, fill_page_numbers,
     CIRCLED, COMBO_TABLE, GRID_TABLE, ITEM_START, PARAGRAPHS, POINTS_AT_END, SHORT_TABLE, WRITTEN,
@@ -318,7 +327,7 @@ class Writer:
         return self.table(block, {(cell.row, cell.col): new}, cell.row)
 
     def bogi(self, statements: list, notes: list[str], where: str) -> str:
-        texts = [glue_marker(_bogi_line(index, text)) for index, text in enumerate(statements)]
+        texts = [glue_marker(text) for text in bogi_lines([_plain(text) for text in statements])]
         block = self.exam.bogi
         if block is None:
             if self.exam.box is None:
@@ -455,7 +464,7 @@ def _note_long_choices(frame: Frame, item: dict, where: str, notes: list[str], x
     width = cell_width - 2 * CELL_SIDE_MARGIN
     shown = [re.sub(r"\{\{.*?\}\}", "수", _no_circle(text)) for text in item["choices"]]     # 수식은 한 글자 폭으로 어림
     if any(_text_width(f"① {text}", CHAR_WIDTH) * CHOICE_SLACK > width for text in shown):
-        notes.append(f"{where}: 선택지가 칸보다 길어 칸 안에서 줄이 넘어갑니다. 줄이거나 paragraphs 유형을 쓰세요")
+        notes.append(ask(f"{where}: 선택지가 칸보다 길어 칸 안에서 줄이 넘어갑니다. 줄이거나 paragraphs 유형을 쓰세요", ("두 줄로 둠",), item["choices"]))
 
 
 def _slice(paragraph: Paragraph, start: int, end: int) -> Paragraph:
@@ -464,11 +473,6 @@ def _slice(paragraph: Paragraph, start: int, end: int) -> Paragraph:
 
 def _no_circle(value: object) -> str:
     return re.sub(rf"^\s*[{CIRCLED}]\s*", "", _plain(value))
-
-
-def _bogi_line(index: int, value: object) -> str:
-    text = _plain(value)
-    return text if re.match(r"\s*[ㄱ-ㅎ]\s*\.", text) else f"{'ㄱㄴㄷㄹㅁㅂㅅ'[index]}. {text}"
 
 
 def _stem_text(item: dict, frame: Frame) -> str:
@@ -695,8 +699,8 @@ def _strip_marks(entries: dict[str, bytes], names: tuple[str, ...]) -> dict[str,
     return cleaned
 
 
-def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, base_dir: Path | None = None) -> Result:
-    """양식의 문항 틀을 복제해 target에 새 파일을 만든다. 실패하면 FillError.
+def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, base_dir: Path | None = None, judge: bool = False) -> Result:
+    """양식의 문항 틀을 복제해 target에 새 파일을 만든다. 실패하면 FillError. judge면 판단하지 않은 알림이 있을 때도 막는다.
 
     그림의 상대 경로는 base_dir(지시 파일이 있는 폴더)에서 먼저 찾고, 없으면 실행한 폴더에서 찾는다."""
     source, target = Path(source), Path(target)
@@ -713,7 +717,7 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     header_xml = form.entries[HEADER_ENTRY].decode("utf-8")
     notes = list(equation_text_warnings(spec.get("items")))
     named, moved = arrange_choices(named)
-    notes += moved + choice_order_notes(named) + verdict_notes(named)
+    notes += moved + choice_order_notes(named) + clue_notes(named) + verdict_notes(named) + rubric_notes(named, spec.get("key")) + scoring_notes(named, spec.get("key")) + teacher_notes(spec.get("clues")) + particle_notes(spec)
     manifest = form.entries.get(MANIFEST, b"").decode("utf-8", "ignore")
     writer = Writer(exam, xml, header_xml, student, manifest, base_dir)
     body, count = _build_body(writer, named, notes)
@@ -738,6 +742,7 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     form, entries = _drop_unused_pictures(form, entries)
     infos, entries = add_pictures(form.infos, entries, writer.media.pictures)
     form = replace(form, infos=infos)
+    notes = require_judged(list(dict.fromkeys(notes)), spec.get("judged"), open_pairs(named, spec.get("clues"), spec.get("key")) + open_trials(named, spec.get("trials"), spec.get("key"), spec)) if judge else notes
     publish(source, form, entries, target)
     return Result(count, tuple(dict.fromkeys(notes)))
 
@@ -753,7 +758,7 @@ def _run_fill(source: str, spec_path: str, target: str, student: bool) -> str:
     check_head_given(Path(source), spec)
     if not student:
         check_teacher_name(target)
-    result = fill_exam(Path(source), spec, Path(target), student, Path(spec_path).resolve().parent)
+    result = fill_exam(Path(source), spec, Path(target), student, Path(spec_path).resolve().parent, judge=True)
     kind = "학생용, 정답 표시 없음" if student else "원안지, 정답에 형광펜 표시 있음. 학생용은 --student로 따로 만듦"
     lines = [f"완료: {target} (문항 {result.items}개, {kind}). 쪽과 단이 넘어가는 자리는 한글에서 확인해 주세요",
              *(f"참고: {note}" for note in [*result.notes, *exam_notes(spec, Path(spec_path))])]

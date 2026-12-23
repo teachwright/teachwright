@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from make_exam_plain import LIMITS, ExamError, answer_warnings, answers_spec, exam_spec, main, read_exam, spec_of
+from make_exam_plain import LIMITS, ExamError, answer_lines, answer_text_gate, answer_warnings, answers_spec, exam_spec, main, read_exam, spec_of
 
 ITEM = {"stem": "옳은 것은?", "points": 4, "choices": ["가", "나", "다", "라", "마"], "answer": 3}
 
@@ -148,7 +148,7 @@ def test_number_fields_become_text_and_none_lines_default():
 
 def test_command_line_builds_exam_and_answers(tmp_path, capsys):
     source = tmp_path / "문항.json"
-    source.write_text(json.dumps(exam([{**ITEM, "explanation": "다가 맞다"}]), ensure_ascii=False), encoding="utf-8")
+    source.write_text(json.dumps(exam([{**ITEM, "answer_text": "다", "explanation": "다가 맞다"}]), ensure_ascii=False), encoding="utf-8")
     assert main([str(source), str(tmp_path / "문제지.hwpx")]) == 0
     assert main([str(source), str(tmp_path / "정답.hwpx"), "--answers"]) == 0
     with zipfile.ZipFile(tmp_path / "문제지.hwpx") as archive:
@@ -180,7 +180,53 @@ def test_answer_number_is_compared_with_explanation(case):
 
 
 def test_command_line_shows_answer_warning(tmp_path, capsys):
-    item = {"stem": "고르시오.", "points": 4, **CASES[0]["item"]}
+    item = {"stem": "고르시오.", "points": 4, **CASES[0]["item"], "answer_text": "미토콘드리아"}
     (tmp_path / "a.json").write_text(json.dumps(exam([item]), ensure_ascii=False), encoding="utf-8")
     assert main([str(tmp_path / "a.json"), str(tmp_path / "a.hwpx"), "--answers"]) == 0
     assert "확인 필요: 1번: 정답은 ②인데" in capsys.readouterr().out
+
+
+ENVIRONMENT = {"stem": "환경 요인에 해당하지 않는 것은?", "points": 4, "choices": ["빛의 세기", "이산화탄소 농도", "온도", "토양의 산성도"]}
+TEXT_CASES = json.loads((Path(__file__).resolve().parents[2] / "packages/mcp-remote/tests/fixtures/hwpx-exam-answer-text.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("case", TEXT_CASES, ids=[case["name"] for case in TEXT_CASES])
+def test_answer_number_is_compared_with_choice_text(case):
+    """선지 번호 자리에 문항 번호를 적은 정답지가 나왔다 (Gemini 웹 호환 시험 문제 35, 2026-12-17). 같은 자료로 JS 도 본다."""
+    raw = exam([{**ENVIRONMENT, **case["item"]}])
+    if "error" in case:
+        with pytest.raises(ExamError, match=re.escape(case["error"])):
+            read_exam(raw)
+        return
+    parsed = read_exam(raw)
+    assert parsed["items"][0]["answer"] == case["answer"]
+    if case.get("missing"):
+        with pytest.raises(ExamError, match="answer_text"):
+            answer_text_gate(parsed)
+    else:
+        answer_text_gate(parsed)
+
+
+def test_all_wrong_answers_are_told_at_once():
+    with pytest.raises(ExamError) as error:
+        read_exam(exam([{**ENVIRONMENT, "answer": 1, "answer_text": "온도"}, {**ENVIRONMENT, "answer": 2, "answer_text": "온도"}]))
+    assert "1번째 문항" in str(error.value) and "2번째 문항" in str(error.value)
+
+
+def test_answers_need_choice_text_but_student_paper_does_not(tmp_path, capsys):
+    source = tmp_path / "문항.json"
+    source.write_text(json.dumps(exam([{**ENVIRONMENT, "answer": 4}]), ensure_ascii=False), encoding="utf-8")
+    assert main([str(source), str(tmp_path / "학생.hwpx")]) == 0
+    assert main([str(source), str(tmp_path / "정답.hwpx"), "--answers"]) == 1
+    assert "answer_text" in capsys.readouterr().out
+    assert not (tmp_path / "정답.hwpx").exists()
+
+
+def test_answers_are_told_back_with_choice_text(tmp_path, capsys):
+    items = [{"stem": "쓰시오.", "points": 5, "answer": "모범"}, {**ENVIRONMENT, "answer": 4, "answer_text": "토양의 산성도"},
+             {**ENVIRONMENT, "choices": ["가" * 60, "나"], "answer": 1, "answer_text": "가" * 60}]
+    assert answer_lines(read_exam(exam(items))) == ["1번 ④ 토양의 산성도", f"2번 ① {'가' * 40}…"]
+    source = tmp_path / "문항.json"
+    source.write_text(json.dumps(exam(items), ensure_ascii=False), encoding="utf-8")
+    assert main([str(source), str(tmp_path / "정답.hwpx"), "--answers"]) == 0
+    assert "1번 ④ 토양의 산성도" in capsys.readouterr().out

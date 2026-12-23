@@ -80,3 +80,26 @@ def test_answer_at_the_start_of_the_explanation_is_read(tmp_path):
     with pytest.raises(ValueError, match="1번.*해설 속 표시 ③.*선지별 설명") as caught:
         key_notes(spec, save(tmp_path, "정답.json", spec))
     assert "2번" not in str(caught.value)
+
+
+def _rubric(line, rows=None):
+    rows = rows or [["분류", "가의 까닭", "5점", "둘 다"], ["3점", "하나만"], ["0점", "없음"], ["분류", "나의 까닭", "4점", "둘 다"], ["2점", "하나만"], ["0점", "없음"]]
+    return {"blocks": [{"type": "heading", "level": 2, "text": "서답형 1 채점 기준"},
+                       {"type": "table", "header": ["평가 요소", "채점 요소", "배점", "수행 수준"], "rows": rows}, {"type": "paragraph", "text": line}]}
+
+
+def test_listed_sums_that_cannot_happen_are_told():
+    """r66 문항 1 r8: 5·3·0점과 4·2·0점의 합에 6점이 있었다."""
+    from make_hwpx_answers import check_key
+    with pytest.raises(ValueError, match="9, 7, 5, 4, 3, 2, 0점"):
+        check_key(_rubric("부분 점수 조합: 두 채점 요소의 점수를 더한다(9, 7, 6, 5, 4, 3, 2, 0점)."))
+
+
+@pytest.mark.parametrize("line, rows", [
+    ("부분 점수 조합: 두 채점 요소의 점수를 더한다(9, 7, 5, 4, 3, 2, 0점).", None), ("부분 점수 조합: 요소마다 따로 채점하여 더한다.", None),
+    ("부분 점수 조합: 세 채점 요소의 점수를 더한다(예: 2점 + 3점 = 5점).", None),
+    ("부분 점수 조합: 더한다(10, 8, 6, 5, 3, 0점).", [["가", "나", "5점", "5점: 둘 다\n3점: 하나\n0점: 없음"]] * 2),
+    ("부분 점수 조합: 더한다(8점, 6점, 4점, 2점, 0점).", [["가", "①", "4점", "능숙: 둘 다, 기본: 하나"], ["가", "②", "4점", "능숙: 둘 다, 기본: 하나"]])])
+def test_right_sums_and_unreadable_tables_pass(line, rows):
+    from make_hwpx_answers import check_key
+    check_key(_rubric(line, rows))

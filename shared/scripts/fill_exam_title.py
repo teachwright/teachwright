@@ -59,6 +59,10 @@ def check_head(head: object) -> dict:
     if wrong:
         raise FillError(f"head의 {', '.join(wrong)}에는 글이나 수를 적어 주세요")
     values = {key: str(value).strip() for key, value in head.items() if value is not None and str(value).strip()}
+    marked = [key for key, value in values.items() if re.search(r"확인\s*필요", value)]
+    if marked:      # 꼬리말이 "[확인 필요]중학교"로 인쇄된 일이 있다 (호환 시험 문제 32, 2026-12-16)
+        raise FillError(f'head의 {", ".join(marked)}에 "[확인 필요]"를 적으면 그대로 인쇄됨. 학교 이름을 모르면 "○○중학교"처럼, 그 밖에 모르는 값은 "○"로 적고 '
+                        "확인할 일은 답변의 확인 필요 목록에 적어 주세요")
     for key, pattern in (("year", r"(\d{4})"), ("term", r"([12])(?!\d)"), ("period", r"(\d{1,2})"), ("grade", r"([1-6])\s*(?:학년|$)")):
         found = re.search(pattern, values.get(key, ""))
         if key in values and not found and "○" not in values[key]:
@@ -114,19 +118,30 @@ def named_fills(values: dict, items: list[dict], tables: tuple) -> list[tuple[st
     finds = [("exam", TITLE, f"{get('year', '○○○○')}학년도 {get('term', '○')}학기 {name}"), ("year", "", ""), ("term", "", ""),
              ("date", WHEN, f"{year}{day} {get('period', '○')}교시"), ("period", "", ""),
              ("grade", "제0학년", f"제{get('grade', '○')}학년"), ("subject", "<000>", f"<{get('subject', '○○')}>"),
-             ("", COPIES, "○매"), ("", COUNT_LINE, counts), ("", PAGE_COUNT, "총 ○면"), ("", COUNT_TITLE, heading)]
+             ("copies", COPIES, "○매"), ("", COUNT_LINE, counts), ("pages", PAGE_COUNT, "총 ○면"), ("", COUNT_TITLE, heading)]
     if "school" in values:
         finds += [("school", blank, values["school"]) for blank in ("00고등학교", "○○고등학교") if blank != values["school"]]
     return _cell_fills(values, tables) + [(key, {"find": find, "replace": text, "all": True}) for key, find, text in finds if find]
+
+
+def _check_lines(values: dict, places: set[str]) -> list[str]:
+    """○로 둔 자리를 답변의 확인 필요 목록에 옮겨 적을 줄. 표시 없이 ○만 남거나 쪽 수가 빠진 일이 있다 (7회차 문항 5, 2026-12-17)."""
+    unknown = [HEAD_KEYS[key] for key in HEAD_KEYS if key not in values and key in places and key not in ("class", "school")]
+    school = values.get("school", "")
+    lines = [f"학교 이름: {school}로 둠"] if "○" in school else []
+    lines += [f"{', '.join(unknown)}: 값을 받지 못해 ○로 둠"] if unknown else []
+    lines += ['쪽 수: 한글에서 열어 확인하고 "총 ○면"을 채워 주세요'] if "pages" in places else []
+    lines += ["인쇄매수: ○매로 둠"] if "copies" in places else []
+    return [f"- [확인 필요] {line}" for line in lines]
 
 
 def head_value_notes(values: dict, applied: set[str], items: list[dict]) -> list[str]:
     """○로 둔 값, 양식에 자리가 없던 값, 100점이 아닌 배점 합계를 알린다."""
     places = applied | ({"year", "term"} if "exam" in applied else set()) | ({"period"} if "date" in applied else set())
     notes = []
-    unknown = [HEAD_KEYS[key] for key in HEAD_KEYS if key not in values and key in places and key != "class"]
-    if unknown:
-        notes.append(f"값을 받지 못해 머리·꼬리에 ○로 둔 자리: {', '.join(unknown)}. 답변의 확인 필요 목록에 적으세요")
+    lines = _check_lines(values, places)
+    if lines:
+        notes.append("\n".join(['머리·꼬리에 ○로 둔 자리가 있습니다. 답변 맨 아래 "확인 필요" 목록에 아래 줄을 [확인 필요] 표시까지 그대로 옮겨 적으세요', *lines]))
     lost = [key for key in values if key not in places]
     if lost:
         notes.append(f"이 양식에서 넣을 자리를 찾지 못한 head 값: {', '.join(lost)}. --inspect로 보고 fills로 넣어 주세요")

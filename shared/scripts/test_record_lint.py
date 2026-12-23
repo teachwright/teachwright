@@ -52,6 +52,17 @@ class NegativeAndStyleTest(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertIn("negative", codes(sentence))
 
+    def test_correcting_own_solution_reveals_the_earlier_mistake(self):
+        """"풀이를 점검하고 수정함"도 풀이가 틀렸었다는 뜻이다 (전체 평가 6회차 세특 1)."""
+        for sentence in ("검산하는 과정에서 자신의 풀이를 스스로 점검하고 수정함.", "검산 결과를 보고 풀이 과정을 수정하여 제출함.",
+                         "계산 과정을 다시 살펴 수정함.", "수정한 풀이를 모둠에서 설명함."):
+            with self.subTest(sentence=sentence):
+                self.assertIn("negative", codes(sentence))
+        for sentence in ("검산 과정에서 풀이 단계를 점검하여 나눗셈 결과를 확인함.", "동료 의견을 받아 글의 결론을 수정함.",
+                         "풀이 순서를 정하여 설명함. 발표 자료의 그래프를 수정함.", "계산 프로그램의 화면 구성을 수정함."):
+            with self.subTest(sentence=sentence):
+                self.assertNotIn("negative", codes(sentence))
+
     def test_style_and_middle_dot(self):
         self.assertIn("style", codes("맡은 몫을 해냄."))
         self.assertIn("style", codes("실험·관찰 결과를 정리함."))
@@ -106,3 +117,23 @@ class CommandLineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_fixing_one_s_own_solution_is_told_from_other_fixes():
+    """2026-12-17 검토: "수정해", "수정된"을 놓치고, 발표 자료나 영상 자막을 고친 일까지 막았다."""
+    import re
+    from record_lint import SOLUTION_FIX
+    for text in ("풀이를 수정해 제출함.", "수정된 풀이를 제출함.", "풀이를 스스로 점검하고 수정함."):
+        assert re.search(SOLUTION_FIX, text), text
+    for text in ("풀이 과정을 발표하고 안내 자료의 글씨 크기를 수정함.", "문제 풀이 영상의 자막을 수정함.", "풀이를 발표함\n포스터의 문구를 수정함"):
+        assert not re.search(SOLUTION_FIX, text), text
+
+
+def test_only_the_object_right_before_the_fix_counts():
+    import re
+    from record_lint import SOLUTION_FIX
+    for text in ("계산 결과를 그래프로 나타내고 축의 간격을 수정함.", "낱말 뜻풀이를 쉬운 말로 수정하여 우리말 사전을 완성함.", "계산 결과에 따라 다리 모형의 설계를 수정함.",
+                 "수학 문제 풀이를 친구에게 설명하고 보고서의 표현을 수정함.", "풀이 과정을 정리한 보고서를 동료의 의견을 반영하여 수정함.", "풀이를 발표하고 발표 자료를 보완함."):
+        assert not re.search(SOLUTION_FIX, text), text
+    for text in ("풀이를 스스로 점검하고 보완함.", "검산한 뒤 풀이 과정을 수정함.", "계산 과정을 다시 확인하고 수정하여 제출함."):
+        assert re.search(SOLUTION_FIX, text), text

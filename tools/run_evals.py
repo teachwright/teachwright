@@ -30,11 +30,15 @@ from pathlib import Path
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_answer_match import built_answers, hook_continued, hook_fields, is_cut, is_hook_feedback, match_answer, match_markdown, sent_back_notes, tool_commands, with_results  # noqa: E402
 from eval_artifacts import HwpxChecker, check_hwpx, collect_artifacts, standard_facts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_PREFIX = "teachwright:"
-ALLOWED_OUTPUT_TOOLS = "Bash Read Write Edit Glob Grep Skill"
+ALLOWED_OUTPUT_TOOLS = "Bash PowerShell Read Write Edit Glob Grep Skill"      # PowerShell은 사용자가 허용 (2026-12-18)
+# 파일 삭제는 사용자 확인이 필요하므로 PowerShell의 삭제 명령은 막는다
+DELETE_COMMANDS = ("Remove-Item", "rm", "del", "erase", "rd", "rmdir", "ri")
+DENIED_OUTPUT_TOOLS = ("WebFetch", "WebSearch", *(f"PowerShell({name}:*)" for name in DELETE_COMMANDS))
 MAX_ASSISTANT_TEXT = 14000
 CALLED_FILE = re.compile(r"[\w.-]+\.(?:py|js|md|json)\b")
 MAX_CALLED_FILES = 12
@@ -69,7 +73,13 @@ class RunOutput:
     cost: float = 0.0
     duration: float = 0.0
     final_text: str = ""            # 마지막 도구 호출 뒤의 최종 답변 (교사가 받는 답)
+    built_answer: str = ""          # make_answer.py가 마지막으로 낸 완성본 (기록만 한다. 채점에는 쓰지 않음)
+    cut_answer: bool = False        # 마지막 완성본이 잘려 보여 견줄 수 없음
+    sent_back: tuple[tuple[str, ...], ...] = ()     # make_answer.py가 되돌려 보낼 때마다 알린 글 (기록만 한다)
+    answer_commands: tuple[dict, ...] = ()          # make_answer.py를 부른 명령 전체와 돌려받은 글 (기록만 한다)
     stopped: bool = False           # 끝나기 전에 멈춘 실행(result 이벤트 없음). 최종 답변이 없다
+    first_answer: str = ""          # Stop 훅(바126)이 되돌리기 전의 첫 답변. 되돌림이 없으면 빈 글
+    hook_reverts: int = 0           # Stop 훅이 되돌린 횟수
 
 
 def final_answer(out: RunOutput) -> str:
@@ -236,6 +246,13 @@ class StreamState:
     final_texts: list[str] = field(default_factory=list)     # 마지막 도구 호출 뒤의 글
     tool_calls: list[str] = field(default_factory=list)
     skills: list[str] = field(default_factory=list)
+    built_answer: str = ""
+    cut_answer: bool = False
+    folder: Path | None = None
+    sent_back: list[tuple[str, ...]] = field(default_factory=list)
+    answer_commands: list[dict] = field(default_factory=list)
+    hook_answers: list[str] = field(default_factory=list)     # Stop 훅이 되돌릴 때마다 그 앞의 답변
+    answer_message: str = ""        # 도구·user 이벤트 뒤 글만 낸 마지막 assistant 메시지 번호 (다른 번호의 글이 바로 이어지면 훅 되돌림)
     result_text: str = ""
     cost: float = 0.0
     is_error: bool = False
@@ -256,16 +273,30 @@ def consume_event(state: StreamState, event: dict) -> None:
     """이벤트 하나를 상태에 반영한다."""
     kind = event.get("type")
     if kind == "assistant":
+        state.answer_commands += tool_commands(event)
         for block in event.get("message", {}).get("content", []):
             if block.get("type") == "text":
+                hook_continued(state, str(event.get("message", {}).get("id") or ""))
                 state.texts.append(block["text"])
                 state.final_texts.append(block["text"])
             elif block.get("type") == "tool_use":
                 state.final_texts.clear()          # 도구 앞의 글은 진행 문장이다
+                state.answer_message = ""
                 name, data = block.get("name", ""), block.get("input", {})
                 state.tool_calls.append(f"{name} {short_input(data)}")
                 if name == "Skill":
                     state.skills.append(str(data.get("skill", "")))
+    elif kind == "user" and is_hook_feedback(event):
+        state.hook_answers.append("\n".join(state.final_texts))          # 되돌리기 앞의 답은 최종 답변이 아니다
+        state.final_texts.clear()
+        state.answer_message = ""
+    elif kind == "user":
+        state.answer_message = ""
+        built = built_answers(event)
+        state.built_answer = built[-1] if built else state.built_answer
+        state.cut_answer = is_cut(event, state.answer_commands) or (state.cut_answer and not built)
+        state.sent_back += sent_back_notes(event)
+        state.answer_commands = with_results(state.answer_commands, event, state.folder)
     elif kind == "result":
         state.finished = True
         state.result_text = event.get("result") or ""
@@ -287,9 +318,11 @@ def first_plugin_skill(skills: tuple[str, ...] | list[str]) -> str | None:
 
 def build_command(req: RunRequest) -> list[str]:
     exe = shutil.which("claude") or "claude"
-    cmd = [exe, "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
+    cmd = [exe, "-p", "--output-format", "stream-json", "--verbose",
            "--setting-sources", "project", "--strict-mcp-config",
            "--max-budget-usd", str(req.max_budget)]
+    if req.kind != "output":          # 결과 평가만 대화 기록을 남긴다: Stop 훅(바126)은 기록에서 완성본을 찾으므로 기록이 없으면 늘 지나간다. 기록은 ~/.claude/projects/<작업 폴더 경로>/에 쌓인다
+        cmd.append("--no-session-persistence")
     if req.model:
         cmd += ["--model", req.model]
     if req.kind == "judge":
@@ -299,7 +332,7 @@ def build_command(req: RunRequest) -> list[str]:
     if req.kind == "trigger":
         return cmd + ["--tools", "Skill"]
     cmd += ["--permission-mode", "acceptEdits", "--allowedTools", *ALLOWED_OUTPUT_TOOLS.split(),
-            "--disallowedTools", "WebFetch", "WebSearch"]
+            "--disallowedTools", *DENIED_OUTPUT_TOOLS]
     return cmd
 
 
@@ -343,7 +376,7 @@ def run_claude(req: RunRequest) -> RunOutput:
         raise
     timer = threading.Timer(req.timeout, proc.kill)
     timer.start()
-    state, stopped = StreamState(), False
+    state, stopped = StreamState(folder=req.cwd), False
     try:
         proc.stdin.write(req.prompt.encode("utf-8"))
         proc.stdin.close()
@@ -378,8 +411,9 @@ def finish_output(state: StreamState, stopped: bool, duration: float, timeout: i
         error = state.error or (f"시간 초과({timeout}초)" if duration >= timeout else "결과 없이 종료")
     return RunOutput(ok=ok, error=error, result_text=state.result_text,
                      assistant_text="\n".join(state.texts), tool_calls=tuple(state.tool_calls),
-                     skills=tuple(state.skills), cost=state.cost, duration=duration,
-                     stopped=cut_short,
+                     skills=tuple(state.skills), cost=state.cost, duration=duration, built_answer=state.built_answer, cut_answer=state.cut_answer, sent_back=tuple(state.sent_back),
+                     answer_commands=tuple(state.answer_commands),
+                     stopped=cut_short, first_answer=state.hook_answers[0] if state.hook_answers else "", hook_reverts=len(state.hook_answers),
                      final_text="" if cut_short else (
                          state.result_text if state.result_text.strip() else "\n".join(state.final_texts)))
 
@@ -537,6 +571,10 @@ def run_output_case(case: dict, run_no: int, cfg: Config) -> dict:
     keep_outputs(workdir, cfg.keep_dir, f"{case['skill']}-{case['id']}-r{run_no}")
     verdicts, judge_cost = judge_case(case, out, artifacts, cfg, cfg.work_root / "judge")
     base.update(cost=out.cost + judge_cost, stopped=out.stopped, response=final_answer(out)[-MAX_ASSISTANT_TEXT:],
+                answer_tool={**match_answer(out.built_answer, final_answer(out), out.cut_answer), "sent_back": len(out.sent_back),
+                             "sent_back_notes": [list(notes) for notes in out.sent_back],
+                             **hook_fields(out, MAX_ASSISTANT_TEXT),
+                             "commands": [{key: value for key, value in call.items() if key != "id"} for call in out.answer_commands]},
                 transcript=out.assistant_text[-MAX_ASSISTANT_TEXT:],
                 files=[{k: v for k, v in a.items() if k != "text"} for a in artifacts])
     if verdicts is None:
@@ -638,7 +676,7 @@ def output_markdown(per_skill: dict, results: list[dict]) -> list[str]:
         if r["status"] == "done":
             lines += [f"- {r['skill']} #{r['id']} {r['name']} (실행 {r['run']}): {a['assertion']} -> {a['reason']}"
                       for a in r["assertions"] if not a["pass"]]
-    lines += ["", "### 실행 오류", ""]
+    lines += ["", *match_markdown(results), "### 실행 오류", ""]
     lines += [f"- {r['skill']} #{r['id']} (실행 {r['run']}, {r['attempts']}회 시도): {r.get('error', '')}"
               for r in results if r["status"] != "done"]
     return lines + [""]

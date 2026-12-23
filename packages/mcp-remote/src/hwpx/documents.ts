@@ -6,9 +6,9 @@
  * 링크 보관·한도는 tool.ts 의 documentTool 이 모든 문서에 똑같이 붙인다.
  */
 import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec } from './build.js';
-import { EXAM_LIMITS, answerWarnings, prepareExam } from './exam.js';
+import { EXAM_LIMITS, answerLines, answerWarnings, prepareExam } from './exam.js';
 import { LESSON_LIMITS, lessonTitle, prepareLesson } from './lesson.js';
-import { METHODS, RUBRIC_LIMITS, prepareRubric } from './rubric.js';
+import { METHODS, RUBRIC_LIMITS, baseWarnings, prepareRubric } from './rubric.js';
 
 export const TOOL_NAME = 'make_worksheet_hwpx';
 export const RUBRIC_TOOL_NAME = 'make_rubric_hwpx';
@@ -20,6 +20,8 @@ export interface PreparedDocument {
   fileName: string;
   /** 파일은 만들되 응답에 함께 알릴 것 */
   warnings?: string[];
+  /** 응답에 늘 넣는 안내 */
+  notes?: string[];
   build(moment: Date): Promise<Uint8Array>;
 }
 
@@ -138,7 +140,7 @@ const RUBRIC_TASK_SCHEMA = {
       type: 'array',
       items: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 2 },
       maxItems: RUBRIC_LIMITS.base,
-      description: '기본점수·예외 행 [글, 점수 글] (예: ["수행과정 미참여 또는 미제출 (기본점수)", "9(30%)"]). 없으면 행을 뺌',
+      description: '기본점수·예외 행 [글, 점수 글]. 점수는 학교 규정이 정하므로 선생님이 준 값만 적고, 모르면 지어내지 말고 "○점 [확인 필요]"로 적은 뒤 답변에서도 확인할 값으로 알리세요 (예: ["수행과정 미참여 또는 미제출 (기본점수)", "○점 [확인 필요]"]). 없으면 행을 뺌',
     },
     notes: { ...texts('학생 유의사항 줄 (선택). 없으면 양식의 AI 활용 유의사항 4줄'), maxItems: RUBRIC_LIMITS.notes },
     scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '평가 척도. 보통 비워 두세요: 서버가 나올 수 있는 합을 계산해 10가지 이하면 하나씩, 넘으면 수준 수(3~5)만큼 점수 구간("100~91")으로 적습니다. 학교가 정한 척도가 있을 때만 적고, 수만 10개 넘게 주면 같은 규칙으로 묶습니다' },
@@ -163,7 +165,7 @@ export const RUBRIC_DOCUMENT: HwpxDocument = {
   },
   prepare(input) {
     const { tasks, build } = prepareRubric(input);
-    return { fileName: safeFileName(`채점기준표 ${tasks[0]?.title ?? ''}`), build };
+    return { fileName: safeFileName(`채점기준표 ${tasks[0]?.title ?? ''}`), warnings: baseWarnings(tasks), build };
   },
 };
 
@@ -189,9 +191,9 @@ const LESSON_SCHEMA: HwpxDocument['inputSchema'] = {
     title: text('맨 위 상자 옆 제목 줄 (예: "Ⅱ. 집합과 명제 – 2. 명제")'),
     mark: text('제목 앞 상자 글 (선택, 기본 Ⅰ)'),
     topic: text('대주제 (단원)'),
-    period: text('차시 (예: "1/8")'),
-    subtopic: text('소주제 (예: "01 명제와 조건 (p.77~79)")'),
-    time: text('수업 시간 (예: "50분")'),
+    period: text('차시 (지금 차시/전체 차시, 예: "1/○"). 전체 차시를 모르면 ○'),
+    subtopic: text('소주제 (예: "01 명제와 조건"). 교과서 쪽수는 선생님이 준 때만'),
+    time: text('수업 시간. 선생님이 말하지 않았으면 초 "40분", 중 "45분", 고 "50분"'),
     goals: { ...texts('학습 목표 (번호는 자동)'), maxItems: LESSON_LIMITS.goals },
     rows: {
       type: 'array',
@@ -261,12 +263,16 @@ const EXAM_ITEM_SCHEMA = {
     box: { ...texts('자료 상자 문단 (선택). "ㄱ. "으로 시작하면 내어쓰기'), maxItems: EXAM_LIMITS.box },
     box_label: text('자료 상자 맨 위 가운데 이름 (선택, 예: "<자료>")'),
     bogi: { ...texts('<보 기> 상자 문단 (선택, 예: ["ㄱ. …", "ㄴ. …"])'), maxItems: EXAM_LIMITS.box },
-    answer: { anyOf: [{ type: 'integer' }, { type: 'string' }], description: '정답. 선택형은 1부터 세는 선지 번호(첫 선지가 1, 0부터 세지 않음)이고 해설과 맞는지 확인할 것. 서답형은 모범 답안. 문제지에는 들어가지 않고 정답·해설 파일에만 들어감' },
+    answer: { anyOf: [{ type: 'integer' }, { type: 'string' }], description: '정답. 선택형은 정답 선지의 번호(첫 선지가 1). 문항 번호가 아니고 0부터 세지 않음. 서답형은 모범 답안. 문제지에는 들어가지 않고 정답·해설 파일에만 들어감' },
+    answer_text: text('선택형이면 꼭: 정답 선지의 글을 choices 에 적은 그대로. answer 번호의 선지와 다르거나 없으면 정답·해설 파일을 만들지 않음'),
     explanation: text('해설 (정답·해설 파일에만)'),
     lines: { type: 'integer', minimum: 1, maximum: EXAM_LIMITS.lines, description: '서답형 답 칸 줄 수 (기본 4)' },
   },
   required: ['stem', 'points'],
 };
+
+/** 도구 설명에만 두었더니 ChatGPT 답변에 이 말이 빠졌다 (호환 시험 문제 36, 2026-12-17). */
+const EXAM_CHECK = '교사에게 꼭 알려 주세요: 쓰기 전에 선생님이 문항·정답·배점을 꼭 한 번 직접 확인해야 합니다.';
 
 export const EXAM_DOCUMENT: HwpxDocument = {
   name: EXAM_TOOL_NAME,
@@ -276,6 +282,7 @@ export const EXAM_DOCUMENT: HwpxDocument = {
     '평가 문항으로 2단 시험지(머리 띠·학년 반 번호 성명 칸·유의사항, 문항·자료 상자·<보기>·선지, 서답형 답 칸, 쪽 번호)나',
     '정답·해설(점수표·선택형 정답표·서답형 모범 답안·문항별 해설)을 한글(hwpx) 파일로 만들고, 1시간 동안 받을 수 있는 링크를 돌려줍니다.',
     'part 를 "exam"(학생용 문제지, 정답 없음)으로 한 번, 같은 items 로 "answers"(정답·해설)로 한 번 더 불러 두 파일을 따로 만드세요.',
+    '선택형은 문항마다 다시 풀어 answer(선지 번호)와 answer_text(정답 선지의 글)를 함께 적으세요.',
     `${EQUATION_RULE} 같은 지문을 여러 문항이 함께 쓰는 공통 지문, 그림은 넣을 수 없습니다.`,
     '이 도구는 일반 2단 시험지입니다. 학교 원안지 양식(정답 형광펜·결재란이 있는 양식)은 Claude Code·Codex 플러그인(Teachwright 스킬)에서 만들 수 있다고 교사에게 알려 주세요(https://teachwright.dev/install).',
     '파일을 준 뒤에는 선생님이 꼭 한 번 문항·정답·배점을 직접 확인하고 쓰시라고 알려 주세요.',
@@ -284,11 +291,11 @@ export const EXAM_DOCUMENT: HwpxDocument = {
     type: 'object' as const,
     properties: {
       part: { type: 'string', enum: ['exam', 'answers'], description: 'exam(기본): 학생용 문제지. answers: 정답·해설' },
-      title: text('시험 이름 (예: "2026학년도 1학기 1차 정기시험", 형성평가면 "Ⅱ단원 형성평가")'),
+      title: text('시험 이름 (예: "○○○○학년도 ○학기 정기시험", 형성평가면 "Ⅱ단원 형성평가"). 학년도·학기·회차는 선생님이 준 값만, 모르면 ○'),
       subject: text('과목 (예: "공통수학1")'),
       kind: { type: 'string', enum: ['regular', 'quiz'], description: 'regular(기본): 정기시험 머리(교시·학년·문항 수·감독 확인). quiz: 형성평가·단원평가의 가벼운 머리' },
-      grade: text('학년 (정기시험 머리, 예: "1학년")'),
-      period: text('교시 (정기시험 머리, 예: "제2교시")'),
+      grade: text('학년 (정기시험 머리, 예: "○학년"). 모르면 비움(○로 나옴)'),
+      period: text('교시 (정기시험 머리, 예: "제○교시"). 선생님이 준 때만, 모르면 비움(○로 나옴)'),
       unit: text('단원 (형성평가 머리, 예: "Ⅱ. 집합과 명제")'),
       notes: { ...texts('유의사항 (선택). 정기시험은 없으면 기본 문장'), maxItems: EXAM_LIMITS.notes },
       items: {
@@ -305,7 +312,13 @@ export const EXAM_DOCUMENT: HwpxDocument = {
   prepare(input) {
     const answers = isAnswersPart(input);
     const { exam, build } = prepareExam(input, answers);
-    return { fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'), warnings: answerWarnings(exam), build };
+    const told = answers ? answerLines(exam) : [];
+    return {
+      fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'),
+      warnings: answerWarnings(exam),
+      notes: [...(told.length ? [`정답 확인 (문항을 다시 풀어 맞는지 보고, 틀렸으면 고쳐 다시 만드세요): ${told.join(' / ')}`] : []), EXAM_CHECK],
+      build,
+    };
   },
 };
 

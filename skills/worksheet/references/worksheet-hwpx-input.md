@@ -91,7 +91,7 @@ SKILL.md 6절에서 `scripts/make_worksheet.py`의 입력 JSON을 쓸 때 본다
 }
 ```
 
-문항의 `item.kind`는 `선택형`·`단답형`·`O·X`·`서술형`이다. 학교급에 맞춘 문항 모양은 7절을 본다. `options`(2~5개), `cols`(1~5), `source`, `source_note`, `answer`, `explain`, `starter`, `lines`(서술형 1~8), `point`는 기존 문항과 같다. 정답·해설은 교사용에만 들어가고 `[[답]]`도 학생용에서 가린다. 본문 `check`·`stars`는 문서 끝의 `check`·`closing`과 별개이므로 끝맺음을 추가하지 않으려면 `closing: "none"`을 지정한다.
+문항의 `item.kind`는 `선택형`·`단답형`·`O·X`·`서술형`이다. 학교급에 맞춘 문항 모양은 7절을 본다. `options`(2~5개), `cols`(1~5), `source`, `source_note`, `answer`, `explain`, `starter`, `lines`(서술형 1~8), `point`는 기존 문항과 같다. **선택형 `answer`는 정답 보기의 번호이고 첫 보기가 1이다(0부터 세지 않는다). 문항 번호가 아니다. `answer_text`에 정답 보기의 글을 그대로 함께 적는다** (예: `"answer": 2, "answer_text": "엽록체"`). 둘이 다르면 파일을 만들지 않는다. O·X는 `"O"`나 `"X"`, 보기 상자(`choices`)는 번호가 아니라 낱말을 적는다. 번호가 보기에 없거나 해설이 다른 보기를 정답으로 말하면 `make_worksheet.py`가 파일을 만들지 않고 자리를 알린다. 정답·해설은 교사용에만 들어가고 `[[답]]`도 학생용에서 가린다. 본문 `check`·`stars`는 문서 끝의 `check`·`closing`과 별개이므로 끝맺음을 추가하지 않으려면 `closing: "none"`을 지정한다.
 
 ## 5. 선택 테마
 

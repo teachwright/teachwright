@@ -10,10 +10,11 @@ import fill_exam
 from fill_exam_spec import _validate, verdict_notes
 from fill_hwpx import FillError
 from make_hwpx_save import input_error
+from test_fill_exam_pairs import with_clues
 
 FORM = Path(__file__).resolve().parents[2] / "skills/assessment-items/assets/exam_form.hwpx"
 PAIR = {"type": "short_table", "stem": "광합성에 필요한 물질과 생성되는 기체를 바르게 짝 지은 것은?", "points": 2,
-        "choices": ["물과 산소", "질소와 산소", "포도당과 물", "산소와 이산화 탄소", "이산화 탄소와 산소"], "answer": 5}
+        "choices": ["물과 산소", "질소와 산소", "포도당과 물", "산소와 이산화 탄소", "이산화 탄소와 산소"], "order_by": "길이", "answer": 5}
 REASONS = ["오답: 물 - 원료임", "오답: 질소 - 원료가 아님", "오답: 포도당 - 생성물임", "오답: 산소 - 생성물임", "정답"]
 
 
@@ -28,7 +29,7 @@ def words(path: Path) -> str:
 
 def run(tmp_path, capsys, spec, *flags):
     source, out = tmp_path / "지시.json", tmp_path / "원안지.hwpx"
-    source.write_text(json.dumps({"head": {"school": "○○고등학교", "exam": "시험", "grade": 1, "subject": "과학"}, **spec}, ensure_ascii=False), encoding="utf-8")
+    source.write_text(json.dumps(with_clues({"head": {"school": "○○고등학교", "exam": "시험", "grade": 1, "subject": "과학"}, **spec}), ensure_ascii=False), encoding="utf-8")
     return fill_exam.main([str(FORM), str(source), str(out), *flags]), out, capsys.readouterr().out
 
 

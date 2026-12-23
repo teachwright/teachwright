@@ -22,7 +22,7 @@ LONG = [{"who": "교사", "figure": "teacher_f",
 
 
 def item(**extra) -> dict:
-    return {"type": "combo_table", "layout": "5x1", "stem": "다음 대화에서 옳게 말한 학생만을 고른 것은?",
+    return {"type": "combo_table", "layout": "5x1", "stem": "다음 대화에서 옳게 말한 학생만을 있는 대로 고른 것은?",
             "points": 3, "choices": CHOICES, "answer": 3, **extra}
 
 

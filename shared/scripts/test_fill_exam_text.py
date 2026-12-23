@@ -34,7 +34,7 @@ def shape_of(xml, header, text):
 
 def item(box, **extra):
     return {"type": "short_table", "layout": "1x5", "stem": "다음 자료에 대한 설명으로 옳은 것은?", "points": 3,
-            "box": box, "choices": FIVE, "answer": 1, **extra}
+            "box": box, "choices": FIVE, "order_by": "길이", "answer": 1, **extra}
 
 
 @pytest.mark.parametrize("text,width", [("○ 항목", 1100), ("ㄱ. 항목", 1600), ("갑: 말", 1900), ("(가) 글", 2100),
@@ -133,8 +133,8 @@ def tables(xml):
 def test_items_without_layout_get_the_narrowest_fitting_frame(tmp_path):
     items = [{"type": "combo_table", "stem": "수", "points": 3, "choices": ["1", "2", "3", "4", "5"], "answer": 1},
              {"type": "combo_table", "stem": "합", "points": 3, "choices": ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"], "answer": 2},
-             {"type": "short_table", "stem": "문장", "points": 3, "choices": ["이 글은 사실을 바탕으로 쓴 글이다"] * 5, "answer": 3},
-             {"type": "short_table", "stem": "낱말", "points": 3, "choices": ["가", "나", "다", "라", "마"], "answer": 4}]
+             {"type": "short_table", "stem": "문장", "points": 3, "choices": ["이 글은 사실을 바탕으로 쓴 글이다"] * 5, "order_by": "길이", "answer": 3},
+             {"type": "short_table", "stem": "낱말", "points": 3, "choices": ["가", "나", "다", "라", "마"], "order_by": "길이", "answer": 4}]
     xml, _ = build(tmp_path, items)
     assert tables(xml) == ["1x5", "2x3", "5x1", "1x5"]
 
@@ -152,6 +152,7 @@ def test_space_after_a_marker_does_not_stretch(tmp_path):
     spec = item(texts)
     spec["bogi"] = ["첫째 진술입니다", "둘째 진술입니다", "셋째 진술입니다"]
     spec["choices"] = ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"]
+    del spec["order_by"]                                     # 조합 선지는 도구가 기준을 안다
     xml, _ = build(tmp_path, [spec])
     for glued in ("교사:<hp:nbSpace/>", "갑:<hp:nbSpace/>", "(가)<hp:nbSpace/>", "○<hp:nbSpace/>", "ㄱ.<hp:nbSpace/>첫째"):
         assert glued in xml, glued

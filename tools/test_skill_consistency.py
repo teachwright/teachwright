@@ -62,7 +62,7 @@ class RecordSkillConsistencyTest(unittest.TestCase):
 
     def test_privacy_request_asks_for_random_symbols_not_seat_numbers(self):
         for name in RECORD_SKILLS:
-            self.assertIn(APPROVED["기호 요청"], skill(name), name)    # 승인 문구는 본문에
+            self.assertIn(APPROVED["기호 요청"], read(f"skills/{name}/references/ask-text.md"), name)    # 도구가 읽는 승인 문구
             text = skill_full(name)
             self.assertNotIn('"1번"', text, name)
             self.assertNotIn("1번 = 누구", text, name)
@@ -82,7 +82,7 @@ class DesignSystemConsentTest(unittest.TestCase):
 
 class SlideStudentCopyTest(unittest.TestCase):
     def test_fourth_question_and_default(self):
-        self.assertIn("> 4. 학생에게 나눠 줄 파일인가요? (그렇다면 정답과 노트를 뺀 학생용 사본을 함께 만듭니다)", skill("class-slides"))
+        self.assertIn("> 4. 학생에게 나눠 줄 파일인가요? (그렇다면 정답과 노트를 뺀 학생용 사본을 함께 만듭니다)", skill_full("class-slides"))
         text = skill_full("class-slides")
         self.assertRegex(text, r"\| 학생용 사본 \| 만들지 않는다 \(교사용만\)")
         self.assertIn("--student", text)
@@ -101,10 +101,10 @@ class AnswerOrderTest(unittest.TestCase):
         positions = [self.order.index(part) for part in parts]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(missing_rules(self.order, {
-            "기본값 자리": ("기본값으로 정한 내용", "책임 안내 바로 아래"),
             "학생부 순서": ("학생부 세 스킬", "책임 안내 바로 다음"),
-            "목록 제목 고정": ("목록 제목", "기본값으로 정한 내용", "확인 필요", "그대로"),
-            "첫 질문 앞에 붙이지 않음": ("첫 질문", "승인된 질문 문구", "붙이지 않는다"),
+            "도구로 낸다": ("첫 질문", "개인정보 멈춤", "모두 이 도구로 만든다"),
+            "완성본 그대로": ("`RESULT: PASS`면", "한 글자도 바꾸지 않고"),
+            "돌릴 수 없을 때": ("Python을 쓸 수 없거나", "승인 문구로 직접 쓰고 이어 간다"),
             "진행 문장": ("중입니다", "맨 위"),
         }), [])
 
@@ -115,7 +115,9 @@ class AnswerOrderTest(unittest.TestCase):
                 line = rule_line(skill(name), "답변 순서", "references/answer-order.md")
                 self.assertIsNotNone(line)
                 self.assertIn("맨 위", line)                     # 작업 중 문장을 맨 위에 쓰지 않는다는 덧말
+                self.assertIn("`scripts/make_answer.py`가 낸 완성본 그대로", line)
                 self.assertIn("references/answer-order.md", manifests[name])
+                self.assertIn("scripts/make_answer.py", manifests[name])
 
     def test_every_output_section_ends_with_the_check_list(self):
         for name, heading in OUTPUT_HEADINGS.items():
@@ -125,6 +127,14 @@ class AnswerOrderTest(unittest.TestCase):
                 self.assertTrue(items and items[-1].startswith("확인 필요"), items[-1:] or "번호 목록 없음")
                 if name in LESSON_SKILLS:
                     self.assertTrue(items[0].startswith("기본값으로 정한 내용"), items[0])
+
+    def test_check_list_items_carry_the_mark(self):
+        """5~7회차 답변 51개 가운데 46개가 목록 항목에 [확인 필요] 표시가 없었다 (2026-12-17). 이제 make_answer.py가 붙인다."""
+        for name in ("class-slides", "lesson-plan", "unit-design", "course-plan", "worksheet"):
+            text = skill(name)
+            part = text.split(OUTPUT_HEADINGS[name], 1)[1].split("\n## ", 1)[0]
+            with self.subTest(skill=name):
+                self.assertIn("항목마다 `[확인 필요]`로 시작", numbered_items(part)[-1])
 
     def test_assessment_skills_keep_their_own_title_rule(self):
         # 평가에서 "확인할 것", "제가 정한 기본값"으로 바꿔 쓴 두 스킬은 자기 문서에도 규칙을 둔다
@@ -153,7 +163,7 @@ class FullEvalRoundThreeTest(unittest.TestCase):
     def test_exam_request_text_itself_holds_the_school_year_question(self):
         # 문항 3: "다음 주 중간고사"를 보고 이번 학년도로 정해 버렸다
         part = section(skill("assessment-items"), "## 1.", "\n## 2.")
-        form = part.split("```")[1]
+        form = read("skills/assessment-items/references/ask-text.md").split("```")[1]
         self.assertLess(form.index("다음 학년도("), form.index("1. 학년, 교과"))
         self.assertIn('"다음 주 시험"으로 짐작하지 않', part)
         self.assertIn("날짜만 말한 것은 학년도를 말한 것이 아니다", read("shared/curriculum-transition.md"))
@@ -180,8 +190,7 @@ class FullEvalRoundFourTest(unittest.TestCase):
 
     def test_first_line_is_fixed_for_each_kind_of_answer(self):
         part = section(read("shared/answer-order.md"), "## 2.", "\n## 3.")
-        for word in ("`> AI가 만드는 것은 초안입니다.", "`**기본값으로 정한 내용**`", "승인된 질문 문구의 첫 줄",
-                     "도구를 다 쓴 뒤", "가장 먼저 읽어야"):
+        for word in ("완성본의 첫 줄", "도구를 다 쓴 뒤", "가장 먼저 읽어야"):
             self.assertIn(word, part)
 
     def test_behavior_record_closes_with_a_trait(self):
@@ -191,7 +200,6 @@ class FullEvalRoundFourTest(unittest.TestCase):
     def test_the_finished_work_has_its_own_place(self):
         # 쓰지 말라고만 하면 AI가 맨 위에 쓴다. 적을 자리를 정해 준다
         part = section(read("shared/answer-order.md"), "## 2.", "\n## 3.")
-        self.assertIn('"그 외 통과"', part)
         self.assertIn('"만든 파일"', part)
         for name in ALL_SKILLS:
             with self.subTest(skill=name):
@@ -278,7 +286,8 @@ class SlideCountTest(unittest.TestCase):
     def test_first_request_starts_with_its_first_line(self):
         line = rule_line(skill_full("class-slides"), "첫 응답", "첫 줄", "시작")
         self.assertIsNotNone(line)
-        self.assertIn('"수업 PPT를 만들기 위해 알려 주세요."', line)
+        self.assertIn("마지막 줄로 끝낸다", line)
+        self.assertIn("> 수업 PPT를 만들기 위해 알려 주세요.", read("skills/class-slides/references/ask-text.md"))
 
 
 class HouseStyleScopeTest(unittest.TestCase):

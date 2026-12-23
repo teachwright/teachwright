@@ -6,18 +6,19 @@
 
 입력 꼴:
     {
-      "title": "2026학년도 1학기 1차 정기시험",     # 시험 이름 (형성평가면 "Ⅱ단원 형성평가")
+      "title": "○○○○학년도 ○학기 정기시험",     # 시험 이름 (형성평가면 "Ⅱ단원 형성평가"). 모르는 값은 ○
       "subject": "공통수학1",
-      "grade": "1학년", "period": "제2교시",          # 정기시험 머리 (없으면 ○)
+      "grade": "○학년", "period": "제○교시",          # 정기시험 머리. 모르면 적지 않는다(○로 나온다)
       "kind": "regular" | "quiz",                     # 정기시험(기본) 또는 형성평가·단원평가(가벼운 머리)
       "unit": "Ⅱ. 집합과 명제",                       # 형성평가 머리 왼쪽 칸
       "notes": ["…"],                                 # 유의사항 (정기시험은 없으면 기본 문장)
       "items": [
         {"stem": "…", "points": 3.5, "box": ["…"], "box_label": "<자료>", "bogi": ["ㄱ. …"],
-         "choices": ["…", …], "layout": "auto", "answer": 3, "explanation": "…"},
+         "choices": ["…", …], "layout": "auto", "answer": 3, "answer_text": "셋째 선지의 글 그대로", "explanation": "…"},
         {"stem": "…", "points": 5, "lines": 5, "answer": "모범 답안", "explanation": "…"}   # choices 없으면 서답형
       ]
     }
+선택형 answer는 선지 번호(첫 선지가 1)이고 문항 번호가 아니다. answer_text가 그 번호의 선지와 다르면 만들지 않고, 정답·해설은 answer_text가 있어야 만든다.
 
 사용법:
     python make_exam_plain.py 문항.json 문제지.hwpx            # 학생에게 나눠 줄 문제지 (정답 없음)
@@ -31,6 +32,8 @@ import math
 import re
 import sys
 from pathlib import Path
+
+from choice_text import MARKS as _MARKS, find_choice, listed_choice, names_all, read_numbers
 
 CIRCLED = "①②③④⑤"
 KINDS = ("regular", "quiz")
@@ -94,6 +97,67 @@ def fmt(value: float) -> str:
     return str(int(value)) if float(value).is_integer() else str(value)
 
 
+# ---------------------------------------------------------------- 정답 번호와 정답 선지의 글 (호환 시험 문제 35: 선지 번호 자리에 문항 번호를 적음)
+
+ECHO_CHARS = 40
+SEVERAL_GUIDE = "정답이 둘 이상이면 \"②, ④\"처럼 번호만 적습니다"
+
+
+def short(text: str) -> str:
+    return text if len(text) <= ECHO_CHARS else f"{text[:ECHO_CHARS]}…"
+
+
+def _pointed(choices: list[str], answer, where: str) -> tuple[list[int], bool]:
+    """answer가 가리키는 선지 번호들과, 선지의 글까지 적었는지."""
+    if isinstance(answer, list):
+        raise ExamError(f"{where}: answer는 선지 번호 하나여야 함. {SEVERAL_GUIDE}")
+    if isinstance(answer, float) and answer.is_integer():
+        answer = int(answer)
+    written = _text(answer, f"{where} answer").strip()
+    if not written:
+        return [], False
+    same, head = find_choice(choices, written)
+    numbers = read_numbers(written)
+    inside = bool(numbers) and all(1 <= number <= len(choices) for number in numbers)
+    listed = listed_choice(choices, written) if len(numbers) > 1 else 0
+    if listed:                                                   # 선지의 글이 "2, 3"처럼 수를 늘어놓은 것
+        return [listed], True
+    if inside:
+        return numbers, len(numbers) > 1 or same == numbers
+    if isinstance(answer, int) or (numbers and not same):       # 범위 밖의 수를 선지의 글로 읽으면 문항 번호가 지나간다
+        raise ExamError(f"{where}: answer는 1~{len(choices)} (선지 번호). 문항 번호가 아닙니다. {SEVERAL_GUIDE}")
+    if not same:
+        raise ExamError(f"{where}: answer \"{short(written)}\"와 같은 선지가 없음. 선지 번호(첫 선지가 1)나 정답 선지의 글을 그대로 적어 주세요. {SEVERAL_GUIDE}")
+    if head and head not in same:
+        raise ExamError(f"{where}: answer \"{short(written)}\"의 글은 {same[0]}번 선지임. 문항을 다시 풀어 번호와 글을 맞춰 주세요")
+    return same[:1], True
+
+
+def _choice_answer(choices: list[str], raw: dict, where: str) -> tuple[str, bool, str]:
+    """(정답 기호, 정답 선지의 글을 받았는지, 번호와 글이 다르면 고칠 말)."""
+    given = _text(raw.get("answer_text"), f"{where} answer_text").strip()
+    numbers, stated = _pointed(choices, raw.get("answer"), where)
+    if len(numbers) > 1:
+        shown = ", ".join(CIRCLED[number - 1] for number in numbers)
+        if given and not names_all(choices, numbers, given):
+            return "", False, (f"{where}: answer는 {shown}인데 answer_text는 \"{short(given)}\"임. 문항을 다시 풀어 맞는 쪽으로 고치고, "
+                               "정답이 둘 이상이면 answer_text에 그 선지들의 글을 쉼표로 이어 모두 적어 주세요")
+        return shown, True, ""
+    number = numbers[0] if numbers else 0
+    if not given:
+        return CIRCLED[number - 1] if number else "", stated, ""
+    same, head = find_choice(choices, given)
+    mine = f" (answer {number}번 선지는 \"{short(choices[number - 1])}\")" if number else ""
+    if not same:
+        return "", False, f"{where}: answer_text \"{short(given)}\"와 같은 선지가 없음{mine}. 정답 선지의 글을 choices에 적은 그대로 적어 주세요"
+    if head and head not in same:
+        return "", False, f"{where}: answer_text \"{short(given)}\"의 글은 {same[0]}번 선지임. 문항을 다시 풀어 번호와 글을 맞춰 주세요"
+    if number and number not in same:
+        return "", False, (f"{where}: answer는 {number}번({short(choices[number - 1])})인데 answer_text는 {same[0]}번 선지의 글임. 문항을 다시 풀어 맞는 쪽으로 "
+                           "고쳐 주세요. answer는 문항 번호가 아니라 선지 번호(첫 선지가 1)입니다. 해설도 그 답과 맞는지 보세요")
+    return CIRCLED[(number or same[0]) - 1], True, ""
+
+
 def _item(raw, index: int) -> dict:
     where = f"{index}번째 문항"
     if not isinstance(raw, dict):
@@ -111,11 +175,7 @@ def _item(raw, index: int) -> dict:
         lines = DEFAULT_LINES
     if isinstance(lines, bool) or not isinstance(lines, int) or not 1 <= lines <= LIMITS["lines"]:
         raise ExamError(f"{where}: lines는 1~{LIMITS['lines']} 정수")
-    answer = raw.get("answer")
-    if choices and isinstance(answer, int) and not isinstance(answer, bool):
-        if not 1 <= answer <= len(choices):
-            raise ExamError(f"{where}: answer는 1~{len(choices)} (선지 번호)")
-        answer = CIRCLED[answer - 1]
+    answer, stated, problem = _choice_answer(choices, raw, where) if choices else (_text(raw.get("answer"), f"{where} answer"), True, "")
     return {
         "stem": _text(raw.get("stem"), f"{where} stem", required=True),
         "points": _points(raw.get("points"), where),
@@ -123,7 +183,7 @@ def _item(raw, index: int) -> dict:
         "box_label": _text(raw.get("box_label"), f"{where} box_label"),
         "bogi": _texts(raw.get("bogi"), f"{where} bogi", LIMITS["box"]),
         "choices": choices, "layout": layout, "lines": lines,
-        "answer": _text(answer, f"{where} answer"),
+        "answer": answer, "stated": stated, "problem": problem,
         "explanation": _text(raw.get("explanation"), f"{where} explanation"),
     }
 
@@ -150,6 +210,9 @@ def read_exam(raw) -> dict:
         "items": [_item(item, index) for index, item in enumerate(items, 1)],
     }
     _check_totals(exam)
+    problems = [item["problem"] for item in exam["items"] if item["problem"]]
+    if problems:
+        raise ExamError("\n".join(problems))
     return exam
 
 
@@ -297,7 +360,6 @@ def answers_spec(exam: dict) -> dict:
 
 # ---------------------------------------------------------------- 정답 번호와 해설 견주기
 
-_MARKS = re.compile(r"\*\*|(?<!_)__(?!_)|\{\{|\}\}|\s")
 MIN_CHOICE_CHARS = 2        # 한 글자 선지(가, ㄱ, 3)는 해설 어디에나 있어 견주지 않는다
 
 
@@ -305,22 +367,53 @@ def _mentioned(choices: list[str], explanation: str) -> list[int]:
     """해설에 글이 그대로 나온 선지 번호(0부터). 긴 선지부터 찾아 지워, 다른 선지에 든 짧은 선지를 잘못 세지 않는다."""
     rest, found = _MARKS.sub("", explanation), []
     for index, choice in sorted(enumerate(_MARKS.sub("", choice) for choice in choices), key=lambda pair: -len(pair[1])):
-        pattern = re.compile(rf"(?<![A-Za-z0-9.]){re.escape(choice)}(?![A-Za-z0-9]|\.[0-9])")
+        pattern = re.compile(rf"(?<![A-Za-z0-9])(?<![0-9]\.){re.escape(choice)}(?![A-Za-z0-9]|\.[0-9])")
         if len(choice) >= MIN_CHOICE_CHARS and pattern.search(rest):
             found.append(index)
             rest = pattern.sub("\n", rest)
     return found
 
 
+NEGATIVE_STEM = re.compile(r"않은|않는|아닌|틀린|없는|잘못")
+DENIES = re.compile(r"아니|아닌|않|없|무관|틀리|틀린|잘못")
+
+
+def _left_out(item: dict, answer: int, found: list[int]) -> int | None:
+    """"해당하지 않는 것"을 묻는데 해설이 정답까지 넣어 하나만 빼고 다 말하면, 빠진 선지(0부터)가 정답일 수 있다 (문제 35)."""
+    left = [index for index in range(len(item["choices"])) if index not in found]
+    if len(item["choices"]) < 3 or len(left) != 1 or left[0] == answer or not NEGATIVE_STEM.search(item["stem"]):
+        return None
+    right = item["choices"][answer]
+    denied = any(DENIES.search(line) and _mentioned([right], line) for line in re.split(r"[.!?\n]", item["explanation"]))
+    return None if denied or len(_MARKS.sub("", item["choices"][left[0]])) < MIN_CHOICE_CHARS else left[0]
+
+
 def answer_warnings(exam: dict) -> list[str]:
-    """해설에 정답 선지의 글은 없고 다른 선지 하나의 글만 있으면 알린다. 해설이 오답을 설명하는 때도 있어 막지는 않는다."""
+    """해설에 정답 선지의 글은 없고 다른 선지 하나의 글만 있거나, 부정형 문두에서 다른 선지만 빠졌으면 알린다. 추측이라 막지는 않는다."""
     out = []
     for number, item in enumerate(_split(exam)[0], 1):
         answer = CIRCLED.find(item["answer"]) if len(item["answer"]) == 1 else -1
         found = _mentioned(item["choices"], item["explanation"]) if answer >= 0 else []
         if len(found) == 1 and found[0] != answer:
             out.append(f"{number}번: 정답은 {CIRCLED[answer]}인데 해설에는 {CIRCLED[found[0]]}의 글만 나옵니다. 정답 번호(1부터)와 해설이 맞는지 확인하세요")
+        elif found and (left := _left_out(item, answer, found)) is not None:
+            out.append(f"{number}번: 정답은 {CIRCLED[answer]}인데 해설은 {CIRCLED[left]}만 빼고 나머지 선지를 모두 말합니다. "
+                       f"\"않는 것\"을 묻는 문항이면 {CIRCLED[left]}가 정답일 수 있으니 다시 풀어 확인하세요")
     return out
+
+
+def answer_text_gate(exam: dict) -> None:
+    """정답·해설은 정답 선지의 글까지 받아야 만든다. 번호만으로는 문항 번호를 잘못 적어도 알 수 없다."""
+    missing = [f"{number}번" for number, item in enumerate(_split(exam)[0], 1) if item["answer"] and not item["stated"]]
+    if missing:
+        raise ExamError(f"정답·해설을 만들려면 선택형마다 정답 선지의 글이 필요함 ({', '.join(missing)}). 문항을 다시 풀고 "
+                        "\"answer_text\"에 정답 선지의 글을 choices에 적은 그대로 더해 주세요. answer_text를 넣을 수 없으면 answer에 \"④ 정답 선지의 글\"처럼 기호와 글을 함께 적어도 됩니다")
+
+
+def answer_lines(exam: dict) -> list[str]:
+    """선택형 정답을 선지의 글과 함께 되돌린다 (AI와 교사가 번호만 보고 지나치지 않게)."""
+    return [f"{number}번 {item['answer']} {short(item['choices'][CIRCLED.index(item['answer'])])}" if len(item["answer"]) == 1 else f"{number}번 {item['answer']}"
+            for number, item in enumerate(_split(exam)[0], 1) if item["answer"]]
 
 
 def spec_of(raw, answers: bool = False) -> dict:
@@ -341,8 +434,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         raw = real_newlines(json.loads(Path(paths[0]).read_text(encoding="utf-8")))
-        spec = spec_of(raw, "--answers" in args)
-        warnings = [*build_hwpx(spec, Path(paths[1])), *(f"확인 필요: {line}" for line in answer_warnings(read_exam(raw)))]
+        exam, answers = read_exam(raw), "--answers" in args
+        if answers:
+            answer_text_gate(exam)
+        warnings = [*build_hwpx(answers_spec(exam) if answers else exam_spec(exam), Path(paths[1])),
+                    *(f"확인 필요: {line}" for line in answer_warnings(exam))]
+        if answers and (told := answer_lines(exam)):
+            warnings.append(f"정답 확인 (문항을 다시 풀어 맞는지 보세요): {' / '.join(told)}")
     except (OSError, ValueError) as error:
         print(file_error_message(error) if isinstance(error, OSError) else input_error(error))
         return 1

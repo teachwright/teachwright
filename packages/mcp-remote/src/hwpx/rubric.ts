@@ -367,6 +367,13 @@ export function prepareRubric(spec: unknown): { tasks: RubricTask[]; build: (mom
   return { tasks, build: (moment) => packForm(FORM, texts, moment) };
 }
 
+/** 기본점수·예외 행에 수가 있으면 알린다. 선생님이 준 값인지 서버는 알 수 없어 막지 않는다. 요청에 없던 "9(30%)"가 그대로 나온 일이 있다. */
+export function baseWarnings(tasks: RubricTask[]): string[] {
+  const given = tasks.flatMap((task) => task.base).filter(([, score]) => /\d/.test(score)).map(([label, score]) => `${clean(label)}: ${clean(score)}`);
+  if (!given.length) return [];
+  return [`기본점수·예외 점수가 학교 학업성적관리규정과 맞는지 선생님이 확인해야 합니다 (${[...new Set(given)].join(' / ')}). 선생님이 준 값이 아니면 "○점 [확인 필요]"로 바꿔 다시 만드세요`];
+}
+
 /** 바뀐 항목: 본문(section0.xml)과 미리 보기 글. */
 export function rubricTexts(tasks: RubricTask[]): Record<string, string> {
   return {

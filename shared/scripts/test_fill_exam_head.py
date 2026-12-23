@@ -83,3 +83,12 @@ def test_odd_head_values_are_reported():
     assert "번호가 아닙니다: '광합성'" in found and "인쇄매수에 수가 없습니다" in found and "겹쳤습니다" in found
     fine = [{**code, "text": "○○"}, {**code, "text": "07"}, {**code, "row": 3, "text": "과학"}, {"find": "35*11=385매", "replace": "○매"}]
     assert not odd_value_notes(fine, ["2026학년도 ○학기 형성평가", "2026학년도 1학기 제1회 정기시험"], tables)
+
+
+@pytest.mark.parametrize("key", ["school", "exam", "subject"])
+def test_check_mark_is_not_printed_in_the_head(key):
+    """학교 이름에 "[확인 필요]"를 넣어 꼬리말이 "[확인 필요]중학교"로 인쇄됐다 (호환 시험 문제 32, 2026-12-16)."""
+    from fill_exam_title import check_head
+    from fill_hwpx import FillError
+    with pytest.raises(FillError, match="○○중학교"):
+        check_head({"school": "○○중학교", "exam": "형성평가", "grade": 1, "subject": "과학", key: "[확인필요]중학교"})

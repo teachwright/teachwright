@@ -334,15 +334,66 @@ describe('한글 파일 요청 수 제한', () => {
   it('시험지 도구: 정답 번호와 해설이 어긋나면 파일은 만들고 문제지·정답지 응답에 모두 알린다', async () => {
     const store = memoryStore();
     const exam = hwpxTools(store, BASE, () => 2_000)[3]!;
-    const item = { stem: '광합성이 일어나는 곳은?', points: 4, choices: ['엽록체', '미토콘드리아', '액포', '리보솜', '골지체'], answer: 2, explanation: '광합성이 일어나는 곳은 엽록체이다.' };
+    const item = { stem: '광합성이 일어나는 곳은?', points: 4, choices: ['엽록체', '미토콘드리아', '액포', '리보솜', '골지체'], answer: 2, answer_text: '미토콘드리아', explanation: '광합성이 일어나는 곳은 엽록체이다.' };
     for (const part of ['exam', 'answers']) {
       const made = await exam.call({ title: '형성평가', subject: '과학', part, items: [item] });
       expect(made.isError).toBeFalsy();
       expect(made.content.map((piece) => (piece.type === 'text' ? piece.text : '')).join('')).toContain('1번: 정답은 ②인데 해설에는 ①의 글만');
-      const right = await exam.call({ title: '형성평가', subject: '과학', part, items: [{ ...item, answer: 1 }] });
+      const right = await exam.call({ title: '형성평가', subject: '과학', part, items: [{ ...item, answer: 1, answer_text: '엽록체' }] });
       expect(right.structuredContent).not.toHaveProperty('warnings');
     }
     expect(store.files.size).toBe(4);
+  });
+
+  it('시험지 도구: 정답 선지의 글이 번호와 다르거나 없으면 정답지를 만들지 않고 한도도 세지 않는다 (문제 35)', async () => {
+    const store = memoryStore();
+    let counted = 0;
+    const exam = hwpxTools(store, BASE, () => 2_000, () => { counted += 1; return null; })[3]!;
+    const item = { stem: '환경 요인에 해당하지 않는 것은?', points: 4, choices: ['빛의 세기', '이산화탄소 농도', '온도', '토양의 산성도'], answer: 2 };
+    const call = async (part: string, extra: object) => {
+      const made = await exam.call({ title: '형성평가', subject: '과학', part, items: [{ ...item, ...extra }] });
+      return { failed: made.isError === true, text: made.content.map((piece) => (piece.type === 'text' ? piece.text : '')).join('') };
+    };
+    expect(await call('answers', { answer_text: '토양의 산성도' })).toMatchObject({ failed: true, text: expect.stringContaining('4번 선지의 글') });
+    expect(await call('answers', {})).toMatchObject({ failed: true, text: expect.stringContaining('answer_text') });
+    expect(counted).toBe(0);
+    const right = await call('answers', { answer: 4, answer_text: '토양의 산성도' });
+    expect(right.failed).toBe(false);
+    expect(right.text).toContain('1번 ④ 토양의 산성도');
+    expect((await call('exam', {})).failed).toBe(false);        // 학생용에는 정답이 들어가지 않는다
+    expect(JSON.stringify(exam.inputSchema)).toContain('answer_text');
+  });
+
+  it('시험지 도구: 결과 글에 늘 선생님이 직접 확인하라는 말이 있다 (문제 36)', async () => {
+    const tools = hwpxTools(memoryStore(), BASE, () => 2_000);
+    const spec = JSON.parse(fixture('hwpx-exam.json')) as Record<string, unknown>;
+    for (const part of ['exam', 'answers']) {
+      const made = await tools[3]!.call({ ...spec, part });
+      expect(made.content.map((piece) => (piece.type === 'text' ? piece.text : '')).join('')).toContain('선생님이 문항·정답·배점을 꼭 한 번 직접 확인');
+      expect(JSON.stringify(made.structuredContent)).toContain('직접 확인');
+    }
+  });
+
+  it('채점 기준표 도구: 기본점수에 수가 있으면 파일은 만들고 학교 규정과 맞는지 확인하라고 알린다', async () => {
+    const rubric = hwpxTools(memoryStore(), BASE, () => 2_000)[1]!;
+    const task = { title: '1. 발표하기', areas: [{ name: '발표', elements: [{ name: '설명', levels: [['근거를 들어 설명함', 10], ['설명함', 6]] }] }] };
+    const call = (base?: string[][]) => rubric.call({ tasks: [{ ...task, ...(base ? { base } : {}) }] });
+    const made = await call([['미제출 (기본점수)', '4점'], ['장기 미인정 결시', '○점 [확인 필요]']]);
+    expect(made.isError).toBeFalsy();
+    const told = made.content.map((piece) => (piece.type === 'text' ? piece.text : '')).join('');
+    expect(told).toContain('미제출 (기본점수): 4점');
+    expect(told).toContain('학업성적관리규정');
+    expect(told).not.toContain('장기 미인정 결시:');
+    for (const base of [undefined, [], [['미제출 (기본점수)', '○점 [확인 필요]']]]) {
+      expect((await call(base)).structuredContent).not.toHaveProperty('warnings');
+    }
+  });
+
+  it('도구 설명의 예시에 학교가 정하는 값이나 지어낼 수 있는 값이 실제 값처럼 들어 있지 않다', () => {
+    // 예시 "9(30%)"를 그대로 베낀 채점 기준표가 나왔다 (호환 시험 문제 34, 2026-12-16)
+    const described = JSON.stringify(hwpxTools(memoryStore(), BASE, () => 2_000).map((tool) => [tool.description, tool.inputSchema]));
+    for (const copied of [/\d+\(\d+%\)/, /p\.\s*\d/, /20\d\d학년도/, /제\d교시/, /"\d\/\d+\\"/]) expect(described).not.toMatch(copied);
+    expect(described).toContain('○점 [확인 필요]');
   });
 
   it('새 도구의 잘못된 입력은 한도를 세지 않고 오류로 답한다', async () => {

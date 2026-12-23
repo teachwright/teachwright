@@ -19,7 +19,7 @@ HIGHLIGHT = "markpenBegin"
 def pick(count: int, answer: int, **extra) -> dict:
     words = ["가나", "다라마", "바사아자", "차카타파하", "거너더러머버"]
     return {"type": "short_table", "layout": "1x5", "stem": f"{count}지선다 문제", "points": 3,
-            "choices": words[:count], "answer": answer, **extra}
+            "choices": words[:count], "order_by": "길이", "answer": answer, **extra}
 
 
 def section(path: Path) -> str:
@@ -91,7 +91,7 @@ def test_student_file_has_no_answer_mark(tmp_path):
 ])
 def test_four_choices_follow_the_frame_layout(tmp_path, layout, shape, order):
     item = {"type": "combo_table", "layout": f"{shape[0]}x{shape[1]}", "stem": "가", "points": 3,
-            "choices": ["하나", "둘", "셋", "넷"], "answer": 2}
+            "choices": ["하나", "둘", "셋", "넷"], "order_by": "길이", "answer": 2}
     rows, cols, text = choice_tables(section(make(tmp_path, [item])))[0]
     assert (rows, cols) == shape and cell_places(text) == order
     height = int(re.search(r'<hp:sz width="\d+" widthRelTo="ABSOLUTE" height="(\d+)"', text).group(1))
@@ -112,14 +112,14 @@ def test_three_choices_in_a_single_row(tmp_path):
 
 def test_tables_after_a_reduced_one_stay_intact(tmp_path):
     items = [pick(4, 1), {"type": "combo_table", "layout": "5x1", "stem": "나", "points": 3,
-                          "choices": ["가", "나", "다", "라", "마"], "answer": 5}]
+                          "choices": ["가", "나", "다", "라", "마"], "order_by": "길이", "answer": 5}]
     tables = choice_tables(section(make(tmp_path, items)))
     assert [(rows, cols) for rows, cols, _ in tables] == [(1, 4), (5, 1)]
 
 
 def test_more_choices_than_any_frame_is_still_refused(tmp_path):
     item = {"type": "short_table", "stem": "가", "points": 3,
-            "choices": ["가", "나", "다", "라", "마", "바"], "answer": 1}
+            "choices": ["가", "나", "다", "라", "마", "바"], "order_by": "길이", "answer": 1}
     with pytest.raises(FillError, match="선택지가 6개"):
         make(tmp_path, [item])
 
@@ -175,7 +175,7 @@ def test_run_is_broken_by_a_different_answer_of_another_choice_count():
 @pytest.mark.parametrize("layout, shape", [("2x3", (2, 2)), ("5x1", (4, 1)), ("2x2", (2, 2)), ("4x1", (4, 1))])
 def test_five_choice_layout_names_map_to_the_reduced_layout(tmp_path, layout, shape):
     item = {"type": "combo_table", "layout": layout, "stem": "가", "points": 3,
-            "choices": ["하나", "둘", "셋", "넷"], "answer": 2}
+            "choices": ["하나", "둘", "셋", "넷"], "order_by": "길이", "answer": 2}
     out = tmp_path / "out.hwpx"
     result = fill_exam(FORM, {"items": [item]}, out)
     rows, cols, _ = choice_tables(section(out))[0]

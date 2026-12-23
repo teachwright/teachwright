@@ -73,7 +73,7 @@ from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.parts.image import Image
 from pptx.util import Inches, Pt
 
-from make_deck_check import (RETRY, ACTIVITY_FACTS, check_output_path, describe_os_error, read_input_json,
+from make_deck_check import (RETRY, ACTIVITY_FACTS, answer_warnings, check_output_path, describe_os_error, read_input_json,
                              split_student_flag, use_utf8_output, validate_deck)
 from pptx_safety import check_image_size, check_inside_folder, stamp_properties
 from slide_check import polish
@@ -486,7 +486,7 @@ def build_deck(doc: dict, out_path: Path, base_dir: Path | None = None, student:
         _render(deck, spec)
         if spec["type"] != "cover" and not spec.get("notes") and not student:
             deck.warn("발표자 노트가 없음")
-    deck.warnings.extend(outline_warnings(doc["slides"]))
+    deck.warnings.extend(outline_warnings(doc["slides"]) + answer_warnings(doc["slides"]))
     deck.warnings.extend(polish(deck.prs, deck.warnings))
     stamp_properties(deck.prs)
     deck.prs.save(out_path)

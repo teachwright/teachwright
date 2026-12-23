@@ -71,6 +71,8 @@ function main(src) {
   const manifest = JSON.parse(fs.readFileSync(path.join(src, "fonts.json"), "utf8"));
   fs.mkdirSync(OUT, { recursive: true });
   const list = [];
+  const licenses = [...BUNDLE].sort().map((key) => `===== fonts/${key} =====\n\n${fs.readFileSync(path.join(src, key, "LICENSE.txt"), "utf8").trimEnd()}\n`);
+  fs.writeFileSync(path.join(OUT, "LICENSES.txt"), licenses.join("\n"));
   for (const key of BUNDLE) {
     const f = manifest.find((x) => x.key === key);
     if (!f) throw new Error("원본 목록에 없는 글꼴: " + key);

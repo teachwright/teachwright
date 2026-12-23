@@ -12,13 +12,14 @@ from pathlib import Path
 
 import fill_exam
 from fill_exam import _without_numbering
+from test_fill_exam_pairs import with_clues
 
 FORM = Path(__file__).resolve().parents[2] / "skills" / "assessment-items" / "assets" / "exam_form.hwpx"
 SPEC = {"head": {"school": "○○중학교", "exam": "시험", "grade": 1, "subject": "과학"}, "items": [
     {"type": "passage", "count": 2, "lead": "다음 글을 읽고 물음에 답하시오.",
      "paragraphs": [{"label": "(가)", "text": "식물은 잎에서 빛에너지로 양분을 만든다."}]},
     {"type": "combo_table", "layout": "5x1", "stem": "광합성이 일어나는 세포 소기관은?", "points": 3,
-     "choices": ["핵", "엽록체", "세포막", "리보솜", "미토콘드리아"], "answer": 2},
+     "choices": ["핵", "엽록체", "세포막", "리보솜", "미토콘드리아"], "answer": 2, "order_by": "길이"},      # 낱말 선지는 기준을 적는다 (바147)
     {"type": "short_table", "stem": "3 + 4 는?", "points": 3, "choices": ["5", "6", "7", "8", "9"], "answer": 3},
     {"type": "combo_table", "stem": "<보기>에서 옳은 것만을 있는 대로 고른 것은?", "points": 4,
      "bogi": ["식물은 빛에너지를 쓴다.", "광합성 결과 산소가 생긴다.", "광합성은 밤에만 일어난다."],
@@ -40,7 +41,7 @@ class DefaultFormTest(unittest.TestCase):
     def test_standard_lead_and_same_stem_still_make_both_papers(self):
         with tempfile.TemporaryDirectory() as folder:
             spec = Path(folder) / "지시.json"
-            spec.write_text(json.dumps(SPEC, ensure_ascii=False), encoding="utf-8")
+            spec.write_text(json.dumps(with_clues(SPEC), ensure_ascii=False), encoding="utf-8")
             for name, extra in (("원안지.hwpx", []), ("학생용.hwpx", ["--student"])):
                 out = Path(folder) / name
                 with self.subTest(paper=name), contextlib.redirect_stdout(io.StringIO()) as printed:

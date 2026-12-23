@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(not FORM.exists(), reason="기본 원안지 양�
 
 def section_of(tmp_path, stem, student=False):
     out = tmp_path / "o.hwpx"
-    item = {"type": "short_table", "stem": stem, "points": 3, "choices": ["가", "나", "다", "라", "마"], "answer": 1}
+    item = {"type": "short_table", "stem": stem, "points": 3, "choices": ["가", "나", "다", "라", "마"], "order_by": "길이", "answer": 1}
     fill_exam(FORM, {"items": [item]}, out, student)
     with zipfile.ZipFile(out) as z:
         return z.read("Contents/section0.xml").decode(), z.read("Contents/header.xml").decode()

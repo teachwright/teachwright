@@ -6,8 +6,11 @@ from __future__ import annotations
 
 import re
 
-from fill_exam_checks import check_statements, check_variables, is_statement_set, reading_notes, shape_notes
-from fill_exam_parse import COMBO_TABLE, GRID_TABLE, PARAGRAPHS, SHORT_TABLE, WRITTEN
+from fill_exam_reason import direction_notes, value_reason_notes
+from fill_exam_checks import all_that_apply_notes, letter_case_notes, check_statements, check_variables, is_statement_set, reading_notes, shape_notes
+from fill_exam_judge import ask, check_judged
+from fill_exam_key import BasisError, basis_of, order_problem
+from fill_exam_parse import CIRCLED, COMBO_TABLE, GRID_TABLE, PARAGRAPHS, SHORT_TABLE, WRITTEN
 from fill_hwpx import FillError, is_count, is_text, validate_spec
 from make_hwpx_save import unknown_keys
 from make_hwpx_text import _clean
@@ -15,7 +18,7 @@ from make_hwpx_text import _clean
 PASSAGE = "passage"
 CHOICE_KINDS = (SHORT_TABLE, COMBO_TABLE, PARAGRAPHS)
 COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "table"}
-CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "variables"}
+CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables"}
 VERDICT = re.compile(r"\s*(정답|오답)\s*(?:[:：]\s*(.*\S))?\s*", re.S)
 # 덜 말했다는 까닭이면 그 선지는 맞는 말이다 (Codex 호환 시험 7차: "아이오딘 용액을 떨어뜨린다"를 "처리 과정이 생략되어 오답"이라 함)
 WEAK_REASON = re.compile(r"불완전|생략|충분하지 않|(?:설명|내용|근거|정보)[이가]?\s*부족|모두 (?:설명|말)하지|(?:맞|옳|필요하|사실이|가능하)(?:기는 하)?지만|항상 그[렇런]")
@@ -30,7 +33,7 @@ MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
              PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order"},
              WRITTEN: {"type", "stem", "points", "box"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
-SPEC_KEYS = {"head", "fills", "items", "key", "info"}        # key와 info는 make_exam.py가 쓴다
+SPEC_KEYS = {"head", "fills", "items", "key", "info", "judged", "clues", "trials"}        # key와 info는 make_exam.py가 쓴다
 PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 대화 장면은 "dialogue", 칸 있는 표는 "table"로 넣어 주세요. '
                  "서답형(written)과 지문(passage)에는 넣을 수 없습니다. 서답형의 자료 글은 box에 적어 주세요")
 TABLE_KEYS = {"head", "rows", "caption", "widths", "align"}
@@ -97,14 +100,35 @@ def _weak_verdicts(item: dict) -> list[str]:
 
 def verdict_notes(named: list[tuple[str, dict]]) -> list[str]:
     """선지별 판정을 적지 않은 선택형을 한 줄로 알린다. 예전 지시도 만들 수 있게 막지는 않는다."""
-    notes = [f"{where}: 오답의 까닭이 틀린 사실이 아닙니다 ({', '.join(weak)}). 덜 말했다는 까닭(불완전, 생략, 필요하지만 등)이면 그 선지도 맞는 말입니다. "
-             "선지를 분명히 틀린 말로 고치고 까닭에는 틀린 사실을 적어 주세요" for where, item in named if (weak := _weak_verdicts(item))]
-    notes += shape_notes(named) + reading_notes(named)
+    notes = [ask(f"{where}: 오답의 까닭이 틀린 사실이 아닙니다 ({', '.join(weak)}). 덜 말했다는 까닭(불완전, 생략, 필요하지만 등)이면 그 선지도 맞는 말입니다. "
+             "선지를 분명히 틀린 말로 고치고 까닭에는 틀린 사실을 적어 주세요", ("틀린 사실임",), item.get("choices"), weak) for where, item in named if (weak := _weak_verdicts(item))]
+    notes += shape_notes(named) + reading_notes(named) + all_that_apply_notes(named) + letter_case_notes(named) + direction_notes(named) + value_reason_notes(named)
     missing = [where for where, item in named if "verdicts" in ITEM_KEYS[item["type"]] and "verdicts" not in item]
     if not missing:
         return notes
     return [*notes, f"{', '.join(missing)}: 선지별 판정이 없습니다. 선지를 하나씩 문두에 넣어 풀고 "
             '"verdicts": ["오답: 까닭", "정답: 까닭", …](<보기> 문항은 {"ㄱ": "맞음: 까닭", "ㄴ": "틀림: 까닭", …})을 더해 다시 만들어 주세요. 맞는 답이 둘이거나 answer와 다르면 도구가 알려 줍니다']
+
+
+def _check_order(item: dict, where: str) -> None:
+    """order는 선지를 놓을 순서("②①③④⑤", 지금 번호로). 모든 번호가 한 번씩 있어야 한다."""
+    if item.get("order") is None:
+        return
+    choices = item.get("choices")
+    marks = CIRCLED[:len(choices)] if isinstance(choices, list) else ""
+    if not isinstance(item["order"], str) or sorted(item["order"]) != sorted(marks):
+        raise FillError(f"{where}: order에는 선지를 놓을 순서를 지금 번호로 모두 한 번씩 적습니다(예: \"②①③④⑤\"). 옮길 것이 없으면 지우세요")
+
+
+def _check_order_by(item: dict, where: str) -> None:
+    """선지 순서 기준을 정할 수 있는지, AI가 적은 order_by·targets·steps·order가 글자와 맞는지 본다 (바147, fill_exam_key.py)."""
+    try:
+        basis = basis_of(item)
+    except BasisError as error:
+        raise FillError(f"{where}: {error}") from None
+    problem = order_problem(item, basis)
+    if problem:
+        raise FillError(f"{where}: {problem}")
 
 
 def _check_common(item: dict, where: str) -> None:
@@ -115,6 +139,7 @@ def _check_common(item: dict, where: str) -> None:
     kept = item.get("keep_order")        # true를 받으니 AI가 모든 문항에 켜서 순서를 맞추지 못했다 (호환 시험 문제 19, 2026-12-15)
     if kept is not None and kept is not False and not (isinstance(kept, str) and kept.strip()):
         raise FillError(f"{where}: keep_order를 지워 주세요. 교사가 선지 순서를 직접 정해 준 문항에만 쓰고, 그때는 true 대신 교사가 한 말을 글로 적습니다")
+    _check_order(item, where)
     if "box" in item and not (is_text(item["box"]) or isinstance(item["box"], list)):
         raise FillError(f"{where}: box는 글이나 글 목록이어야 함")
     if "box" in item and isinstance(item["box"], list):
@@ -246,6 +271,7 @@ def _check_item(item: object, where: str) -> None:
         _check_answer(item, len(choices), where)
         _check_verdicts(item, choices, where)
         check_variables(item, where)
+        _check_order_by(item, where)
 
 
 def _numbered(items: list[dict]) -> list[tuple[str, dict]]:
@@ -265,6 +291,7 @@ def _validate(spec: object) -> tuple[list[dict], list[tuple[str, dict]]]:
     extra = set(spec) - SPEC_KEYS
     if extra:
         raise FillError(unknown_keys("", extra, SPEC_KEYS))
+    check_judged(spec.get("judged"))
     items = spec.get("items")
     if not isinstance(items, list) or not any(isinstance(i, dict) and i.get("type") != PASSAGE for i in items):
         raise FillError('지시에 "items" 문항 목록이 없음')

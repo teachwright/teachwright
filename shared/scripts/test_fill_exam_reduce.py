@@ -12,7 +12,7 @@ class ReduceCase(ExamCase):
 
     def test_reduced_frame_of_another_kind_gets_the_nearest_note(self):
         source = self.small_form(stem(1, "옛 문제 하나의 문장 [3점]"), combo_table(1021), blank())
-        item = {"type": "short_table", "stem": "새 문제", "points": 3, "choices": ["가", "나", "다", "라"], "answer": 2}
+        item = {"type": "short_table", "stem": "새 문제", "points": 3, "choices": ["가", "나", "다", "라"], "order_by": "길이", "answer": 2}
         xml = self.fill(source, item)
         self.assertIn("④", xml)
         self.assertNotIn("⑤", xml)
@@ -21,7 +21,7 @@ class ReduceCase(ExamCase):
 
     def test_reduced_frame_of_the_same_kind_has_no_nearest_note(self):
         source = self.small_form(stem(1, "옛 문제 하나의 문장 [3점]"), combo_table(1021), blank())
-        item = {"type": "combo_table", "stem": "새 문제", "points": 3, "choices": ["가", "나", "다", "라"], "answer": 2}
+        item = {"type": "combo_table", "stem": "새 문제", "points": 3, "choices": ["가", "나", "다", "라"], "order_by": "길이", "answer": 2}
         self.fill(source, item)
         self.assertFalse(any("가장 가까운" in note for note in self.outcome.notes))
 

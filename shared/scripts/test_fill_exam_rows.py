@@ -111,7 +111,7 @@ def test_form_breaks_stems_choices_and_boxes_by_character():
 
 def test_filled_exam_grows_wrapped_choice_rows(tmp_path):
     item = {"type": "combo_table", "stem": "가장 적절한 것은?", "points": 5, "answer": 1, "layout": "5x1",
-            "choices": ["짧은 선지", "김약연 등이 북간도에서 명동 학교를 세워 교육하였다.", "가", "나", "다"]}
+            "order_by": "길이", "choices": ["짧은 선지", "김약연 등이 북간도에서 명동 학교를 세워 교육하였다.", "가", "나", "다"]}
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [item]}, out)
     with zipfile.ZipFile(out) as package:
