@@ -52,7 +52,7 @@ describe('글자 \\n 을 줄바꿈으로', () => {
   const step = { content: '내용', teacher: T, student: T, materials: T, time: "5'" };
   const inputs: [string, number, object][] = [
     ['학습지 문단·표 칸', 0, { title: '학습지', blocks: [{ type: 'paragraph', text: T }, { type: 'table', header: ['가'], rows: [[T]] }] }],
-    ['지도안 교사·학생·자료 칸', 2, { title: '지도안', subject: '과학', unit: '광합성', stages: [{ name: '도입', steps: [step] }, { name: '전개', steps: [step] }, { name: '정리', steps: [step] }] }],
+    ['지도안 교사·학생·자료 칸', 2, { title: '지도안', topic: '광합성', stages: [{ name: '도입', steps: [step] }, { name: '전개', steps: [step] }, { name: '정리', steps: [step] }] }],
     ['시험지 지문', 3, { title: '평가', subject: '과학', items: [{ stem: T, points: 4, box: [T], choices: ['가', '나'], answer: 1 }] }],
   ];
   for (const [name, index, input] of inputs) {
