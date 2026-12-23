@@ -7,6 +7,10 @@
  */
 import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec } from './build.js';
 import { EXAM_LIMITS, answerLines, answerWarnings, prepareExam } from './exam.js';
+import {
+  EXAM_HINTS, LESSON_HINTS, RUBRIC_HINTS, WORKSHEET_HINTS, examMisplaced, ignoredNotes, isBlank, lessonMisplaced,
+  rejectLostFields, rubricMisplaced, withoutBlanks, worksheetMisplaced,
+} from './fields.js';
 import { LESSON_LIMITS, lessonTitle, prepareLesson } from './lesson.js';
 import { METHODS, RUBRIC_LIMITS, baseWarnings, prepareRubric } from './rubric.js';
 
@@ -70,6 +74,16 @@ const BLOCK_SCHEMA = {
   required: ['type'],
 };
 
+const WORKSHEET_SCHEMA: HwpxDocument['inputSchema'] = {
+  type: 'object',
+  properties: {
+    title: text('맨 위 가운데 큰 제목 (파일 이름에도 씀)'),
+    blocks: { type: 'array', items: BLOCK_SCHEMA, minItems: 1, maxItems: HWPX_LIMITS.blocks, description: '위에서부터 차례로 놓을 블록' },
+  },
+  required: ['blocks'],
+  additionalProperties: false,
+};
+
 export const WORKSHEET_DOCUMENT: HwpxDocument = {
   name: TOOL_NAME,
   title: '학습지 한글 파일 만들기',
@@ -78,18 +92,12 @@ export const WORKSHEET_DOCUMENT: HwpxDocument = {
     '학습지 내용을 받아 한글(hwpx) 파일을 만들고, 1시간 동안 받을 수 있는 링크를 돌려줍니다.',
     '앱에서 한글 파일을 직접 만들 수 없을 때 씁니다. 성취기준은 먼저 search_curriculum·get_standard 로 확인한 문장만 넣으세요.',
   ],
-  inputSchema: {
-    type: 'object' as const,
-    properties: {
-      title: text('맨 위 가운데 큰 제목 (파일 이름에도 씀)'),
-      blocks: { type: 'array', items: BLOCK_SCHEMA, minItems: 1, maxItems: HWPX_LIMITS.blocks, description: '위에서부터 차례로 놓을 블록' },
-    },
-    required: ['blocks'],
-    additionalProperties: false,
-  },
+  inputSchema: WORKSHEET_SCHEMA,
   prepare(input) {
-    const spec = parseWorksheetSpec(input);
-    return { fileName: safeFileName(spec.title), build: (moment) => buildWorksheetHwpx(spec, moment) };
+    const { lost, ignored } = worksheetMisplaced(input);
+    rejectLostFields(input, WORKSHEET_SCHEMA, WORKSHEET_HINTS, lost);
+    const spec = parseWorksheetSpec(withoutBlanks(input, WORKSHEET_SCHEMA));
+    return { fileName: safeFileName(spec.title), notes: ignoredNotes(ignored), build: (moment) => buildWorksheetHwpx(spec, moment) };
   },
 };
 
@@ -142,11 +150,27 @@ const RUBRIC_TASK_SCHEMA = {
       maxItems: RUBRIC_LIMITS.base,
       description: '기본점수·예외 행 [글, 점수 글]. 점수는 학교 규정이 정하므로 선생님이 준 값만 적고, 모르면 지어내지 말고 "○점 [확인 필요]"로 적은 뒤 답변에서도 확인할 값으로 알리세요 (예: ["수행과정 미참여 또는 미제출 (기본점수)", "○점 [확인 필요]"]). 없으면 행을 뺌',
     },
-    notes: { ...texts('학생 유의사항 줄 (선택). 없으면 양식의 AI 활용 유의사항 4줄'), maxItems: RUBRIC_LIMITS.notes },
+    notes: { ...texts('학생 유의사항 줄 (선택). 없으면 양식의 AI 활용 유의사항 4줄, 빈 목록 []이면 유의사항을 넣지 않음'), maxItems: RUBRIC_LIMITS.notes },
     scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '평가 척도. 보통 비워 두세요: 서버가 나올 수 있는 합을 계산해 10가지 이하면 하나씩, 넘으면 수준 수(3~5)만큼 점수 구간("100~91")으로 적습니다. 학교가 정한 척도가 있을 때만 적고, 수만 10개 넘게 주면 같은 규칙으로 묶습니다' },
   },
   required: ['title', 'areas'],
 };
+
+const RUBRIC_SCHEMA: HwpxDocument['inputSchema'] = {
+  type: 'object',
+  properties: { tasks: { type: 'array', items: RUBRIC_TASK_SCHEMA, minItems: 1, maxItems: RUBRIC_LIMITS.tasks, description: '수행평가 과제마다 제목과 표 하나' } },
+  required: ['tasks'],
+  additionalProperties: false,
+};
+
+/** 과제 하나를 tasks 없이 준 꼴 ({title, areas, …}). parseRubric 이 그대로 받으므로 칸 검사도 과제 하나로 본다. */
+const isSingleTask = (input: unknown): input is Record<string, unknown> => typeof input === 'object' && input !== null && 'areas' in input && isBlank((input as Record<string, unknown>).tasks);
+/** 빈 tasks 를 함께 채워 보낸 과제 하나도 {tasks: [과제]} 로 맞춘다. */
+function rubricSpec(input: unknown): unknown {
+  if (!isSingleTask(input)) return input;
+  const { tasks: _blank, ...task } = input;
+  return { tasks: [task] };
+}
 
 export const RUBRIC_DOCUMENT: HwpxDocument = {
   name: RUBRIC_TOOL_NAME,
@@ -157,14 +181,11 @@ export const RUBRIC_DOCUMENT: HwpxDocument = {
     '성취기준·평가 방법·평가 영역·요소·수준별 기준과 점수, 평가 척도, 기본점수, 피드백 계획, 학생 유의사항이 한 표에 들어가고, 영역·요소 칸은 세로로 합쳐집니다.',
     `과제가 여럿이면 tasks 에 차례로 넣습니다. ${STANDARD_RULE}`,
   ],
-  inputSchema: {
-    type: 'object' as const,
-    properties: { tasks: { type: 'array', items: RUBRIC_TASK_SCHEMA, minItems: 1, maxItems: RUBRIC_LIMITS.tasks, description: '수행평가 과제마다 제목과 표 하나' } },
-    required: ['tasks'],
-    additionalProperties: false,
-  },
+  inputSchema: RUBRIC_SCHEMA,
   prepare(input) {
-    const { tasks, build } = prepareRubric(input);
+    const spec = rubricSpec(input);
+    rejectLostFields(spec, RUBRIC_SCHEMA, RUBRIC_HINTS, rubricMisplaced(spec));
+    const { tasks, build } = prepareRubric(withoutBlanks(spec, RUBRIC_SCHEMA, ['notes']));
     return { fileName: safeFileName(`채점기준표 ${tasks[0]?.title ?? ''}`), warnings: baseWarnings(tasks), build };
   },
 };
@@ -246,8 +267,10 @@ export const LESSON_DOCUMENT: HwpxDocument = {
   ],
   inputSchema: LESSON_SCHEMA,
   prepare(input) {
-    const { spec, build } = prepareLesson(input);
-    return { fileName: safeFileName(`수업지도안 ${lessonTitle(spec)}`), build };
+    const { lost, ignored } = lessonMisplaced(input);
+    rejectLostFields(input, LESSON_SCHEMA, LESSON_HINTS, lost);
+    const { spec, build } = prepareLesson(withoutBlanks(input, LESSON_SCHEMA));
+    return { fileName: safeFileName(`수업지도안 ${lessonTitle(spec)}`), notes: ignoredNotes(ignored), build };
   },
 };
 
@@ -260,7 +283,7 @@ const EXAM_ITEM_SCHEMA = {
     points: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: '배점 (소수 첫째 자리까지, 예: 3.5)' },
     choices: { ...texts('선지 2~5개 (①~⑤는 자동). 없으면 서답형 문항'), maxItems: EXAM_LIMITS.choices },
     layout: { type: 'string', enum: ['auto', '1x5', '2x3', '5x1'], description: '선지 배치. auto(기본)는 가장 긴 선지로 고름: 1x5 한 줄 5칸, 2x3 세 칸씩, 5x1 한 줄에 하나' },
-    box: { ...texts('자료 상자 문단 (선택). "ㄱ. "으로 시작하면 내어쓰기'), maxItems: EXAM_LIMITS.box },
+    box: { ...texts('자료 상자 문단 (선택형에서만, 선택). 서답형이면 자료 글을 stem에 줄을 바꾸어 넣으세요. 상자는 문두 아래에 놓이므로 문두에서 "위 실험"이 아니라 "다음 실험", "아래 자료"처럼 가리키세요. "ㄱ. "으로 시작하면 내어쓰기'), maxItems: EXAM_LIMITS.box },
     box_label: text('자료 상자 맨 위 가운데 이름 (선택, 예: "<자료>")'),
     bogi: { ...texts('<보 기> 상자 문단 (선택, 예: ["ㄱ. …", "ㄴ. …"])'), maxItems: EXAM_LIMITS.box },
     answer: { anyOf: [{ type: 'integer' }, { type: 'string' }], description: '정답. 선택형은 정답 선지의 번호(첫 선지가 1). 문항 번호가 아니고 0부터 세지 않음. 서답형은 모범 답안. 문제지에는 들어가지 않고 정답·해설 파일에만 들어감' },
@@ -273,6 +296,29 @@ const EXAM_ITEM_SCHEMA = {
 
 /** 도구 설명에만 두었더니 ChatGPT 답변에 이 말이 빠졌다 (호환 시험 문제 36, 2026-12-17). */
 const EXAM_CHECK = '교사에게 꼭 알려 주세요: 쓰기 전에 선생님이 문항·정답·배점을 꼭 한 번 직접 확인해야 합니다.';
+
+const EXAM_SCHEMA: HwpxDocument['inputSchema'] = {
+  type: 'object',
+  properties: {
+    part: { type: 'string', enum: ['exam', 'answers'], description: 'exam(기본): 학생용 문제지. answers: 정답·해설' },
+    title: text('시험 이름 (예: "○○○○학년도 ○학기 정기시험", 형성평가면 "Ⅱ단원 형성평가"). 학년도·학기·회차는 선생님이 준 값만, 모르면 ○'),
+    subject: text('과목 (예: "공통수학1")'),
+    kind: { type: 'string', enum: ['regular', 'quiz'], description: 'regular(기본): 정기시험 머리(교시·학년·문항 수·감독 확인). quiz: 형성평가·단원평가의 가벼운 머리' },
+    grade: text('학년 (정기시험 머리, 예: "○학년"). 모르면 비움(○로 나옴)'),
+    period: text('교시 (정기시험 머리, 예: "제○교시"). 선생님이 준 때만, 모르면 비움(○로 나옴)'),
+    unit: text('단원 (형성평가 머리, 예: "Ⅱ. 집합과 명제")'),
+    notes: { ...texts('유의사항 (선택). 정기시험은 없으면 기본 문장'), maxItems: EXAM_LIMITS.notes },
+    items: {
+      type: 'array',
+      minItems: 1,
+      maxItems: EXAM_LIMITS.items,
+      items: EXAM_ITEM_SCHEMA,
+      description: `문항 (${EXAM_LIMITS.items}개까지, 글은 머리 글까지 모두 ${EXAM_LIMITS.totalChars.toLocaleString('ko-KR')}자, 수식은 ${EXAM_LIMITS.equationMarks}개까지). 선택형이 먼저 1번부터, 서답형은 뒤에 "[서답형 1]"로 번호가 붙음`,
+    },
+  },
+  required: ['title', 'subject', 'items'],
+  additionalProperties: false,
+};
 
 export const EXAM_DOCUMENT: HwpxDocument = {
   name: EXAM_TOOL_NAME,
@@ -287,36 +333,17 @@ export const EXAM_DOCUMENT: HwpxDocument = {
     '이 도구는 일반 2단 시험지입니다. 학교 원안지 양식(정답 형광펜·결재란이 있는 양식)은 Claude Code·Codex 플러그인(Teachwright 스킬)에서 만들 수 있다고 교사에게 알려 주세요(https://teachwright.dev/install).',
     '파일을 준 뒤에는 선생님이 꼭 한 번 문항·정답·배점을 직접 확인하고 쓰시라고 알려 주세요.',
   ],
-  inputSchema: {
-    type: 'object' as const,
-    properties: {
-      part: { type: 'string', enum: ['exam', 'answers'], description: 'exam(기본): 학생용 문제지. answers: 정답·해설' },
-      title: text('시험 이름 (예: "○○○○학년도 ○학기 정기시험", 형성평가면 "Ⅱ단원 형성평가"). 학년도·학기·회차는 선생님이 준 값만, 모르면 ○'),
-      subject: text('과목 (예: "공통수학1")'),
-      kind: { type: 'string', enum: ['regular', 'quiz'], description: 'regular(기본): 정기시험 머리(교시·학년·문항 수·감독 확인). quiz: 형성평가·단원평가의 가벼운 머리' },
-      grade: text('학년 (정기시험 머리, 예: "○학년"). 모르면 비움(○로 나옴)'),
-      period: text('교시 (정기시험 머리, 예: "제○교시"). 선생님이 준 때만, 모르면 비움(○로 나옴)'),
-      unit: text('단원 (형성평가 머리, 예: "Ⅱ. 집합과 명제")'),
-      notes: { ...texts('유의사항 (선택). 정기시험은 없으면 기본 문장'), maxItems: EXAM_LIMITS.notes },
-      items: {
-        type: 'array',
-        minItems: 1,
-        maxItems: EXAM_LIMITS.items,
-        items: EXAM_ITEM_SCHEMA,
-        description: `문항 (${EXAM_LIMITS.items}개까지, 글은 머리 글까지 모두 ${EXAM_LIMITS.totalChars.toLocaleString('ko-KR')}자, 수식은 ${EXAM_LIMITS.equationMarks}개까지). 선택형이 먼저 1번부터, 서답형은 뒤에 "[서답형 1]"로 번호가 붙음`,
-      },
-    },
-    required: ['title', 'subject', 'items'],
-    additionalProperties: false,
-  },
+  inputSchema: EXAM_SCHEMA,
   prepare(input) {
     const answers = isAnswersPart(input);
-    const { exam, build } = prepareExam(input, answers);
+    const { lost, ignored } = examMisplaced(input);
+    rejectLostFields(input, EXAM_SCHEMA, EXAM_HINTS, lost);
+    const { exam, build } = prepareExam(withoutBlanks(input, EXAM_SCHEMA), answers);
     const told = answers ? answerLines(exam) : [];
     return {
       fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'),
       warnings: answerWarnings(exam),
-      notes: [...(told.length ? [`정답 확인 (문항을 다시 풀어 맞는지 보고, 틀렸으면 고쳐 다시 만드세요): ${told.join(' / ')}`] : []), EXAM_CHECK],
+      notes: [...(told.length ? [`정답 확인 (문항을 다시 풀어 맞는지 보고, 틀렸으면 고쳐 다시 만드세요): ${told.join(' / ')}`] : []), ...ignoredNotes(ignored), EXAM_CHECK],
       build,
     };
   },

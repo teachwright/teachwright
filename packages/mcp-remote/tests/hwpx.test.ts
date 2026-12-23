@@ -426,7 +426,7 @@ describe('한글 파일 요청 수 제한', () => {
     const step = { teacher: '설명' };
     const cases: [typeof rubric, Record<string, unknown>, string][] = [
       [rubric, { tasks: [{ title: 'T', areas: [{ name: 'A', elements: Array.from({ length: 4 }, (_, e) => ({ name: `E${e}`, levels: Array.from({ length: 10 }, (_, l) => [`${l}`, Math.round((l + e * 0.013 + l * l * 0.0007) * 1e4) / 1e4]) })) }] }] }, "'scale'로 직접 적어 주세요"],
-      [rubric, task([['a', 1]], { scale: [] }), "'scale'은 점수 목록이어야 함"],
+      [rubric, task([['a', 1]], { scale: '10, 8' }), "'scale'은 점수 목록이어야 함"],
       [rubric, task([['a', 1]], { scale: [{}] }), 'scale'],
       [rubric, { tasks: Array.from({ length: 7 }, () => task([['a', 1]]).tasks[0]) }, '과제은(는) 6개까지'],
       [rubric, task([['a', 1]], { methods: [`기타${'('.repeat(19_990)}`] }), '평가 방법은 40자까지'],
