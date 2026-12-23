@@ -168,7 +168,8 @@ def section_hints(source: Source, today: datetime.date) -> list[str]:
     if source.skill in USES:
         names, more = USES[source.skill]
         hints.append('"== 요청 ==" 칸: "== 질문 ==" 칸이 있으면 교사의 요청 문장을 글자 그대로 옮김 (--said로 넘겨도 됨)')
-        hints.append(f'"== 용도 ==" 칸: {", ".join(names)} 가운데 하나 (이미 받았으면 "{names[0]}, {', '.join(more)}")')
+        rest = ", ".join(more)
+        hints.append(f'"== 용도 ==" 칸: {", ".join(names)} 가운데 하나 (이미 받았으면 "{names[0]}, {rest}")')
     return ["", "답변 글에 함께 적을 칸:", *hints] if hints else []
 
 
