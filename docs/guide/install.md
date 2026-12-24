@@ -11,8 +11,8 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | ✓ 됨 | 2026-12-13 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
-| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-13 |
+| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
 ✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
@@ -26,7 +26,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 아직 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
 | Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
 | Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험 전) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
@@ -154,7 +154,7 @@ claude plugin install teachwright@teachwright
 - 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)도 함께 연결됩니다. 따로 `claude mcp add`를 하지 않아도 됩니다. 연결 상태는 Claude Code 안에서 `/mcp`로 확인합니다.
 - 플러그인에는 답변 확인 훅(Stop 훅, `hooks/answer_stop_hook.py`)이 들어 있습니다. 스킬의 `make_answer.py`가 완성본을 냈는데 마지막 답변이 그 완성본과 다르면, Claude에게 완성본을 한 번 더 그대로 내게 합니다. 대화 기록을 읽기만 하고 파일과 네트워크는 건드리지 않습니다. 이 훅은 Claude Code 플러그인에서만 돌고, Codex·Antigravity·claude.ai 웹에서는 돌지 않거나 따로 신뢰(승인)가 필요합니다. `python` 명령이 없는 PC에서는 훅이 돌지 않을 뿐 대화는 막히지 않습니다. **확인함 (2026-12-18, Claude Code 2.1.348)**: 완성본을 다듬어 낸 답에 훅이 완성본을 돌려주었고, 두 번째 답이 완성본과 같았습니다. 오류 알림은 뜨지 않고, 화면에는 두 번째 답이 이어서 나옵니다.
 - Claude Code에서는 클로드 앱의 슬라이드와 디자인 기능이 없어 수업 PPT를 파이썬 생성기로 만듭니다. 이 생성기를 쓰려면 파이썬과 `python-pptx`가 필요합니다.
-- **확인함 (2026-12-13, v0.1.0, Claude Code 2.1.346)**: 위 두 줄을 그대로 실행하니 `plugin` 가지에서 0.1.0이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다. 업데이트 명령은 아직 새 판이 없어 시험하지 못했습니다.
+- **확인함 (2026-12-23, v0.1.1)**: 터미널에서 `claude plugin marketplace add teachwright/teachwright`와 `claude plugin install teachwright@teachwright`를 실행하니 0.1.1이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다. 업데이트 명령은 아직 시험하지 않았습니다.
 
 ## 3. Codex (OpenAI)
 
@@ -178,7 +178,7 @@ codex plugin marketplace add teachwright/teachwright
 
 - 업데이트: `codex plugin marketplace upgrade`를 입력한 뒤 새 세션을 엽니다.
 - 지우기: `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. 플러그인만 지우는 방법은 `/plugins` 화면에서 확인하세요.
-- **확인함 (2026-12-13, v0.1.0, Codex CLI 0.175.0)**: `codex plugin marketplace add`가 `codex-plugin` 가지의 마켓플레이스를 더했고, `codex plugin add teachwright@teachwright`로 0.1.0을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면, 대화 속 도구 호출, 업데이트·지우기 명령은 아직 직접 시험하지 않았습니다.
+- **확인함 (2026-12-23, v0.1.1)**: `codex plugin marketplace add`로 마켓플레이스를 더하고 `codex plugin add teachwright@teachwright`로 0.1.1을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면, 대화 속 도구 호출, 업데이트·지우기 명령은 아직 직접 시험하지 않았습니다.
 
 ### 3-2. 스킬 폴더로 설치
 

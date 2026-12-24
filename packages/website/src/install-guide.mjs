@@ -68,7 +68,7 @@ export const GUIDES = [
     id: 'claude-web', name: 'Claude', where: 'claude.ai 웹 · 데스크톱 앱', kind: 'web', tested: '2026-12-10',
     method: '스킬 zip을 설정의 Skills에 올리기',
     gets: { data: 'untested', skills: 'yes', hwpx: 'untested' },
-    getsNote: '스킬 10개를 골라 올립니다. 스킬 안에 성취기준 자료가 들어 있어 데이터 도구 없이도 됩니다. 한글 파일은 \'클라우드에서 코드 실행\'을 켜면 만들도록 만들었지만, v0.1.0으로 만든 기록은 아직 없습니다.',
+    getsNote: '스킬 10개를 골라 올립니다. 스킬 안에 성취기준 자료가 들어 있어 데이터 도구 없이도 됩니다. 한글 파일은 \'클라우드에서 코드 실행\'을 켜면 만들도록 만들었지만, claude.ai에서 만들어 본 기록은 아직 없습니다.',
     needs: [
       'Claude 계정. Anthropic 도움말은 스킬을 Free·Pro·Max·Team·Enterprise 요금제에서 쓸 수 있다고 안내합니다(무료 요금제는 문서마다 달라 확인 필요).',
       '설정의 <b>클라우드에서 코드 실행</b>이 켜져 있어야 합니다. 꺼져 있으면 스킬이 파일을 만들지 못합니다.',
@@ -197,7 +197,7 @@ export const GUIDES = [
     sources: [{ label: 'Google 도움말: 스킬 올리기', url: OFFICIAL.geminiSkills }, { label: 'Google 도움말: 맞춤 앱', url: OFFICIAL.geminiApps }, { label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-13',
+    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-23',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 모두 받습니다.',
@@ -210,17 +210,17 @@ export const GUIDES = [
       { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'claude plugin install teachwright@teachwright') },
       { html: 'Claude Code를 다시 시작합니다. Claude Code 안에서 하려면 두 명령의 <code>claude plugin</code> 대신 <code>/plugin</code>을 씁니다(이 길은 시험 전).' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-13 v0.1.0 확인).' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-23 v0.1.1 확인).' },
     troubles: [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
     ],
-    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 새 판이 아직 없어 시험하지 않았습니다.', untested: true }],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 아직 시험하지 않았습니다.', untested: true }],
     remove: [{ html: 'Claude Code 안에서 <code>/plugin uninstall teachwright@teachwright</code>를 입력합니다.', untested: true }],
     sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-13',
+    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-23',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
@@ -234,7 +234,7 @@ export const GUIDES = [
       { html: '플러그인을 설치합니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
       { html: '<code>codex</code>를 <b>새로</b> 실행해 새 세션에서 씁니다.' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. v0.1.0 설치는 2026-12-13에 확인했고, 그 뒤 대화 속 시험은 아직 하지 않았습니다.' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. v0.1.1 설치는 2026-12-23에 확인했고, 설치한 플러그인으로 대화하는 시험은 아직 하지 않았습니다.' },
     troubles: [
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },

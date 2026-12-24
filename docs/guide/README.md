@@ -41,7 +41,7 @@
 <table align="center">
 <thead><tr><th>처음이세요?</th><th>쓰고 계세요?</th><th>쓰는 법</th><th>막히셨나요?</th></tr></thead>
 <tbody>
-<tr><td align="center"><b><a href="install.md">그림으로 보는 설치 안내</a></b></td><td align="center"><b><a href="#최신판으로-업데이트하기">최신판으로 업데이트</a></b></td><td align="center"><b><a href="docs/usage.md">사용법</a></b></td><td align="center"><b><a href="docs/faq.md">자주 묻는 질문</a></b></td></tr>
+<tr><td align="center"><b><a href="install.md">그림으로 보는 설치 안내</a></b></td><td align="center"><b><a href="#최신판으로-업데이트하기">최신판으로 업데이트</a></b></td><td align="center"><b><a href="usage.md">사용법</a></b></td><td align="center"><b><a href="faq.md">자주 묻는 질문</a></b></td></tr>
 <tr><td align="center">단계마다 그림으로</td><td align="center">zip 교체 · 플러그인 명령</td><td align="center">부르는 말과 요청 예시</td><td align="center">파일 · 스킬 문제 해결</td></tr>
 </tbody>
 </table>
@@ -139,7 +139,7 @@
 |---|---|---|
 | **claude.ai** (웹, 데스크톱 앱) | 스킬 zip을 올립니다 | 필요한 스킬만 골라서 |
 | **Claude Code** (터미널) | 플러그인 명령 두 줄 | 스킬 10개와 문서 만드는 도구 모두 |
-| **Codex**, 그 밖의 에이전트 | 플러그인 또는 스킬 폴더 복사 | [설치와 업데이트](install.md) 3·4절 (Codex 플러그인은 v0.1.0에서 설치 확인) |
+| **Codex**, 그 밖의 에이전트 | 플러그인 또는 스킬 폴더 복사 | [설치와 업데이트](install.md) 3·4절 (Codex 플러그인은 v0.1.1에서 설치 확인) |
 
 ### claude.ai (웹, 데스크톱 앱)
 
@@ -293,6 +293,38 @@ claude plugin list
 # 📣 소식
 
 ## 업데이트 소식
+
+### 0.1.1 (2026-12-23) — ChatGPT 웹에서 한글 파일 받기, 시험지 세 파일을 한 번에
+
+> **번호는 작아졌지만 이번이 최신판입니다.** 아래 0.6.1까지는 Teachwright로 새로 내기 전의 번호입니다. 2026-12-13에 첫 판 0.1.0을 내면서 번호를 새로 세기 시작했습니다.
+
+- **ChatGPT 웹에서도 한글 파일을 받습니다.** 학습지, 수행평가 채점 기준표, 수업지도안, 2단 시험지와 정답·해설을 한글(hwpx) 파일로 만들어 1시간 동안 받을 수 있는 링크로 드립니다. 하루에 만들 수 있는 수에 한도가 있고, 한도가 차면 내용을 글로 보여 드립니다.
+- **시험지 세 파일을 한 번에 만듭니다.** 원안지(정답 표시), 학생용, 정답 및 채점기준이 함께 나옵니다. 단원평가와 정기시험은 문항정보표도 나옵니다. (`assessment-items`)
+- **시험 문항을 더 꼼꼼히 점검합니다.** 맞는 선지가 둘이거나 적어 둔 정답과 다르면 파일을 만들지 않고 알려 드립니다. 학교 양식 시험지는 한 문항의 자료가 다른 문항의 답을 알려 주지 않는지, 자료를 옮겨 쓰기만 한 답이 점수를 받지 않는지도 봅니다. (`assessment-items`)
+- **학생용 학습지에 답이 보이면 파일을 만들지 않고 고칩니다.** (`worksheet`)
+- **생기부 초안에 메모에 없는 말을 더하지 않게 막습니다.** 활동, 평가하는 말, 숫자, 목적과 이유, 속마음은 선생님 메모에 있을 때만 씁니다. (`subject-record`, `activity-record`, `behavior-record`)
+- **점수 없이 단계 이름만 쓰는 채점 기준표**를 만들 수 있습니다(초등). (`rubric`)
+- **이미 말씀하신 것은 다시 묻지 않습니다.** 학년, 단원, 쪽수처럼 요청에 있는 것은 그대로 쓰고, 꼭 필요한 것만 여쭙니다.
+- **한글 파일 오류를 고쳤습니다.** 밑줄로 만든 빈칸(`____`)이 사라지던 것과, 줄이 바뀔 자리에 글자 `\n`이 찍히던 것입니다.
+
+> **서답형 채점 기준은 채점하기 전에 꼭 한 번 확인해 주세요.** 고쳐야 할 채점 기준이 남을 수 있습니다. 흔히 나올 답을 채점표에 넣어 몇 점이 되는지 보고 고쳐 주세요. 생기부 문장도 관찰한 사실과 맞는지 확인해 주세요.
+
+바뀐 점 전체와 알고 있는 문제는 [바뀐 점](../../CHANGELOG.md)에 있습니다.
+
+#### 0.1.1로 업데이트하는 법
+
+**claude.ai:** 스킬 10개가 모두 바뀌었습니다. [릴리스 페이지](https://github.com/teachwright/teachwright/releases/latest)에서 쓰시는 스킬의 zip을 받아, 설정 → **Skills**에서 같은 이름 스킬마다 **⋯ → 교체**로 올립니다.
+
+**Claude Code:** 터미널에서 입력하고 다시 시작합니다.
+
+```bash
+claude plugin marketplace update teachwright
+claude plugin update teachwright@teachwright
+```
+
+**ChatGPT 웹:** 2026-12-13 전에 연결하셨다면 **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 한글 파일 도구가 보입니다.
+
+Codex 등 다른 앱은 [설치와 업데이트](install.md)를 보세요.
 
 ### 0.6.1 (2026-11-24) — 영어 선지 겹침 수정, `생기부:`로 부르기
 
