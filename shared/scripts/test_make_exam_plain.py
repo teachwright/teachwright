@@ -76,15 +76,16 @@ def test_answers_have_score_table_bundled_key_written_answers_and_explanations()
     assert (spec["page"], spec["title"], spec.get("columns")) == ("sheet", "정답 및 해설", None)
     assert spec["doc_title"] == "수학 1학기 중간고사 정답 및 해설"
     blocks = spec["blocks"]
-    assert blocks[1]["header"] == ["선택형", "서답형", "합계"]
-    assert [cell["text"] for cell in blocks[1]["rows"][0]] == ["44점", "8점", "52점"]
-    key = blocks[3]
+    assert blocks[1]["text"] == "서답형 1번은 자료에 답이 드러나지 않는지 선생님이 확인해 주세요."
+    assert blocks[2]["header"] == ["선택형", "서답형", "합계"]
+    assert [cell["text"] for cell in blocks[2]["rows"][0]] == ["44점", "8점", "52점"]
+    key = blocks[4]
     assert key["header"] == ["문항", "배점", "정답"] * 3      # 11문항 → 5문항마다 한 묶음, 3묶음 (4행)
     assert len(key["rows"]) == 4
     assert [cell["text"] for cell in key["rows"][0][:3]] == ["1", "4", "①"]
     assert key["rows"][3][6:] == ["", "", ""]                # 빈 칸으로 맞춤
-    assert blocks[5]["rows"][0][1] == "모범 답안"
-    texts = [block["text"] for block in blocks if block["type"] == "paragraph"][1:]
+    assert blocks[6]["rows"][0][1] == "모범 답안"
+    texts = [block["text"] for block in blocks if block["type"] == "paragraph"][2:]
     assert texts[0] == "**2.** 정답 ②. 해설 1"
     assert texts[-1] == "**서답형 1.** 부분 점수 4점"
 
@@ -93,7 +94,7 @@ def test_answers_cap_bundles_and_skip_empty_sections():
     key = answers_spec(read_exam(exam([ITEM] * 25)))["blocks"][3]
     assert len(key["header"]) == 12 and len(key["rows"]) == 7   # 4묶음까지
     only_written = answers_spec(read_exam(exam([{"stem": "쓰시오.", "points": 10}])))
-    assert only_written["blocks"][1]["header"] == ["서답형", "합계"]
+    assert only_written["blocks"][2]["header"] == ["서답형", "합계"]
     assert all(block.get("text") != "문항별 해설" for block in only_written["blocks"])
 
 

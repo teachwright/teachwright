@@ -22,7 +22,7 @@
 
 사용법:
     python make_exam_plain.py 문항.json 문제지.hwpx            # 학생에게 나눠 줄 문제지 (정답 없음)
-    python make_exam_plain.py 문항.json 정답.hwpx --answers    # 정답표·서답형 모범 답안·문항별 해설
+    python make_exam_plain.py 문항.json 정답.hwpx --answers    # 서답형 확인 안내·정답표·서답형 모범 답안·문항별 해설
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ import sys
 from pathlib import Path
 
 from choice_text import MARKS as _MARKS, find_choice, listed_choice, names_all, read_numbers
+from written_notice import written_notice
 
 CIRCLED = "①②③④⑤"
 KINDS = ("regular", "quiz")
@@ -339,12 +340,18 @@ def _explanations(choice: list[dict], written: list[dict]) -> list[dict]:
     return [{"type": "heading", "text": "문항별 해설", "level": 2}, *blocks] if blocks else []
 
 
+def exam_notice(exam: dict) -> str:
+    """서답형 확인 안내. 서답형이 없으면 빈 글."""
+    return written_notice(list(range(1, len(_split(exam)[1]) + 1)))
+
+
 def answers_spec(exam: dict) -> dict:
-    """정답·해설 make_hwpx 명세 (1단): 점수표 → 선택형 정답표 → 서답형 모범 답안 → 문항별 해설."""
+    """정답·해설 make_hwpx 명세 (1단): 서답형 확인 안내 → 점수표 → 선택형 정답표 → 서답형 모범 답안 → 문항별 해설."""
     choice, written = _split(exam)
     names = ["선택형"] * bool(choice) + ["서답형"] * bool(written) + ["합계"]
     totals = [_total(choice)] * bool(choice) + [_total(written)] * bool(written) + [_total(choice + written)]
     blocks = [{"type": "paragraph", "text": f"{exam['subject']} · {exam['title']}", "align": "center"},
+              *([{"type": "paragraph", "text": exam_notice(exam)}] if written else []),
               {"type": "table", "header": names, "rows": [[_center(f"{fmt(total)}점") for total in totals]]}]
     if choice:
         blocks += [{"type": "heading", "text": "선택형 정답", "level": 2}, _answer_table(choice)]
@@ -438,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         if answers:
             answer_text_gate(exam)
         warnings = [*build_hwpx(answers_spec(exam) if answers else exam_spec(exam), Path(paths[1])),
-                    *(f"확인 필요: {line}" for line in answer_warnings(exam))]
+                    *(f"확인 필요: {line}" for line in [*answer_warnings(exam), exam_notice(exam)] if line)]
         if answers and (told := answer_lines(exam)):
             warnings.append(f"정답 확인 (문항을 다시 풀어 맞는지 보세요): {' / '.join(told)}")
     except (OSError, ValueError) as error:
