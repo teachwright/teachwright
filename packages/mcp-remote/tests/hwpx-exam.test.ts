@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { HwpxInputError } from '../src/hwpx/build.js';
-import { answerLines, answerTextGate, answerWarnings, examSection, readExam } from '../src/hwpx/exam.js';
+import { answerLines, answerTextGate, answerWarnings, examSection, readExam, writtenNotice } from '../src/hwpx/exam.js';
+import { EXAM_DOCUMENT } from '../src/hwpx/documents.js';
 import { plainText } from '../src/hwpx/sheet.js';
 
 // 기준 파일은 python tools/export_hwpx_template.py 가 shared/scripts/make_exam_plain.py + make_hwpx.py 로 만든 것
@@ -62,6 +63,38 @@ describe('평가 문항 입력 검사', () => {
     const parsed = readExam(exam({}, [{ ...item, explanation: '다가 맞다' }]));
     expect(examSection(parsed, false).preview).not.toContain('다가 맞다');
     expect(examSection(parsed, true).preview).toContain('1. 정답 ③. 다가 맞다');
+  });
+});
+
+describe('서답형 확인 안내 (written_notice.py 와 같은 문장)', () => {
+  const choice = { stem: '옳은 것은?', points: 5, choices: ['가나', '다라'], answer: 1, answer_text: '가나' };
+  const written = { stem: '까닭을 쓰시오.', points: 5, answer: '빛이 필요하다.' };
+  const input = (items: unknown[]) => ({ title: '정기시험', subject: '과학', items });
+  const end = '자료에 답이 드러나지 않는지 선생님이 확인해 주세요.';
+
+  for (const [name, items, told] of [
+    ['서답형만', [written], `서답형 1번은 ${end}`],
+    ['섞임', [written, choice, written], `서답형 1, 2번은 ${end}`],
+  ] as const) {
+    it(`${name}: 정답·해설과 두 응답에 나오고 문제지에는 없다`, () => {
+      const exam = readExam(input([...items]));
+      expect(writtenNotice(exam)).toBe(told);
+      expect(examSection(exam, true).preview).toContain(told);
+      const paper = examSection(exam, false);
+      expect(paper.section + paper.preview).not.toContain(end);
+      for (const part of ['exam', 'answers']) {
+        const notes = EXAM_DOCUMENT.prepare({ ...input([...items]), part }).notes!;
+        expect(notes.filter((line) => line.includes(told))).toHaveLength(1);
+        expect(notes.at(-1)).toMatch(/^교사에게 꼭 알려 주세요/);
+      }
+    });
+  }
+
+  it('선택형만 있으면 어디에도 없다', () => {
+    const exam = readExam(input([choice]));
+    expect(writtenNotice(exam)).toBe('');
+    expect(examSection(exam, true).section).not.toContain(end);
+    for (const part of ['exam', 'answers']) expect(EXAM_DOCUMENT.prepare({ ...input([choice]), part }).notes!.join()).not.toContain(end);
   });
 });
 

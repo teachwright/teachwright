@@ -6,7 +6,7 @@
  * 링크 보관·한도는 tool.ts 의 documentTool 이 모든 문서에 똑같이 붙인다.
  */
 import { HWPX_LIMITS, HwpxInputError, buildWorksheetHwpx, parseWorksheetSpec } from './build.js';
-import { EXAM_LIMITS, answerLines, answerWarnings, prepareExam } from './exam.js';
+import { EXAM_LIMITS, answerLines, answerWarnings, prepareExam, writtenNotice } from './exam.js';
 import {
   EXAM_HINTS, LESSON_HINTS, RUBRIC_HINTS, WORKSHEET_HINTS, examMisplaced, ignoredNotes, isBlank, lessonMisplaced,
   rejectLostFields, rubricMisplaced, withoutBlanks, worksheetMisplaced,
@@ -343,7 +343,7 @@ export const EXAM_DOCUMENT: HwpxDocument = {
     return {
       fileName: safeFileName(`${exam.subject} ${exam.title}${answers ? ' 정답 및 해설' : ''}`, '시험지'),
       warnings: answerWarnings(exam),
-      notes: [...(told.length ? [`정답 확인 (문항을 다시 풀어 맞는지 보고, 틀렸으면 고쳐 다시 만드세요): ${told.join(' / ')}`] : []), ...ignoredNotes(ignored), EXAM_CHECK],
+      notes: [...(told.length ? [`정답 확인 (문항을 다시 풀어 맞는지 보고, 틀렸으면 고쳐 다시 만드세요): ${told.join(' / ')}`] : []), ...ignoredNotes(ignored), [EXAM_CHECK, writtenNotice(exam)].filter(Boolean).join(' ')],
       build,
     };
   },

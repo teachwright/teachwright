@@ -268,13 +268,20 @@ function explanations(choice: ExamItem[], written: ExamItem[]): SheetBlock[] {
   return blocks.length ? [{ type: 'heading', text: '문항별 해설', level: 2 }, ...blocks] : [];
 }
 
-/** 정답·해설 (make_exam_plain.answers_spec, 1단): 점수표 → 선택형 정답표 → 서답형 모범 답안 → 문항별 해설. */
+/** 서답형이 있으면 늘 붙이는 선생님 확인 안내 (written_notice.py 와 같은 문장). 서답형이 없으면 빈 글. */
+export function writtenNotice(exam: Exam): string {
+  const numbers = split(exam)[1].map((_, index) => index + 1);
+  return numbers.length ? `서답형 ${numbers.join(', ')}번은 자료에 답이 드러나지 않는지 선생님이 확인해 주세요.` : '';
+}
+
+/** 정답·해설 (make_exam_plain.answers_spec, 1단): 서답형 확인 안내 → 점수표 → 선택형 정답표 → 서답형 모범 답안 → 문항별 해설. */
 export function answersSheet(exam: Exam): SheetSpec {
   const [choice, written] = split(exam);
   const names = [...(choice.length ? ['선택형'] : []), ...(written.length ? ['서답형'] : []), '합계'];
   const totals = [...(choice.length ? [total(choice)] : []), ...(written.length ? [total(written)] : []), total([...choice, ...written])];
   const blocks: SheetBlock[] = [
     { type: 'paragraph', text: `${exam.subject} · ${exam.title}`, align: 'center' },
+    ...(written.length ? [{ type: 'paragraph', text: writtenNotice(exam) } as const] : []),
     { type: 'table', header: names, rows: [totals.map((value) => center(`${fmt(value)}점`))] },
   ];
   if (choice.length) blocks.push({ type: 'heading', text: '선택형 정답', level: 2 }, answerTable(choice));

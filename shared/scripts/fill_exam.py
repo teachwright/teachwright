@@ -83,6 +83,7 @@ from fill_exam_parse import (box_body, fill_page_numbers,
     CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label,
     plainest, read_exam, run_counts)
 from fill_exam_grid import picture_parts, table_parts
+from fill_exam_numbers import assign_numbers, exam_written_notice
 from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
 from fill_exam_frames import _pick_frame, _reduced
 from fill_exam_reshape import reshape_table_xml
@@ -534,7 +535,7 @@ def _build_body(writer: Writer, named: list[tuple[str, dict]], notes: list[str])
     pieces: list[str] = []
     failures: list[str] = []
     counters: Counter = Counter()
-    numbers = _assign_numbers(writer.exam, named)
+    numbers = assign_numbers(writer.exam, named)
     for position, (where, item) in enumerate(named):
         try:
             if item["type"] == PASSAGE:
@@ -551,21 +552,6 @@ def _build_body(writer: Writer, named: list[tuple[str, dict]], notes: list[str])
     if failures:
         raise FillError("\n".join(failures))
     return "".join(pieces), counters["items"]
-
-
-def _assign_numbers(exam: ExamForm, named: list[tuple[str, dict]]) -> dict[int, int]:
-    """선택형은 1부터 잇고, 양식의 서답형이 "서답형 1"처럼 따로 세면 서답형도 1부터 잇는다."""
-    written = exam.frame_of(WRITTEN)
-    apart = written is not None and bool(written.prefix)
-    counts: Counter = Counter()
-    numbers = {}
-    for position, (_, item) in enumerate(named):
-        if item["type"] == PASSAGE:
-            continue
-        group = "written" if apart and item["type"] == WRITTEN else "choice"
-        counts[group] += 1
-        numbers[position] = counts[group]
-    return numbers
 
 
 def _outside_plan(form: Form, exam: ExamForm, fills: list[dict]) -> list[Edit]:
@@ -762,6 +748,8 @@ def _run_fill(source: str, spec_path: str, target: str, student: bool) -> str:
     kind = "학생용, 정답 표시 없음" if student else "원안지, 정답에 형광펜 표시 있음. 학생용은 --student로 따로 만듦"
     lines = [f"완료: {target} (문항 {result.items}개, {kind}). 쪽과 단이 넘어가는 자리는 한글에서 확인해 주세요",
              *(f"참고: {note}" for note in [*result.notes, *exam_notes(spec, Path(spec_path))])]
+    if notice := exam_written_notice(Path(source), spec):      # 서답형이 있으면 늘 붙는다. 지시로 뺄 수 없다
+        lines.append(f"확인 필요: {notice}")
     return "\n".join(lines) + "\n"
 
 

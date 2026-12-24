@@ -20,6 +20,7 @@ from xml.etree import ElementTree
 
 from answer_draft import Fact, FileFacts
 from answer_reading import read_units
+from written_notice import NOTICE_END, UNNUMBERED, written_notice
 
 MAX_PART = 20_000_000
 MARKS = "①②③④⑤"
@@ -29,6 +30,9 @@ COUNTS = rf"(?:선택형 (\d+)문항)?(?:, | · )?(?:서답형 (\d+)문항)?"
 COUNT_LINES = (re.compile(rf"문항배점\s?:\s?{COUNTS}\(({NUMBER})점\)(?:\s-\s|$)"),          # fill_exam_title._count_texts
                re.compile(rf"^{COUNTS} \(총 ({NUMBER})점\)$"))                                 # make_exam_plain._summary
 START = re.compile(r"^(?:서답형 ?(\d+)\.|\[서답형 (\d+)\]|(\d+)\.)\s+(\S.*)")
+WRITTEN_START = re.compile(r"^(?:\[\s*(서답형|서술형|논술형)\s*(\d{1,3})\s*\]|(서답형|서술형|논술형)\s*(\d{1,3})\s*\.)\s*\S")
+WRITTEN_COUNT = re.compile(r"(?:서답형|서술형|논술형)\s*\(?\s*([1-9]\d?)\s*(?:문항|문제)")          # "서답형 2문항(100점)", "서답형(1문항)"
+WRITTEN_NAMED = re.compile(r"(?:서답형|서술형|논술형)\s*[1-9]|^\W*(?:서답형|서술형|논술형)(?:\s*(?:문항|문제|만점))?\W*$")          # 읽지 못한 꼴의 번호나 소제목. 유의사항 글("서답형은 답안지에…")은 아니다
 POINTS_END = re.compile(rf"\s?\[{NUMBER}점\]\s*$")
 STEM_WIDTH = 60
 LESSON = re.compile(r"^(\d{1,2})\s?/\s?(\d{1,2})(?:\s?\(.*\))?$")
@@ -243,6 +247,22 @@ def _one(path: Path, skill: str) -> FileFacts | None:
         shown = f"평가 영역 {len(areas)}개" + (f", 총점 {_fmt(total)}점" if total is not None else "")
         return FileFacts(path.name, shown, (Fact(f"{_fmt(total)}점", "점", total),) if total is not None else ())
     return None
+
+
+def file_checks(skill: str, paths: list[Path]) -> list[str]:
+    """답변에 붙일 서답형 확인 안내. 정답·채점 기준 파일에 도구가 넣은 문장을 옮기고, 없으면(문제지만 만들었거나 make_hwpx.py로 직접 짬) 문제지의 서답형 번호로 만든다.
+
+    번호를 다 읽지 못했으면 번호 없는 문장을 낸다. 서답형이 있다는 표시가 파일에 하나도 없으면 빈 목록이다 (선택형만 있는 시험과 가를 수 없다)."""
+    if skill != "assessment-items":
+        return []
+    texts = [text.strip() for path in paths for text in _texts(path)]
+    if told := list(dict.fromkeys(text for text in texts if text.endswith(NOTICE_END))):
+        return told
+    found = [(match[1] or match[3], int(match[2] or match[4])) for text in texts if (match := WRITTEN_START.match(text))]
+    declared = max((int(match[1]) for text in texts for match in WRITTEN_COUNT.finditer(text)), default=0)
+    if len(set(found)) < declared or (not found and any(WRITTEN_NAMED.search(text) for text in texts)):
+        return [UNNUMBERED]
+    return [written_notice(sorted({number for name, number in found if name == kind}), kind) for kind in dict.fromkeys(name for name, _ in found)]
 
 
 def file_facts(skill: str, paths: list[Path]) -> tuple[tuple[FileFacts, ...], str]:
