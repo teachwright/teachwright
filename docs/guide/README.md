@@ -157,18 +157,20 @@
 
 ```text
 # 수업
-lesson-plan.zip      class-slides.zip      worksheet.zip
+unit-design.zip      lesson-plan.zip       class-slides.zip      worksheet.zip
 
 # 평가
-rubric.zip           assessment-items.zip
+rubric.zip           assessment-items.zip  course-plan.zip
 
 # 학교생활기록부
 subject-record.zip   activity-record.zip   behavior-record.zip
 ```
 
-> **주의:** 플러그인·에이전트용 묶음(이름이 `-plugin`, `agent-skills`로 끝나는 파일)과 `Source code`는 받지 않습니다. claude.ai에 올리면 오류가 납니다.
+> **주의:** `teachwright-`로 시작하는 묶음(다른 앱용)과 `Source code`는 받지 않습니다. claude.ai에 올리면 오류가 납니다.
 
-![릴리스 페이지에서 받을 파일](images/install-1-release.png)
+![릴리스 페이지에서 받을 파일 (이전 이름 teacher-kit 때의 화면)](images/install-1-release.png)
+
+> 그림은 예전 화면이라 `unit-design.zip`과 `course-plan.zip`이 보이지 않습니다. 지금 릴리스에는 스킬 zip이 10개 있습니다.
 
 #### 3단계: 스킬 올리기
 
