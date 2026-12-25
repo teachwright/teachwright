@@ -59,7 +59,7 @@ npm run build   # 모든 패키지 빌드
    - `packages/curriculum`, `packages/mcp`, `packages/mcp-remote`, `packages/slides`, `packages/website`의 `package.json`
    - `packages/mcp-remote/server.json`의 `version`, `packages/mcp/src/server.ts`의 `SERVER_VERSION`
    - 버전을 견주는 시험: `packages/mcp-remote/tests/handler.test.ts`, `packages/mcp/tests/stdio.e2e.test.ts`
-   - `CHANGELOG.md`: 맨 위에 `## 0.2.0 (날짜)` 부분을 더하고 선생님이 알아볼 말로 바뀐 점을 적습니다. 릴리스 노트에 이 부분이 그대로 들어가고, 없으면 배포가 멈춥니다.
+   - `CHANGELOG.md`: 맨 위에 `## 0.2.0 (날짜)` 부분을 더하고(`## 다음 버전 (미배포)` 부분이 있으면 그 내용을 여기로 옮깁니다) 선생님이 알아볼 말로 바뀐 점을 적습니다. 릴리스 노트에 이 부분이 그대로 들어가고, 없으면 배포가 멈춥니다.
    - 내려받기 주소와 "v0.1.0에서 설치 확인" 같은 시험 기록은 여기서 바꾸지 않습니다. 새 릴리스로 다시 확인한 뒤에 고칩니다.
 2. **확인**: `python tools/release_check.py versions --tag v0.2.0`이 버전을 한 줄로 찍으면 맞습니다(`server.json`과 `SERVER_VERSION`은 이 검사가 아니라 `npm test`가 봅니다). `python tools/release_check.py notes 0.2.0`은 릴리스 노트에 들어갈 글을 보여 줍니다. 시험(`python -m pytest -q`, `npm test`)도 통과시킵니다.
 3. **미리 돌려 보기(선택)**: GitHub의 Actions → release → Run workflow를 `dry_run` 켠 채(기본값) 실행하면 시험·빌드·검사·zip 만들기까지만 하고 아무것도 올리지 않습니다. 만든 파일은 실행 결과의 Artifacts에서 받아 볼 수 있습니다.
@@ -72,7 +72,7 @@ npm run build   # 모든 패키지 빌드
   2. npmjs.com → 그 패키지 → Settings → **Trusted publisher**에서 GitHub Actions를 고르고 `Organization or user`: `teachwright`, `Repository`: `teachwright`, `Workflow filename`: `release.yml`을 넣습니다. **Allowed actions에서 `npm publish`를 꼭 켭니다**(2026-09-03 이후 만든 연결은 기본이 stage publish만 허용).
   3. 같은 Settings의 Publishing access를 "Require two-factor authentication and disallow tokens"로 둡니다.
 - npm에 아직 없는 패키지는 워크플로가 경고만 남기고 건너뜁니다. 공개 저장소에서 trusted publishing으로 올리면 출처 증명(provenance)이 저절로 붙습니다.
-- `@teachwright/curriiculum`에는 성취수준 데이터(`achievement-levels`)도 함께 실립니다. 출처(attribution)는 데이터와 도구 답에 그대로 둡니다.
+- `@teachwright/curriculum`에는 성취수준 데이터(`achievement-levels`)도 함께 실립니다. 출처(attribution)는 데이터와 도구 답에 그대로 둡니다.
 - 학습지 그림 묶음(`skills/worksheet/assets/packs/*.zip`, `extras/worksheet-packs/*.zip`)은 그림 원본 폴더에서 `python tools/make_worksheet_packs.py <그림 원본 폴더>`로 다시 만들고, 이어서 `python tools/make_d4_frame_table.py`로 디자인 × 틀 맞춤 표를 다시 만듭니다. 묶음 안 그림을 손으로 바꾸지 않습니다.
 
 ## 3. 꼭 지킬 규칙

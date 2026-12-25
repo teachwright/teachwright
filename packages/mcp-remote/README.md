@@ -155,7 +155,7 @@ npm test     -w @teachwright/mcp-remote    # 단위 시험 + 종단 시험
 
 ## 앱에서 연결하기 (배포 뒤)
 
-공식 주소는 `https://mcp.teachwright.dev/mcp`다(2026-12-10 배포). 직접 배포했다면 받은 주소로 바꾼다. 각 앱의 공식 문서를 2026-12-10에 열어 확인했다. 2026-12-10 Claude Code(`--mcp-config`의 `type: http`)로 이 주소에 연결해 검색이 되는 것을 확인했다. 다른 앱은 아직 시험하지 않았다.
+공식 주소는 `https://mcp.teachwright.dev/mcp`다(2026-12-10 배포). 직접 배포했다면 받은 주소로 바꾼다. 각 앱의 공식 문서를 2026-12-10에 열어 확인했다. 2026-12-10 Claude Code(`--mcp-config`의 `type: http`)로 이 주소에 연결해 검색이 되는 것을 확인했다. ChatGPT 웹(2026-12-10, 한글 파일 도구 2026-12-13)과 Gemini 웹(2026-12-12)에서도 연결과 답을 확인했다. claude.ai 웹은 아직 시험하지 않았다.
 
 ### claude.ai (사용자 지정 커넥터)
 

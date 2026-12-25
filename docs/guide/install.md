@@ -64,24 +64,28 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
    **https://github.com/teachwright/teachwright/releases/latest**
    GitHub 가입이나 로그인은 필요 없습니다.
 2. 화면을 조금 내리면 **Assets**라는 목록이 있습니다. 접혀 있으면 'Assets'를 눌러 펼칩니다.
-3. 목록에서 **초록색으로 표시한 8개** 가운데 필요한 것을 눌러 내려받습니다. 무엇을 고를지 모르겠으면 8개를 모두 받으세요.
+3. 목록에서 **스킬 이름으로 된 zip 10개**(아래 표) 가운데 필요한 것을 눌러 내려받습니다. 무엇을 고를지 모르겠으면 10개를 모두 받으세요.
 
 ![릴리스 페이지의 Assets 목록: 받을 파일과 받지 않을 파일 (이전 이름 teacher-kit 때의 화면)](images/install-1-release.png)
 
-| 받을 파일 (초록) | 이런 일을 할 때 |
+> 그림은 예전 화면이라 `unit-design.zip`과 `course-plan.zip`이 보이지 않습니다. 받을 파일은 아래 표를 보세요.
+
+| 받을 파일 | 이런 일을 할 때 |
 |---|---|
+| `unit-design.zip` | 단원 설계 |
 | `lesson-plan.zip` | 수업지도안. **처음 쓰는 분은 꼭 받으세요** (교사 프로필 만들기도 이 스킬이 맡습니다) |
 | `worksheet.zip` | 학습지·활동지 |
 | `class-slides.zip` | 수업 PPT |
 | `assessment-items.zip` | 시험·평가 문항 |
 | `rubric.zip` | 수행평가 채점기준표 |
+| `course-plan.zip` | 교과진도평가계획 |
 | `subject-record.zip` | 교과세특 |
 | `activity-record.zip` | 창체(자율·자치·동아리·진로) 특기사항 |
 | `behavior-record.zip` | 행동특성 및 종합의견 |
 
-**받지 않을 파일 (빨강)**
+**받지 않을 파일**
 
-- `teachwright-`로 시작하는 묶음(`teachwright-claude-plugin.zip`, `teachwright-codex-plugin.zip`, `teachwright-agent-skills.zip`): Claude Code·Codex·그 밖의 에이전트에서 쓰는 묶음입니다. claude.ai에 올리면 오류가 납니다.
+- `teachwright-`로 시작하는 묶음(`teachwright-claude-plugin.zip`, `teachwright-codex-plugin.zip`, `teachwright-antigravity.zip`, `teachwright-chatgpt-plugin.zip`, `teachwright-gemini-web.zip`, `teachwright-agent-skills.zip`): 다른 앱에서 쓰는 묶음입니다. claude.ai에 올리면 오류가 납니다.
 - `SHA256SUMS.txt`: 파일이 온전한지 확인하는 값입니다. 받지 않아도 됩니다.
 - `Source code (zip)`, `Source code (tar.gz)`: GitHub가 자동으로 붙이는 개발용 원본입니다. 스킬로 올릴 수 없습니다.
 
@@ -97,7 +101,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 2. 설정 창 왼쪽 목록을 아래로 내려 '사용자 지정' 아래의 **① Skills**를 누릅니다.
 3. 오른쪽 위 **② + 추가**를 누르고 **③ Skill 업로드**를 고릅니다.
 4. 파일 고르는 창이 뜨면 다운로드 폴더에서 zip 파일 **하나**를 골라 엽니다.
-5. 받은 zip마다 3~4를 되풀이합니다. 8개를 받았으면 8번 올립니다.
+5. 받은 zip마다 3~4를 되풀이합니다. 10개를 받았으면 10번 올립니다.
 
 ![설정 > Skills > + 추가 > Skill 업로드](images/install-3-upload.png)
 
@@ -310,7 +314,7 @@ agy plugin list
 - 대화 모드에서는 교육과정 도구를 처음 쓸 때 허락을 묻습니다. 비대화 모드(`agy -p`)에서는 묻지 못해 도구가 거부되므로 `--settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}'`처럼 허용 규칙을 붙입니다.
 - 설치 전에 `agy plugin validate dist/antigravity/teachwright`로 점검할 수 있습니다(읽기만 합니다).
 - 업데이트: 새 폴더로 같은 `install`을 다시 합니다(**확인 필요**). 지우기: `agy plugin uninstall teachwright`.
-- 저장소를 올린 뒤에는 `agy plugin install https://github.com/teachwright/teachwright`처럼 주소로 설치하는 방법도 문서에 있습니다(**확인 필요**).
+- `agy plugin install https://github.com/teachwright/teachwright`처럼 주소로 설치하는 방법도 Antigravity 문서에 있으나, 이 저장소로는 아직 시험하지 않았습니다(**확인 필요**).
 - 교육과정 도구만 전역으로 붙이려면 `agy mcp add teachwright https://mcp.teachwright.dev/mcp`를 쓸 수 있습니다. 지울 때는 `agy mcp remove teachwright` 뒤에 `~/.gemini/antigravity-cli/mcp/teachwright/` 폴더가 남을 수 있습니다.
 - `agy plugin import claude`로 Claude Code 플러그인을 변환해 가져오는 길도 있으나 시험하지 않았습니다.
 
@@ -333,7 +337,7 @@ Gemini 앱의 **스킬**에 zip을 올립니다. 만 18세 이상 **개인 Googl
 - 가벼운 판은 **한글(hwpx) 파일을 만들지 못합니다.** SKILL.md 맨 앞에 붙인 안내대로 Gemini가 내용을 표와 글로 답하면 한글에 붙여 넣어 씁니다. 수업 PPT는 Gemini가 자기 화면(캔버스)에 슬라이드를 만들고 **내보내기**로 가져갈 수 있었습니다. 완성된 한글 파일이 필요하면 Claude Code·Codex·Antigravity를 쓰세요. 원본 SKILL.md는 그대로이고 zip 안 SKILL.md에만 안내가 붙습니다.
 - 교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문)는 파일 수 때문에 일부 스킬에서 빠졌습니다. 성취기준 자료(`references/curriculum/2022/`)는 모두 들어 있습니다.
 - **2026-12-12 시험 결과**(agy와 같은 질문 10개): 10개 모두 스킬을 불러와 표와 글로 답했습니다. 학생부 3개는 책임 안내를 그대로 넣었고, 답에서 떼어 낸 초안을 `record_check.py`로 따로 돌려 3개 모두 통과했습니다(안내를 보강한 뒤. 처음에는 메모에 없는 '성실·책임감' 같은 말을 붙여 3개 모두 고칠 곳이 나왔습니다). 답에 나온 성취기준 코드는 데이터에 모두 있었습니다.
-- **교육과정 도구(커넥터)**: 왼쪽 메뉴 **맞춤설정** → **커넥터** 탭 → **+ 맞춤**(사용자 지정 앱)에 `https://mcp.teachwright.dev/mcp`를 넣습니다. 인증은 없습니다. 연결할 때 "Google이 검토하지 않은 앱에 정보를 보내도록 허용"하는 안내에 동의해야 합니다. 연결되면 커넥터 목록의 **맞춤 앱**에 "Teachwright 교육과정"이 보이고, 누르면 읽기 전용 작업 12개(성취기준 검색, 성취수준 등)가 나옵니다.
+- **교육과정 도구(커넥터)**: 왼쪽 메뉴 **맞춤설정** → **커넥터** 탭 → **+ 맞춤**(사용자 지정 앱)에 `https://mcp.teachwright.dev/mcp`를 넣습니다. 인증은 없습니다. 연결할 때 "Google이 검토하지 않은 앱에 정보를 보내도록 허용"하는 안내에 동의해야 합니다. 연결되면 커넥터 목록의 **맞춤 앱**에 "Teachwright 교육과정"이 보이고, 누르면 읽기 전용 작업 12개(성취기준 검색, 성취수준 등)가 나왔습니다(2026-12-12). 그 뒤 원격 주소에 한글 파일 도구 4개가 더해졌는데, Gemini에서는 아직 시험하지 않았습니다.
   - **시험 결과 (2026-12-12, 한국에서 쓰는 개인 계정·Pro 요금제·한국어 화면, 데스크톱 Chrome)**: 성취기준 찾기, 학습지(문항 5개·정답·해설), 공통수학1 교과진도평가계획(성취기준 19개 전부), 성취수준·선수·후속 성취기준 조회가 모두 됐습니다. 답은 10~40초 안에 왔고 코드·원문은 데이터와 같았습니다. Google 도움말의 "미국 거주·영어만" 조건과 달리 이 계정에서는 한국어로 됐습니다. 다른 계정·요금제에서는 다를 수 있습니다.
   - **꼭 커넥터를 불러 주세요.** 입력칸에 `@`를 쳐서 **Teachwright 교육과정**을 고르거나, 요청에 "Teachwright 교육과정 앱으로 확인해서"라고 넣으면 Gemini가 도구를 씁니다. 둘 다 없이 "중1 과학 상태 변화 지도안 만들어 줘"처럼만 쓰면 Gemini가 도구를 부르지 않고 기억으로 답해, **성취기준 코드가 틀릴 수 있습니다**(시험에서 상태 변화 단원에 세포 단원의 코드 [9과02-01]을 붙였습니다. 바른 코드는 [9과04-03]·[9과04-04]). 답 끝에 "출처: 2022 개정 교육과정 … greatsong/k-curriculum-2022" 같은 출처가 없으면 도구를 안 쓴 답입니다.
   - 도구를 쓸 때마다 묻게 할지는 커넥터 화면의 "항상 묻기" 설정으로 바꿉니다.
@@ -342,15 +346,15 @@ Gemini 앱의 **스킬**에 zip을 올립니다. 만 18세 이상 **개인 Googl
 
 ## 9. ChatGPT
 
-ChatGPT 웹·앱의 **플러그인**에 zip을 올립니다. 스킬 10개와 교육과정 도구가 한 묶음입니다. (사용자 지정 MCP 서버만 따로 붙이는 방법은 아래에 있습니다.)
+ChatGPT 웹의 **플러그인**에 zip을 올립니다. 스킬 10개와 교육과정 도구가 한 묶음입니다. (사용자 지정 MCP 서버만 따로 붙이는 방법은 아래에 있습니다.)
 
-1. 릴리스의 `teachwright-chatgpt-plugin.zip`(또는 `python tools/build.py`로 만든 `dist/chatgpt/teachwright-plugin.zip`)을 씁니다. 약 25MB입니다.
+1. 릴리스의 `teachwright-chatgpt-plugin.zip`(또는 `python tools/build.py`로 만든 `dist/chatgpt/teachwright-plugin.zip`)을 씁니다. 약 26MB입니다.
 2. ChatGPT 사이드바의 **플러그인**에서 **플러그인 압축 파일 업로드**를 골라 올립니다(메뉴 이름은 요금제와 화면에 따라 다릅니다).
 3. 새 대화에서 Teachwright를 고르고 "중학교 과학 광합성 성취기준 알려줘"처럼 말해 확인합니다.
 
 - **크기를 줄이려고 뺀 것**: 이 zip은 원래 약 58MB였습니다. 업로드 한도가 문서에 없어, 스킬 파일을 claude.ai 스킬 zip과 같은 구성(플러그인 전용 큰 그림 묶음 제외)으로 하고 학습지의 장면 쪽 배경 묶음(`scenes.zip`, 약 10MB)도 뺐습니다. 빠진 것: 학습지 스킬의 `assets/packs/`에서 `art.zip`(그림 전체), `scenes-svg.zip`(장면 원본), `d4-thumbs.zip`(디자인 미리보기), `scenes.zip`(장면 쪽 배경). 학습지는 만들어지지만 고를 수 있는 그림이 줄고, 묶음이 없으면 변환 도구가 "그림 묶음이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"라고 알린 뒤 꾸밈 없이 만듭니다. 그림을 모두 쓰려면 Claude Code·Codex·Antigravity 플러그인을 쓰세요. 빠진 파일의 정확한 목록은 `dist/chatgpt/README.md`에 빌드마다 적힙니다. Antigravity는 컴퓨터에 설치하는 방식이라 전체가 그대로 들어 있습니다.
 - **시험 결과 (2026-12-11, 한 번)**: 올리기와 인식은 됐습니다(개인용 플러그인으로 MCP 서버 1개, 스킬 10개). 그러나 일반 대화(Chat)에서는 고를 수 없었고 Work 모드에서만 골라 쓸 수 있었으며, 교육과정 도구는 불렀지만 스킬 규칙(한글 hwpx로 내기)은 따르지 않고 PDF와 글로 답했습니다. 그래서 [설치 안내](https://teachwright.dev/install#chatgpt)는 ChatGPT에 교육과정 도구 연결만 권합니다. ([시험 기록](../research/agent-compat.md))
-- **한글 파일 (2026-12-13, 한 번)**: 교육과정 도구 연결에 학습지 한글 파일 도구(`make_worksheet_hwpx`)가 생겼습니다. 「Teachwright 도구로 학습지를 한글 파일로 만들어 링크를 줘」라고 부탁하면 1시간 동안 받을 수 있는 링크가 나오고, 받은 파일이 한글 2024에서 열렸습니다. 이미 연결한 사람은 **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. 무료 서버라 하루 한도가 있습니다. 도구 없이 ChatGPT가 스스로 만든 hwpx는 한글에서 열리지 않았습니다. ([시험 기록](../research/agent-compat.md))
+- **한글 파일 (2026-12-13, 한 번)**: 교육과정 도구 연결에 한글 파일 도구 4개(학습지 `make_worksheet_hwpx`, 채점 기준표 `make_rubric_hwpx`, 수업지도안 `make_lesson_plan_hwpx`, 시험지 `make_exam_hwpx`)가 생겼습니다. 「Teachwright 도구로 학습지를 한글 파일로 만들어 링크를 줘」라고 부탁하면 1시간 동안 받을 수 있는 링크가 나오고, 받은 파일이 한글 2024에서 열렸습니다. 이미 연결한 사람은 **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. 무료 서버라 하루 한도가 있습니다. 도구 없이 ChatGPT가 스스로 만든 hwpx는 한글에서 열리지 않았습니다. ([시험 기록](../research/agent-compat.md))
 - 스킬 하나씩만 올리려면 claude.ai용 zip(`dist/claude-ai/<스킬>.zip`)과 같은 모양이라 사이드바 플러그인 → **스킬** 탭 → **추가** → 컴퓨터에서 업로드로 올려 볼 수 있습니다(**확인 필요**, 요금제에 따라 스킬 메뉴가 없을 수 있습니다). 이 zip은 설명이 200자로 줄어 있습니다.
 - 교육과정 도구만 쓰려면 플러그인 → 추가 → **사용자 지정 MCP 서버 추가**에서 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음으로 등록합니다(2026-12-10 Plus 요금제 웹에서 등록하고 성취기준 답을 확인했습니다. [시험 기록](../research/agent-compat.md)).
 - 한글·엑셀·파워포인트 파일을 만드는 스크립트가 ChatGPT의 코드 실행 환경에서 도는지는 시험하지 못했습니다(**확인 필요**).
