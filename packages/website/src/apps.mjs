@@ -3,7 +3,7 @@
  *
  * 쓰는 근거는 두 가지뿐이다.
  * - 실제 시험: docs/research/agent-compat.md, docs/guide/install.md 에 적힌 시험 기록 (status: 'tested')
- * - 회사 공식 도움말 (status: 'official' 또는 'limited'): source 에 주소를 둔다.
+ * - 회사 공식 도움말 (status: 'official'): source 에 주소를 둔다.
  *   - Anthropic: https://support.claude.com/en/articles/11175166
  *   - OpenAI: https://help.openai.com/en/articles/12584461
  *   - Google: https://support.google.com/gemini/answer/17209137
@@ -21,7 +21,7 @@ export const ENVIRONMENTS = [
   {
     id: 'app',
     title: '앱',
-    tag: '데스크톱 · 모바일',
+    tag: '데스크톱',
     line: '앱 안에서는 직접 붙이기보다, 웹에서 붙인 연결을 이어 쓰는 방식입니다.',
     how: '웹에서 붙인 연결을 앱에서',
   },
@@ -37,7 +37,6 @@ export const ENVIRONMENTS = [
 export const STATUS_LABELS = {
   tested: '시험함',
   official: '공식 안내 · 시험 전',
-  limited: '공식 안내상 제한',
 };
 
 const SOURCES = {
@@ -58,9 +57,9 @@ export const APPS = [
     source: SOURCES.openai,
   },
   {
-    env: 'web', id: 'gemini-web', name: 'Gemini', surface: '웹', status: 'tested', date: '2026-12-12',
+    env: 'web', id: 'gemini-web', name: 'Gemini', surface: '웹', status: 'tested', date: '2026-12-26',
     tile: '맞춤설정 → 커넥터 → + 맞춤',
-    detail: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 <code>@</code>로 <b>Teachwright 교육과정</b>을 불러야 도구를 씁니다. 2026-12-12 개인 계정·데스크톱 Chrome에서 시험했습니다.',
+    detail: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 먼저 골라야 도구를 씁니다. 2026-12-26 웹에서 학습지·지도안·시험지 한글 파일 만들기를 확인했습니다.',
     source: SOURCES.google,
   },
   {
@@ -72,26 +71,14 @@ export const APPS = [
   {
     env: 'app', id: 'chatgpt-desktop-app', name: 'ChatGPT', surface: '데스크톱 앱', status: 'tested', date: '2026-12-26',
     tile: '웹에서 연결한 뒤 앱에서 사용',
-    detail: '먼저 ChatGPT 웹에서 주소를 연결합니다. 데스크톱 앱에 같은 계정으로 로그인하고 「Teachwright로 …」처럼 물어봅니다. 2026-12-26 앱에서 성취기준 찾기를 확인했습니다.',
+    detail: '먼저 ChatGPT 웹에서 주소를 연결합니다. 데스크톱 앱에 같은 계정으로 로그인하고 「Teachwright로 …」처럼 물어봅니다. 2026-12-26 앱에서 성취기준 찾기와 수업지도안 한글 파일 만들기를 확인했습니다.',
     source: SOURCES.openai,
   },
   {
-    env: 'app', id: 'claude-desktop', name: 'Claude', surface: '데스크톱 앱', status: 'official',
+    env: 'app', id: 'claude-desktop', name: 'Claude', surface: '데스크톱 앱', status: 'tested', date: '2026-12-26',
     tile: '웹에서 붙인 커넥터를 씀',
-    detail: 'Anthropic 도움말은 사용자 지정 커넥터를 Claude Desktop에서도 쓸 수 있다고 안내합니다. 추가는 웹 설정에서 합니다. 모바일 앱에서 쓸 수 있는지는 도움말에 분명히 적혀 있지 않습니다. 아직 시험하지 않았습니다.',
+    detail: 'Anthropic 도움말은 사용자 지정 커넥터를 Claude Desktop에서도 쓸 수 있다고 안내합니다. 추가는 웹 설정에서 합니다. 2026-12-26 앱에서 수업지도안 한글 파일 만들기를 확인했습니다.',
     source: SOURCES.anthropic,
-  },
-  {
-    env: 'app', id: 'gemini-mobile', name: 'Gemini', surface: '모바일 앱', status: 'official',
-    tile: '웹에서 붙인 맞춤 앱을 씀',
-    detail: 'Google 도움말: 맞춤 앱은 Gemini 웹에서만 추가할 수 있고, 추가한 뒤에는 Gemini 모바일 앱에서도 쓸 수 있습니다. 아직 시험하지 않았습니다.',
-    source: SOURCES.google,
-  },
-  {
-    env: 'app', id: 'chatgpt-app', name: 'ChatGPT', surface: '모바일 앱', status: 'limited',
-    tile: '모바일에서는 연결 불가 (웹 전용)',
-    detail: 'OpenAI 도움말: 사용자 지정 MCP 서버는 모바일에서 연결할 수 없고 웹에서만 됩니다. 시험하지 않았습니다.',
-    source: SOURCES.openai,
   },
   {
     env: 'cli', id: 'claude-code', name: 'Claude Code', surface: 'CLI', status: 'tested', date: '2026-12-26',

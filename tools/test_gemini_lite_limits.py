@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from build import check
-from gemini_lite import GEMINI_MAX_BYTES, LITE_MAX_FILES, SKILL_MD, lite_errors, make_lite
+from gemini_lite import GEMINI_MAX_BYTES, LITE_HWPX_TOOLS, LITE_MAX_FILES, SKILL_MD, lite_errors, lite_note, lite_skill_md, make_lite
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -59,6 +59,34 @@ class GeminiLiteLimitTest(unittest.TestCase):
         for name, lite in self.lites.items():
             with self.subTest(skill=name):
                 self.assertIn(SKILL_MD, lite.files)
+
+    def test_file_skills_call_the_remote_hwpx_tool_and_others_do_not(self):
+        source = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "packages/mcp-remote/src/hwpx").glob("*.ts"))
+        self.assertEqual(set(LITE_HWPX_TOOLS), {"worksheet", "rubric", "lesson-plan", "assessment-items"})
+        for name in self.lites:
+            with self.subTest(skill=name):
+                note = lite_note(name)
+                self.assertTrue(note.startswith("> **") and note.endswith("\n\n"))
+                if name in LITE_HWPX_TOOLS:
+                    tool = LITE_HWPX_TOOLS[name][0]
+                    self.assertIn(f"'{tool}'", source)
+                    self.assertIn(f"`{tool}`", note)
+                    self.assertNotIn("만들 수 없다", note)
+                else:
+                    self.assertNotIn("_hwpx", note)
+                    self.assertIn("한글(hwpx) 파일을 만들 수 없다", note)
+
+    def test_file_skills_do_not_keep_script_only_rules(self):
+        # 2026-12-26 Gemini 웹 시험: "스크립트가 안 되면 멈춘다"가 남은 채점 기준표 스킬은 도구를 부르지 않고
+        # 표로만 답했고, 성취기준 원문도 기억으로 바꿔 썼다
+        for name in LITE_HWPX_TOOLS:
+            with self.subTest(skill=name):
+                text = lite_skill_md(name, self.lites[name].files[SKILL_MD].read_text(encoding="utf-8"))
+                self.assertNotIn("made with the scripts under scripts/", text)
+                self.assertNotIn("스크립트가 실행되지 않거나 실패하면 다른 방법으로", text)
+                self.assertIn("@Teach", text)
+                self.assertIn("hwpx를 직접 만들지 않는다", text)
+                self.assertIn("기억으로 쓰거나", text)
 
 
 if __name__ == "__main__":

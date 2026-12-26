@@ -6,11 +6,11 @@ import { describe, it } from 'node:test';
 
 import { ROOT, buildSite } from '../build.mjs';
 import {
-  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_ASSETS, RELEASE_TAG, releaseFile,
+  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, LEVELS_LEGEND, RELEASE_ASSETS, RELEASE_TAG, getText, releaseFile,
 } from '../src/install-guide.mjs';
 import { TEACHER_KIT, TEACHER_KIT_COPY_COUNT } from '../src/teacher-kit-guide.mjs';
 import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary, supportMarkdown } from '../src/install-summary.mjs';
-import { SUPPORT_LEVELS, SUPPORT_NOTES, SUPPORT_PLACES, SUPPORT_ROWS, supportText } from '../src/support-matrix.mjs';
+import { SUPPORT_NOTES, SUPPORT_ROWS } from '../src/support-matrix.mjs';
 import { SUMMARY_FILES, syncSummaries } from '../sync-guide.mjs';
 
 const outDir = mkdtempSync(join(tmpdir(), 'teachwright-install-'));
@@ -41,14 +41,14 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(page.includes('agy'));
   });
 
-  it('받는 것(데이터 도구·스킬·한글 파일)이 칸·절·비교표에 글자로 나온다', () => {
+  it('받는 것(데이터 도구·스킬·한글 파일)이 앱마다의 절에 글자로 나오고, 뜻 설명이 있다', () => {
     for (const guide of GUIDES) {
       for (const kind of GET_KINDS) assert.ok(GET_LEVELS[guide.gets[kind.key]], `${guide.id} ${kind.key}`);
-      assert.ok(sectionOf(guide.id).includes('받는 것'));
+      const section = sectionOf(guide.id);
+      assert.ok(section.includes('받는 것'));
+      for (const kind of GET_KINDS) assert.ok(section.includes(`<span class="get-level">${getText(guide.gets[kind.key])}</span>`), `${guide.id} ${kind.key}`);
     }
-    const compare = sectionOf('compare');
-    assert.equal([...compare.matchAll(/<tr><th scope="row">/g)].length, GUIDES.length);
-    for (const level of Object.values(GET_LEVELS)) assert.ok(compare.includes(`${level.mark} ${level.label}`), level.label);
+    for (const kind of GET_KINDS) assert.ok(sectionOf('kinds').includes(kind.line), kind.key);
   });
 
   it('ChatGPT 칸: 이미 연결한 사람은 「도구 새로 고침」을 눌러야 한다는 것과 하루 한도, 자체 hwpx 가 안 열린 기록을 알린다', () => {
@@ -71,13 +71,15 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(page.includes(hwpx.line));
   });
 
-  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구와 한글 파일 링크(2026-12-13), 스킬(2026-12-26, Work), Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
+  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구와 한글 파일 링크(2026-12-13), 스킬(2026-12-26, Work), Gemini 는 데이터 도구로 한글 파일(2026-12-26), CLI 셋은 모두 됨', () => {
     const byId = Object.fromEntries(GUIDES.map((guide) => [guide.id, guide.gets]));
     assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'yes', hwpx: 'yes' });
     assert.ok(sectionOf('chatgpt').includes('Work') && sectionOf('chatgpt').includes('Instant'), '스킬은 Work 에서만 된 것을 밝힌다');
     assert.deepEqual(byId['claude-web'], { data: 'yes', skills: 'yes', hwpx: 'yes' });
     assert.ok(sectionOf('codex').includes('1.0.0부터 저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '0.1.1 사용자는 업데이트한다');
-    assert.equal(byId.gemini.hwpx, 'no');
+    assert.equal(byId.gemini.hwpx, 'yes');
+    assert.ok(sectionOf('gemini').includes('@Teach') && sectionOf('gemini').includes('빈 파일'), '먼저 고르라고 알리고 빈 파일을 주의시킨다');
+    assert.ok(sectionOf('gemini').includes('채점 기준표는 Gemini에서 아직 만들지 못하니 Claude나 ChatGPT에서'), '안 되는 것을 밝힌다');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
   });
@@ -165,11 +167,14 @@ describe('설치 안내: 근거', () => {
     }
   });
 
-  it('ChatGPT 데스크톱 앱은 데이터 도구만 확인됨으로 쓰고, 스킬과 한글 파일은 시험 전으로 남긴다', () => {
+  it('Claude·ChatGPT 데스크톱 앱은 시험 기록이 있어 세 칸 모두 됨이고, 지도안 한 가지로 확인한 것을 기록에 밝힌다', () => {
     const guide = GUIDES.find((one) => one.id === 'chatgpt-desktop');
-    assert.deepEqual(guide.gets, { data: 'yes', skills: 'untested', hwpx: 'untested' });
+    assert.deepEqual(guide.gets, { data: 'yes', skills: 'yes', hwpx: 'yes' });
     assert.ok(sectionOf(guide.id).includes('웹에서 연결한'));
-    assert.match(read('docs/research/agent-compat.md'), /ChatGPT 데스크톱 앱: 데이터 도구 \| 됨/);
+    const records = read('docs/research/agent-compat.md');
+    assert.match(records, /ChatGPT 데스크톱 앱: 데이터 도구 \| 됨/);
+    assert.match(records, /ChatGPT 데스크톱 앱: 스킬, 한글 파일 \| 됨 \|.*지도안 한 가지/);
+    assert.match(records, /Claude 데스크톱 앱: 데이터 도구, 스킬, 한글 파일 \| 됨 \|.*지도안 한 가지/);
     assert.ok(GUIDES.every((one) => one.tested), '모든 앱에 시험 날짜가 있다');
   });
 
@@ -184,7 +189,7 @@ describe('설치 안내: 근거', () => {
     }
     assert.ok(untested >= 5);
     for (const [key, guide] of GUIDES.flatMap((one) => GET_KINDS.map((kind) => [one.gets[kind.key], one]))) {
-      if (key === 'untested') assert.ok(sectionOf(guide.id).includes('? 시험 전'));
+      if (key === 'untested') assert.ok(sectionOf(guide.id).includes('- 아직 확인 전'));
     }
   });
 
@@ -207,49 +212,59 @@ describe('설치 안내: 근거', () => {
 });
 
 describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같은 자료', () => {
-  const cells = SUPPORT_ROWS.flatMap((row) => SUPPORT_PLACES.map((place) => row.cells[place.id]));
-  const expected = cells.map((item) => GET_KINDS.map((kind) => `${kind.short} ${supportText(item.gets[kind.key])}`));
+  const MARKS = ['O', '△', 'X', '-'];
+  const expected = SUPPORT_ROWS.map((row) => [row.name, ...GET_KINDS.map((kind) => GET_LEVELS[row.gets[kind.key]].mark)]);
   const tableOf = (html) => html.slice(html.indexOf('<table class="support">'), html.indexOf('</table>', html.indexOf('<table class="support">')));
 
-  it('세 곳의 칸마다 표시가 같다', () => {
-    for (const html of [home, page]) {
-      const shown = [...tableOf(html).matchAll(/<td>(.*?)<\/td>/g)].map(([, body]) => [...body.matchAll(/<span>(.*?)<\/span><b>(.*?)<\/b>/g)].map((m) => `${m[1]} ${m[2]}`));
-      assert.deepEqual(shown, expected);
-    }
-    const readme = read('README.md');
-    const rows = SUPPORT_ROWS.map((row) => readme.split('\n').find((line) => line.startsWith(`| **${row.company}** |`)));
-    const shown = rows.flatMap((line) => line.split(' | ').slice(1).map((text) => text.replace(/ \|$/, '').split('<br>').slice(-GET_KINDS.length)));
-    assert.deepEqual(shown, expected);
-    assert.ok(readme.includes(supportMarkdown().join('\n')));
+  it('한 줄에 앱 하나씩 아홉 앱이고, 모바일 앱은 없다', () => {
+    assert.deepEqual(SUPPORT_ROWS.map((row) => row.name), [
+      'Claude 웹', 'Claude 데스크톱 앱', 'Claude Code', 'ChatGPT 웹', 'ChatGPT 데스크톱 앱', 'Codex', 'Gemini 웹', 'Gemini 데스크톱 앱', 'Antigravity',
+    ]);
+    for (const text of [supportMarkdown().join('\n'), tableOf(home), tableOf(page)]) assert.doesNotMatch(text, /모바일|휴대폰/);
   });
 
-  it('README 설치 절과 설치 페이지의 맨 위에 있고, 조건과 표시 뜻이 함께 나온다', () => {
+  it('네 곳의 칸마다 기호가 같고, 칸에는 기호 하나만 있다', () => {
+    for (const html of [home, page]) {
+      const rows = [...tableOf(html).matchAll(/<tr><th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)];
+      assert.deepEqual(rows.map(([, name, body]) => [name, ...[...body.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((m) => m[1])].map((text) => text.replace(/<[^>]+>/g, ''))), expected);
+    }
+    for (const path of SUMMARY_FILES) {
+      const lines = read(path).split('\n');
+      const start = lines.indexOf('| 앱 | 데이터 도구 | 스킬 | 한글 파일 |') + 2;
+      assert.ok(start > 1, path);
+      assert.deepEqual(lines.slice(start, start + expected.length).map((line) => line.slice(2, -2).split(' | ')), expected, path);
+    }
+    for (const [name, ...marks] of expected) assert.ok(marks.every((mark) => MARKS.includes(mark)), name);
+  });
+
+  it('README 설치 절과 설치 페이지의 맨 위에 있고, 기호 뜻과 짧은 설명이 함께 나온다', () => {
     const readme = read('README.md');
     assert.ok(readme.indexOf('## 설치') < readme.indexOf('내 앱에서 무엇이 되나요?') && readme.indexOf('내 앱에서 무엇이 되나요?') < readme.indexOf('어떤 앱을 쓰세요?'));
     assert.ok(page.indexOf('id="support"') < page.indexOf('id="choose"') && home.includes('id="support"'));
-    for (const html of [home, page]) {
-      for (const note of SUPPORT_NOTES) assert.ok(html.includes(note.html), note.id);
-      for (const level of Object.values(SUPPORT_LEVELS)) assert.ok(html.includes(level.meaning), level.label);
+    assert.ok(readme.includes(LEVELS_LEGEND));
+    for (const html of [home, page]) for (const text of [LEVELS_LEGEND, ...SUPPORT_NOTES]) assert.ok(html.includes(text), text);
+  });
+
+  it('설치 순서가 있는 앱은 그 앱의 표시와 같고, 없는 앱은 시험한 것처럼 쓰지 않는다', () => {
+    for (const row of SUPPORT_ROWS) {
+      const guide = GUIDES.find((one) => one.id === row.guide);
+      if (guide) {
+        assert.ok(guide.tested, row.name);
+        const levels = Object.entries(guide.gets).map(([kind, level]) => [kind, row.untested?.includes(kind) ? 'untested' : level]);
+        assert.deepEqual(row.gets, Object.fromEntries(levels), row.name);
+        continue;
+      }
+      assert.equal(row.guide, undefined, row.name);
+      const levels = Object.values(row.gets);
+      assert.ok(levels.every((level) => ['untested', 'no'].includes(level)), row.name);
+      if (levels.includes('no')) assert.match(row.source, /^https:\/\/support\.google\.com\//, row.name);
     }
   });
 
-  it('「됨·일부」는 직접 시험한 앱의 표시와 같고, 나머지 칸은 시험한 것처럼 쓰지 않는다', () => {
-    for (const item of cells) {
-      const guide = GUIDES.find((one) => one.id === item.guide);
-      if (guide) {
-        assert.ok(guide.tested, item.guide);
-        for (const [key, level] of Object.entries(item.gets)) {
-          if (level === 'official') {
-            assert.equal(guide.gets[key], 'untested', `${item.guide} ${key}`);
-            assert.ok(SUPPORT_NOTES.find((note) => note.id === item.note).sources.length, item.note);
-          } else assert.equal(level, guide.gets[key], `${item.guide} ${key}`);
-        }
-        continue;
-      }
-      const levels = Object.values(item.gets);
-      assert.ok(levels.every((level) => ['official', 'untested', 'no'].includes(level)));
-      if (levels.some((level) => level !== 'untested')) assert.ok(SUPPORT_NOTES.find((note) => note.id === item.note).sources.length, item.note);
-    }
+  it('Gemini 데스크톱 앱은 확인한 두 칸만 됨이고 스킬은 확인 전이다', () => {
+    const row = SUPPORT_ROWS.find((one) => one.name === 'Gemini 데스크톱 앱');
+    assert.deepEqual(row.gets, { data: 'yes', skills: 'untested', hwpx: 'yes' });
+    assert.match(read('docs/research/agent-compat.md'), /Gemini 데스크톱 앱\(Windows\): 데이터 도구, 한글 파일 \| 됨 \|.*지도안 한 가지/);
   });
 
   it('회사 로고나 그림을 쓰지 않는다', () => {
@@ -266,6 +281,7 @@ describe('설치 안내: README·문서와 같은 자료', () => {
 
   it('요약은 앱마다 사이트 설치 절로 잇고, 받는 것·업데이트·지우기를 담는다', () => {
     const summary = installSummaryMarkdown();
+    assert.ok(summary.includes('| 쓰는 앱 | 설치 방법 |\n'), '되는지 여부는 위 표에만');
     for (const guide of GUIDES) {
       assert.ok(summary.includes(`](${INSTALL_PAGE_URL}#${guide.id})`), guide.id);
       for (const item of [...guide.update, ...guide.remove]) assert.ok(summary.includes(htmlToMarkdown(item.html)), guide.id);

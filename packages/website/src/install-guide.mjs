@@ -45,11 +45,13 @@ export const GET_KINDS = [
 
 /** 받는 것의 정도. mark 는 글자로 쓰는 표시라 색을 못 봐도 읽힌다. */
 export const GET_LEVELS = {
-  yes: { label: '됨', mark: '✓' },
-  lite: { label: '가벼운 판', mark: '△' },
-  untested: { label: '시험 전', mark: '?' },
-  no: { label: '안 됨', mark: '—' },
+  yes: { label: '됨', mark: 'O' },
+  lite: { label: '일부만 됨', mark: '△' },
+  no: { label: '안 됨', mark: 'X' },
+  untested: { label: '아직 확인 전', mark: '-' },
 };
+/** 기호 뜻 한 줄: 「O 됨 · △ 일부만 됨 · …」 */
+export const LEVELS_LEGEND = Object.values(GET_LEVELS).map((level) => `${level.mark} ${level.label}`).join(' · ');
 
 const copy = (label, value) => ({ label, value });
 const SAMPLE_PLAN = '지도안: 중2 과학 물질의 구성 1차시';
@@ -73,7 +75,7 @@ export const GUIDES = [
     needs: [
       'Claude 계정. Anthropic 도움말은 스킬을 Free·Pro·Max·Team·Enterprise 요금제에서 쓸 수 있다고 안내합니다(무료 요금제는 문서마다 달라 확인 필요).',
       '설정의 <b>클라우드에서 코드 실행</b>이 켜져 있어야 합니다. 꺼져 있으면 스킬이 파일을 만들지 못합니다.',
-      '컴퓨터의 웹 브라우저나 데스크톱 앱. 휴대폰에서 올리는 방법은 시험하지 않았습니다.',
+      '컴퓨터의 웹 브라우저나 데스크톱 앱.',
     ],
     steps: [
       { html: '왼쪽 아래 <b>내 이름 → 설정 → 기능</b>에서 <b>클라우드에서 코드 실행</b> 스위치를 켭니다(파란색이 켜짐).' },
@@ -86,7 +88,7 @@ export const GUIDES = [
     ],
     optional: {
       title: '교육과정 데이터 도구와 한글 파일 받기도 붙이려면 (선택)',
-      html: 'Anthropic 도움말: <b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 없이 연결합니다. 무료 요금제는 사용자 지정 커넥터 1개까지입니다. 붙인 뒤 「Teachwright 도구로 … 학습지를 한글 파일로 만들어 줘」처럼 부탁합니다. 2026-12-26 웹에서 도구 16개가 보였고, [9과12-01]~[9과12-03] 원문과 출처가 맞았으며, 받은 학습지(학생용·교사용)가 한글 2024에서 열렸습니다. 데스크톱 앱에서는 시험 전입니다.',
+      html: 'Anthropic 도움말: <b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 없이 연결합니다. 무료 요금제는 사용자 지정 커넥터 1개까지입니다. 붙인 뒤 「Teachwright 도구로 … 학습지를 한글 파일로 만들어 줘」처럼 부탁합니다. 2026-12-26 웹에서 도구 16개가 보였고, [9과12-01]~[9과12-03] 원문과 출처가 맞았으며, 받은 학습지(학생용·교사용)가 한글 2024에서 열렸습니다. 데스크톱 앱에서도 수업지도안 한글 파일 만들기를 확인했습니다(2026-12-26).',
       copy: copy('MCP 주소', REMOTE_MCP_URL),
       tested: '2026-12-26',
     },
@@ -108,7 +110,6 @@ export const GUIDES = [
     getsNote: '교육과정 데이터 도구를 붙입니다. 성취기준을 원문과 출처로 답하고, 학습지·수행평가 채점 기준표·수업지도안·시험지(정답·해설)는 한글 파일 받기 링크(1시간)로도 줍니다. 무료 서버라 한글 파일은 하루 한도가 있습니다. 스킬은 zip을 하나씩 올려 쓰며, 생각 단계를 「높음」으로 올려 <b>Work</b>로 바뀐 대화에서 됐습니다. 「Instant」에서는 스킬의 스크립트를 쓰지 못했습니다(2026-12-26).',
     needs: [
       'ChatGPT 계정과 컴퓨터의 웹 브라우저. OpenAI 도움말은 Business·Enterprise/Edu 요금제 기준으로 설명하지만, 2026-12-10 개인 Plus 요금제 웹에서도 메뉴가 보였고 연결됐습니다.',
-      '모바일 앱에서는 추가할 수 없습니다(OpenAI 도움말: 웹에서만).',
     ],
     steps: [
       { html: '웹에서 사이드바의 <b>플러그인 → 추가 → 사용자 지정 MCP 서버 추가</b>를 누릅니다.' },
@@ -129,7 +130,7 @@ export const GUIDES = [
       { q: '「make_worksheet_hwpx 도구가 보이지 않습니다」라고 해요', a: '2026-12-13 전에 연결했다면 <b>설정 → 플러그인 → Teachwright → 도구 새로 고침</b>을 한 번 누르세요. 누르기 전에는 새 도구가 보이지 않았습니다(2026-12-13 확인). 채점 기준표(make_rubric_hwpx)·수업지도안(make_lesson_plan_hwpx)·시험지(make_exam_hwpx) 도구도 같은 방법으로 생깁니다. 연결은 그대로 남습니다.' },
       { q: 'ChatGPT가 직접 만든 hwpx가 안 열려요', a: 'Teachwright 도구를 쓰지 않으면 ChatGPT가 자체 코드로 hwpx를 만들기도 합니다. 2026-12-13 시험에서 그렇게 만든 파일은 한글 2024에서 열리지 않았습니다. 「Teachwright 도구로」 만들어 달라고 다시 부탁하세요.' },
       { q: '「오늘 한글 파일 한도가 찼습니다」라고 해요', a: '무료로 운영하는 서버라 하루에 만들 수 있는 한글 파일 수가 정해져 있습니다. 한국 시간 오전 9시에 다시 생깁니다. 그동안은 ChatGPT가 글로 보여 주는 내용을 한글에 붙여 넣거나, 자기 PC에서 만드는 Claude Code·Codex 플러그인을 쓰세요.' },
-      { q: '메뉴가 안 보여요', a: '메뉴 이름은 요금제와 화면에 따라 다를 수 있습니다. 휴대폰 앱이 아니라 웹에서 찾아보세요.' },
+      { q: '메뉴가 안 보여요', a: '메뉴 이름은 요금제와 화면에 따라 다를 수 있습니다. 웹(chatgpt.com)에서 찾아보세요.' },
       { q: '「연결」 창이 로딩에서 멈춰요', a: '2026-12-10 시험 때 자동화용 브라우저에서 멈췄고, 평소 쓰는 브라우저에서 다시 누르니 됐습니다.' },
       { q: '스킬도 쓰고 싶어요', a: '위 「스킬도 쓰려면」처럼 스킬 zip을 <b>하나씩</b> 올리세요. 스킬 10개를 묶은 플러그인 zip은 2026-12-11 한 번 올려 봤지만, 스킬 규칙을 따르지 않고 PDF와 글로 답해 권하지 않습니다.' },
       { q: '스킬의 스크립트를 확인할 수 없다고 해요', a: '모델 선택이 <b>Instant</b>이면 그렇습니다(2026-12-26 확인). <b>높음</b>으로 올리고 새 대화에서 다시 부탁하세요.' },
@@ -141,8 +142,8 @@ export const GUIDES = [
   {
     id: 'chatgpt-desktop', name: 'ChatGPT', where: '데스크톱 앱 (Windows · macOS)', kind: 'web', tested: '2026-12-26',
     method: '웹에서 데이터 도구를 연결한 뒤 앱에서 쓰기',
-    gets: { data: 'yes', skills: 'untested', hwpx: 'untested' },
-    getsNote: '웹에서 연결한 데이터 도구를 데스크톱 앱에서 그대로 씁니다. 2026-12-26 앱에서 성취기준 찾기를 확인했습니다. 스킬은 OpenAI 문서가 데스크톱 앱에서 쓸 수 있다고 안내하지만 직접 시험하지 않았고, 한글 파일도 앱에서는 시험 전입니다.',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '웹에서 연결한 데이터 도구를 데스크톱 앱에서 그대로 씁니다. 2026-12-26 앱에서 성취기준 찾기와 수업지도안 한글 파일 만들기를 확인했습니다.',
     needs: [
       'OpenAI 도움말: 새 ChatGPT 데스크톱 앱은 Windows와 macOS에서 <b>Chat · Work · Codex</b>를 함께 담고 있습니다. 옛 앱은 「ChatGPT Classic」이라 부르며, 새 기능은 새 앱에만 나올 수 있다고 안내합니다.',
       'OpenAI 도움말은 사용자 지정 MCP 서버 연결을 <b>Business · Enterprise/Edu 요금제의 ChatGPT 웹</b> 기준으로 설명합니다. 그래서 연결은 웹에서 먼저 합니다.',
@@ -157,7 +158,7 @@ export const GUIDES = [
     troubles: [
       { q: '어떤 모드에서 쓸 수 있나요', a: 'OpenAI 도움말: 플러그인은 ChatGPT의 Chat · Work · Codex에서 동작합니다. 딥리서치는 사용자 지정 앱을 읽기(read/fetch)로만 씁니다. 사용자 지정 MCP 서버가 Work에서 되는지는 도움말에 따로 적혀 있지 않습니다.' },
       { q: '앱에 Work나 Plugins가 안 보여요', a: '옛 앱(ChatGPT Classic)일 수 있습니다. 도움말은 새 기능이 새 데스크톱 앱에만 나올 수 있다고 안내합니다.' },
-      { q: '한글 파일도 만들 수 있나요', a: '데스크톱 앱에서는 시험 전입니다. 한글 파일이 필요하면 시험해서 된 <b>ChatGPT 웹</b>이나 Claude Code · Codex · Antigravity를 쓰세요.' },
+      { q: '한글 파일도 만들 수 있나요', a: '네. 2026-12-26 데스크톱 앱에서 「지도안: 중2 과학 광합성 1차시, 한글 파일로 만들어 줘」로 확인했습니다.' },
     ],
     update: [{ html: '데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다.', untested: true }],
     remove: [{ html: '데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다.', untested: true }],
@@ -171,10 +172,10 @@ export const GUIDES = [
     ],
   },
   {
-    id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-12',
+    id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-26',
     method: '커넥터에 주소 + 가벼운 판 스킬 zip 올리기',
-    gets: { data: 'yes', skills: 'lite', hwpx: 'no' },
-    getsNote: '데이터 도구(커넥터)와 스킬 10개의 가벼운 판을 받습니다. Gemini는 스크립트가 든 스킬을 막아 한글 파일은 만들지 못하고, 내용을 표와 글로 답합니다.',
+    gets: { data: 'yes', skills: 'lite', hwpx: 'yes' },
+    getsNote: '한글 파일은 데이터 도구(커넥터)가 만들어 받기 링크로 줍니다. 2026-12-26 웹에서 학습지·지도안·시험지, 데스크톱 앱에서 지도안으로 확인했습니다. <b>채점 기준표는 Gemini에서 아직 만들지 못하니 Claude나 ChatGPT에서 만드세요.</b> 스킬은 스크립트를 뺀 가벼운 판입니다.',
     needs: [
       '만 18세 이상 <b>개인 Google 계정</b>. 직장·학교 계정은 아직 안 됩니다(Google 도움말).',
       '컴퓨터의 웹 브라우저. 스킬 올리기는 웹과 Mac 앱에서만 됩니다(Google 도움말).',
@@ -185,15 +186,15 @@ export const GUIDES = [
       { html: '「Google이 검토하지 않은 앱에 정보를 보내도록 허용」 안내에 동의합니다. <b>맞춤 앱</b>에 「Teachwright 교육과정」이 보이면 연결된 것입니다.' },
       { html: '<b>스킬</b>: 아래 묶음을 내려받아 <b>압축을 풉니다</b>. 안에 스킬 zip 10개가 있습니다.', downloads: [{ file: 'teachwright-gemini-web.zip', label: 'Gemini용 스킬 묶음' }] },
       { html: '<b>맞춤설정 → 스킬 → 만들기 → 업로드하기</b>에서 스킬 zip 하나를 고릅니다(이 zip은 풀지 않습니다). 내용이 채워지면 <b>만들기</b>를 누르고 「기능 생성됨」을 확인합니다. 10개를 하나씩 올립니다.' },
-      { html: '쓸 때는 입력칸에 <code>@</code>를 쳐서 <b>Teachwright 교육과정</b>이나 스킬(예: <code>@lesson-plan</code>)을 고릅니다.' },
+      { html: '<b>쓸 때마다 먼저</b> 입력칸에 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 고르고 부탁합니다. 고르지 않으면 Gemini가 한글 파일을 직접 만들어 <b>빈 파일</b>이 나올 수 있습니다. 파일 도구를 써도 되는지 물으면 <b>한 번 허용</b>을 누릅니다.' },
     ],
     verify: { ask: '@Teachwright 교육과정 중1 과학 상태 변화 성취기준 알려줘', expect: '[9과04-03]·[9과04-04]처럼 맞는 코드와 원문이 나오고, 끝에 「Teachwright Curriculum Atlas (교육부 고시 원문 기반)」 같은 출처가 붙습니다. 출처가 없으면 도구를 쓰지 않은 답입니다.' },
     troubles: [
       { q: '성취기준 코드가 틀려요', a: '<code>@</code>로 부르지 않으면 Gemini가 도구 없이 기억으로 답합니다. 시험에서 상태 변화 단원에 다른 단원 코드 [9과02-01]을 붙였습니다. 꼭 <code>@</code>로 <b>Teachwright 교육과정</b>을 부르세요.' },
       { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다.' },
-      { q: '한글 파일이 안 나와요', a: '정상입니다. 가벼운 판은 표와 글로 답합니다. 한글에 붙여 넣어 쓰세요. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
+      { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 평가 문항은 스킬 없이 <b>Teachwright 교육과정</b>만 골라야 됐습니다. 채점 기준표는 아직 안 되니 Claude나 ChatGPT에서 만드세요. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
       { q: '학생부 글자 수·바이트가 맞나요', a: 'Gemini에서는 세는 스크립트가 없어 어림값입니다. NEIS 입력 칸에서 꼭 확인하세요.' },
-      { q: '같은 이름이라 저장이 안 돼요', a: '옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다. 카드 메뉴의 「스킬 바꾸기」는 2026-12-12 시험에서 두 번 오류가 났습니다.' },
+      { q: '같은 이름이라 저장이 안 돼요', a: '스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다(2026-12-26 확인). 오류가 나면 옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다.' },
     ],
     update: [
       { html: '스킬: 옛 스킬을 삭제하고 새 zip을 올립니다.', tested: '2026-12-12' },
@@ -279,5 +280,5 @@ export const GUIDES = [
   },
 ];
 
-/** 받는 것 한 칸의 글자: 「✓ 됨」 */
+/** 받는 것 한 칸의 글자: 「O 됨」 */
 export const getText = (level) => `${GET_LEVELS[level].mark} ${GET_LEVELS[level].label}`;
