@@ -3,12 +3,13 @@
  * 외부 스크립트·글꼴·추적 코드는 쓰지 않는다. 그림은 같은 사이트의 img/ 아래 파일과 이 파일 안의 SVG 뿐이다.
  */
 import {
-  GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
+  AUDIENCE, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
 } from './content.mjs';
 import { callWordsHtml } from './call-view.mjs';
+import { termsSection } from './en/notes.mjs';
 import { APPS_CSS, connectList, worksWith } from './apps-view.mjs';
 import { RELEASE_TAG } from './install-guide.mjs';
-import { ARROW, GITHUB_ICON, INSTALL_PATH, escapeHtml, pageBottom, pageTop } from './layout.mjs';
+import { ARROW, GITHUB_ICON, INSTALL_PATH, escapeHtml, langLink, pageBottom, pageTop } from './layout.mjs';
 import { percent } from './stats.mjs';
 
 const LEVEL_LABELS = [['elementary', '초등학교'], ['middle', '중학교'], ['high', '고등학교']];
@@ -34,6 +35,7 @@ function hero(stats, templates, toolCount) {
 <p class="eyebrow"><span class="dot"></span>오픈소스 · MIT · ${RELEASE_TAG}</p>
 <img class="hero-logo" src="img/logo.svg" width="72" height="72" alt="">
 <h1>Teachwright</h1>
+<p class="audience">${AUDIENCE}</p>
 <p class="lead">교육과정 MCP와 교사용 스킬을 Claude, ChatGPT, Gemini, Codex 같은 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음</p>
 <div class="cta-row"><a class="btn primary" href="${INSTALL_PATH}">내 앱에 설치하기 ${ARROW}</a><a class="btn ghost" href="${REPO_URL}">${GITHUB_ICON}GitHub</a></div>
 ${copyBox('hero-url')}
@@ -147,11 +149,11 @@ function finale() {
 
 
 /** 첫 화면 HTML. tools 는 teachwright-mcp 의 TOOLS 에서 name·title 만 쓴다. */
-export function renderPage({ stats, templates, tools, version }) {
-  const description = `교육과정 MCP와 교사용 스킬 ${SKILLS.length}개를 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음. 2022 개정 성취기준 ${num(stats.standards)}개.`;
-  return `${pageTop({ title: 'Teachwright · 교사를 위한 교육과정 AI 도구', description, path: '/', css: APPS_CSS })}
+export function renderPage({ stats, templates, tools, version, lang = 'ko' }) {
+  const description = `${AUDIENCE}. 교육과정 MCP와 교사용 스킬 ${SKILLS.length}개를 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음. 2022 개정 성취기준 ${num(stats.standards)}개.`;
+  return `${pageTop({ title: 'Teachwright · 교사를 위한 교육과정 AI 도구', description, path: '/', css: APPS_CSS, lang })}
 <main id="top">
-${hero(stats, templates, tools.length)}
+${hero(stats, templates, tools.length)}${lang === 'en' ? `\n${termsSection()}` : ''}
 ${skillsSection()}
 ${mcpSection(tools)}
 ${dataSection(stats)}
@@ -163,12 +165,12 @@ ${pageBottom(version)}`;
 }
 
 /** 없는 주소에 보여 줄 짧은 안내 페이지. */
-export function renderNotFound() {
+export function renderNotFound(lang = 'ko') {
   return `<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 페이지 · Teachwright</title>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 페이지 · Teachwright</title>
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#f6f8fd;color:#14204a;text-align:center;padding:24px}
 @media (prefers-color-scheme:dark){body{background:#0b1126;color:#f1f4ff}a{color:#82a2ff}}a{color:#2f5bd3;font-weight:700}</style></head>
-<body><div><img src="/img/logo.svg" width="64" height="64" alt=""><h1>없는 페이지입니다</h1><p><a href="/">Teachwright 첫 화면으로</a></p></div></body></html>
+<body><div><p>${langLink(lang, '/')}</p><img src="/img/logo.svg" width="64" height="64" alt=""><h1>없는 페이지입니다</h1><p><a href="/">Teachwright 첫 화면으로</a></p></div></body></html>
 `;
 }
