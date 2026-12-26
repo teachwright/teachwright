@@ -79,7 +79,7 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(sectionOf('codex').includes('1.0.0부터 저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '0.1.1 사용자는 업데이트한다');
     assert.equal(byId.gemini.hwpx, 'yes');
     assert.ok(sectionOf('gemini').includes('@Teach') && sectionOf('gemini').includes('빈 파일'), '먼저 고르라고 알리고 빈 파일을 주의시킨다');
-    assert.ok(sectionOf('gemini').includes('채점 기준표는 Gemini에서 아직 만들지 못하니 Claude나 ChatGPT에서'), '안 되는 것을 밝힌다');
+    assert.ok(sectionOf('gemini').includes('채점 기준표는 데스크톱 앱에서는 됩니다. 웹에서는 아직 안 될 수 있으니'), '안 되는 것을 밝힌다');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
   });
@@ -264,7 +264,7 @@ describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같�
   it('Gemini 데스크톱 앱은 확인한 두 칸만 됨이고 스킬은 확인 전이다', () => {
     const row = SUPPORT_ROWS.find((one) => one.name === 'Gemini 데스크톱 앱');
     assert.deepEqual(row.gets, { data: 'yes', skills: 'untested', hwpx: 'yes' });
-    assert.match(read('docs/research/agent-compat.md'), /Gemini 데스크톱 앱\(Windows\): 데이터 도구, 한글 파일 \| 됨 \|.*지도안 한 가지/);
+    assert.match(read('docs/research/agent-compat.md'), /Gemini 데스크톱 앱\(Windows\): 데이터 도구, 한글 파일 \| 됨 \|.*지도안과 채점 기준표/);
   });
 
   it('회사 로고나 그림을 쓰지 않는다', () => {
