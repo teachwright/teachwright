@@ -64,9 +64,9 @@ export const APPS = [
     source: SOURCES.google,
   },
   {
-    env: 'web', id: 'claude-web', name: 'Claude', surface: '웹', status: 'official',
+    env: 'web', id: 'claude-web', name: 'Claude', surface: '웹', status: 'tested', date: '2026-12-26',
     tile: 'Customize → Connectors → 사용자 지정',
-    detail: '<b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 방식은 <b>No sign-in</b>을 고릅니다(Anthropic 도움말). 무료 요금제는 사용자 지정 커넥터 1개까지입니다. 아직 시험하지 않았습니다.',
+    detail: '<b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 방식은 <b>No sign-in</b>을 고릅니다(Anthropic 도움말). 무료 요금제는 사용자 지정 커넥터 1개까지입니다. 2026-12-26 웹에서 성취기준 찾기와 한글 파일 받기를 확인했습니다.',
     source: SOURCES.anthropic,
   },
   {
@@ -93,9 +93,9 @@ export const APPS = [
     detail: '<code>claude plugin marketplace add teachwright/teachwright</code> 뒤 <code>claude plugin install teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다. 2026-12-23 v0.1.1로 설치하고 <code>claude mcp list</code>에서 연결됨을 확인했습니다.',
   },
   {
-    env: 'cli', id: 'codex', name: 'Codex', surface: 'CLI', status: 'tested', date: '2026-12-23',
+    env: 'cli', id: 'codex', name: 'Codex', surface: 'CLI', status: 'tested', date: '2026-12-26',
     tile: '플러그인으로 스킬까지',
-    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 설치합니다. 2026-12-23 v0.1.1로 스킬 10개와 도구 설정이 들어감을 확인했습니다. 대화 속 도구 호출은 시험 전입니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
+    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 스킬 10개를 설치합니다. v0.1.1 플러그인은 도구가 저절로 연결되지 않아 <code>codex mcp add teachwright --url https://mcp.teachwright.dev/mcp</code>를 한 번 더 입력합니다. 2026-12-26 이 명령 뒤 도구 16개가 실리는 것을 확인했습니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
   },
   {
     env: 'cli', id: 'antigravity', name: 'Antigravity', surface: 'CLI (agy)', status: 'tested', date: '2026-12-10',

@@ -82,7 +82,7 @@
 | 스킬 올리기 | 사이드바 Plugins → Skills 탭 → Add → Upload from your computer. 올리면 검사(Needs Review, Blocked 가능) | https://help.openai.com/en/articles/20001066 (확인됨). zip·폴더·SKILL.md 중 무엇을 받는지, description·파일 수·용량 한도는 **문서에 없음** |
 | 참고 한도 | OpenAI API 스킬: zip 50MB, 파일 500개, 파일 하나 25MB(풀었을 때), 맨 위에 폴더 하나, SKILL.md 하나 | https://developers.openai.com/api/docs/guides/tools-skills (API 기준. ChatGPT 웹에 같은지 **확인 필요**) |
 | 단독 스킬 사용처 | ChatGPT 데스크톱 앱, Codex. 플러그인에 든 스킬은 웹·데스크톱·모바일 | https://learn.chatgpt.com/docs/build-skills (확인됨) |
-| 플러그인 형식 | 호환 레이아웃 `.codex-plugin/plugin.json` + `.mcp.json`, 또는 이식형(권장) 루트 `plugin.json` + `mcp.json`. 이식형 MCP는 서버마다 `type`(예: `streamable-http`)과 `extensions.com.openai.auth.type`(`none`/`oauth`/`mixed`) 필요. `.mcp.json` 이름만 바꾸지 말라고 경고 | https://developers.openai.com/plugins/build/plugins.md (확인됨) |
+| 플러그인 형식 | 호환 레이아웃 `.codex-plugin/plugin.json` + `.mcp.json`, 또는 이식형(권장) 루트 `plugin.json` + `mcp.json`. 이식형 MCP는 서버마다 `type`(예: `streamable-http`)과 `extensions.com.openai.auth.type`(`none`/`oauth`/`mixed`) 필요. `.mcp.json` 이름만 바꾸지 말라고 경고. **실제 Codex CLI 0.175.0(2026-12-26)**: 루트 `plugin.json`이 있으면 루트 `mcp.json`만 읽고, 서버에 `extensions`가 있으면 `unknown field` 오류로 그 서버를 싣지 않음. 그래서 Codex용 `mcp.json`에는 `extensions`를 넣지 않고, ChatGPT zip에는 인증 묶음이 든 `plugins/chatgpt/mcp.json`을 넣음 | https://developers.openai.com/plugins/build/plugins.md (확인됨), 직접 실행 |
 | 플러그인 zip 제출 | 템플릿 ZIP은 원격 MCP 서버를 정확히 하나, 비밀 값 없이. ZIP 한도는 문서에 없음. ChatGPT 웹의 "플러그인 압축 파일 업로드"가 이 형식인지는 문서로 못 찾음 | 같은 문서 (**확인 필요**) |
 | 코드 실행 환경 | Python·Node 버전·인터넷은 공식 문서에 없음 (`agent-runtimes.md`) | **확인 필요** |
 
