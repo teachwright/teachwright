@@ -65,10 +65,10 @@ const SAMPLE_STANDARD = '중학교 과학 광합성 성취기준 알려줘';
  */
 export const GUIDES = [
   {
-    id: 'claude-web', name: 'Claude', where: 'claude.ai 웹 · 데스크톱 앱', kind: 'web', tested: '2026-12-10',
-    method: '스킬 zip을 설정의 Skills에 올리기',
-    gets: { data: 'untested', skills: 'yes', hwpx: 'untested' },
-    getsNote: '스킬 10개를 골라 올립니다. 스킬 안에 성취기준 자료가 들어 있어 데이터 도구 없이도 됩니다. 한글 파일은 \'클라우드에서 코드 실행\'을 켜면 만들도록 만들었지만, claude.ai에서 만들어 본 기록은 아직 없습니다.',
+    id: 'claude-web', name: 'Claude', where: 'claude.ai 웹 · 데스크톱 앱', kind: 'web', tested: '2026-12-26',
+    method: '스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '스킬 10개를 골라 올립니다. 스킬 안에 성취기준 자료가 들어 있어 데이터 도구 없이도 됩니다. 한글 파일은 데이터 도구를 붙이면 받기 링크(1시간)로 받습니다(2026-12-26 웹에서 확인). 올린 스킬만으로 한글 파일을 만드는 길은 아직 시험 전입니다.',
     needs: [
       'Claude 계정. Anthropic 도움말은 스킬을 Free·Pro·Max·Team·Enterprise 요금제에서 쓸 수 있다고 안내합니다(무료 요금제는 문서마다 달라 확인 필요).',
       '설정의 <b>클라우드에서 코드 실행</b>이 켜져 있어야 합니다. 꺼져 있으면 스킬이 파일을 만들지 못합니다.',
@@ -84,10 +84,10 @@ export const GUIDES = [
       { html: '목록에 <code>lesson-plan</code>처럼 스킬 이름이 보이고 오른쪽 스위치가 켜져 있으면 끝입니다. 새 대화를 엽니다.' },
     ],
     optional: {
-      title: '교육과정 데이터 도구도 붙이려면 (선택)',
-      html: 'Anthropic 도움말: <b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 없이 연결합니다. 무료 요금제는 사용자 지정 커넥터 1개까지입니다.',
+      title: '교육과정 데이터 도구와 한글 파일 받기도 붙이려면 (선택)',
+      html: 'Anthropic 도움말: <b>Customize → Connectors → + Add → Add custom connector</b>에 주소를 넣고 로그인 없이 연결합니다. 무료 요금제는 사용자 지정 커넥터 1개까지입니다. 붙인 뒤 「Teachwright 도구로 … 학습지를 한글 파일로 만들어 줘」처럼 부탁합니다. 2026-12-26 웹에서 도구 16개가 보였고, [9과12-01]~[9과12-03] 원문과 출처가 맞았으며, 받은 학습지(학생용·교사용)가 한글 2024에서 열렸습니다. 데스크톱 앱에서는 시험 전입니다.',
       copy: copy('MCP 주소', REMOTE_MCP_URL),
-      untested: true,
+      tested: '2026-12-26',
     },
     verify: { ask: '지도안: 초5 사회 국토의 위치 1차시', expect: '스킬이 학교급·차시 같은 빠진 정보를 묻거나, 바로 지도안을 만들기 시작합니다. 일반적인 답만 오면 스킬이 꺼져 있는 것입니다.' },
     troubles: [
@@ -101,10 +101,10 @@ export const GUIDES = [
     sources: [{ label: 'Anthropic 도움말: 스킬', url: OFFICIAL.claudeSkills }, { label: 'Anthropic 도움말: 사용자 지정 커넥터', url: OFFICIAL.claudeConnectors }, { label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'chatgpt', name: 'ChatGPT', where: '웹 (chatgpt.com)', kind: 'web', tested: '2026-12-13',
-    method: '설정에 데이터 도구 주소 붙여넣기',
-    gets: { data: 'yes', skills: 'no', hwpx: 'yes' },
-    getsNote: '교육과정 데이터 도구를 붙입니다. 성취기준을 원문과 출처로 답하고, 학습지·수행평가 채점 기준표·수업지도안·시험지(정답·해설)는 한글 파일 받기 링크(1시간)로도 줍니다. 무료 서버라 한글 파일은 하루 한도가 있습니다. 스킬은 받지 않습니다.',
+    id: 'chatgpt', name: 'ChatGPT', where: '웹 (chatgpt.com)', kind: 'web', tested: '2026-12-26',
+    method: '설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '교육과정 데이터 도구를 붙입니다. 성취기준을 원문과 출처로 답하고, 학습지·수행평가 채점 기준표·수업지도안·시험지(정답·해설)는 한글 파일 받기 링크(1시간)로도 줍니다. 무료 서버라 한글 파일은 하루 한도가 있습니다. 스킬은 zip을 하나씩 올려 쓰며, 생각 단계를 「높음」으로 올려 <b>Work</b>로 바뀐 대화에서 됐습니다. 「Instant」에서는 스킬의 스크립트를 쓰지 못했습니다(2026-12-26).',
     needs: [
       'ChatGPT 계정과 컴퓨터의 웹 브라우저. OpenAI 도움말은 Business·Enterprise/Edu 요금제 기준으로 설명하지만, 2026-12-10 개인 Plus 요금제 웹에서도 메뉴가 보였고 연결됐습니다.',
       '모바일 앱에서는 추가할 수 없습니다(OpenAI 도움말: 웹에서만).',
@@ -115,6 +115,11 @@ export const GUIDES = [
       { html: '저장한 뒤 <b>연결</b>을 누릅니다. 상태에 DEVELOPMENT라고 보여도 정상입니다.' },
       { html: '새 대화에서 <b>Teachwright</b>를 골라 물어봅니다.' },
     ],
+    optional: {
+      title: '스킬도 쓰려면 (선택)',
+      html: '<b>플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드</b>에서 스킬 zip(예: <code>lesson-plan.zip</code>)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 <b>높음</b>으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), <code>@lesson</code>처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 v0.1.1 릴리스에서 받습니다.',
+      tested: '2026-12-26',
+    },
     verify: { ask: SAMPLE_STANDARD, expect: '[9과12-01]~[9과12-03] 세 성취기준 문장이 원문 그대로 나오고, 끝에 고시 번호와 데이터 출처가 붙습니다(2026-12-10 확인).' },
     troubles: [
       { q: '학습지를 한글 파일로 받고 싶어요', a: '「Teachwright 도구로 학습지를 한글 파일로 만들어 링크를 줘」처럼 부탁합니다. 2026-12-13 Plus 요금제 웹(Chat 모드)에서 한 번 시험했고, 받기 링크가 보였고 눌러 받은 파일이 한글 2024에서 열렸습니다. 링크는 만든 뒤 1시간 동안만 받을 수 있습니다. 학생 이름 같은 개인정보는 넣지 마세요.' },
@@ -125,7 +130,8 @@ export const GUIDES = [
       { q: '「오늘 한글 파일 한도가 찼습니다」라고 해요', a: '무료로 운영하는 서버라 하루에 만들 수 있는 한글 파일 수가 정해져 있습니다. 한국 시간 오전 9시에 다시 생깁니다. 그동안은 ChatGPT가 글로 보여 주는 내용을 한글에 붙여 넣거나, 자기 PC에서 만드는 Claude Code·Codex 플러그인을 쓰세요.' },
       { q: '메뉴가 안 보여요', a: '메뉴 이름은 요금제와 화면에 따라 다를 수 있습니다. 휴대폰 앱이 아니라 웹에서 찾아보세요.' },
       { q: '「연결」 창이 로딩에서 멈춰요', a: '2026-12-10 시험 때 자동화용 브라우저에서 멈췄고, 평소 쓰는 브라우저에서 다시 누르니 됐습니다.' },
-      { q: '스킬도 쓰고 싶어요', a: '플러그인 zip을 2026-12-11 한 번 올려 봤지만, Work 모드에서만 고를 수 있었고 스킬 규칙을 따르지 않고 PDF와 글로 답했습니다. 그래서 이 안내는 데이터 도구만 권합니다. 스킬까지 모두 쓰려면 Claude Code·Codex·Antigravity를 쓰세요.' },
+      { q: '스킬도 쓰고 싶어요', a: '위 「스킬도 쓰려면」처럼 스킬 zip을 <b>하나씩</b> 올리세요. 스킬 10개를 묶은 플러그인 zip은 2026-12-11 한 번 올려 봤지만, 스킬 규칙을 따르지 않고 PDF와 글로 답해 권하지 않습니다.' },
+      { q: '스킬의 스크립트를 확인할 수 없다고 해요', a: '모델 선택이 <b>Instant</b>이면 그렇습니다(2026-12-26 확인). <b>높음</b>으로 올리고 새 대화에서 다시 부탁하세요.' },
     ],
     update: [{ html: '데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) <b>설정 → 플러그인 → Teachwright → 도구 새로 고침</b>을 한 번 눌러야 보입니다.' }],
     remove: [{ html: '플러그인 목록에서 Teachwright를 지웁니다.', untested: true }],
@@ -215,15 +221,15 @@ export const GUIDES = [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
     ],
-    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 아직 시험하지 않았습니다.', untested: true }],
-    remove: [{ html: 'Claude Code 안에서 <code>/plugin uninstall teachwright@teachwright</code>를 입력합니다.', untested: true }],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다.', tested: '2026-12-26' }],
+    remove: [{ html: '터미널에서 <code>claude plugin uninstall teachwright@teachwright</code>를 입력합니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-23',
-    method: '명령 두 줄로 플러그인 설치',
+    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-26',
+    method: '명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
-    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
+    getsNote: '플러그인으로 스킬 10개와 한글 파일 만들기를 받습니다. v0.1.1 플러그인은 데이터 도구가 저절로 연결되지 않아 명령 한 줄을 더 넣습니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
     needs: [
       '컴퓨터에 설치한 Codex CLI.',
       '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>.',
@@ -232,15 +238,16 @@ export const GUIDES = [
     steps: [
       { html: '터미널에서 Teachwright 마켓플레이스를 더합니다.', copy: copy('명령', 'codex plugin marketplace add teachwright/teachwright') },
       { html: '플러그인을 설치합니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
+      { html: '교육과정 데이터 도구를 연결합니다. v0.1.1 플러그인은 설치만으로는 도구가 실리지 않습니다(2026-12-26 확인).', copy: copy('명령', 'codex mcp add teachwright --url https://mcp.teachwright.dev/mcp') },
       { html: '<code>codex</code>를 <b>새로</b> 실행해 새 세션에서 씁니다.' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. v0.1.1 설치는 2026-12-23에 확인했고, 설치한 플러그인으로 대화하는 시험은 아직 하지 않았습니다.' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 데이터 도구는 위 명령을 넣은 뒤 도구 16개가 실리는 것을 2026-12-26에 확인했습니다.' },
     troubles: [
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
     ],
-    update: [{ html: '<code>codex plugin marketplace upgrade</code>를 하고 새 세션을 엽니다.', untested: true }],
-    remove: [{ html: '<code>codex plugin marketplace remove teachwright</code>로 마켓플레이스를 뺍니다.', untested: true }],
+    update: [{ html: '<code>codex plugin marketplace upgrade</code>를 하고 새 세션을 엽니다.', tested: '2026-12-26' }],
+    remove: [{ html: '<code>codex plugin remove teachwright@teachwright</code>를 먼저 하고 <code>codex plugin marketplace remove teachwright</code>를 합니다. 데이터 도구를 따로 연결했다면 <code>codex mcp remove teachwright</code>도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: COMPAT_URL }],
   },
   {
@@ -263,7 +270,7 @@ export const GUIDES = [
       { q: '<code>agy -p</code>로 돌리면 답이 비어요', a: '묻지 못하는 모드라 도구가 거부됩니다. 이번 실행에만 허용 규칙을 붙입니다.', copy: copy('옵션', '--settings \'{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}\'') },
       { q: '설치할 때 「24,000바이트를 넘는다」 경고가 나요', a: '긴 스킬의 앞부분만 읽힌다는 경고입니다. 시험에서는 에이전트가 파일을 직접 열어 문제없었지만, 끝부분 규칙이 빠질 수 있는지는 아직 확인하지 못했습니다.' },
     ],
-    update: [{ html: '새 zip을 풀어 같은 <code>agy plugin install</code>을 다시 합니다.', untested: true }],
+    update: [{ html: '새 zip을 풀어 같은 <code>agy plugin install</code>을 다시 합니다.', tested: '2026-12-26' }],
     remove: [{ html: '<code>agy plugin uninstall teachwright</code>', tested: '2026-12-10' }],
     sources: [{ label: '시험 기록', url: COMPAT_URL }],
   },

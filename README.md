@@ -80,12 +80,12 @@
 
 | 쓰는 앱 | 설치 방법 | 데이터 도구 | 스킬 | 한글 파일 | 시험 |
 |---|---|---|---|---|---|
-| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 | ? 시험 전 | ✓ 됨 | ? 시험 전 | 2026-12-10 |
-| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | ✓ 됨 | 2026-12-13 |
+| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
 | [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
 ✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
@@ -99,9 +99,9 @@
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 아직 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
-| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
-| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험 전) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
+| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2026-12-26) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
+| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험함 2026-12-26) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
 </details>
 <!-- install-guide:end -->
@@ -133,11 +133,11 @@ https://mcp.teachwright.dev/mcp
 
 | 앱 | 연결 방법 | 확인 |
 |---|---|---|
-| Claude (웹·데스크톱·앱) | 설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다 | 확인 필요 |
+| Claude (웹·데스크톱·앱) | 설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다 | 웹에서 확인됨 (2026-12-26). 데스크톱·휴대폰 앱은 시험 전 |
 | Claude Code | 플러그인을 설치하면 함께 연결됩니다. `/mcp`로 확인 | v0.1.1 플러그인으로 연결 확인 (2026-12-23) |
 | ChatGPT (웹) | **플러그인 → 추가 → 사용자 지정 MCP 서버 추가**, 인증 **없음** | 확인됨 (2026-12-10, 한글 파일 도구는 2026-12-13) |
 | Gemini 웹 | **맞춤설정 → 커넥터 → + 맞춤**. 요청할 때 `@`로 **Teachwright 교육과정**을 불러야 씁니다 | 확인됨 (2026-12-12) |
-| Codex | 플러그인을 설치하면 함께 연결됩니다 | v0.1.1 플러그인 설치 확인 (2026-12-23). 대화 속 도구 호출은 시험 전 |
+| Codex | `codex mcp add teachwright --url https://mcp.teachwright.dev/mcp` (v0.1.1 플러그인은 설치만으로 연결되지 않습니다) | 도구 16개 실림 확인 (2026-12-26) |
 
 <details>
 <summary><b>로컬 서버로 붙이기</b> (Claude Code·Codex, 2026-12-10 시험함)</summary>

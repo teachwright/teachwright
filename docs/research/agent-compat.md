@@ -358,3 +358,27 @@ agy -p "<질문>" --settings '{"permissions":{"allow":["mcp(teachwright_teachwri
 - **도구 이름 꼴:** 교육과정 조회 안내(`shared/curriculum-lookup.md`)에 `teachwright.search_curriculum` 같은 꼴도 같은 도구라고 적었다(678a44b).
 - **문항 스킬:** 설명 맨 앞에 "결과는 채팅 글이 아니라 한글(hwpx) 파일로 만들어 낸다"를 두고, 만든 뒤 확인 단계를 더했다(3989d01).
 - **agy:** 한도가 풀린 뒤 2026-12-12 agy 1.5.28로 스킬 10개를 다시 시험했다. 그 결과는 이 문서에 아직 옮기지 않았다.
+
+# v0.1.1 남은 시험 (2026-12-26, Windows 11)
+
+앱: Claude Code 2.1.357, Codex CLI 0.175.0, agy 1.6.2, claude.ai 웹과 ChatGPT 웹(개인 Plus, Chrome). 이름은 모두 가명이다.
+
+| 항목 | 결과 | 내용 |
+|---|---|---|
+| Claude 웹 커넥터 | 됨 | 도구 16개. [9과12-01]~[9과12-03] 원문·출처가 데이터와 같음. 원격 도구로 만든 학습지 2개가 한글 2024에서 열림(학생용 4쪽, 교사용 3쪽). 학습지를 만들 때 계정에 있던 옛 학습지 스킬도 함께 불림 |
+| Claude 웹에 올린 v0.1.1 스킬 | 시험 전 | 계정의 스킬이 옛 판이라 시험하지 않음 |
+| Claude Code 업데이트·지우기 | 됨 | 임시 설정. 0.1.0 → 0.1.1. 터미널 `claude plugin uninstall`로 지워짐. 대화 안 `/plugin uninstall`은 시험 전 |
+| Codex 업데이트 | 됨 | 임시 설정. `codex plugin marketplace upgrade`로 0.1.0 → 0.1.1 |
+| Codex 지우기 | 됨 | `codex plugin remove` 뒤 `marketplace remove`. `marketplace remove`만 하면 플러그인 파일과 설정이 남음 |
+| Codex v0.1.1 플러그인의 도구 | 안 됨 | 도구 서버 0개. 아래 원인 |
+| agy 업데이트 | 됨 | 같은 `install`로 0.1.0 → 0.1.1 |
+| ChatGPT 웹 스킬 (Work, 높음) | 됨 | 학습지(장면 그림 묶음 뺀 판)와 수업지도안. `make_worksheet.py`, `fill_hwpx.py`를 돌렸다고 답함. 예시 양식의 표·칸 크기·글자·문단 모양이 원본과 같음. 한글 2024에서 열림 |
+| ChatGPT 웹 스킬 (Instant) | 안 됨 | `@`로 고를 수 있으나 스킬의 스크립트를 쓰지 못함. 예시 양식 채우기는 ChatGPT가 스스로 했고 모양이 같았음(한 번) |
+| ChatGPT 데스크톱 앱 | 시험 전 | Codex의 화면 조작 안내가 ChatGPT 앱을 다루지 못하게 해 시험하지 못함 |
+
+## Codex 플러그인의 도구가 실리지 않은 원인과 고침
+
+- 원인: 플러그인 맨 위에 이식형 `plugin.json`이 있으면 Codex는 맨 위 `mcp.json`만 읽는다. v0.1.1에는 그 파일이 없고 `.mcp.json`만 있었다.
+- ChatGPT용 `mcp.json`을 그대로 넣으면 `unknown field extensions` 오류로 역시 실리지 않았다. `extensions`를 뺀 `plugins/codex/mcp.json`을 더하니 도구 16개와 스킬 10개가 모두 실렸다.
+- 고친 판(미배포): 계정 앱 연결을 끈 대화에서 플러그인의 `search_curriculum`을 불러 세 성취기준을 데이터와 같게 답했다. 0.1.1에서 `marketplace upgrade`로 올라갔고 위 순서로 지워졌다.
+- 위 2026-12-11 기록의 발견 1(`codex_apps` 아래로 들어옴)은 플러그인이 아니라 ChatGPT 계정에 붙인 연결이었을 수 있다. 이번에 그 연결을 끄니 도구가 없었다.

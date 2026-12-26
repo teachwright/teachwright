@@ -69,9 +69,12 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(page.includes(hwpx.line));
   });
 
-  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구와 한글 파일 링크(2026-12-13), Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
+  it('받는 것이 시험 기록과 맞다: ChatGPT 는 데이터 도구와 한글 파일 링크(2026-12-13), 스킬(2026-12-26, Work), Gemini 는 한글 파일 없음, CLI 셋은 모두 됨', () => {
     const byId = Object.fromEntries(GUIDES.map((guide) => [guide.id, guide.gets]));
-    assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'no', hwpx: 'yes' });
+    assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'yes', hwpx: 'yes' });
+    assert.ok(sectionOf('chatgpt').includes('Work') && sectionOf('chatgpt').includes('Instant'), '스킬은 Work 에서만 된 것을 밝힌다');
+    assert.deepEqual(byId['claude-web'], { data: 'yes', skills: 'yes', hwpx: 'yes' });
+    assert.ok(sectionOf('codex').includes('codex mcp add teachwright --url https://mcp.teachwright.dev/mcp'), 'v0.1.1 은 도구를 따로 연결한다');
     assert.equal(byId.gemini.hwpx, 'no');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);

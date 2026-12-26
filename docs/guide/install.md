@@ -7,12 +7,12 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 
 | 쓰는 앱 | 설치 방법 | 데이터 도구 | 스킬 | 한글 파일 | 시험 |
 |---|---|---|---|---|---|
-| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 | ? 시험 전 | ✓ 됨 | ? 시험 전 | 2026-12-10 |
-| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 | ✓ 됨 | — 안 됨 | ✓ 됨 | 2026-12-13 |
+| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
 | [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
 ✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
@@ -26,9 +26,9 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 아직 시험하지 않았습니다. (시험 전) | Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다. (시험 전) |
-| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험 전) | `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. (시험 전) |
-| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험 전) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
+| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2026-12-26) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
+| Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험함 2026-12-26) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
 </details>
 <!-- install-guide:end -->
@@ -129,6 +129,13 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 
 ![Skills > 스킬 이름 > ⋯ > 교체](images/install-4-replace.png)
 
+### 1-6. 교육과정 도구 붙이기 (선택)
+
+사용자 지정 커넥터로 `https://mcp.teachwright.dev/mcp`를 로그인 없이 더하면, 성취기준을 원문과 출처로 찾고 한글 파일을 받기 링크(1시간)로 받을 수 있습니다.
+
+- **확인함 (2026-12-26, claude.ai 웹)**: 새 대화에서 도구 16개가 보였고, "Teachwright 도구로 중1 과학 광합성 성취기준을 찾아 줘"에 [9과12-01]~[9과12-03] 원문과 출처가 데이터와 같게 나왔습니다. "그 성취기준의 학습지를 한글 파일로 만들어 줘"로 받은 학생용·교사용 파일이 한글 2024에서 열렸습니다.
+- 올린 스킬만으로 한글 파일을 만드는 것과 데스크톱·휴대폰 앱의 커넥터는 아직 시험하지 않았습니다(시험 전).
+
 ## 2. Claude Code (플러그인)
 
 Claude Code 안에서 아래 두 줄을 차례로 입력합니다.
@@ -153,12 +160,13 @@ claude plugin install teachwright@teachwright
   ```
 
   설치된 판은 `claude plugin list`로 확인합니다.
-- **지우기**: Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력합니다.
+- **지우기**: 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력하는 길은 아직 시험하지 않았습니다.
 - 플러그인에는 스킬 10개가 모두 들어 있습니다. 골라 설치하는 방식이 아닙니다.
 - 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)도 함께 연결됩니다. 따로 `claude mcp add`를 하지 않아도 됩니다. 연결 상태는 Claude Code 안에서 `/mcp`로 확인합니다.
 - 플러그인에는 답변 확인 훅(Stop 훅, `hooks/answer_stop_hook.py`)이 들어 있습니다. 스킬의 `make_answer.py`가 완성본을 냈는데 마지막 답변이 그 완성본과 다르면, Claude에게 완성본을 한 번 더 그대로 내게 합니다. 대화 기록을 읽기만 하고 파일과 네트워크는 건드리지 않습니다. 이 훅은 Claude Code 플러그인에서만 돌고, Codex·Antigravity·claude.ai 웹에서는 돌지 않거나 따로 신뢰(승인)가 필요합니다. `python` 명령이 없는 PC에서는 훅이 돌지 않을 뿐 대화는 막히지 않습니다. **확인함 (2026-12-18, Claude Code 2.1.348)**: 완성본을 다듬어 낸 답에 훅이 완성본을 돌려주었고, 두 번째 답이 완성본과 같았습니다. 오류 알림은 뜨지 않고, 화면에는 두 번째 답이 이어서 나옵니다.
 - Claude Code에서는 클로드 앱의 슬라이드와 디자인 기능이 없어 수업 PPT를 파이썬 생성기로 만듭니다. 이 생성기를 쓰려면 파이썬과 `python-pptx`가 필요합니다.
-- **확인함 (2026-12-23, v0.1.1)**: 터미널에서 `claude plugin marketplace add teachwright/teachwright`와 `claude plugin install teachwright@teachwright`를 실행하니 0.1.1이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다. 업데이트 명령은 아직 시험하지 않았습니다.
+- **확인함 (2026-12-23, v0.1.1)**: 터미널에서 `claude plugin marketplace add teachwright/teachwright`와 `claude plugin install teachwright@teachwright`를 실행하니 0.1.1이 설치되고 스킬 10개가 들어 있었으며, `claude mcp list`에 교육과정 도구가 연결됨(Connected)으로 나왔습니다.
+- **확인함 (2026-12-26, Claude Code 2.1.357)**: 위 업데이트 두 줄로 0.1.0이 0.1.1로 바뀌었고 스킬 10개와 도구 연결이 그대로였습니다. 터미널의 지우기 명령 뒤에는 플러그인과 도구가 목록에서 사라졌습니다. 임시 설정과 저장소 복사본으로 시험했습니다.
 
 ## 3. Codex (OpenAI)
 
@@ -178,11 +186,25 @@ codex plugin marketplace add teachwright/teachwright
 
 화면 대신 터미널에서 `codex plugin add teachwright@teachwright`로 설치해도 됩니다.
 
-- 플러그인에는 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 들어 있어, 설치하면 저절로 연결됩니다. 스킬 폴더로 설치(3-2)한 경우에는 교육과정 도구를 따로 연결해야 합니다.
+- **교육과정 도구 연결**: v0.1.1 플러그인은 설치만으로는 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 연결되지 않습니다(2026-12-26 확인). 터미널에서 아래 한 줄을 더 입력하세요. 스킬 폴더로 설치(3-2)한 경우에도 같습니다.
+
+  ```
+  codex mcp add teachwright --url https://mcp.teachwright.dev/mcp
+  ```
+
+  다음 판에서 고칠 예정입니다. 고친 판으로 올린 뒤에는 `codex mcp remove teachwright`로 따로 연결한 것을 지워도 됩니다. 그대로 두어도 도구가 두 벌로 보이지 않습니다.
 
 - 업데이트: `codex plugin marketplace upgrade`를 입력한 뒤 새 세션을 엽니다.
-- 지우기: `codex plugin marketplace remove teachwright`로 마켓플레이스를 뺍니다. 플러그인만 지우는 방법은 `/plugins` 화면에서 확인하세요.
-- **확인함 (2026-12-23, v0.1.1)**: `codex plugin marketplace add`로 마켓플레이스를 더하고 `codex plugin add teachwright@teachwright`로 0.1.1을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면, 대화 속 도구 호출, 업데이트·지우기 명령은 아직 직접 시험하지 않았습니다.
+- 지우기: 아래 순서로 입력합니다. 둘째 줄만 하면 플러그인 파일과 설정 한 줄이 남습니다. 교육과정 도구를 따로 연결했다면 셋째 줄도 합니다.
+
+  ```
+  codex plugin remove teachwright@teachwright
+  codex plugin marketplace remove teachwright
+  codex mcp remove teachwright
+  ```
+
+- **확인함 (2026-12-23, v0.1.1)**: `codex plugin marketplace add`로 마켓플레이스를 더하고 `codex plugin add teachwright@teachwright`로 0.1.1을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면은 아직 직접 시험하지 않았습니다.
+- **확인함 (2026-12-26, Codex CLI 0.175.0)**: 업데이트 한 줄로 0.1.0이 0.1.1로 바뀌었고, 위 순서로 지우니 설정이 설치 전과 같아졌습니다. v0.1.1 플러그인의 교육과정 도구는 대화에 실리지 않았고, 위 `codex mcp add` 뒤에는 16개가 실렸습니다. ([시험 기록](../research/agent-compat.md))
 
 ### 3-2. 스킬 폴더로 설치
 
@@ -313,7 +335,7 @@ agy plugin list
 - 2026-12-10 agy 1.5.27에서 시험했습니다. 프로젝트 설정이 없는 빈 폴더에서 성취기준 질문에 교육과정 도구로 답했고, 세특 요청에 스킬과 `neis_bytes.py`·`record_lint.py`를 실행했습니다. 시험 뒤 `agy plugin uninstall teachwright`로 지웠고 `mcp_config.json`·`settings.json`은 설치 전과 같았습니다.
 - 대화 모드에서는 교육과정 도구를 처음 쓸 때 허락을 묻습니다. 비대화 모드(`agy -p`)에서는 묻지 못해 도구가 거부되므로 `--settings '{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}'`처럼 허용 규칙을 붙입니다.
 - 설치 전에 `agy plugin validate dist/antigravity/teachwright`로 점검할 수 있습니다(읽기만 합니다).
-- 업데이트: 새 폴더로 같은 `install`을 다시 합니다(**확인 필요**). 지우기: `agy plugin uninstall teachwright`.
+- 업데이트: 새 폴더로 같은 `install`을 다시 합니다(2026-12-26 agy 1.6.2에서 0.1.0 → 0.1.1 확인). 지우기: `agy plugin uninstall teachwright`.
 - `agy plugin install https://github.com/teachwright/teachwright`처럼 주소로 설치하는 방법도 Antigravity 문서에 있으나, 이 저장소로는 아직 시험하지 않았습니다(**확인 필요**).
 - 교육과정 도구만 전역으로 붙이려면 `agy mcp add teachwright https://mcp.teachwright.dev/mcp`를 쓸 수 있습니다. 지울 때는 `agy mcp remove teachwright` 뒤에 `~/.gemini/antigravity-cli/mcp/teachwright/` 폴더가 남을 수 있습니다.
 - `agy plugin import claude`로 Claude Code 플러그인을 변환해 가져오는 길도 있으나 시험하지 않았습니다.
@@ -353,11 +375,14 @@ ChatGPT 웹의 **플러그인**에 zip을 올립니다. 스킬 10개와 교육�
 3. 새 대화에서 Teachwright를 고르고 "중학교 과학 광합성 성취기준 알려줘"처럼 말해 확인합니다.
 
 - **크기를 줄이려고 뺀 것**: 이 zip은 원래 약 58MB였습니다. 업로드 한도가 문서에 없어, 스킬 파일을 claude.ai 스킬 zip과 같은 구성(플러그인 전용 큰 그림 묶음 제외)으로 하고 학습지의 장면 쪽 배경 묶음(`scenes.zip`, 약 10MB)도 뺐습니다. 빠진 것: 학습지 스킬의 `assets/packs/`에서 `art.zip`(그림 전체), `scenes-svg.zip`(장면 원본), `d4-thumbs.zip`(디자인 미리보기), `scenes.zip`(장면 쪽 배경). 학습지는 만들어지지만 고를 수 있는 그림이 줄고, 묶음이 없으면 변환 도구가 "그림 묶음이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"라고 알린 뒤 꾸밈 없이 만듭니다. 그림을 모두 쓰려면 Claude Code·Codex·Antigravity 플러그인을 쓰세요. 빠진 파일의 정확한 목록은 `dist/chatgpt/README.md`에 빌드마다 적힙니다. Antigravity는 컴퓨터에 설치하는 방식이라 전체가 그대로 들어 있습니다.
-- **시험 결과 (2026-12-11, 한 번)**: 올리기와 인식은 됐습니다(개인용 플러그인으로 MCP 서버 1개, 스킬 10개). 그러나 일반 대화(Chat)에서는 고를 수 없었고 Work 모드에서만 골라 쓸 수 있었으며, 교육과정 도구는 불렀지만 스킬 규칙(한글 hwpx로 내기)은 따르지 않고 PDF와 글로 답했습니다. 그래서 [설치 안내](https://teachwright.dev/install#chatgpt)는 ChatGPT에 교육과정 도구 연결만 권합니다. ([시험 기록](../research/agent-compat.md))
+- **시험 결과 (2026-12-11, 한 번)**: 올리기와 인식은 됐습니다(개인용 플러그인으로 MCP 서버 1개, 스킬 10개). 그러나 일반 대화(Chat)에서는 고를 수 없었고 Work 모드에서만 골라 쓸 수 있었으며, 교육과정 도구는 불렀지만 스킬 규칙(한글 hwpx로 내기)은 따르지 않고 PDF와 글로 답했습니다. 그래서 묶음 zip은 권하지 않고, 교육과정 도구 연결과 스킬 하나씩 올리기를 권합니다. ([시험 기록](../research/agent-compat.md))
 - **한글 파일 (2026-12-13, 한 번)**: 교육과정 도구 연결에 한글 파일 도구 4개(학습지 `make_worksheet_hwpx`, 채점 기준표 `make_rubric_hwpx`, 수업지도안 `make_lesson_plan_hwpx`, 시험지 `make_exam_hwpx`)가 생겼습니다. 「Teachwright 도구로 학습지를 한글 파일로 만들어 링크를 줘」라고 부탁하면 1시간 동안 받을 수 있는 링크가 나오고, 받은 파일이 한글 2024에서 열렸습니다. 이미 연결한 사람은 **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. 무료 서버라 하루 한도가 있습니다. 도구 없이 ChatGPT가 스스로 만든 hwpx는 한글에서 열리지 않았습니다. ([시험 기록](../research/agent-compat.md))
-- 스킬 하나씩만 올리려면 claude.ai용 zip(`dist/claude-ai/<스킬>.zip`)과 같은 모양이라 사이드바 플러그인 → **스킬** 탭 → **추가** → 컴퓨터에서 업로드로 올려 볼 수 있습니다(**확인 필요**, 요금제에 따라 스킬 메뉴가 없을 수 있습니다). 이 zip은 설명이 200자로 줄어 있습니다.
+- **스킬 하나씩 올리기 (2026-12-26, Plus 요금제 웹, v0.1.1)**: 사이드바 플러그인 → **스킬** 탭 → **추가** → **컴퓨터에서 업로드**에서 릴리스의 스킬 zip(claude.ai용과 같은 파일)을 하나씩 올립니다. 요금제에 따라 스킬 메뉴가 없을 수 있습니다. 학습지와 수업지도안 두 개를 시험했습니다.
+  - 모델 선택을 **높음**으로 올리면 대화가 **Work**로 바뀌고, 스킬이 자기 스크립트로 한글 파일을 만들었습니다. 학습지(학생용·교사용)와, [직접 만든 예시 양식](../examples/school-forms/README.md)에 채운 수업지도안이 한글 2024에서 열렸습니다. 양식의 표와 글자 모양은 원본과 같았습니다.
+  - **Instant**에서도 `@`로 스킬을 고를 수는 있지만 스킬의 스크립트는 쓰지 못했습니다. 교육과정 도구를 연결해 두었으면 그 도구의 받기 링크로 답했습니다. 양식을 올리면 ChatGPT가 스스로 채웠고, 이 한 번은 양식 모양이 그대로였습니다.
+  - 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음(`scenes.zip`)을 뺀 판으로 시험했습니다. 나머지 스킬 8개와 실제 학교 양식은 v0.1.1로 시험하지 않았습니다(시험 전).
 - 교육과정 도구만 쓰려면 플러그인 → 추가 → **사용자 지정 MCP 서버 추가**에서 주소 `https://mcp.teachwright.dev/mcp`, 인증 없음으로 등록합니다(2026-12-10 Plus 요금제 웹에서 등록하고 성취기준 답을 확인했습니다. [시험 기록](../research/agent-compat.md)).
-- 한글·엑셀·파워포인트 파일을 만드는 스크립트가 ChatGPT의 코드 실행 환경에서 도는지는 시험하지 못했습니다(**확인 필요**).
+- 스킬의 한글 파일 스크립트는 Work에서 돌았습니다(2026-12-26, 위). 엑셀·파워포인트 스크립트는 v0.1.1로 시험하지 않았습니다(**확인 필요**).
 
 ## 10. 양식 고르기
 
