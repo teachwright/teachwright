@@ -86,7 +86,7 @@ export const APPS_CSS = `${SUPPORT_CSS}
 .tile-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tile-name{font-size:17px;letter-spacing:-.01em}.tile-surface{font-size:12.5px;font-weight:700;color:var(--sub)}
 .tile-desc{font-size:13px;color:var(--sub);line-height:1.45}
 .st{align-self:flex-start;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.st-tested{background:var(--okbg);color:var(--ok)}.st-tested::before{content:"✓ "}
-.st-official{background:var(--track);color:var(--sub)}.st-limited{border:1px dashed var(--sub);color:var(--sub)}
+.st-official{background:var(--track);color:var(--sub)}
 .works-flow{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{display:flex;gap:12px;align-items:flex-start}
 .step-no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#1f3a8a,#5a2d82)}

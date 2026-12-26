@@ -6,7 +6,7 @@
 import { REMOTE_MCP_URL } from './content.mjs';
 import { ARROW, escapeHtml as esc, pageBottom, pageTop } from './layout.mjs';
 import {
-  GET_KINDS, GET_LEVELS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
+  GET_KINDS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
 } from './install-guide.mjs';
 import { SUPPORT_CSS, supportTable } from './support-view.mjs';
 import { TEACHER_KIT } from './teacher-kit-guide.mjs';
@@ -37,11 +37,11 @@ function getChips(gets) {
 function chooser() {
   const cards = GUIDES.map((guide) => `<li><a class="pick pick-${guide.kind}" href="#${guide.id}">`
     + `<span class="pick-top"><b>${esc(guide.name)}</b><span class="pick-where">${esc(guide.where)}</span></span>`
-    + `<span class="pick-how">${esc(guide.method)}</span>${getChips(guide.gets)}`
+    + `<span class="pick-how">${esc(guide.method)}</span>`
     + `<span class="pick-go">설치 순서 보기 ${ARROW}</span></a></li>`).join('');
   return `<section id="choose" class="wrap choose" aria-labelledby="choose-title">
 <h2 id="choose-title">어떤 앱을 쓰세요?</h2>
-<p class="sub">쓰시는 앱을 누르면 그 앱의 설치 순서로 갑니다. 앱마다 받는 것이 다릅니다.</p>
+<p class="sub">쓰시는 앱을 누르면 그 앱의 설치 순서로 갑니다.</p>
 <ul class="picks">${cards}</ul>
 <p class="sub moving"><a href="#${TEACHER_KIT.id}">teacher-kit을 쓰고 계셨나요? 옮겨 오기 안내 ${ARROW}</a></p>
 </section>`;
@@ -55,18 +55,12 @@ ${supportTable()}
 </section>`;
 }
 
-function compareTable() {
-  const head = GET_KINDS.map((kind) => `<th scope="col">${kind.title}</th>`).join('');
-  const rows = GUIDES.map((guide) => `<tr><th scope="row"><a href="#${guide.id}">${esc(guide.name)}</a> <span class="muted">${esc(guide.where)}</span></th>`
-    + GET_KINDS.map((kind) => `<td class="get-${guide.gets[kind.key]}">${getText(guide.gets[kind.key])}</td>`).join('') + '</tr>').join('');
-  const legend = Object.entries(GET_LEVELS).map(([key, level]) => `<li class="get-${key}"><b>${level.mark} ${level.label}</b></li>`).join('');
+/** 받는 것 세 가지의 뜻. 앱마다 되는지는 맨 위 표(supportSection)에 있다. */
+function kindsSection() {
   const kinds = GET_KINDS.map((kind) => `<li><b>${kind.title}</b>: ${kind.line}</li>`).join('');
-  return `<section id="compare" class="band"><div class="wrap">
-<h2>앱마다 받는 것</h2>
-<p class="sub">같은 Teachwright라도 앱이 허락하는 만큼만 받습니다.</p>
+  return `<section id="kinds" class="band"><div class="wrap">
+<h2>받는 것 세 가지</h2>
 <ul class="kinds">${kinds}</ul>
-<div class="table-wrap"><table class="compare"><thead><tr><th scope="col">앱</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
-<ul class="legend" aria-label="표시 뜻">${legend}<li>「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬, 「? 시험 전」은 만들었지만 아직 직접 확인하지 못한 것입니다.</li></ul>
 </div></section>`;
 }
 
@@ -150,12 +144,9 @@ export const INSTALL_CSS = `${SUPPORT_CSS}
 .pick:hover{text-decoration:none;transform:translateY(-2px);border-color:var(--kind);box-shadow:0 10px 24px rgba(20,32,74,.12)}.pick-web{--kind:var(--blue)}.pick-cli{--kind:var(--orange)}
 .pick-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.pick-top b{font-size:21px;letter-spacing:-.01em}.pick-where{font-size:13px;font-weight:700;color:var(--sub)}.pick-how{font-size:14px;color:var(--sub)}.pick-go{margin-top:auto;font-size:14px;font-weight:800;color:var(--kind)}
 .gets{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.get{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;border-radius:8px;padding:3px 8px;border:1px solid var(--line);background:var(--bg)}.get-name{color:var(--sub);font-weight:700}.get-level{font-weight:800}
-.get-yes .get-level,td.get-yes,.legend .get-yes b{color:var(--ok)}.get.get-yes{background:var(--okbg);border-color:transparent}.get-lite .get-level,td.get-lite,.legend .get-lite b{color:var(--purple)}
-.get-untested .get-level,td.get-untested,.legend .get-untested b{color:var(--orange)}.get.get-untested{border-style:dashed}.get-no .get-level,td.get-no,.legend .get-no b{color:var(--sub)}
+.get-yes .get-level{color:var(--ok)}.get.get-yes{background:var(--okbg);border-color:transparent}.get-lite .get-level{color:var(--purple)}
+.get-untested .get-level{color:var(--orange)}.get.get-untested{border-style:dashed}.get-no .get-level{color:var(--sub)}
 .kinds{margin:0 0 18px;padding-left:20px;color:var(--sub);font-size:15px}.kinds b{color:var(--text)}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}.compare{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}.compare th,.compare td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}.compare tbody tr:last-child>*{border-bottom:0}
-.compare thead th{font-size:13px;color:var(--sub);background:var(--bg2)}.compare tbody th{font-weight:700}.compare tbody th .muted{display:block;font-weight:600;font-size:12.5px}.compare td{font-weight:800;white-space:nowrap}
-.legend{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub)}.legend li:last-child{flex-basis:100%}
 .guide{padding:64px 0;scroll-margin-top:60px}.guide-cli{--kind:var(--orange)}.guide-web{--kind:var(--blue)}.guide-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.guide-head .kicker{color:var(--kind)}.guide-head h2{margin:0}.where{font-size:18px;font-weight:700;color:var(--sub);letter-spacing:0}
 .tag-tested,.tag-untested{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:middle;letter-spacing:0}.tag-tested{background:var(--okbg);color:var(--ok)}.tag-tested::before{content:"✓ "}.tag-untested{border:1px dashed var(--orange);color:var(--orange)}
 .receive{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--kind);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:18px}.receive>b{font-size:14px}.receive p{flex-basis:100%;margin:0;font-size:14.5px;color:var(--sub)}
@@ -174,7 +165,7 @@ export const INSTALL_CSS = `${SUPPORT_CSS}
 .moving{margin:20px 0 0;font-weight:700}.moving-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .finale-mini{padding:40px 24px 56px}.nav-links a[aria-current]{color:var(--text)}
 @media (max-width:960px){.moving-grid{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:repeat(2,1fr)}.guide-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.part-steps,.part-needs,.part-verify,.part-faq{grid-column:auto;grid-row:auto}}
-@media (max-width:640px){.install-hero{padding:36px 0 0}.install-hero h1{font-size:32px}.picks{grid-template-columns:1fr}.guide{padding:44px 0}.where{display:block;font-size:15px;margin-top:2px}.part{padding:16px}.dl{grid-template-columns:1fr}.upkeep{grid-template-columns:minmax(0,1fr)}.cmd-label{display:none}.compare{font-size:14px}}`;
+@media (max-width:640px){.install-hero{padding:36px 0 0}.install-hero h1{font-size:32px}.picks{grid-template-columns:1fr}.guide{padding:44px 0}.where{display:block;font-size:15px;margin-top:2px}.part{padding:16px}.dl{grid-template-columns:1fr}.upkeep{grid-template-columns:minmax(0,1fr)}.cmd-label{display:none}}`;
 
 /** 설치 안내 페이지 HTML. */
 export function renderInstallPage({ version }) {
@@ -184,7 +175,7 @@ export function renderInstallPage({ version }) {
 ${intro()}
 ${supportSection()}
 ${chooser()}
-${compareTable()}
+${kindsSection()}
 ${GUIDES.map(guideSection).join('\n')}
 ${teacherKitSection()}
 <section class="wrap finale-mini"><p class="muted">교육과정 데이터 도구 주소는 모든 앱에서 같습니다: <code>${REMOTE_MCP_URL}</code>. 더 자세한 기록은 <a href="${INSTALL_DOC_URL}">설치와 업데이트 문서</a>에 있습니다.</p></section>

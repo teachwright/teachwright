@@ -37,10 +37,35 @@ SKILL_MD = "SKILL.md"
 LICENSE_NAME, LICENSE_TXT = "LICENSE", "LICENSE.txt"   # 확장자 없는 파일은 올릴 때 거부될 수 있어 .txt 로 바꾼다
 
 LITE_NOTE_MARK = "Gemini 웹 앱 가벼운 판"   # 환경 안내가 들어갔는지 알아보는 표지
-LITE_NOTE = (
-    f"> **{LITE_NOTE_MARK}**: 이 판은 Gemini 웹 앱의 스킬 업로드 한도(파일 100개, 100MB, 압축 파일 금지)에 맞춰 줄였다. "
-    "이 환경에서는 한글(hwpx) 파일을 만들 수 없다. 아래 지침이 한글·엑셀·파워포인트 파일을 만들라고 해도 파일을 만들려 하지 말고, "
+CONNECTOR_NAME = "Teachwright 교육과정"
+# 데이터 도구(커넥터)로 한글 파일을 만들 수 있는 스킬 {스킬: (도구, 만드는 것)}. 도구는 packages/mcp-remote 에 있다
+LITE_HWPX_TOOLS = {
+    "worksheet": ("make_worksheet_hwpx", "학습지"),
+    "rubric": ("make_rubric_hwpx", "채점 기준표"),
+    "lesson-plan": ("make_lesson_plan_hwpx", "수업지도안"),
+    "assessment-items": ("make_exam_hwpx", "시험지와 정답·해설"),
+}
+LITE_PICK_TOOL = (
+    f"한글 파일을 만들 도구를 부를 수 없습니다. 새 대화의 입력칸에 @Teach를 쳐서 {CONNECTOR_NAME}을 고른 뒤 다시 부탁해 주세요."
+)
+# 원본에서 "스크립트로만 파일을 만들라"는 지시와 바꿀 말. 네 스킬에 똑같이 한 번씩 있다
+LITE_SCRIPT_RULES = (
+    (r"the deliverable is (?:the result file|\.hwpx files).*?building the file another way;",
+     "the deliverable is the hwpx file made with the `{tool}` tool; if the tool cannot be called or fails, say so and stop;"),
+    (r"^\*\*스크립트가 실행되지 않거나 실패하면 다른 방법으로 파일을 만들지 않는다\.\*\*.*$",
+     "**`{tool}` 도구를 부를 수 없거나 실패하면 다른 방법으로 파일을 만들지 않는다.** 위 안내 4번대로 답하고 멈춘다."),
+    (r"^\*\*답변 순서는 `references/answer-order\.md`를 따른다\.\*\*.*$",
+     "**답변 순서는 `references/answer-order.md`를 따르고, 답변은 직접 쓴다.**"),
+)
+LITE_TEXT_ONLY = (
     "내용을 표와 글로 답에 내고 교사가 한글에 옮겨 붙이도록 안내한다. "
+)
+LITE_NO_FILE_NOTE = (
+    "이 환경에서는 한글(hwpx) 파일을 만들 수 없다. 아래 지침이 한글·엑셀·파워포인트 파일을 만들라고 해도 파일을 만들려 하지 말고, "
+    + LITE_TEXT_ONLY
+)
+LITE_HEAD = f"> **{LITE_NOTE_MARK}**: 이 판은 Gemini 웹 앱의 스킬 업로드 한도(파일 100개, 100MB, 압축 파일 금지)에 맞춰 줄였다. "
+LITE_TAIL = (
     "이 판에는 스크립트가 들어 있지 않다. 아래 지침이 스크립트를 돌리라고 하면 돌린 척하지 말고, 그 스크립트가 보는 규칙"
     "(글자 수·바이트 한도, 메모에 없는 말 금지, 금지 표현 등)을 지침과 참고 자료대로 직접 지키고, "
     "첫 질문은 references/ask-text.md의 \"직접 쓸 때\"를 따라 쓴다. "
@@ -120,11 +145,41 @@ def make_lite(files: dict[str, Path]) -> LiteSkill:
     return LiteSkill(renamed, log, len(files))
 
 
-def lite_skill_md(text: str) -> str:
+def lite_note(name: str) -> str:
+    """스킬 이름에 맞는 환경 안내. 데이터 도구로 한글 파일을 만들 수 있는 스킬은 그 도구를 부르게 한다."""
+    if name not in LITE_HWPX_TOOLS:
+        return LITE_HEAD + LITE_NO_FILE_NOTE + LITE_TAIL
+    tool, what = LITE_HWPX_TOOLS[name]
+    file_note = (
+        "스크립트는 들어 있지 않다. **아래 지침보다 이 네 가지를 먼저 지킨다.**\n"
+        f"> 1. 한글(hwpx) 파일은 \"{CONNECTOR_NAME}\" 커넥터의 `{tool}` 도구로만 만든다. 코드를 짜서 hwpx를 직접 만들지 않는다.\n"
+        f"> 2. 먼저 `search_curriculum` 도구를 불러 성취기준 원문을 찾는다. 코드와 문장은 도구가 준 글자 그대로 쓰고, 기억으로 쓰거나 줄이거나 바꾸지 않는다.\n"
+        f"> 3. 내용을 다 정했으면 `{tool}` 도구를 불러 {what} 한글 파일을 만들고, 도구가 준 받기 링크를 그대로 답에 넣는다. 받지 못한 링크를 지어내지 않는다.\n"
+        "> 4. 두 도구 가운데 하나라도 부를 수 없거나 실패하면, 성취기준이나 결과물을 기억으로 쓰지 말고 다음처럼만 답하고 멈춘다: "
+        f"\"{LITE_PICK_TOOL}\" 교사가 글만 원한다고 하면 그때 표와 글로 쓰되, 성취기준은 references/curriculum/ 파일의 원문을 그대로 옮기고 "
+        "찾지 못하면 [확인 필요]로 둔다.\n>\n> "
+    )
+    return LITE_HEAD + file_note + LITE_TAIL
+
+
+def _replace_script_rules(name: str, body: str) -> str:
+    """파일을 스크립트로만 만들라는 원본 지시를 데이터 도구 지시로 바꾼다. 남겨 두면 도구를 부르지 않고 멈춘다 (2026-12-26 시험)."""
+    tool, _ = LITE_HWPX_TOOLS[name]
+    for pattern, replacement in LITE_SCRIPT_RULES:
+        body, count = re.subn(pattern, lambda _: replacement.format(tool=tool), body, flags=re.M)
+        if count != 1:
+            raise ValueError(f"{name}: 가벼운 판에서 바꿀 지시를 {count}번 찾음 (한 번이어야 함): {pattern}")
+    return body
+
+
+def lite_skill_md(name: str, text: str) -> str:
     """원본 SKILL.md 의 frontmatter 는 그대로 두고, 그 바로 뒤(본문 맨 앞)에 환경 안내를 붙인다."""
-    lines = text.lstrip("﻿").splitlines(keepends=True)
+    lines = text.lstrip("\ufeff").splitlines(keepends=True)
     end = next(i for i, line in enumerate(lines[1:], 1) if line.strip() == "---")
-    return "".join([*lines[:end + 1], "\n", LITE_NOTE, *lines[end + 1:]])
+    body = "".join(lines[end + 1:])
+    if name in LITE_HWPX_TOOLS:
+        body = _replace_script_rules(name, body)
+    return "".join([*lines[:end + 1], "\n", lite_note(name), body])
 
 
 def lite_errors(name: str, lite: LiteSkill) -> list[str]:
@@ -138,8 +193,8 @@ def lite_errors(name: str, lite: LiteSkill) -> list[str]:
 
 
 def write_lite_zip(path: Path, lite: LiteSkill) -> None:
-    """zip 맨 위에 SKILL.md 를 두고 (폴더 없음) 환경 안내를 붙여 쓴다."""
-    note = lite_skill_md(lite.files[SKILL_MD].read_text(encoding="utf-8"))
+    """파일 이름이 스킬 이름이다. zip 맨 위에 SKILL.md 를 두고 (폴더 없음) 환경 안내를 붙여 쓴다."""
+    note = lite_skill_md(path.stem, lite.files[SKILL_MD].read_text(encoding="utf-8"))
     _write_zip(path, "", lite.files, {SKILL_MD: note.encode("utf-8")})
 
 
