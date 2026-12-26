@@ -88,14 +88,14 @@ export const APPS = [
     source: SOURCES.openai,
   },
   {
-    env: 'cli', id: 'claude-code', name: 'Claude Code', surface: 'CLI', status: 'tested', date: '2026-12-23',
+    env: 'cli', id: 'claude-code', name: 'Claude Code', surface: 'CLI', status: 'tested', date: '2026-12-26',
     tile: '플러그인으로 스킬까지',
-    detail: '<code>claude plugin marketplace add teachwright/teachwright</code> 뒤 <code>claude plugin install teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다. 2026-12-23 v0.1.1로 설치하고 <code>claude mcp list</code>에서 연결됨을 확인했습니다.',
+    detail: '<code>claude plugin marketplace add teachwright/teachwright</code> 뒤 <code>claude plugin install teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다. 2026-12-26 설치하고 <code>claude mcp list</code>에서 연결됨을 확인했습니다.',
   },
   {
     env: 'cli', id: 'codex', name: 'Codex', surface: 'CLI', status: 'tested', date: '2026-12-26',
     tile: '플러그인으로 스킬까지',
-    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 스킬 10개를 설치합니다. v0.1.1 플러그인은 도구가 저절로 연결되지 않아 <code>codex mcp add teachwright --url https://mcp.teachwright.dev/mcp</code>를 한 번 더 입력합니다. 2026-12-26 이 명령 뒤 도구 16개가 실리는 것을 확인했습니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
+    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다(도구는 1.0.0부터). 2026-12-26 1.0.0에 넣은 고친 플러그인으로 도구 16개를 확인했습니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
   },
   {
     env: 'cli', id: 'antigravity', name: 'Antigravity', surface: 'CLI (agy)', status: 'tested', date: '2026-12-10',

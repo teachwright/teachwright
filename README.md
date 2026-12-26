@@ -19,7 +19,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/%EC%BD%94%EB%93%9C-MIT-2f5bd3" alt="코드 라이선스 MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/%EB%8D%B0%EC%9D%B4%ED%84%B0-CC%20BY%204.0-2f5bd3" alt="데이터 라이선스 CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="시험(CI) 상태"></a>
-  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v0.1.1-e07a2f" alt="릴리스 v0.1.1">
+  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v1.0.0-e07a2f" alt="릴리스 v1.0.0">
 </p>
 
 <br>
@@ -36,7 +36,8 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- 상태: v0.1.1 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v0.1.1))
+- 상태: v1.0.0, 첫 정식 버전 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.0.0))
+- teacher-kit을 쓰셨다면: [teacher-kit에서 옮겨 오기](https://teachwright.dev/install#teacher-kit)
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
 ## 무엇을 하나
@@ -84,11 +85,11 @@
 | [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
-| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
-✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v1.0.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.0.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>
@@ -112,7 +113,7 @@
 # 웹 앱(ChatGPT·Gemini)에 교육과정 데이터 도구 연결: 커넥터에 이 주소를 넣습니다
 https://mcp.teachwright.dev/mcp
 
-# Claude Code에 스킬 10개와 데이터 도구 설치 (v0.1.1에서 설치 확인)
+# Claude Code에 스킬 10개와 데이터 도구 설치
 claude plugin marketplace add teachwright/teachwright
 claude plugin install teachwright@teachwright
 ```
@@ -134,10 +135,10 @@ https://mcp.teachwright.dev/mcp
 | 앱 | 연결 방법 | 확인 |
 |---|---|---|
 | Claude (웹·데스크톱·앱) | 설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다 | 웹에서 확인됨 (2026-12-26). 데스크톱·휴대폰 앱은 시험 전 |
-| Claude Code | 플러그인을 설치하면 함께 연결됩니다. `/mcp`로 확인 | v0.1.1 플러그인으로 연결 확인 (2026-12-23) |
+| Claude Code | 플러그인을 설치하면 함께 연결됩니다. `/mcp`로 확인 | 연결 확인 (2026-12-26) |
 | ChatGPT (웹) | **플러그인 → 추가 → 사용자 지정 MCP 서버 추가**, 인증 **없음** | 확인됨 (2026-12-10, 한글 파일 도구는 2026-12-13) |
 | Gemini 웹 | **맞춤설정 → 커넥터 → + 맞춤**. 요청할 때 `@`로 **Teachwright 교육과정**을 불러야 씁니다 | 확인됨 (2026-12-12) |
-| Codex | `codex mcp add teachwright --url https://mcp.teachwright.dev/mcp` (v0.1.1 플러그인은 설치만으로 연결되지 않습니다) | 도구 16개 실림 확인 (2026-12-26) |
+| Codex | 플러그인을 설치하면 함께 연결됩니다(1.0.0부터). 0.1.1은 `codex plugin marketplace upgrade`로 올립니다 | 1.0.0에 넣은 고친 플러그인으로 도구 16개 확인 (2026-12-26) |
 
 <details>
 <summary><b>로컬 서버로 붙이기</b> (Claude Code·Codex, 2026-12-10 시험함)</summary>

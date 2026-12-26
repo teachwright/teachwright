@@ -7,7 +7,7 @@
 - 초등학교·중학교·고등학교 성취수준(한국교육과정평가원)도 함께 실려 있어 `get_achievement_levels`로 볼 수 있다. 이 데이터는 교육과정 데이터(CC BY 4.0)와 출처가 달라, 답마다 따로 출처를 붙인다.
 - 데이터에 없는 것은 없다고 답한다. 에이전트가 성취기준을 지어내지 않게 하기 위해서다.
 
-## 도구 (v0.1)
+## 도구
 
 조회 도구 다섯 개, 단원 맥락(`get_unit_context`), 교과진도평가계획 맥락(`get_course_plan_context`), 정렬 점검(`check_alignment`), 문서 점검(`check_document`) 도구, 성취수준 데이터가 실렸을 때만 나오는 `get_achievement_levels`·`find_level_evidence`, 선수학습 그래프가 실렸을 때만 나오는 `find_prerequisites`가 있다 (모두 열두 개).
 

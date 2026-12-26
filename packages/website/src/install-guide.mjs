@@ -10,7 +10,7 @@
  */
 import { REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS } from './content.mjs';
 
-export const RELEASE_TAG = 'v0.1.1';
+export const RELEASE_TAG = 'v1.0.0';
 export const RELEASE_PAGE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const INSTALL_PAGE_URL = `${SITE_ORIGIN}/install`;
 export const releaseFile = (name) => `${REPO_URL}/releases/download/${RELEASE_TAG}/${name}`;
@@ -117,7 +117,7 @@ export const GUIDES = [
     ],
     optional: {
       title: '스킬도 쓰려면 (선택)',
-      html: '<b>플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드</b>에서 스킬 zip(예: <code>lesson-plan.zip</code>)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 <b>높음</b>으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), <code>@lesson</code>처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 v0.1.1 릴리스에서 받습니다.',
+      html: '<b>플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드</b>에서 스킬 zip(예: <code>lesson-plan.zip</code>)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 <b>높음</b>으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), <code>@lesson</code>처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 v1.0.0 릴리스에서 받습니다.',
       tested: '2026-12-26',
     },
     verify: { ask: SAMPLE_STANDARD, expect: '[9과12-01]~[9과12-03] 세 성취기준 문장이 원문 그대로 나오고, 끝에 고시 번호와 데이터 출처가 붙습니다(2026-12-10 확인).' },
@@ -203,7 +203,7 @@ export const GUIDES = [
     sources: [{ label: 'Google 도움말: 스킬 올리기', url: OFFICIAL.geminiSkills }, { label: 'Google 도움말: 맞춤 앱', url: OFFICIAL.geminiApps }, { label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-23',
+    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-26',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 모두 받습니다.',
@@ -216,7 +216,7 @@ export const GUIDES = [
       { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'claude plugin install teachwright@teachwright') },
       { html: 'Claude Code를 다시 시작합니다. Claude Code 안에서 하려면 두 명령의 <code>claude plugin</code> 대신 <code>/plugin</code>을 씁니다(이 길은 시험 전).' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-23 v0.1.1 확인).' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-26 확인).' },
     troubles: [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
@@ -227,9 +227,9 @@ export const GUIDES = [
   },
   {
     id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-26',
-    method: '명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결',
+    method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
-    getsNote: '플러그인으로 스킬 10개와 한글 파일 만들기를 받습니다. v0.1.1 플러그인은 데이터 도구가 저절로 연결되지 않아 명령 한 줄을 더 넣습니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
+    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. 데이터 도구는 1.0.0부터 저절로 연결됩니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
     needs: [
       '컴퓨터에 설치한 Codex CLI.',
       '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>.',
@@ -237,12 +237,12 @@ export const GUIDES = [
     ],
     steps: [
       { html: '터미널에서 Teachwright 마켓플레이스를 더합니다.', copy: copy('명령', 'codex plugin marketplace add teachwright/teachwright') },
-      { html: '플러그인을 설치합니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
-      { html: '교육과정 데이터 도구를 연결합니다. v0.1.1 플러그인은 설치만으로는 도구가 실리지 않습니다(2026-12-26 확인).', copy: copy('명령', 'codex mcp add teachwright --url https://mcp.teachwright.dev/mcp') },
+      { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
       { html: '<code>codex</code>를 <b>새로</b> 실행해 새 세션에서 씁니다.' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 데이터 도구는 위 명령을 넣은 뒤 도구 16개가 실리는 것을 2026-12-26에 확인했습니다.' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 2026-12-26에는 1.0.0에 넣은 고친 플러그인으로 데이터 도구 16개가 실리고 대화에서 불리는 것을 확인했습니다.' },
     troubles: [
+      { q: '0.1.1을 쓰는데 데이터 도구가 안 보여요', a: '0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 명령으로 1.0.0으로 올리고 새 세션을 여세요. <code>codex mcp add</code>로 따로 연결해 두셨다면 그대로 두어도 겹쳐 보이지 않고, <code>codex mcp remove teachwright</code>로 빼도 됩니다.', copy: copy('명령', 'codex plugin marketplace upgrade') },
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
     ],

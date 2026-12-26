@@ -13,7 +13,7 @@ import { UNIT_CONTEXT_TOOL } from './unit-context-tool.js';
 import { ToolInputError, validateArguments } from './validate.js';
 
 export const SERVER_NAME = 'teachwright-mcp';
-export const SERVER_VERSION = '0.1.1';
+export const SERVER_VERSION = '1.0.0';
 
 /** 모든 도구. 실제로 내놓는 도구는 엔진에 실린 데이터에 따라 다르다 (availableTools). */
 export const TOOLS: readonly ToolDefinition[] = [

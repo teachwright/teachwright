@@ -1,6 +1,6 @@
 # 설치와 업데이트
 
-Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 · 스킬 · 한글 파일 만들기)과 설치 방법이 다릅니다. 아래 표에서 앱을 고르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 절로 갑니다. 이 문서에는 그림이 든 단계별 기록과 시험 기록을 자세히 적었습니다(1절 claude.ai · 2절 Claude Code · 3절 Codex · 4절 그 밖의 에이전트 · 7절 Antigravity · 8절 Gemini · 9절 ChatGPT).
+Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 · 스킬 · 한글 파일 만들기)과 설치 방법이 다릅니다. 아래 표에서 앱을 고르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 절로 갑니다. 이 문서에는 그림이 든 단계별 기록과 시험 기록을 자세히 적었습니다(1절 claude.ai · 2절 Claude Code · 3절 Codex · 4절 그 밖의 에이전트 · 7절 Antigravity · 8절 Gemini · 9절 ChatGPT). teacher-kit을 쓰고 계셨다면 [11절 옮겨 오기](#11-teacher-kit에서-옮겨-오기)를 보세요.
 
 <!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->
 **어떤 앱을 쓰세요?** 앱 이름을 누르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 설치 순서로 갑니다. 앱마다 **필요한 것 → 설치 순서(복사 단추) → 설치 확인 → 자주 막히는 곳**을 같은 틀로 적었습니다.
@@ -11,11 +11,11 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
-| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-23 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 · 한 줄로 데이터 도구 연결 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
+| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
-✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v0.1.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v0.1.1)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v1.0.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.0.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>
@@ -186,13 +186,13 @@ codex plugin marketplace add teachwright/teachwright
 
 화면 대신 터미널에서 `codex plugin add teachwright@teachwright`로 설치해도 됩니다.
 
-- **교육과정 도구 연결**: v0.1.1 플러그인은 설치만으로는 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 연결되지 않습니다(2026-12-26 확인). 터미널에서 아래 한 줄을 더 입력하세요. 스킬 폴더로 설치(3-2)한 경우에도 같습니다.
+- **교육과정 도구 연결**: 1.0.0부터 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 연결됩니다.
+- **0.1.1을 쓰고 계시면**: 0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 업데이트를 하고 새 세션을 여세요. `codex mcp add`로 따로 연결해 두셨다면 그대로 두어도 도구가 두 벌로 보이지 않고, `codex mcp remove teachwright`로 빼도 됩니다.
+- **스킬 폴더로 설치(3-2)한 경우**에는 교육과정 도구를 따로 연결합니다.
 
   ```
   codex mcp add teachwright --url https://mcp.teachwright.dev/mcp
   ```
-
-  다음 판에서 고칠 예정입니다. 고친 판으로 올린 뒤에는 `codex mcp remove teachwright`로 따로 연결한 것을 지워도 됩니다. 그대로 두어도 도구가 두 벌로 보이지 않습니다.
 
 - 업데이트: `codex plugin marketplace upgrade`를 입력한 뒤 새 세션을 엽니다.
 - 지우기: 아래 순서로 입력합니다. 둘째 줄만 하면 플러그인 파일과 설정 한 줄이 남습니다. 교육과정 도구를 따로 연결했다면 셋째 줄도 합니다.
@@ -204,7 +204,7 @@ codex plugin marketplace add teachwright/teachwright
   ```
 
 - **확인함 (2026-12-23, v0.1.1)**: `codex plugin marketplace add`로 마켓플레이스를 더하고 `codex plugin add teachwright@teachwright`로 0.1.1을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면은 아직 직접 시험하지 않았습니다.
-- **확인함 (2026-12-26, Codex CLI 0.175.0)**: 업데이트 한 줄로 0.1.0이 0.1.1로 바뀌었고, 위 순서로 지우니 설정이 설치 전과 같아졌습니다. v0.1.1 플러그인의 교육과정 도구는 대화에 실리지 않았고, 위 `codex mcp add` 뒤에는 16개가 실렸습니다. ([시험 기록](../research/agent-compat.md))
+- **확인함 (2026-12-26, Codex CLI 0.175.0)**: 업데이트 한 줄로 0.1.0이 0.1.1로 바뀌었고, 위 순서로 지우니 설정이 설치 전과 같아졌습니다. v0.1.1 플러그인의 교육과정 도구는 대화에 실리지 않았고, 위 `codex mcp add` 뒤에는 16개가 실렸습니다. 연결 파일을 넣어 고친 플러그인(1.0.0에 들어감)은 설치만으로 16개가 실렸고, 0.1.1에서 업데이트로 올라갔습니다. ([시험 기록](../research/agent-compat.md))
 
 ### 3-2. 스킬 폴더로 설치
 
@@ -387,3 +387,42 @@ ChatGPT 웹의 **플러그인**에 zip을 올립니다. 스킬 10개와 교육�
 ## 10. 양식 고르기
 
 설치한 뒤에는 요청에 양식 이름을 넣어 슬라이드 디자인·학습지 틀·학습지 디자인을 고를 수 있습니다. 이름을 말하지 않으면 과목·주제에 맞는 것으로 만들고 결과 끝에 쓴 이름과 다른 후보 3개를 알려 줍니다. 그림과 이름 목록은 [양식 갤러리](../gallery/README.md)에 있습니다.
+
+## 11. teacher-kit에서 옮겨 오기
+
+teacher-kit([AKAZ01/claude-teacher](https://github.com/AKAZ01/claude-teacher), 마지막 판 0.6.1)의 스킬 10개가 **같은 이름으로 모두** 들어 있습니다. 여기에 교육과정 도구와, ChatGPT·Codex 같은 다른 앱에서 쓰는 길이 더해졌습니다. 새 기능과 고침은 Teachwright에 올립니다.
+
+### 11-1. Claude 웹·데스크톱 앱 (시험 전)
+
+1. [1.0.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.0.0)에서 쓰시던 스킬의 zip을 받습니다. 압축은 풀지 않습니다.
+2. 설정 → **Skills**에서 **같은 이름**의 스킬을 열고 **⋯ → 교체**로 새 zip을 올립니다([1-5절](#1-5-새-판이-나왔을-때-업데이트)의 그림). 스킬마다 되풀이합니다. 새로 **추가**하면 같은 스킬이 겹칠 수 있습니다.
+3. 교육과정 도구도 쓰려면 커넥터에 `https://mcp.teachwright.dev/mcp`를 더합니다([1-6절](#1-6-교육과정-도구-붙이기-선택)).
+
+teacher-kit 스킬을 "교체"로 바꾸는 것은 아직 해 보지 않았습니다.
+
+### 11-2. Claude Code
+
+터미널에서 차례로 입력하고 Claude Code를 다시 시작합니다. 앞의 두 줄이 옛 플러그인과 옛 마켓플레이스를 뺍니다.
+
+```
+claude plugin uninstall teacher-kit@claude-teacher
+claude plugin marketplace remove claude-teacher
+claude plugin marketplace add teachwright/teachwright
+claude plugin install teachwright@teachwright
+```
+
+- 둘을 함께 두면 같은 이름의 스킬이 두 벌씩(20개) 보입니다. teacher-kit을 꼭 먼저 지우세요.
+- **확인함 (2026-12-26, Claude Code 2.1.357)**: 임시 설정에 teacher-kit 0.6.1을 설치한 뒤 옮기니 스킬 10개가 한 번씩만 보이고 교육과정 도구 16개가 연결됐습니다.
+
+### 11-3. 그대로 쓰는 것
+
+- **[교사 프로필] 블록**: 형식이 같습니다. 프로젝트 지침 등에 저장해 둔 것을 그대로 쓰세요.
+- **부르는 말**: `지도안:`, `학습지:`, `생기부:` 등이 그대로입니다.
+- **만들어 둔 파일**: 한글·PPT 파일은 그대로 쓰시면 됩니다.
+- **계정에 저장된 "teacher-kit 수업 디자인"**: 새로 만들지 않고 그것을 이어 씁니다.
+
+### 11-4. 달라진 점
+
+- **교육과정 도구**: teacher-kit에는 없던 기능입니다. 도구를 쓰면 물어본 내용이 Teachwright 서버로 갑니다. 학생 정보는 넣지 마세요([개인정보 설명서](privacy.md)).
+- **답변 확인 기능**: Claude Code 플러그인은 마지막 답이 도구가 만든 완성본과 같은지 확인합니다(2절).
+- **라이선스**: teacher-kit은 CC BY-NC 4.0(비영리)이고, Teachwright의 코드와 스킬은 MIT입니다. 교육과정 데이터에는 따로 정한 조건이 있습니다([NOTICE](../../NOTICE.md)).
