@@ -48,7 +48,7 @@ O 됨
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 2026-12-26까지 1.1.0을 설치하셨다면 버전이 같아 「already at the latest version」만 나옵니다. `claude plugin uninstall teachwright@teachwright` 뒤 `claude plugin install teachwright@teachwright`로 지우고 다시 설치하세요. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
 | Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2026-12-26) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
 | Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험함 2026-12-26) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
@@ -182,13 +182,6 @@ claude plugin install teachwright@teachwright
   claude plugin update teachwright@teachwright
   ```
 
-  2026-12-26까지 1.1.0을 설치하셨다면 버전이 같아 「already at the latest version」만 나옵니다. 지우고 다시 설치하세요.
-
-  ```bash
-  claude plugin uninstall teachwright@teachwright
-  claude plugin install teachwright@teachwright
-  ```
-
   설치된 판은 `claude plugin list`로 확인합니다.
 - **지우기**: 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. Claude Code 안에서 `/plugin uninstall teachwright@teachwright`를 입력하는 길은 아직 시험하지 않았습니다.
 - 플러그인에는 스킬 10개가 모두 들어 있습니다. 골라 설치하는 방식이 아닙니다.
@@ -216,8 +209,7 @@ codex plugin marketplace add teachwright/teachwright
 
 화면 대신 터미널에서 `codex plugin add teachwright@teachwright`로 설치해도 됩니다.
 
-- **교육과정 도구 연결**: 1.0.0부터 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 연결됩니다.
-- **0.1.1을 쓰고 계시면**: 0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 업데이트를 하고 새 세션을 여세요. `codex mcp add`로 따로 연결해 두셨다면 그대로 두어도 도구가 두 벌로 보이지 않고, `codex mcp remove teachwright`로 빼도 됩니다.
+- **교육과정 도구 연결**: 플러그인을 설치하면 교육과정 도구(원격 MCP `https://mcp.teachwright.dev/mcp`)가 함께 연결됩니다.
 - **스킬 폴더로 설치(3-2)한 경우**에는 교육과정 도구를 따로 연결합니다.
 
   ```
@@ -234,7 +226,7 @@ codex plugin marketplace add teachwright/teachwright
   ```
 
 - **확인함 (2026-12-23, v0.1.1)**: `codex plugin marketplace add`로 마켓플레이스를 더하고 `codex plugin add teachwright@teachwright`로 0.1.1을 설치하니 스킬 10개와 교육과정 도구 설정이 들어 있었습니다. `/plugins` 화면은 아직 직접 시험하지 않았습니다.
-- **확인함 (2026-12-26, Codex CLI 0.175.0)**: 업데이트 한 줄로 0.1.0이 0.1.1로 바뀌었고, 위 순서로 지우니 설정이 설치 전과 같아졌습니다. v0.1.1 플러그인의 교육과정 도구는 대화에 실리지 않았고, 위 `codex mcp add` 뒤에는 16개가 실렸습니다. 연결 파일을 넣어 고친 플러그인(1.0.0에 들어감)은 설치만으로 16개가 실렸고, 0.1.1에서 업데이트로 올라갔습니다. ([시험 기록](../research/agent-compat.md))
+- **확인함 (2026-12-26, Codex CLI 0.175.0)**: 업데이트 한 줄로 0.1.0이 0.1.1로 바뀌었고, 위 순서로 지우니 설정이 설치 전과 같아졌습니다. 플러그인을 설치하는 것만으로 교육과정 도구 16개가 실렸고, 위 `codex mcp add`로 연결했을 때도 16개가 실렸습니다. ([시험 기록](../research/agent-compat.md))
 
 ### 3-2. 스킬 폴더로 설치
 
@@ -392,7 +384,7 @@ Gemini 앱의 **스킬**에 zip을 올립니다. 만 18세 이상 **개인 Googl
 - 교육과정 보조 자료(핵심 아이디어·내용 요소·교수학습 및 평가 원문)는 파일 수 때문에 일부 스킬에서 빠졌습니다. 성취기준 자료(`references/curriculum/2022/`)는 모두 들어 있습니다.
 - **2026-12-12 시험 결과**(agy와 같은 질문 10개): 10개 모두 스킬을 불러와 표와 글로 답했습니다. 학생부 3개는 책임 안내를 그대로 넣었고, 답에서 떼어 낸 초안을 `record_check.py`로 따로 돌려 3개 모두 통과했습니다(안내를 보강한 뒤. 처음에는 메모에 없는 '성실·책임감' 같은 말을 붙여 3개 모두 고칠 곳이 나왔습니다). 답에 나온 성취기준 코드는 데이터에 모두 있었습니다.
 - **교육과정 도구(커넥터)**: 왼쪽 메뉴 **맞춤설정** → **커넥터** 탭 → **+ 맞춤**(사용자 지정 앱)에 `https://mcp.teachwright.dev/mcp`를 넣습니다. 인증은 없습니다. 연결할 때 "Google이 검토하지 않은 앱에 정보를 보내도록 허용"하는 안내에 동의해야 합니다. 연결되면 커넥터 목록의 **맞춤 앱**에 "Teachwright"가 보이고, 누르면 읽기 전용 작업 12개(성취기준 검색, 성취수준 등)가 나왔습니다(2026-12-12). 그 뒤 한글 파일 도구 4개가 더해져 지금은 16개입니다.
-  - **한글 파일 (2026-12-26)**: 웹에서 만든 학습지, 수업지도안, 채점 기준표, 시험지와 정답지가 한글 2014에서 열리고 내용이 보였습니다. 네 가지 모두 스킬과 도구를 함께 골라 됐습니다. 교과진도평가계획과 단원 설계도 함께 골라 시험했고, 한글 파일 대신 글과 표로 나왔습니다. 도구를 부르지 않고 표로만 준 답은 성취기준 문장이 원문과 달랐습니다. Windows 데스크톱 앱에서는 지도안과 채점 기준표를 확인했습니다. 파일 도구를 써도 되는지 물으면 **한 번 허용**을 누릅니다. 답이 나오기까지 몇 분 걸릴 수 있고, 오류가 나면 **다시 시도**를 누릅니다. 2026-12-26까지 받은 묶음을 올리셨다면 릴리스에서 다시 내려받아 스킬을 새로 올리세요. 그 묶음의 평가 문항 스킬은 오류가 날 수 있습니다.
+  - **한글 파일 (2026-12-26)**: 웹에서 만든 학습지, 수업지도안, 채점 기준표, 시험지와 정답지가 한글 2014에서 열리고 내용이 보였습니다. 네 가지 모두 스킬과 도구를 함께 골라 됐습니다. 교과진도평가계획과 단원 설계도 함께 골라 시험했고, 한글 파일 대신 글과 표로 나왔습니다. 도구를 부르지 않고 표로만 준 답은 성취기준 문장이 원문과 달랐습니다. Windows 데스크톱 앱에서는 지도안과 채점 기준표를 확인했습니다. 파일 도구를 써도 되는지 물으면 **한 번 허용**을 누릅니다. 답이 나오기까지 몇 분 걸릴 수 있고, 오류가 나면 **다시 시도**를 누릅니다.
   - **시험 결과 (2026-12-12, 한국에서 쓰는 개인 계정·Pro 요금제·한국어 화면, 데스크톱 Chrome)**: 성취기준 찾기, 학습지(문항 5개·정답·해설), 공통수학1 교과진도평가계획(성취기준 19개 전부), 성취수준·선수·후속 성취기준 조회가 모두 됐습니다. 답은 10~40초 안에 왔고 코드·원문은 데이터와 같았습니다. Google 도움말의 "미국 거주·영어만" 조건과 달리 이 계정에서는 한국어로 됐습니다. 다른 계정·요금제에서는 다를 수 있습니다.
   - **꼭 커넥터를 불러 주세요.** 입력칸에 `@Teach`를 쳐서 **Teachwright**를 고르거나, 요청에 "Teachwright 앱으로 확인해서"라고 넣으면 Gemini가 도구를 씁니다. 둘 다 없이 "중1 과학 상태 변화 지도안 만들어 줘"처럼만 쓰면 Gemini가 도구를 부르지 않고 기억으로 답해, **성취기준 코드가 틀릴 수 있습니다**(시험에서 상태 변화 단원에 세포 단원의 코드 [9과02-01]을 붙였습니다. 바른 코드는 [9과04-03]·[9과04-04]). 답 끝에 "출처: 2022 개정 교육과정 … Teachwright Curriculum Atlas (교육부 고시 원문 기반)" 같은 출처가 없으면 도구를 안 쓴 답입니다.
   - 도구를 쓸 때마다 묻게 할지는 커넥터 화면의 "항상 묻기" 설정으로 바꿉니다.

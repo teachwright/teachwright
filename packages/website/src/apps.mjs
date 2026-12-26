@@ -88,7 +88,7 @@ export const APPS = [
   {
     env: 'cli', id: 'codex', name: 'Codex', surface: 'CLI', status: 'tested', date: '2026-12-26',
     tile: '플러그인으로 스킬까지',
-    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다(도구는 1.0.0부터). 2026-12-26 1.0.0에 넣은 고친 플러그인으로 도구 16개를 확인했습니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
+    detail: '<code>codex plugin marketplace add teachwright/teachwright</code> 뒤 <code>codex plugin add teachwright@teachwright</code>로 스킬 10개와 원격 도구가 함께 들어갑니다. 2026-12-26 도구 16개를 확인했습니다. Windows에서 스킬 스크립트를 돌리려면 Python 폴더 권한 설정이 한 번 필요합니다.',
   },
   {
     env: 'cli', id: 'antigravity', name: 'Antigravity', surface: 'CLI (agy)', status: 'tested', date: '2026-12-10',
