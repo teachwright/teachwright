@@ -8,7 +8,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | | 웹 | 데스크톱 앱 | 모바일 앱 | CLI (터미널) |
 |---|---|---|---|---|
 | **Claude** | **웹**<sup>1</sup><br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 | **데스크톱 앱**<sup>2</sup><br>데이터 도구 ○ 공식 안내<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>2</sup><br>데이터 도구 ? 시험 전<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **Claude Code**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
-| **ChatGPT** | **웹**<sup>3</sup><br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 | **데스크톱 앱**<sup>4</sup><br>데이터 도구 ? 시험 전<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>4</sup><br>데이터 도구 — 안 됨<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **Codex**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
+| **ChatGPT** | **웹**<sup>3</sup><br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 | **데스크톱 앱**<sup>4</sup><br>데이터 도구 ✓ 됨<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>4</sup><br>데이터 도구 — 안 됨<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **Codex**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
 | **Gemini** | **웹**<sup>5</sup><br>데이터 도구 ✓ 됨<br>스킬 △ 일부<br>한글 파일 — 안 됨 | **데스크톱 앱**<sup>6</sup><br>데이터 도구 — 안 됨<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>6</sup><br>데이터 도구 ○ 공식 안내<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **Antigravity**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
 
 ✓ 됨(직접 시험함) · △ 일부(직접 시험함, 일부만 됨) · ○ 공식 안내(회사 도움말에는 된다고 적혀 있고 직접 시험은 전) · ? 시험 전(아직 모름) · — 안 됨(시험 결과나 회사 도움말에서 안 됨)
@@ -16,7 +16,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 1. **Claude 웹**: 한글 파일은 데이터 도구(커넥터)를 붙이면 받기 링크로 받습니다.
 2. **Claude 앱**: 도움말은 사용자 지정 커넥터를 데스크톱 앱에서 쓸 수 있다고 안내합니다. 모바일 앱에서 되는지는 분명히 적혀 있지 않습니다. [공식 도움말 1](https://support.claude.com/en/articles/11175166) [공식 도움말 2](https://support.claude.com/en/articles/11176164)
 3. **ChatGPT 웹**: 스킬은 생각 단계를 「높음」으로 올려야 됩니다. 스킬 10개 가운데 학습지와 수업지도안 두 개로 시험했습니다.
-4. **ChatGPT 앱**: 도움말은 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 데이터 도구는 모바일 앱에서 연결할 수 없고 웹에서만 됩니다. 웹에서 연결한 것이 앱에서도 보이는지는 적혀 있지 않습니다. [공식 도움말 1](https://learn.chatgpt.com/docs/build-skills) [공식 도움말 2](https://help.openai.com/en/articles/12584461)
+4. **ChatGPT 앱**: 데이터 도구는 웹에서 연결한 뒤 데스크톱 앱에서 씁니다(2026-12-26 확인). 도움말은 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 모바일 앱에서는 데이터 도구를 연결할 수 없습니다. [공식 도움말 1](https://learn.chatgpt.com/docs/build-skills) [공식 도움말 2](https://help.openai.com/en/articles/12584461)
 5. **Gemini 웹**: 스킬은 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일 대신 표와 글로 답합니다.
 6. **Gemini 앱**: 도움말은 데이터 도구를 웹에서 붙인 뒤 모바일 앱에서도 쓸 수 있고, 스킬은 Mac 앱과 모바일 앱에서 쓸 수 있다고 안내합니다. 올린다면 가벼운 판을 쓰세요. [공식 도움말 1](https://support.google.com/gemini/answer/17209137) [공식 도움말 2](https://support.google.com/gemini/answer/17094296)
 
@@ -26,7 +26,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 |---|---|---|---|---|---|
 | [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
-| [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 공식 안내만 정리 · 직접 시험 전 | ? 시험 전 | ? 시험 전 | ? 시험 전 | 시험 전 (공식 도움말만) |
+| [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 웹에서 데이터 도구를 연결한 뒤 앱에서 쓰기 | ✓ 됨 | ? 시험 전 | ? 시험 전 | 2026-12-26 |
 | [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 | ✓ 됨 | △ 가벼운 판 | — 안 됨 | 2026-12-12 |
 | [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |

@@ -374,7 +374,8 @@ agy -p "<질문>" --settings '{"permissions":{"allow":["mcp(teachwright_teachwri
 | agy 업데이트 | 됨 | 같은 `install`로 0.1.0 → 0.1.1 |
 | ChatGPT 웹 스킬 (Work, 높음) | 됨 | 학습지(장면 그림 묶음 뺀 판)와 수업지도안. `make_worksheet.py`, `fill_hwpx.py`를 돌렸다고 답함. 예시 양식의 표·칸 크기·글자·문단 모양이 원본과 같음. 한글 2024에서 열림 |
 | ChatGPT 웹 스킬 (Instant) | 안 됨 | `@`로 고를 수 있으나 스킬의 스크립트를 쓰지 못함. 예시 양식 채우기는 ChatGPT가 스스로 했고 모양이 같았음(한 번) |
-| ChatGPT 데스크톱 앱 | 시험 전 | Codex의 화면 조작 안내가 ChatGPT 앱을 다루지 못하게 해 시험하지 못함 |
+| ChatGPT 데스크톱 앱: 데이터 도구 | 됨 | 웹에서 연결한 뒤 앱에서 사용. 관리자가 앱에서 "Teachwright로 중학교 과학 광합성 성취기준을 찾아서 코드와 출처를 알려줘"를 직접 물어 확인 |
+| ChatGPT 데스크톱 앱: 스킬, 한글 파일 | 시험 전 | 스킬은 OpenAI 문서에 데스크톱 앱에서 쓸 수 있다고 적혀 있음 |
 
 ## Codex 플러그인의 도구가 실리지 않은 원인과 고침
 

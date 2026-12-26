@@ -4,6 +4,7 @@
  *
  * 쓰는 근거는 두 가지뿐이다.
  * - yes·lite: 직접 시험한 것. guide 에 적은 install-guide.mjs 의 앱과 표시가 같아야 한다(시험이 확인).
+ *   그 앱의 「시험 전」 가운데 공식 도움말에 된다고 적힌 것만 official 로 쓴다.
  * - official: 회사 공식 도움말에 된다고 적힌 것(직접 시험은 전). no 는 시험했거나 공식 도움말에 안 된다고 적힌 것.
  * 어느 쪽도 없으면 untested. 표에 쓴 도움말은 sources 에 둔다.
  * 회사 로고·아이콘은 쓰지 않고 이름은 글자로만 쓴다.
@@ -40,7 +41,7 @@ export const SUPPORT_ROWS = [
     company: 'ChatGPT',
     cells: {
       web: cell('yes', 'yes', 'yes', { guide: 'chatgpt', note: 'chatgpt-web' }),
-      desktop: cell('untested', 'official', 'untested', { note: 'chatgpt-app' }),
+      desktop: cell('yes', 'official', 'untested', { guide: 'chatgpt-desktop', note: 'chatgpt-app' }),
       mobile: cell('no', 'untested', 'untested', { note: 'chatgpt-app' }),
       cli: cell('yes', 'yes', 'yes', { guide: 'codex', name: 'Codex' }),
     },
@@ -67,7 +68,7 @@ export const SUPPORT_NOTES = [
   { id: 'chatgpt-web', html: '<b>ChatGPT 웹</b>: 스킬은 생각 단계를 「높음」으로 올려야 됩니다. 스킬 10개 가운데 학습지와 수업지도안 두 개로 시험했습니다.' },
   {
     id: 'chatgpt-app',
-    html: '<b>ChatGPT 앱</b>: 도움말은 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 데이터 도구는 모바일 앱에서 연결할 수 없고 웹에서만 됩니다. 웹에서 연결한 것이 앱에서도 보이는지는 적혀 있지 않습니다.',
+    html: '<b>ChatGPT 앱</b>: 데이터 도구는 웹에서 연결한 뒤 데스크톱 앱에서 씁니다(2026-12-26 확인). 도움말은 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 모바일 앱에서는 데이터 도구를 연결할 수 없습니다.',
     sources: ['https://learn.chatgpt.com/docs/build-skills', 'https://help.openai.com/en/articles/12584461'],
   },
   { id: 'gemini-web', html: '<b>Gemini 웹</b>: 스킬은 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일 대신 표와 글로 답합니다.' },
