@@ -1,6 +1,6 @@
 # teachwright-mcp
 
-교육과정(성취기준, 핵심 아이디어)을 AI 에이전트에게 근거와 함께 내주는 MCP 서버다. 표준 입출력(stdio)으로 통신하고, 첫 데이터는 한국 2022 개정 교육과정(초·중·고 성취기준 5,167행, 과목 323개, 핵심 아이디어 1,133개)이다.
+교육과정(성취기준, 핵심 아이디어)을 AI 에이전트에게 근거와 함께 내주는 MCP 서버다. 표준 입출력(stdio)으로 통신하고, 첫 데이터는 한국 2022 개정 교육과정(초·중·고 성취기준 5,167행, 과목 327개, 핵심 아이디어 1,133개)이다.
 
 - 읽기만 한다. 파일을 쓰거나 인터넷에 접속하지 않는다. 데이터는 패키지에 들어 있다.
 - 모든 답에 출처(`source`: 고시 번호, 데이터 출처, 라이선스)가 붙는다.
@@ -28,7 +28,7 @@
 
 과목 이름이 여러 과목과 맞으면(예: `통합사회` → 통합사회1, 통합사회2) 오류를 내지 않고 후보 과목의 요약(id, 이름, 학교급, 학년군, 구분, 성취기준 수, 영역 목록)을 준다. 그중 하나의 id를 `subject_id`에 넣어 다시 부른다.
 
-`school_level`은 `초등학교`, `중학교`, `고등학교`(또는 `elementary`, `middle`, `high`), `grade_group`은 `초1-2`, `초3-4`, `초5-6`, `중1-3`, `고공통`, `고선택`, `category`는 `공통`, `선택`, `일반선택`, `진로선택`, `융합선택`이다.
+`school_level`은 `초등학교`, `중학교`, `고등학교`(또는 `elementary`, `middle`, `high`), `grade_group`은 `초등학교 1~2학년`, `초등학교 3~4학년`, `초등학교 5~6학년`, `중학교 1~3학년`, `고등학교 공통 과목`, `고등학교 선택 과목`, `category`는 `공통`, `선택`, `일반선택`, `진로선택`, `융합선택`이다.
 
 입력 예:
 
@@ -47,7 +47,7 @@
     {
       "code": "[9과12-03]",
       "statement": "광합성 산물의 저장과 이용 과정을 이해하고, 모형으로 설명할 수 있다.",
-      "schoolLevel": "중학교", "gradeGroup": "중1-3", "subject": "과학", "category": "공통",
+      "schoolLevel": "중학교", "gradeGroup": "중학교 1~3학년", "subject": "과학", "category": "공통",
       "area": "식물과 에너지", "origin": "official", "reviewed": false,
       "sourceDocument": "[별책9] 과학과 교육과정"
     }
@@ -55,7 +55,7 @@
   "source": {
     "curriculum": "2022 개정 교육과정",
     "notices": ["교육부 고시 제2022-33호", "국가교육위원회 고시 제2024-3호"],
-    "dataSource": "greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)",
+    "dataSource": "교육부 고시 원문, Teachwright 추출",
     "license": "CC BY 4.0"
   }
 }
@@ -179,7 +179,7 @@
 - 2022 개정 초등학교(1~2·3~4·5~6학년군)·중학교·고등학교 공통·선택과목(외국어·국제 계열 포함)이 있다. 원 자료에 없는 성취기준(예: `[9생독05-04]`, `[12심리02-04]`) 코드는 `status: "noData"`와 "이 코드의 성취수준 데이터가 없습니다"로 답한다(지어내지 않게). 데이터에 없는 코드는 `status: "unknownCode"`(비슷한 코드는 `similarCodes`). 원 자료에 성취기준별 성취수준이 없어도 `include_area_levels` 면 그 영역의 영역별 성취수준은 준다.
 - 외국어·국제 계열 코드는 성취수준 자료의 꼴(`[12독회Ⅰ01-01]`)이나 하이픈을 넣은 꼴(`[12심영Ⅰ-01-01]`)로 물어도 찾고, 결과에 물은 꼴을 `requestedCode` 로 적는다. 2022 개정 영어Ⅰ·미적분Ⅰ 등의 하이픈 없는 꼴(`[12영Ⅰ01-01]`, 2015 개정 영어Ⅰ 코드와 같은 꼴)은 잇지 않고 `similarCodes` 첫째로 2022 개정 코드를 준다.
 - 결과마다 `schoolLevel`(초등학교·중학교·고등학교), `gradeGroup`(학년군), `levelScale`(초등은 `ABC`)을 준다.
-- 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초3-4`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록(`areas`), 학년군이 여럿인 과목은 `gradeGroups`를 주고 `area`로 나눠 부르라고 안내한다. 영역으로 나눠도 크면(초등 수학 '도형과 측정') `area`와 `grade_group`을 함께 주라고 안내한다. 안내대로 부르면 모든 과목의 모든 성취기준을 받는다(`tests/achievement-coverage.test.ts`).
+- 과목 이름이 여러 과목과 맞으면(예: 과학) 성취수준이 있는 과목만 후보로 준다. `school_level`로 학교급을 고르면 바로 그 과목을 준다. `grade_group`(예: `초등학교 3~4학년`)을 주면 학교급은 그 학년군의 것이 되고, 결과는 그 학년군 성취기준만이다(`gradeGroupFilter`). 둘이 어긋나면 오류다. 코드로 찾을 때는 이 둘을 쓰지 않는다(코드에 학교급이 들어 있음). 답(실제로 내보내는 글자 수: 출처 포함, 들여쓴 JSON)이 40,000자를 넘으면 내용 대신 `tooLarge: true`와 영역 목록(`areas`), 학년군이 여럿인 과목은 `gradeGroups`를 주고 `area`로 나눠 부르라고 안내한다. 영역으로 나눠도 크면(초등 수학 '도형과 측정') `area`와 `grade_group`을 함께 주라고 안내한다. 안내대로 부르면 모든 과목의 모든 성취기준을 받는다(`tests/achievement-coverage.test.ts`).
 - `get_standard`는 그 코드의 성취수준이 있으면 `achievementLevels`에 수준 체계와 수준별 진술문(`levelScale`, `levels`, `sourceId`, `reviewed`)을 함께 주고, 답 맨 위에 `achievementLevelsSource`를 붙인다. `include_achievement_levels: false`면 전처럼 한 줄 안내만 준다. 영역별 성취수준은 `get_achievement_levels`로 본다.
 - 성취수준은 `@teachwright/curriculum` 패키지 안에 실려 기본으로 켜진다. 빼고 띄우려면 `--no-achievement-levels`. 데이터가 없으면(빼거나, `curriculumFromData`에 `achievementLevels`를 주지 않으면) 이 도구와 `find_level_evidence`는 `tools/list`에 나오지 않고 나머지 아홉 도구는 그대로 돈다 (`check_alignment`의 성취수준 점검과 `get_unit_context`의 성취수준 개요는 빠진다). 원격 서버(`packages/mcp-remote`)도 이 데이터를 함께 싣는다.
 
@@ -365,5 +365,5 @@ gemini mcp add -s user teachwright node /절대/경로/packages/mcp/dist/cli.js
 ## 출처와 라이선스
 
 - 코드: MIT
-- 성취기준 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
+- 성취기준 데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
 - 성취수준 데이터: 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC). 쓸 때 출처를 밝힌다. MIT·CC BY 4.0이 적용되지 않는다. 자세한 것은 `data/kr/2022/achievement-levels/README.md`.

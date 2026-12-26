@@ -37,11 +37,11 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
   it('선수 성취기준을 근거·method·고시 출처와 함께 준다 (기본: 선수, 깊이 1)', () => {
     const { isError, data } = run({ code: '9수01-02' });
     expect(isError).toBe(false);
-    expect(data.standard).toMatchObject({ code: '[9수01-02]', schoolLevel: '중학교', gradeGroup: '중1-3', subjectGroup: '수학' });
+    expect(data.standard).toMatchObject({ code: '[9수01-02]', schoolLevel: '중학교', gradeGroup: '중학교 1~3학년', subjectGroup: '수학' });
     expect(data.direction).toBe('prerequisites');
     expect(data.successors).toBeUndefined();
     const gcd = data.prerequisites.find((item: any) => item.code === '[6수01-04]');
-    expect(gcd).toMatchObject({ depth: 1, via: '[9수01-02]', gradeGroup: '초5-6', schoolLevel: '초등학교', method: 'needs_review' });
+    expect(gcd).toMatchObject({ depth: 1, via: '[9수01-02]', gradeGroup: '초등학교 5~6학년', schoolLevel: '초등학교', method: 'needs_review' });
     expect(gcd.statement).toContain('최대공약수');
     expect(gcd.evidence).toContainEqual({ type: 'shared_term', text: '최대공약수' });
     expect(gcd.sourceDocument).toContain('초등학교 교육과정');
@@ -80,7 +80,7 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
   it('4판: 빈 곳을 채운 연결은 rule 과 근거 덧붙임을 함께 주고, 규칙의 뜻을 graph.rules 로 준다', () => {
     const { data } = run({ code: '[9수02-14]', direction: 'both' });
     const direct = data.prerequisites.find((item: any) => item.code === '[9수02-07]');
-    expect(direct).toMatchObject({ rule: 'core_idea', method: 'needs_review', gradeGroup: '중1-3' });
+    expect(direct).toMatchObject({ rule: 'core_idea', method: 'needs_review', gradeGroup: '중학교 1~3학년' });
     expect(data.prerequisites.find((item: any) => item.code === '[6수02-01]').evidence).toContainEqual({ type: 'shared_core_idea', text: 'ci:math:007', note: '대응 → 함수' });
     expect(data.successors.find((item: any) => item.code === '[9수02-15]')).toMatchObject({ rule: 'sequence', method: 'needs_review' });
     expect(Object.keys(data.graph.rules)).toEqual(['explanation', 'core_idea', 'unit', 'sequence']);
@@ -96,8 +96,8 @@ describe('find_prerequisites: 선수·후속 성취기준', () => {
     const { data } = run({ code: '[9과19-01]' });
     expect(data.includeCrossSubject).toBe(true);
     const math = data.prerequisites.find((item: any) => item.code === '[6수04-03]');
-    expect(math).toMatchObject({ relation: 'cross_subject', method: 'needs_review', subjectGroup: '수학', gradeGroup: '초5-6', depth: 1 });
-    expect(math.evidence).toEqual([{ type: 'shared_term', text: '그래프' }, { type: 'grade_order', text: '초5-6 → 중1-3' }]);
+    expect(math).toMatchObject({ relation: 'cross_subject', method: 'needs_review', subjectGroup: '수학', gradeGroup: '초등학교 5~6학년', depth: 1 });
+    expect(math.evidence).toEqual([{ type: 'shared_term', text: '그래프' }, { type: 'grade_order', text: '초등학교 5~6학년 → 중학교 1~3학년' }]);
     expect(data.prerequisites.filter((item: any) => item.subjectGroup === '과학').every((item: any) => item.relation === 'prerequisite')).toBe(true);
     expect(data.graph.crossSubjectEdges).toBeGreaterThan(40);
     expect(Object.keys(data.graph.relations)).toEqual(['prerequisite', 'cross_subject']);

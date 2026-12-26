@@ -11,7 +11,7 @@ const graph = loadPrerequisiteGraph()!;
 const curriculum = loadCurriculum();
 
 const tiny = (edges: unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> => ({
-  schemaVersion: 1, frameworkId: 'k-curriculum-2022', kind: 'prerequisiteGraph', rulesVersion: 1, generator: 'test', notice: '시험',
+  schemaVersion: 1, frameworkId: 'kr-2022', kind: 'prerequisiteGraph', rulesVersion: 1, generator: 'test', notice: '시험',
   methods: { auto: 'a', needs_review: 'n', reviewed: 'r' }, subjectGroups: ['수학'], counts: {}, edges, ...extra,
 });
 const edge = (from: string, to: string, method = 'auto'): Record<string, unknown> => ({
@@ -59,7 +59,7 @@ describe('선수학습 그래프 읽기', () => {
   it.each([
     ['[6수02-04]', '[9수02-07]', 'core_idea', { type: 'shared_core_idea', text: 'ci:math:005', note: '비례 → 비례' }],
     ['[6수02-01]', '[9수02-14]', 'core_idea', { type: 'shared_core_idea', text: 'ci:math:007', note: '대응 → 함수' }],
-    ['[9수02-14]', '[9수02-15]', 'sequence', { type: 'grade_order', text: '중1-3 → 중1-3', note: '같은 학년(군) 안 코드 순서' }],
+    ['[9수02-14]', '[9수02-15]', 'sequence', { type: 'grade_order', text: '중학교 1~3학년 → 중학교 1~3학년', note: '같은 학년(군) 안 코드 순서' }],
     ['[6수04-05]', '[9수04-06]', 'explanation', { type: 'shared_term', text: '가능성', note: '후속 성취기준 해설' }],
   ])('4판: 빈 곳을 채운 연결에는 rule 과 근거 덧붙임(note)이 있고 needs_review 다 (%s → %s, %s)', (from, to, rule, evidence) => {
     const found = graph.prerequisitesOf(to).find((item) => item.from === from);
@@ -75,7 +75,7 @@ describe('선수학습 그래프 읽기', () => {
   });
 
   it('과목 사이 연결은 edges 와 따로 있고, 다른 교과(군)끼리 낮은 학년(군) → 높은 학년(군)으로만 잇는다', () => {
-    const order = ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택'];
+    const order = ['초등학교 1~2학년', '초등학교 3~4학년', '초등학교 5~6학년', '중학교 1~3학년', '고등학교 공통 과목', '고등학교 선택 과목'];
     expect(graph.crossSubjectEdges.length).toBe(graph.info.crossSubjectCounts!.edges);
     expect(graph.crossSubjectEdges.length).toBeGreaterThan(40);
     expect(Object.keys(graph.info.relations!)).toEqual(['prerequisite', 'cross_subject']);
@@ -131,7 +131,7 @@ describe('선수학습 그래프 읽기', () => {
 
   it('rule·note 가 없는 옛 그래프(3판까지)도 그대로 읽고, 형식이 틀린 rule·note 는 막는다', () => {
     expect(prerequisiteGraphFromData(tiny([edge('A', 'B')])).edges[0]!.rule).toBeUndefined();
-    const added = { ...edge('A', 'B', 'needs_review'), rule: 'sequence', evidence: [{ type: 'grade_order', text: '중1-3 → 중1-3', note: '같은 학년(군) 안 코드 순서' }] };
+    const added = { ...edge('A', 'B', 'needs_review'), rule: 'sequence', evidence: [{ type: 'grade_order', text: '중학교 1~3학년 → 중학교 1~3학년', note: '같은 학년(군) 안 코드 순서' }] };
     expect(prerequisiteGraphFromData(tiny([added])).edges[0]).toMatchObject({ rule: 'sequence' });
     expect(prerequisiteGraphFromData(tiny([{ ...added, rule: '새규칙' }])).edgeCount).toBe(1);
     expect(() => prerequisiteGraphFromData(tiny([{ ...added, rule: 3 }]))).toThrow('rule');
@@ -168,7 +168,7 @@ describe('선수학습 그래프 읽기', () => {
 });
 
 describe('선수·후속 찾기', () => {
-  it('바로 앞·뒤 연결을 준다 (최대공약수: 초5-6 → 중1-3)', () => {
+  it('바로 앞·뒤 연결을 준다 (최대공약수: 초등학교 5~6학년 → 중학교 1~3학년)', () => {
     expect(graph.prerequisitesOf('[9수01-02]').map((item) => item.from)).toContain('[6수01-04]');
     expect(graph.successorsOf('[6수01-04]').map((item) => item.to)).toContain('[9수01-02]');
     expect(graph.prerequisitesOf('없는코드')).toEqual([]);

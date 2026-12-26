@@ -1,6 +1,7 @@
 import {
   DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, looksLikeOtherEditionCode, normalizeCode, squash,
   type CoreIdea, type Curriculum, type SearchFilters, type Standard, type StandardAchievementLevels, type Subject,
+  FORMER_GRADE_GROUPS, GRADE_GROUPS, currentGradeGroup,
 } from '@teachwright/curriculum/core';
 
 import { levelsSource } from './levels-source.js';
@@ -38,7 +39,7 @@ export const schema = (properties: Record<string, PropertySpec>, required: strin
 );
 
 export const SCHOOL_LEVEL = text('학교급: 초등학교, 중학교, 고등학교 (elementary, middle, high 도 됨)');
-export const GRADE_GROUP = text('학년(군)', { enum: ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택'] });
+export const GRADE_GROUP = text('학년(군). 뒤의 줄임 표기 여섯 개는 예전 값이며 그대로 받는다', { enum: [...GRADE_GROUPS, ...FORMER_GRADE_GROUPS] });
 const CATEGORY = text('과목 구분', { enum: ['공통', '선택', '일반선택', '진로선택', '융합선택'] });
 const SUBJECT_GROUP = text('교과(군) 이름 (예: 국어, 과학, 제2외국어). 정확한 이름은 list_subjects 로 확인');
 
@@ -56,7 +57,7 @@ export function schoolLevelId(curriculum: Curriculum, value: ToolArguments[strin
 export function checkGradeGroupLevel(curriculum: Curriculum, args: ToolArguments): void {
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   if (!schoolLevel || args.grade_group === undefined) return;
-  const group = curriculum.framework.gradeGroups.find((item) => item.id === String(args.grade_group));
+  const group = curriculum.framework.gradeGroups.find((item) => item.id === currentGradeGroup(String(args.grade_group)));
   if (group && group.schoolLevel !== schoolLevel) {
     throw new ToolInputError(`'grade_group' ${String(args.grade_group)} 은(는) ${levelLabel(curriculum, group.schoolLevel)} 학년군이라 'school_level' ${String(args.school_level)} 과(와) 맞지 않습니다. 둘 중 하나를 고치거나 빼 주세요.`);
   }
@@ -93,7 +94,7 @@ function emptySearchNotice(curriculum: Curriculum, query: string, args: ToolArgu
   if (args.subject !== undefined && curriculum.findSubjects(String(args.subject), {}).length === 0) {
     reasons.push(`subject '${String(args.subject)}' 과목이 없습니다 (list_subjects 로 과목 이름을 확인하세요).`);
   }
-  if (args.subject_group !== undefined && !curriculum.listSubjectGroups({}).some((group) => group.name === String(args.subject_group))) {
+  if (args.subject_group !== undefined && curriculum.listSubjects({ subjectGroup: String(args.subject_group) }).length === 0) {
     reasons.push(`subject_group '${String(args.subject_group)}' 교과(군)가 없습니다 (list_subjects 를 입력 없이 불러 교과(군) 이름을 확인하세요).`);
   }
   const filtered = ['school_level', 'grade_group', 'subject', 'subject_group', 'category'].some((name) => args[name] !== undefined);
@@ -106,7 +107,7 @@ function filtersFrom(curriculum: Curriculum, args: ToolArguments): SearchFilters
   checkGradeGroupLevel(curriculum, args);
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   if (schoolLevel) filters.schoolLevel = schoolLevel;
-  if (args.grade_group !== undefined) filters.gradeGroup = String(args.grade_group);
+  if (args.grade_group !== undefined) filters.gradeGroup = currentGradeGroup(String(args.grade_group));
   if (args.subject_group !== undefined) filters.subjectGroup = String(args.subject_group);
   if (args.category !== undefined) filters.category = String(args.category);
   if (args.subject !== undefined) filters.subject = String(args.subject);
@@ -227,10 +228,18 @@ export function checkSubjectSchoolLevel(curriculum: Curriculum, args: ToolArgume
 /** 과목 이름으로 과목을 찾지 못했을 때의 안내. 교과(군) 이름을 과목 이름으로 쓴 경우(통합교과 등)는 그렇다고 알린다. */
 export function subjectNotFoundMessage(curriculum: Curriculum, name: string, schoolLevel?: string): string {
   const where = schoolLevel ? ` (${levelLabel(curriculum, schoolLevel)})` : '';
-  const isGroup = curriculum.listSubjectGroups(schoolLevel ? { schoolLevel } : {}).some((group) => squash(group.name) === squash(name));
+  const isGroup = squash(name) !== '' && curriculum.listSubjects({ subjectGroup: name, ...(schoolLevel ? { schoolLevel } : {}) }).length > 0;
   return `'${name}' 과목을 찾지 못했습니다${where}. ` + (isGroup
     ? `'${name}' 은(는) 교과(군) 이름입니다. list_subjects 에 subject_group: '${name}' 을 주어 그 교과(군)의 과목 이름이나 id 를 확인한 뒤 다시 불러 주세요.`
     : 'list_subjects 로 과목 이름을 확인해 주세요 (입력 없이 부르면 교과(군) 목록, school_level 이나 subject_group 을 주면 과목 목록).');
+}
+
+/** 없는 과목 id 의 안내. 두 과목으로 나뉜 예전 id(공통영어1·2 등)면 지금 id 들을 알려 준다. */
+export function unknownSubjectIdMessage(curriculum: Curriculum, id: string, example: string): string {
+  const now = id.includes(':') ? curriculum.findSubjects(id) : [];
+  return now.length > 1
+    ? `subject_id '${id}' 은(는) 예전 id 이고 지금은 과목이 나뉘어 있습니다. ${now.map((subject) => subject.id).join(', ')} 중 하나로 다시 불러 주세요.`
+    : `subject_id '${id}'인 과목이 없습니다. list_subjects 로 과목 id를 확인해 주세요 (예: ${example}).`;
 }
 
 /**
@@ -242,7 +251,7 @@ export function resolveSubject(curriculum: Curriculum, args: ToolArguments): Sub
     const id = String(args.subject_id);
     const detail = curriculum.getSubject(id);
     if (!detail) {
-      throw new ToolInputError(`subject_id '${id}'인 과목이 없습니다. list_subjects 로 과목 id를 확인해 주세요 (예: middle:과학:과학).`);
+      throw new ToolInputError(unknownSubjectIdMessage(curriculum, id, 'middle:과학:과학'));
     }
     checkSubjectSchoolLevel(curriculum, args, detail.subject);
     return { subject: detail.subject };
@@ -375,7 +384,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
     name: 'list_subjects',
     title: '과목 목록',
     description: [
-      '2022 개정 교육과정의 과목 목록(323개)을 학교급, 교과(군), 과목 구분, 학년(군)으로 좁혀 보여 준다. 과목마다 id, 학년(군), 구분, 성취기준 수가 있다.',
+      '2022 개정 교육과정의 과목 목록(327개)을 학교급, 교과(군), 과목 구분, 학년(군)으로 좁혀 보여 준다. 과목마다 id, 학년(군), 구분, 성취기준 수가 있다.',
       '입력 없이 부르면 학교급별 교과(군) 요약만 준다 (전체 목록은 길어서). 과목 이름이나 id를 확인한 뒤 get_subject 를 쓴다.',
       'List subjects of the Korean 2022 national curriculum.',
     ].join('\n'),
@@ -389,7 +398,7 @@ export const BASE_TOOLS: ToolDefinition[] = [
       const filters = filtersFrom(curriculum, args);
       if (Object.keys(filters).length === 0) {
         return {
-          notice: '전체 과목은 323개입니다. school_level 이나 subject_group 을 주면 과목 목록을 받습니다.',
+          notice: '전체 과목은 327개입니다. school_level 이나 subject_group 을 주면 과목 목록을 받습니다.',
           totalSubjects: curriculum.listSubjects().length,
           schoolLevels: curriculum.framework.schoolLevels.map((level) => ({
             schoolLevel: level.label,

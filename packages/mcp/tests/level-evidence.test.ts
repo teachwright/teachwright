@@ -36,7 +36,7 @@ describe('find_level_evidence', () => {
     expect(data.achievementLevelsSource.publisher).toBe('한국교육과정평가원');
     expect(data.achievementLevelsSource.attribution).toContain('ncic.re.kr');
     expect(data.achievementLevelsSource.documents[0].id).toMatch(/^ncic-/);
-    expect(data.source.dataSource).toContain('k-curriculum-2022');
+    expect(data.source.dataSource).toContain('교육부 고시 원문, Teachwright 추출');
     expect(data.levelsSource).toBeUndefined();
   });
 

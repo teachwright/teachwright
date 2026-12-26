@@ -73,7 +73,7 @@ const CALLS: Array<[string, Record<string, unknown>]> = [
   ['get_achievement_levels', { codes: ['[12독회Ⅰ01-01]', '12심영Ⅰ-01-01', '[12영Ⅰ01-01]', '[9생독05-04]', '[12인경04-01]'] }],
   // 영역으로 나눠도 큰 과목은 학년군까지 나눠 부르게 안내한다
   ['get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정' }],
-  ['get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정', grade_group: '초3-4' }],
+  ['get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정', grade_group: '초등학교 3~4학년' }],
   ['find_prerequisites', { code: '[9수01-02]' }],
   ['find_prerequisites', { code: '[6수01-12]', direction: 'both', depth: 2, include_needs_review: false }],
   ['find_prerequisites', { code: '[9과07-04]', direction: 'both', depth: 2 }],
@@ -193,7 +193,7 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       const modules = readdirSync(outdir).filter((name) => name.endsWith('.js') || name.endsWith('.json'));
       expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(7);
       const text = modules.map((name) => readFileSync(join(outdir, name), 'utf8')).join('\n');
-      expect(text).toContain('k-curriculum-2022');
+      expect(text).toContain('교육부 고시 원문, Teachwright 추출');
       expect(text).toMatch(/ncic-\d/);
       expect(text).toContain('국가교육위원회 고시 제2024-1호');
       expect(readFileSync(join(outdir, 'index.js'), 'utf8')).not.toMatch(/\\uc131\\ucde8/);  // '성취'가 \u 꼴로 묶이지 않았다

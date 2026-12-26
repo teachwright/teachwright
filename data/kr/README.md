@@ -5,8 +5,8 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 | 파일 | 내용 | 개수 |
 |---|---|---|
 | `2022/framework.json` | 이 판 전체의 설명, 고시 번호, 데이터 출처, 라이선스, 학년(군) 표, 개수 | 1 |
-| `2022/subjects.json` | 과목과 과목별 영역 목록 | 과목 323, 영역 1,049 |
-| `2022/standards.json` | 성취기준 (문장, 해설, 학교급, 학년군, 과목, 구분, 영역, 출처) | 5,167행 (서로 다른 코드 5,156): greatsong 4,451행 + 외국어·국제 계열 고시 원문 716행 |
+| `2022/subjects.json` | 과목과 과목별 영역 목록 | 과목 327, 영역 1,059 |
+| `2022/standards.json` | 성취기준 (문장, 해설, 학교급, 학년군, 과목, 구분, 영역, 출처) | 5,167행 (서로 다른 코드 5,156): 초·중·고 별책 원문에서 뽑은 4,451행 + 외국어·국제 계열 고시 원문 716행 |
 | `2022/core-ideas.json` | 핵심 아이디어 문장 | 1,133 |
 | `2022/teaching-assessment.json` | 과목별 영역 '성취기준 적용 시 고려 사항'과 '교수⋅학습 및 평가' 절 (고시 원문, 선택 묶음, 약 4.4 MB) | 원문 과목 249, 고려 사항 955곳 |
 | `schema.json` | 위 파일들의 JSON Schema (2020-12) | |
@@ -14,16 +14,19 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 ## 출처와 라이선스
 
 - **고시**: 교육부 고시 제2022-33호 「초·중등학교 교육과정」(2022. 12. 22.), 국가교육위원회 고시 제2024-3호.
-- **성취기준·해설 데이터**: [greatsong/k-curriculum-2022](https://github.com/greatsong/k-curriculum-2022) v3.0.1의 `data/standards.json`. **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>). 이 폴더의 데이터를 다시 쓸 때는 이 출처 표기를 유지한다.
-- **외국어·국제 계열 선택 과목 59개의 성취기준 716행** (2026-12-11 추가): greatsong 데이터에 없다. 국가교육위원회 고시 제2024-3호 총론이 "【별책 1】에서 <표 6>의 고등학교 외국어⋅국제 계열 선택 과목 교육과정(＊과목 제외)은 교육부 고시 제2015-74호의 【별책 23】과 국가교육위원회 고시 제2024-1호의 【별책 24】에 따릅니다"라고 정했으므로, 그 두 별책(국가교육과정정보센터 NCIC 고시문 원문 HWP)에서 성취기준 절을 옮겼다. 고시 원문(공공저작물)이라 greatsong 데이터와 별개이고, 항목의 `source.book` 이 `별책23(2015-74호)`, `별책24(2024-1호)` 다. 해설·핵심 아이디어·교수⋅학습 및 평가는 아직 없다. 원문 파일, sha256, 원문 오기 고침(코드 2건)과 다시 만드는 법은 `tools/foreign-intl/README.md`.
-  - 바꾼 점: 직업계 전문 교과(1,993행)를 뺐다. 필드 이름을 바꿨다. 한 낱말 안에 잘못 들어간 띄어쓰기 37곳을 고쳤다(목록: `packages/curriculum/scripts/spacing-fixes.json`). `keywords`와 `application_notes`는 옮기지 않았다. 핵심 아이디어 연결(`coreIdeaIds`)을 더했다.
+- **성취기준·해설·영역 4,451행** (2026-12-26부터): 교육부 고시 제2022-33호 별책 2, 5~14, 16~22의 한글 파일에서 `tools/national-standards`가 직접 뽑는다. 원문 파일의 sha256, 원문 오기를 고친 곳과 까닭, 다시 만드는 법은 `tools/national-standards/README.md`.
+- **과목 이름과 과목 id** (2026-12-26부터): 고시의 과목 제목과 교과(군) 이름을 쓴다. 정한 규칙은 `tools/national-standards/README.md`, 예전 이름과 id를 받아 주는 표는 `packages/curriculum/src/former-names.ts`.
+- **학년(군)** (2026-12-26부터): `초등학교 1~2학년`, `고등학교 공통 과목`처럼 고시의 말로 적는다. 예전 줄임 표기도 도구 입력으로 받는다(`packages/curriculum/src/former-names.ts`).
+- **출처 표시**: "교육부 고시 원문, Teachwright 추출". 고시 원문은 공공저작물이고, Teachwright가 뽑아 정리한 데이터는 **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>)이다. 0.1.x 미리보기 판은 greatsong/k-curriculum-2022 v3.0.1(CC BY 4.0)을 바탕으로 했고, 그 판을 쓸 때는 그 판의 출처 표시를 따른다.
+  - 직업계 전문 교과(1,993행)는 싣지 않는다. 핵심 아이디어 연결(`coreIdeaIds`)은 이 저장소가 더했다.
+- **외국어·국제 계열 선택 과목 59개의 성취기준 716행** (2026-12-11 추가): 국가교육위원회 고시 제2024-3호 총론이 "【별책 1】에서 <표 6>의 고등학교 외국어⋅국제 계열 선택 과목 교육과정(＊과목 제외)은 교육부 고시 제2015-74호의 【별책 23】과 국가교육위원회 고시 제2024-1호의 【별책 24】에 따릅니다"라고 정했으므로, 그 두 별책(국가교육과정정보센터 NCIC 고시문 원문 HWP)에서 성취기준 절을 옮겼다. 고시 원문(공공저작물)이고, 항목의 `source.book` 이 `별책23(2015-74호)`, `별책24(2024-1호)` 다. 해설·핵심 아이디어·교수⋅학습 및 평가는 아직 없다. 원문 파일, sha256, 원문 오기 고침(코드 2건)과 다시 만드는 법은 `tools/foreign-intl/README.md`.
 - **핵심 아이디어**: 교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮긴 문장이다(처음에는 claude-teacher 키트의 `shared/curriculum/core-ideas/`를 거쳐 왔다). 이제는 `2022/core-ideas.json`이 원천이다.
-- **교수⋅학습 및 평가**: 교육부 고시 제2022-33호 별책 5~22의 교육부 배포 한글 파일에서 과목마다 영역별 '성취기준 적용 시 고려 사항'과 '3. 교수⋅학습 및 평가' 절을 고치지 않고 옮긴 것이다(처음에는 `shared/curriculum/teaching-assessment/*.md`가 원본이었고, 2026-12-10에 `tools/convert_teaching_assessment.py`로 JSON으로 옮겼다). 이제는 `2022/teaching-assessment.json`이 원천이다. 고시 원문이라 greatsong 데이터(CC BY 4.0)와는 별개이며, 항목마다 `source.book`(별책)을 적었다.
+- **교수⋅학습 및 평가**: 교육부 고시 제2022-33호 별책 5~22의 교육부 배포 한글 파일에서 과목마다 영역별 '성취기준 적용 시 고려 사항'과 '3. 교수⋅학습 및 평가' 절을 고치지 않고 옮긴 것이다(처음에는 `shared/curriculum/teaching-assessment/*.md`가 원본이었고, 2026-12-10에 `tools/convert_teaching_assessment.py`로 JSON으로 옮겼다). 이제는 `2022/teaching-assessment.json`이 원천이다. 항목마다 `source.book`(별책)을 적었다.
 - 이 저장소의 코드는 MIT, 이 폴더의 데이터는 위 출처 조건을 따른다.
 
 ### 알아 둘 점
 
-- 성취기준 문장은 데이터 제작처의 자동 대조만 거쳤다. 사람이 전수 확인한 것이 아니므로 모든 항목이 `reviewed: false`다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.
+- 성취기준 문장은 원문 파일에서 프로그램으로 뽑고 예전 데이터와 전수 비교했다. 사람이 전수 확인한 것이 아니므로 모든 항목이 `reviewed: false`다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.
 - 초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 새 문장이 정해졌지만 2028. 3. 1.부터 적용된다. 이 데이터는 지금 적용되는 문장이다.
 - 핵심 아이디어가 이후 고시로 바뀌었는지는 대조하지 못했다.
 - 교수⋅학습 및 평가는 이후 고시로 바뀐 문장이 있는지 대조하지 못했고 사람이 원문과 전수 대조하지 않았다(`reviewed: false`). 표는 `[표 n]` 줄과 칸을 ` | `로 나눈 줄로 옮겼고 그림은 옮기지 못했다.
@@ -41,14 +44,14 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 | `type` | 항목 종류 | `standard` |
 | `code` | 고시의 성취기준 코드 (대괄호 포함) | `[9과01-01]` |
 | `statement` | 성취기준 문장 (고시 원문) | |
-| `explanation` | 성취기준 해설 (고시 원문). 없으면 `null` (2,666개에 있음) | |
+| `explanation` | 성취기준 해설 (고시 원문). 없으면 `null` (2,670개에 있음) | |
 | `schoolLevel` | 학교급 | `elementary`, `middle`, `high` |
-| `gradeGroup` | 학년(군) | `초1-2`, `초3-4`, `초5-6`, `중1-3`, `고공통`, `고선택` |
+| `gradeGroup` | 학년(군) | `초등학교 1~2학년`, `초등학교 3~4학년`, `초등학교 5~6학년`, `중학교 1~3학년`, `고등학교 공통 과목`, `고등학교 선택 과목` |
 | `subjectGroup` | 교과(군) | `과학` |
 | `subject` | 과목 | `과학` |
 | `subjectId` | `subjects.json`의 id | `middle:과학:과학` |
 | `category` | 과목 구분 | `공통`, `선택`, `일반선택`, `진로선택`, `융합선택` |
-| `area` | 고시문의 성취기준 묶음 제목(영역). 없으면 `null` | `과학과 인류의 지속가능한 삶` |
+| `area` | 고시문의 성취기준 묶음 제목(영역). 원문에 영역이 없는 과목(예: 문학)은 `null` | `과학과 인류의 지속가능한 삶` |
 | `curriculumVersion` | 교육과정 판 | `2022` |
 | `coreIdeaIds` | 이어진 핵심 아이디어 id (아래 '기계적으로 이은 연결') | `["ci:science:012"]` |
 | `source` | 원문이 실린 책과 문서 | `{ "book": "별책9", "document": "[별책9] 과학과 교육과정" }` |
@@ -121,30 +124,31 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 - `2022/markdown/core-ideas-headers.json`, `2022/markdown/teaching-assessment-headers.json`은 핵심 아이디어, 교수⋅학습 및 평가 md 파일마다 맨 위에 붙는 설명 줄이다(데이터 항목이 아니라 패키지에는 싣지 않는다).
 - `tools/convert_teaching_assessment.py`는 교수⋅학습 및 평가 md를 JSON으로 옮긴 변환기다. md → JSON → md가 바이트까지(줄바꿈 LF 기준) 같을 때만 쓰고, `--check`로 저장된 JSON과 같은지 볼 수 있다. 원문에서 md를 새로 뽑았을 때만 다시 돌린다.
 - 고치는 법: JSON을 고친 뒤 `python tools/import_curriculum.py`로 md를 다시 만든다. `tools/test_import_curriculum.py`가 JSON에서 만든 md와 저장소의 md를 바이트까지 대조하므로, 한쪽만 고치면 시험이 실패한다.
-- 원 데이터(greatsong/k-curriculum-2022)의 새 판을 받아 성취기준을 다시 만들 때는 아래 "다시 만드는 법"을 쓴 뒤 md도 다시 만든다.
+- 고시 별책 원문에서 성취기준을 다시 뽑을 때는 아래 "다시 만드는 법"을 쓴 뒤 md도 다시 만든다.
 
 ## 다시 만드는 법
 
 ```bash
-# 1. 원 데이터(v3.0.1)를 받는다
-curl -L -o standards.json https://raw.githubusercontent.com/greatsong/k-curriculum-2022/v3.0.1/data/standards.json
+# 1. 고시 별책 원문에서 성취기준을 뽑는다 (원문 파일이 있을 때만. tools/national-standards/README.md)
+python -I tools/national-standards/extract.py --input <별책 hwpx 폴더>
 
 # 2. 변환한다 (핵심 아이디어는 저장된 2022/core-ideas.json 을 원천으로 읽고, 과목 연결 subjectIds 만 다시 계산한다)
-node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json
+node packages/curriculum/scripts/build-kr-data.mjs
 
 # 저장된 데이터와 같은지만 볼 때
-node packages/curriculum/scripts/build-kr-data.mjs --standards standards.json --check
+node packages/curriculum/scripts/build-kr-data.mjs --check
 
 # 3. 스킬이 읽는 md 를 다시 만든다
 python tools/import_curriculum.py
+
+# 4. 선수 연결을 다시 만든다
+python -I tools/curriculum-graph/build_graph.py
 ```
 
 이 저장소만 있으면 된다(예전에 쓰던 claude-teacher 폴더는 필요 없다). `--kit <shared/curriculum 폴더>`를 주면 그 폴더의 `2022/**/*.md`와 변환 결과를 글자 단위로 더 대조한다(선택). `--core-ideas <파일>`로 다른 핵심 아이디어 파일을 줄 수 있다.
 
 스크립트는 다음을 검사하고 하나라도 어긋나면 파일을 쓰지 않는다.
 
-- 원 파일의 sha256이 v3.0.1과 같은지
-- 성취기준 5,167행(greatsong 4,451행 + `tools/foreign-intl/standards.json` 716행), 서로 다른 코드 5,156개, 과목 323개, 핵심 아이디어 1,133개인지
+- 성취기준 5,167행(`tools/national-standards/standards.json` 4,451행 + `tools/foreign-intl/standards.json` 716행), 서로 다른 코드 5,156개, 과목 327개, 핵심 아이디어 1,133개인지
 - 코드 앞자리와 학년(군), 학교급이 서로 맞는지
 - (`--kit`을 줬을 때) 그 폴더의 `2022/**/*.md` 66개 파일과 (과목, 코드)마다 문장, 해설, 영역이 글자까지 같은지
-- 띄어쓰기 수정 규칙 37개가 모두 쓰였는지

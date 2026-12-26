@@ -1,5 +1,6 @@
 import { AchievementLevelIndex } from './achievement-levels.js';
 import { CurriculumInputError } from './errors.js';
+import { currentGradeGroup, idsForFormerId, idsForFormerName, inSubjectGroup, subjectGroupKeys, subjectSearchText, withoutSplitNames } from './former-names.js';
 import type { CurriculumPack } from './pack-data.js';
 import { limitLookups, planQuery, type QueryPlan } from './query-expansion.js';
 import { TextIndex, type CountBuffers } from './search-index.js';
@@ -128,7 +129,7 @@ export class Curriculum {
         code: normalizeCode(standard.code),
         statement: squash(standard.statement),
         area: squash(standard.area ?? ''),
-        subject: squash(`${standard.subject} ${standard.subjectGroup}`),
+        subject: subjectSearchText(standard),
         explanation: squash(standard.explanation ?? ''),
       },
       subjectGroupKey: squash(standard.subjectGroup),
@@ -233,8 +234,13 @@ export class Curriculum {
     const normalized = normalizeCode(codePart);
     const matches = this.byCode.get(normalized) ?? this.byRomanHyphenFreeCode.get(withoutRomanHyphen(normalized)) ?? [];
     if (subjectPart === undefined) return [...matches];
-    const wanted = squash(subjectPart);
-    return matches.filter((standard) => squash(standard.subject) === wanted);
+    return matches.filter((standard) => this.isSubjectOf(standard, subjectPart));
+  }
+
+  /** 성취기준의 과목을 가리키는 이름이나 id 인가. 예전 이름과 예전 id 도 받는다. */
+  isSubjectOf(standard: Standard, nameOrId: string): boolean {
+    if (squash(standard.subject) === squash(nameOrId) || standard.subjectId === nameOrId.trim()) return true;
+    return idsForFormerName(nameOrId).includes(standard.subjectId) || idsForFormerId(nameOrId).includes(standard.subjectId);
   }
 
   /** 이 데이터의 성취기준 코드가 쓰는 과목 약칭인가 (학년 숫자 뒤 한글, 예: "과", "공수"). */
@@ -267,12 +273,12 @@ export class Curriculum {
     return [...new Set(found.map(({ standard }) => standard.code))].slice(0, limit);
   }
 
-  private passes(indexed: IndexedStandard, filters: SearchFilters, subjectGroupKey: string | null, subjectIds: Set<string> | null): boolean {
+  private passes(indexed: IndexedStandard, filters: SearchFilters, groupKeys: Set<string> | null, subjectIds: Set<string> | null): boolean {
     const { standard } = indexed;
     if (filters.schoolLevel && standard.schoolLevel !== filters.schoolLevel) return false;
-    if (filters.gradeGroup && standard.gradeGroup !== filters.gradeGroup) return false;
+    if (filters.gradeGroup && standard.gradeGroup !== currentGradeGroup(filters.gradeGroup)) return false;
     if (filters.category && standard.category !== filters.category) return false;
-    if (subjectGroupKey !== null && indexed.subjectGroupKey !== subjectGroupKey) return false;
+    if (groupKeys !== null && !inSubjectGroup(groupKeys, standard.schoolLevel, indexed.subjectGroupKey)) return false;
     if (subjectIds && !subjectIds.has(standard.subjectId)) return false;
     return true;
   }
@@ -387,7 +393,8 @@ export class Curriculum {
    * 모든 낱말이 든 성취기준이 없으면 낱말 하나라도 든 것으로 넓힌다.
    * 글자 위치 색인을 써서, 결과(순서·점수·matchedIn)는 모든 성취기준을 하나씩 훑던 예전 방식과 같다.
    */
-  search(query: string, options: ExpandableSearchOptions = {}): SearchResult {
+  search(asked: string, options: ExpandableSearchOptions = {}): SearchResult {
+    const query = withoutSplitNames(asked);
     const plain = splitTerms(query);
     if (plain.length === 0) throw new CurriculumInputError('검색어가 비어 있습니다. 찾을 낱말을 넣어 주세요.');
     if (plain.length > MAX_SEARCH_TERMS) {
@@ -398,7 +405,7 @@ export class Curriculum {
     const limit = Math.min(Math.max(Math.trunc(options.limit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
     const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
     const subjectIds = options.subject ? new Set(this.findSubjects(options.subject, options).map((subject) => subject.id)) : null;
-    const subjectGroupKey = options.subjectGroup ? squash(options.subjectGroup) : null;
+    const groupKeys = options.subjectGroup ? subjectGroupKeys(options.subjectGroup) : null;
     const wholeQuery = squash(query);
     const codeQuery = normalizeCode(query);
     const size = this.standards.length;
@@ -419,7 +426,7 @@ export class Curriculum {
     for (let index = 0; index < foundCount; index += 1) {
       const position = found[index]!;
       const indexed = this.standards[position]!;
-      if (!this.passes(indexed, options, subjectGroupKey, subjectIds)) continue;
+      if (!this.passes(indexed, options, groupKeys, subjectIds)) continue;
       let total = score[position]!;
       if (indexed.text.code === codeQuery) total += EXACT_CODE_BONUS;
       if (wholeQueryIn[position] === 1) total += WHOLE_QUERY_BONUS;
@@ -432,7 +439,7 @@ export class Curriculum {
     // 확장 검색은 모든 낱말이 든 것을 앞에 두고, 모자란 만큼 일부만 든 것을 뒤에 이어 준다 (순서 규칙이 맞춘 낱말 수 먼저라 같은 정렬로 된다).
     const pool = Curriculum.order(complete.length > 0 && !plan ? complete : passing, size, matchedTerms, finalScore);
     return {
-      query,
+      query: asked,
       matchMode: complete.length > 0 ? 'all' : 'any',
       total: pool.length,
       offset,
@@ -466,11 +473,12 @@ export class Curriculum {
 
   /** 과목 목록. 학교급, 교과(군), 과목 구분, 학년군으로 좁힐 수 있다. */
   listSubjects(filters: Omit<SearchFilters, 'subject'> = {}): Subject[] {
+    const groupKeys = filters.subjectGroup ? subjectGroupKeys(filters.subjectGroup) : null;
     return this.subjects.map(({ subject }) => subject).filter((subject) => {
       if (filters.schoolLevel && subject.schoolLevel !== filters.schoolLevel) return false;
-      if (filters.gradeGroup && !subject.gradeGroups.includes(filters.gradeGroup)) return false;
+      if (filters.gradeGroup && !subject.gradeGroups.includes(currentGradeGroup(filters.gradeGroup))) return false;
       if (filters.category && !subject.categories.includes(filters.category)) return false;
-      if (filters.subjectGroup && squash(subject.subjectGroup) !== squash(filters.subjectGroup)) return false;
+      if (groupKeys && !inSubjectGroup(groupKeys, subject.schoolLevel, squash(subject.subjectGroup))) return false;
       return true;
     });
   }
@@ -482,27 +490,38 @@ export class Curriculum {
     return [...counts].map(([name, subjectCount]) => ({ name, subjectCount }));
   }
 
+  private subjectsById(ids: readonly string[]): Subject[] {
+    return ids.flatMap((id) => this.subjectById.get(id) ?? []);
+  }
+
   /**
    * 이름이나 id로 과목을 찾는다. id가 같으면 그것 하나, 이름이 정확히 같은 과목이 있으면 그것들,
-   * 없으면 이름에 그 말이 들어간 과목들을 돌려준다. (초등 "과학"과 중학교 "과학"처럼 여럿일 수 있다.)
+   * 예전 이름이나 예전 id(former-names.ts)면 지금 과목을, 그것도 없으면 이름에 그 말이 들어간 과목들을 돌려준다. (초등 "과학"과 중학교 "과학"처럼 여럿일 수 있다.)
    */
   findSubjects(nameOrId: string, filters: Pick<SearchFilters, 'schoolLevel'> = {}): Subject[] {
     const byId = this.subjectById.get(nameOrId.trim());
     if (byId) return [byId];
+    const renamed = this.subjectsById(idsForFormerId(nameOrId));
+    if (renamed.length > 0) return renamed;
     const wanted = squash(nameOrId);
     if (wanted === '') return [];
     const inLevel = this.subjects.filter(({ subject }) => !filters.schoolLevel || subject.schoolLevel === filters.schoolLevel);
     const exact = inLevel.filter(({ names }) => names.includes(wanted));
+    if (exact.length === 0) {
+      const former = this.subjectsById(idsForFormerName(nameOrId)).filter((subject) => !filters.schoolLevel || subject.schoolLevel === filters.schoolLevel);
+      if (former.length > 0) return former;
+    }
     const found = exact.length > 0 ? exact : inLevel.filter(({ names }) => names.some((name) => name.includes(wanted)));
     return found.map(({ subject }) => subject);
   }
 
   /** 과목 하나의 성취기준을 영역별로 묶어 돌려준다. */
   getSubject(subjectId: string): SubjectDetail | undefined {
-    const subject = this.subjectById.get(subjectId);
+    const renamed = this.subjectById.has(subjectId) ? [] : this.subjectsById(idsForFormerId(subjectId));
+    const subject = renamed.length === 1 ? renamed[0] : this.subjectById.get(subjectId); // 둘로 나뉜 예전 id 는 고르지 않는다
     if (!subject) return undefined;
     const areas = new Map<string | null, Standard[]>(subject.areas.map((area) => [area.name, []]));
-    for (const standard of this.standardsBySubject.get(subjectId) ?? []) {
+    for (const standard of this.standardsBySubject.get(subject.id) ?? []) {
       const list = areas.get(standard.area);
       if (list) list.push(standard);
       else areas.set(standard.area, [standard]);

@@ -27,8 +27,8 @@
         "auth": "none",
         "license": "MIT",
         "data": {
-          "source": "greatsong/k-curriculum-2022",
-          "url": "https://github.com/greatsong/k-curriculum-2022",
+          "source": "교육부 고시 원문, Teachwright 추출",
+          "url": "https://github.com/teachwright/teachwright",
           "license": "CC BY 4.0"
         },
         "install": "https://teachwright.dev/install",

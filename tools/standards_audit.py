@@ -30,9 +30,44 @@ DATA = ROOT / "data" / "kr" / "2022"
 
 FIELDS = ("code", "statement", "explanation", "area", "subject", "subjectGroup", "gradeGroup", "category")
 REQUIRED = ("id", "type", "code", "statement", "schoolLevel", "gradeGroup", "subjectGroup", "subject", "subjectId", "category")
-GRADE_DIGIT = {"초1-2": "2", "초3-4": "4", "초5-6": "6", "중1-3": "9", "고공통": "10", "고선택": "12"}
+GRADE_DIGIT = {"초등학교 1~2학년": "2", "초등학교 3~4학년": "4", "초등학교 5~6학년": "6", "중학교 1~3학년": "9", "고등학교 공통 과목": "10", "고등학교 선택 과목": "12"}
 LEVEL_OF_GRADE_GROUP = {"초": "elementary", "중": "middle", "고": "high"}
 FOREIGN_BOOKS = ("별책23(2015-74호)", "별책24(2024-1호)")  # 고시 원문에 영역 문단·해설 절이 없는 별책
+# 고시 원문에 '(1) 영역' 문단이 없는 과목 (별책 5·16·17)
+SUBJECTS_WITHOUT_AREAS = frozenset({
+    "high:국어:독서 토론과 글쓰기",
+    "high:국어:독서와 작문",
+    "high:국어:매체 의사소통",
+    "high:국어:문학",
+    "high:국어:문학과 영상",
+    "high:국어:언어생활 탐구",
+    "high:국어:주제 탐구 독서",
+    "high:국어:직무 의사소통",
+    "high:국어:화법과 언어",
+    "high:영어:미디어 영어",
+    "high:영어:세계 문화와 영어",
+    "high:영어:실생활 영어 회화",
+    "high:영어:영미 문학 읽기",
+    "high:영어:직무 영어",
+    "high:제2외국어:독일어 회화",
+    "high:제2외국어:독일어권 문화",
+    "high:제2외국어:러시아 문화",
+    "high:제2외국어:러시아어 회화",
+    "high:제2외국어:베트남 문화",
+    "high:제2외국어:베트남어 회화",
+    "high:제2외국어:스페인어 회화",
+    "high:제2외국어:스페인어권 문화",
+    "high:제2외국어:아랍 문화",
+    "high:제2외국어:아랍어 회화",
+    "high:제2외국어:일본 문화",
+    "high:제2외국어:일본어 회화",
+    "high:제2외국어:중국 문화",
+    "high:제2외국어:중국어 회화",
+    "high:제2외국어:프랑스어 회화",
+    "high:제2외국어:프랑스어권 문화",
+    "high:한문:언어생활과 한자",
+    "high:한문:한문 고전 읽기",
+})
 CODE_SHAPE = re.compile(r"^\[(\d{1,2})([가-힣]+(?:\([가-힣]+\))?)([ⅠⅡ]?)(-?)(\d{1,2}-)?(\d{2})-(\d{2})\]$")
 MIDDLE_DOTS = "·･‧․⸱・ㆍ"  # 표준으로 삼는 ⋅(U+22C5) 말고 섞여 있던 가운뎃점
 STANDARD_DOT = "⋅"
@@ -40,8 +75,8 @@ STANDARD_DOT = "⋅"
 DOT_FIELDS = ("statement", "explanation")
 # 원문(고시)이 과목 안에서 1번이 아닌 영역 번호로 시작한다 (원문 그대로)
 NUMBERING_FROM_SOURCE = {
-    "high:외국어계열전문:심화 영어 독해Ⅰ": "영역 번호 03 하나", "high:외국어계열전문:심화 영어 독해Ⅱ": "영역 번호 03 하나",
-    "high:외국어계열전문:심화 영어 작문Ⅰ": "영역 번호 04 하나", "high:외국어계열전문:심화 영어 작문Ⅱ": "영역 번호 04 하나",
+    "high:외국어 계열:심화 영어 독해Ⅰ": "영역 번호 03 하나", "high:외국어 계열:심화 영어 독해Ⅱ": "영역 번호 03 하나",
+    "high:외국어 계열:심화 영어 작문Ⅰ": "영역 번호 04 하나", "high:외국어 계열:심화 영어 작문Ⅱ": "영역 번호 04 하나",
 }
 # 과목 하나에 약칭이 둘인 것 (고시 원문이 역사·지리 약칭을 따로 쓴다)
 TWO_ABBREVIATIONS = {"middle:사회:사회"}
@@ -54,10 +89,7 @@ DANGLING_START = re.compile(r"^(?:에서는|에서|에는|으로|까지|에|은|
 KNOWN_DANGLING_START = 0
 PREFIXES_FILE = Path(__file__).resolve().parent / "standards_explanation_prefixes.json"
 
-# 바로잡기 목록 (원천 greatsong 데이터를 이 저장소에서 다시 만들 수 없어 결과 파일에 직접 적용한다)
-AREA_FIXES = (  # (과목 id, 코드 앞부분, 비어 있던 영역 → 같은 영역 번호의 나머지 행이 쓰는 이름)
-    ("high:제2외국어:스페인어권 문화", "[12스문01-0", "성취기준"),
-)
+# 바로잡기 목록 (고시 원문의 글자 오류. tools/national-standards/extract.py 도 fix_text 로 같은 목록을 쓴다)
 TEXT_FIXES = (  # (바꿀 글, 바꾼 글) 해설에만 적용. 글자 그대로 바꾼다
     ("과학2'에", "과학2’에"),
     ("과학2'과", "과학2’과"),
@@ -103,11 +135,7 @@ def fixed_standards(items: list[dict], prefixes: dict[str, dict[str, str]] | Non
     out = []
     for item in items:
         explanation = restore_prefixes(fix_text(item["explanation"]), prefixes.get(item["id"], {}))
-        new = {**item, "statement": fix_text(item["statement"]), "explanation": explanation}
-        for subject_id, prefix, area in AREA_FIXES:
-            if item["subjectId"] == subject_id and item["code"].startswith(prefix) and item["area"] is None:
-                new["area"] = area
-        out.append(new)
+        out.append({**item, "statement": fix_text(item["statement"]), "explanation": explanation})
     return out
 
 
@@ -208,8 +236,8 @@ def check_empty(items: list[dict]) -> Issues:
                 issues[f"{field} 가 빈 문자열(null 이어야 함)"].append(item["id"])
         if not isinstance(item.get("coreIdeaIds"), list):
             issues["coreIdeaIds 가 목록이 아님"].append(item["id"])
-        if item.get("area") is None and item["source"]["book"] not in FOREIGN_BOOKS:
-            issues["영역이 null 인데 외국어·국제 계열 별책이 아님"].append(item["id"])
+        if item.get("area") is None and item["source"]["book"] not in FOREIGN_BOOKS and item["subjectId"] not in SUBJECTS_WITHOUT_AREAS:
+            issues["영역이 null 인데 원문에 영역이 없는 과목이 아님"].append(item["id"])
         domains[(item["subjectId"], re.sub(r"\d{2}\]$", "", item["code"]))].append(item)
     for (subject_id, domain), rows in domains.items():
         if len({row["area"] is None for row in rows}) > 1:
@@ -367,11 +395,6 @@ def build_outputs(data: Path = DATA) -> dict[str, str]:
     new_subjects = [{**s, "areas": areas_of(items, s["id"])} for s in subjects]
     framework = load("framework.json", data)
     framework["counts"]["areas"] = sum(len(s["areas"]) for s in new_subjects)
-    framework["textCorrections"]["postFixes"] = {
-        "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름, 해설 앞의 [코드] 되살리기)",
-        "script": "tools/standards_audit.py",
-        "explanationPrefixes": "tools/standards_explanation_prefixes.json",
-    }
     return {
         "standards.json": _lines("standards", items),
         "subjects.json": _lines("subjects", new_subjects),

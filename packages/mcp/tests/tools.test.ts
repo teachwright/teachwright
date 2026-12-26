@@ -40,7 +40,7 @@ describe('모든 답에 출처가 붙는다', () => {
     const { isError, data } = run(name, input);
     expect(isError).toBe(false);
     expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
-    expect(data.source.dataSource).toBe('greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)');
+    expect(data.source.dataSource).toBe('교육부 고시 원문, Teachwright 추출');
     expect(data.source.license).toBe('CC BY 4.0');
   });
 });
@@ -96,9 +96,9 @@ describe('get_standard', () => {
 
 describe('list_subjects 와 get_subject', () => {
   it('입력이 없으면 요약을, 조건이 있으면 과목 목록을 준다', () => {
-    expect(run('list_subjects').data.totalSubjects).toBe(323);
+    expect(run('list_subjects').data.totalSubjects).toBe(327);
     const { data } = run('list_subjects', { school_level: '고등학교', subject_group: '수학' });
-    expect(data.count).toBe(13);
+    expect(data.count).toBe(15);
     expect(data.subjects[0].id).toMatch(/^high:수학:/);
   });
 
@@ -125,7 +125,7 @@ describe('list_subjects 와 get_subject', () => {
     expect(data.notice).not.toContain('school_level');
     expect(data.candidates.map((item: any) => item.name)).toEqual(['통합사회1', '통합사회2']);
     for (const candidate of data.candidates) {
-      expect(candidate).toMatchObject({ schoolLevel: '고등학교', gradeGroups: ['고공통'], categories: ['공통'] });
+      expect(candidate).toMatchObject({ schoolLevel: '고등학교', gradeGroups: ['고등학교 공통 과목'], categories: ['공통'] });
       expect(candidate.standardCount).toBeGreaterThan(0);
       expect(candidate.areas.length).toBeGreaterThan(0);
       expect(typeof candidate.areas[0]).toBe('string');
@@ -179,7 +179,7 @@ describe('입력 검사', () => {
     ['형식이 다름', 'search_curriculum', { query: 123 }, "'query' 값은 글자여야 합니다"],
     ['범위를 벗어남', 'search_curriculum', { query: '물', limit: 500 }, "'limit' 값은 50 이하여야 합니다"],
     ['정수가 아님', 'search_curriculum', { query: '물', limit: 2.5 }, "'limit' 값은 정수여야 합니다"],
-    ['고를 수 없는 값', 'search_curriculum', { query: '물', grade_group: '중2' }, '쓸 수 있는 값: 초1-2'],
+    ['고를 수 없는 값', 'search_curriculum', { query: '물', grade_group: '중2' }, '쓸 수 있는 값: 초등학교 1~2학년'],
     ['모르는 학교급', 'search_curriculum', { query: '물', school_level: '대학교' }, '쓸 수 있는 값: 초등학교, 중학교, 고등학교'],
     ['모르는 입력 이름', 'get_standard', { code: '9과01-01', grade: 3 }, '모르는 입력 이름입니다: grade'],
     ['너무 긴 값', 'get_standard', { code: 'ㄱ'.repeat(201) }, '너무 깁니다'],
@@ -298,7 +298,7 @@ describe('get_achievement_levels', () => {
   it('영역으로 나눠도 큰 과목(초등 수학 도형과 측정)은 학년군으로 나눠 부르게 안내하고, 그대로 부르면 모두 받는다', () => {
     const whole = run('get_achievement_levels', { subject_id: 'elementary:수학:수학' }).data;
     expect(whole.tooLarge).toBe(true);
-    expect(whole.gradeGroups).toEqual(['초1-2', '초3-4', '초5-6']);
+    expect(whole.gradeGroups).toEqual(['초등학교 1~2학년', '초등학교 3~4학년', '초등학교 5~6학년']);
     expect(whole.notice).toContain('grade_group');
     const area = run('get_achievement_levels', { subject_id: 'elementary:수학:수학', area: '도형과 측정' }).data;
     expect(area.tooLarge).toBe(true);
@@ -385,17 +385,17 @@ describe('get_achievement_levels', () => {
   it('school_level·grade_group: 학교급으로 과목을 고르고 학년군 성취기준만 준다', () => {
     const middle = run('get_achievement_levels', { subject: '과학', school_level: '중학교', area: '운동과 에너지' }).data;
     expect(middle.subject.id).toBe('middle:과학:과학');
-    expect(middle.results.every((item: any) => item.schoolLevel === '중학교' && item.gradeGroup === '중1-3')).toBe(true);
-    const third = run('get_achievement_levels', { subject: '국어', grade_group: '초3-4' }).data;
+    expect(middle.results.every((item: any) => item.schoolLevel === '중학교' && item.gradeGroup === '중학교 1~3학년')).toBe(true);
+    const third = run('get_achievement_levels', { subject: '국어', grade_group: '초등학교 3~4학년' }).data;
     expect(third.subject.id).toBe('elementary:국어:국어');
-    expect(third.gradeGroupFilter).toBe('초3-4');
+    expect(third.gradeGroupFilter).toBe('초등학교 3~4학년');
     expect(third.count).toBeGreaterThan(0);
     expect(third.results.every((item: any) => item.code.startsWith('[4국') && item.levelScale === 'ABC' && item.schoolLevel === '초등학교')).toBe(true);
-    const byId = run('get_achievement_levels', { subject_id: 'elementary:국어:국어', grade_group: '초1-2' }).data;
-    expect(byId.results.every((item: any) => item.gradeGroup === '초1-2')).toBe(true);
+    const byId = run('get_achievement_levels', { subject_id: 'elementary:국어:국어', grade_group: '초등학교 1~2학년' }).data;
+    expect(byId.results.every((item: any) => item.gradeGroup === '초등학교 1~2학년')).toBe(true);
     expect(run('get_achievement_levels', { subject: '과학' }).data.notice).toContain('school_level·grade_group');
-    expect(run('get_achievement_levels', { subject: '국어', school_level: '중학교', grade_group: '초3-4' }).text).toContain('맞지 않습니다');
-    expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', grade_group: '초3-4' }).text).toContain('성취기준이 없습니다');
+    expect(run('get_achievement_levels', { subject: '국어', school_level: '중학교', grade_group: '초등학교 3~4학년' }).text).toContain('맞지 않습니다');
+    expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', grade_group: '초등학교 3~4학년' }).text).toContain('성취기준이 없습니다');
     expect(run('get_achievement_levels', { code: '[9과01-01]', school_level: '중학교' }).text).toContain('subject 나 subject_id 와 함께');
     expect(run('get_achievement_levels', { subject: '한국사1', school_level: '초등학교' }).text).toContain('찾지 못했습니다 (초등학교)');
   });
@@ -412,7 +412,7 @@ describe('get_achievement_levels', () => {
       expect(same.isError).toBe(false);
       expect(same.data).toEqual(alone);
     }
-    expect(run('get_achievement_levels', { subject_id: 'elementary:국어:국어', school_level: '초등학교', grade_group: '초1-2' }).data.gradeGroupFilter).toBe('초1-2');
+    expect(run('get_achievement_levels', { subject_id: 'elementary:국어:국어', school_level: '초등학교', grade_group: '초등학교 1~2학년' }).data.gradeGroupFilter).toBe('초등학교 1~2학년');
     expect(run('get_achievement_levels', { subject_id: 'middle:과학:과학', school_level: '대학교' }).text).toContain("'school_level' 값 '대학교'을(를) 알 수 없습니다");
   });
 });

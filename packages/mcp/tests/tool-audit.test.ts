@@ -143,7 +143,7 @@ describe('코드를 받는 도구는 같은 코드를 같게 받는다', () => {
   });
 });
 
-describe('전수: 과목 323개와 성취기준 코드 전체', () => {
+describe('전수: 과목 327개와 성취기준 코드 전체', () => {
   const subjects = curriculum.listSubjects();
   const codes = [...new Set(subjects.flatMap((subject) => curriculum.getSubject(subject.id)!.areas.flatMap((area) => area.standards.map((standard) => standard.code))))];
 
@@ -184,7 +184,7 @@ describe('전수: 과목 323개와 성취기준 코드 전체', () => {
 
 describe('점검에서 찾아 고친 문제 (되돌아가지 않게)', () => {
   it('list_subjects: 고등학교 전체(285개)처럼 길면 잘라 내보내지 않고 교과(군)별 개수와 좁혀 부르라는 안내를 준다', () => {
-    for (const input of [{ school_level: '고등학교' }, { category: '진로선택' }, { grade_group: '고선택' }]) {
+    for (const input of [{ school_level: '고등학교' }, { category: '진로선택' }, { grade_group: '고등학교 선택 과목' }]) {
       const { data } = run('list_subjects', input);
       expect(data, JSON.stringify(input)).toMatchObject({ tooLarge: true, limit: LIMIT });
       expect(data!.notice).toContain('subject_group');
@@ -210,10 +210,10 @@ describe('점검에서 찾아 고친 문제 (되돌아가지 않게)', () => {
   });
 
   it('get_achievement_levels: 영역은 있는데 고른 학년군에 없으면 영역이 없다고 하지 않고 어느 학년군에 있는지 알린다', () => {
-    const { isError, text } = run('get_achievement_levels', { subject: '과학', school_level: '초등학교', area: '힘과 우리 생활', grade_group: '초5-6' });
+    const { isError, text } = run('get_achievement_levels', { subject: '과학', school_level: '초등학교', area: '힘과 우리 생활', grade_group: '초등학교 5~6학년' });
     expect(isError).toBe(true);
-    expect(text).toContain('초5-6 에는 없고 초3-4 에 있습니다');
-    expect(run('get_achievement_levels', { subject: '과학', school_level: '초등학교', area: '힘과 우리 생활', grade_group: '초3-4' }).isError).toBe(false);
+    expect(text).toContain('초등학교 5~6학년 에는 없고 초등학교 3~4학년 에 있습니다');
+    expect(run('get_achievement_levels', { subject: '과학', school_level: '초등학교', area: '힘과 우리 생활', grade_group: '초등학교 3~4학년' }).isError).toBe(false);
   });
 
   it('find_level_evidence: 두 과목에 쓰이는 코드는 과목을 고르게 하고, 코드와 맞지 않는 subject 는 오류로 알린다 (조용히 다른 과목 답을 주지 않는다)', () => {
@@ -233,13 +233,13 @@ describe('점검에서 찾아 고친 문제 (되돌아가지 않게)', () => {
     expect(run('search_curriculum', { query: '수', subject: '없는과목' }).data!.notice).toContain("subject '없는과목' 과목이 없습니다");
     expect(run('search_curriculum', { query: '수', subject_group: '없는교과' }).data!.notice).toContain("subject_group '없는교과' 교과(군)가 없습니다");
     expect(run('search_curriculum', { query: '10수학01-01' }).data!.notice).toContain('2015 개정');
-    const mismatch = run('search_curriculum', { query: '수', school_level: '초등학교', grade_group: '고공통' });
+    const mismatch = run('search_curriculum', { query: '수', school_level: '초등학교', grade_group: '고등학교 공통 과목' });
     expect(mismatch.isError).toBe(true);
-    expect(mismatch.text).toContain("'grade_group' 고공통");
+    expect(mismatch.text).toContain("'grade_group' 고등학교 공통 과목");
   });
 
   it('과목 이름: 전각 숫자(공통수학１)도 받고, 교과(군) 이름(통합교과)을 과목 이름으로 쓰면 list_subjects 로 가라고 알린다', () => {
-    expect(run('get_subject', { subject: '공통수학１' }).data!.subject.id).toBe('high:수학:공통수학1, 공통수학2');
+    expect(run('get_subject', { subject: '공통수학１' }).data!.subject.id).toBe('high:수학:공통수학1');
     const group = run('get_subject', { subject: '통합교과', school_level: '초등학교' });
     expect(group.isError).toBe(true);
     expect(group.text).toContain("subject_group: '통합교과'");

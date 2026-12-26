@@ -149,7 +149,7 @@ def row(item: Found, doc: dict, category: str) -> dict:
     return {
         "code": f"[{item.code}]",
         "school_level": "고등학교",
-        "grade_group": "고선택",
+        "grade_group": "고등학교 선택 과목",
         "subject_group": doc["subjectGroup"],
         "subject": item.subject,
         "area": item.area,

@@ -42,7 +42,7 @@ describe('get_course_plan_context', () => {
     expect(data.subject).toMatchObject({ id: 'high:사회:한국사1', name: '한국사1', standardCount: 13 });
     expect(data.sections).toEqual(COURSE_PLAN_SECTIONS);
     expect(data.standards.areas.map((area: any) => area.name)).toEqual(['근대 이전 한국사의 이해', '근대 이전 한국사의 탐구', '근대 국가 수립의 노력']);
-    expect(data.standards.areas[0].standards[0]).toMatchObject({ code: '[10한사1-01-01]', hasExplanation: true, gradeGroup: '고공통' });
+    expect(data.standards.areas[0].standards[0]).toMatchObject({ code: '[10한사1-01-01]', hasExplanation: true, gradeGroup: '고등학교 공통 과목' });
     expect(data.standards.areas[0].standards[0].explanation).toBeUndefined();
     expect(data.coreIdeas.count).toBeGreaterThan(0);
     expect(data.coreIdeas.groups[0].source).toContain('별책7');
@@ -80,7 +80,7 @@ describe('get_course_plan_context', () => {
     const elementary = run({ subject_id: 'elementary:과학:과학', sections: ['considerations'] }).data.considerations;
     expect(elementary.areaCount + middle.areaCount).toBe(55);
     // 원문 제목은 '실과 (초등학교)'지만 그 아래에 중학교 기술·가정 영역도 있다. 코드로 이어 준다.
-    const technology = run({ subject_id: 'middle:기술·가정:기술·가정(중학교 공통)', sections: ['considerations'] }).data;
+    const technology = run({ subject_id: 'middle:기술·가정:기술·가정', sections: ['considerations'] }).data;
     expect(technology.considerations.areas.map((area: any) => area.firstCode)).toEqual(['[9기가01-01]', '[9기가02-01]', '[9기가03-01]', '[9기가04-01]']);
     expect(technology.teachingAssessmentSource.documents[0]).toMatchObject({ subjectTitle: '실과 (초등학교)', subjectLink: 'codes' });
   });
@@ -155,7 +155,7 @@ describe('get_course_plan_context', () => {
       }
     }
     expect(tooLarge).toBeGreaterThan(0);
-    expect(tooLarge).toBeLessThan(40);  // 323과목 × 2(해설) × 2(엔진) 가운데 큰 과목 몇 개만 나눠 불러야 한다
+    expect(tooLarge).toBeLessThan(40);  // 327과목 × 2(해설) × 2(엔진) 가운데 큰 과목 몇 개만 나눠 불러야 한다
   });
 
   it('2022 개정 별책 과목 264개 모두 교수⋅학습과 평가가 있고, 고려 사항이 없는 과목은 없다고 알린다 (평가 뒤에 딸려 온 다른 절은 싣지 않는다)', () => {
@@ -163,7 +163,7 @@ describe('get_course_plan_context', () => {
     const track: string[] = [];
     for (const subject of curriculum.listSubjects()) {
       const part = (section: string): any => run({ subject_id: subject.id, sections: [section] }).data[section];
-      if (['외국어계열전문', '국제계열전문'].includes(subject.subjectGroup)) {  // 2015 개정 별책 원문: 교수⋅학습 및 평가를 아직 옮기지 않았다
+      if (['외국어 계열', '국제 계열'].includes(subject.subjectGroup)) {  // 2015 개정 별책 원문: 교수⋅학습 및 평가를 아직 옮기지 않았다
         track.push(subject.id);
         expect(part('teaching').available, subject.id).toBe(false);
         continue;

@@ -292,7 +292,10 @@ function scopeFindings(curriculum: Curriculum, hit: CodeHit, input: DocumentChec
 }
 
 function coverageOf(curriculum: Curriculum, scope: Scope, written: ReadonlySet<string>): NonNullable<DocumentCheckResult['coverage']> {
-  if (scope.subjectIds === null || scope.subjectIds.size !== 1) throw new CurriculumInputError(COVERAGE_NEEDS_SUBJECT);
+  if (scope.subjectIds === null || scope.subjectIds.size !== 1) {
+    const candidates = [...(scope.subjectIds ?? [])].slice(0, MAX_SUGGESTIONS);
+    throw new CurriculumInputError(candidates.length > 0 ? `${COVERAGE_NEEDS_SUBJECT} 과목 id 로 하나를 고를 수도 있습니다: ${candidates.join(', ')}` : COVERAGE_NEEDS_SUBJECT);
+  }
   const [subjectId] = [...scope.subjectIds];
   const detail = curriculum.getSubject(subjectId!)!;
   let total = 0;

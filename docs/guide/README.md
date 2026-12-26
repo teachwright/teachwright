@@ -469,7 +469,7 @@ Copyright (c) 2026 AkazHoon and Teachwright contributors
 
 아래 자료는 MIT 라이선스가 아니라 각자의 원래 라이선스를 따릅니다.
 
-- 성취기준 데이터: [greatsong/k-curriculum-2022](https://github.com/greatsong/k-curriculum-2022) v3.0.1 (CC BY 4.0). 원 출처는 교육부 고시 2022 개정 교육과정입니다.
+- 성취기준 데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0). 원문은 교육부 고시 2022 개정 교육과정입니다.
 - 한글 문서 골격: python-hwpx의 Skeleton.hwpx (Apache-2.0). `shared/scripts/make_hwpx_LICENSE.txt`, `make_hwpx_NOTICE.txt` 참고
 - 기본 양식은 시도교육청이 공개한 지침과 예시 서식, 학교 홈페이지에 공개된 문서의 공통 구조를 참고했습니다.
 

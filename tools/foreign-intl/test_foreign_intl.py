@@ -68,7 +68,7 @@ def manifest(fixes: list[dict] | None = None) -> dict:
         "documents": [{
             "id": "doc-1", "attNo": "1", "ncicPath": "경로", "fileName": "a.hwp", "sha256": "0" * 64,
             "notice": "교육부 고시 제2015-74호", "noticeDate": "2015-09-23", "book": "별책23(2015-74호)",
-            "document": "[별책23] 시험 교육과정", "subjectGroup": "외국어계열전문",
+            "document": "[별책23] 시험 교육과정", "subjectGroup": "외국어 계열",
             "subjects": ["시험 기초", "시험 회화Ⅱ"], "excludedSubjects": ["시험 문화"],
             "codeFixes": fixes if fixes is not None else [{"subject": "시험 회화Ⅱ", "from": "12시회Ⅰ-", "to": "12시회Ⅱ-", "reason": "오기"}],
         }],
@@ -94,8 +94,8 @@ def test_reads_subjects_areas_and_statements(input_dir: Path) -> None:
         ("[12시회Ⅱ-01-02]", "시험 회화Ⅱ", None, "묻고 답한다."),
     ]
     first = rows[0]
-    assert (first["school_level"], first["grade_group"], first["curriculum_category"], first["explanation"]) == ("고등학교", "고선택", "진로선택", None)
-    assert (first["subject_group"], first["source_book"]) == ("외국어계열전문", "별책23(2015-74호)")
+    assert (first["school_level"], first["grade_group"], first["curriculum_category"], first["explanation"]) == ("고등학교", "고등학교 선택 과목", "진로선택", None)
+    assert (first["subject_group"], first["source_book"]) == ("외국어 계열", "별책23(2015-74호)")
     assert report["excludedStandards"] == 1
     assert report["codeFixes"][0]["applied"] == 2
 

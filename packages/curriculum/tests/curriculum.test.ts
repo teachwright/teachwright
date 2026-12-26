@@ -95,7 +95,7 @@ describe('코드로 조회', () => {
   it('대괄호가 있든 없든 같은 성취기준을 찾는다', () => {
     const [found] = curriculum.getStandard('[9과01-01]');
     expect(found?.statement).toBe('과학적 탐구 방법을 이해하고, 일상생활의 문제에 대한 과학적 해결 방안을 제안할 수 있다.');
-    expect(found).toMatchObject({ schoolLevel: 'middle', gradeGroup: '중1-3', subject: '과학', category: '공통', area: '과학과 인류의 지속가능한 삶' });
+    expect(found).toMatchObject({ schoolLevel: 'middle', gradeGroup: '중학교 1~3학년', subject: '과학', category: '공통', area: '과학과 인류의 지속가능한 삶' });
     expect(found?.source).toEqual({ book: '별책9', document: '[별책9] 과학과 교육과정' });
     expect(curriculum.getStandard('9과01-01')).toEqual([found]);
   });
@@ -152,10 +152,10 @@ describe('낱말 검색', () => {
   });
 
   it('학교급, 학년군, 과목, 구분으로 좁힌다', () => {
-    const result = curriculum.search('분수', { schoolLevel: 'elementary', gradeGroup: '초3-4', subject: '수학' });
+    const result = curriculum.search('분수', { schoolLevel: 'elementary', gradeGroup: '초등학교 3~4학년', subject: '수학' });
     expect(result.total).toBeGreaterThan(0);
     for (const hit of result.hits) {
-      expect(hit.standard).toMatchObject({ schoolLevel: 'elementary', gradeGroup: '초3-4', subject: '수학' });
+      expect(hit.standard).toMatchObject({ schoolLevel: 'elementary', gradeGroup: '초등학교 3~4학년', subject: '수학' });
     }
     const elective = curriculum.search('기후', { category: '융합선택', limit: 50 });
     expect(elective.hits.every((hit) => hit.standard.category === '융합선택')).toBe(true);
@@ -187,20 +187,20 @@ describe('낱말 검색', () => {
 
 describe('과목·학년·영역 탐색', () => {
   it('학교급과 교과(군)로 과목을 나열한다', () => {
-    expect(curriculum.listSubjects()).toHaveLength(323);
+    expect(curriculum.listSubjects()).toHaveLength(327);
     expect(curriculum.listSubjects({ schoolLevel: 'middle' })).toHaveLength(24);
     const highMath = curriculum.listSubjects({ schoolLevel: 'high', subjectGroup: '수학' });
-    expect(highMath).toHaveLength(13);
-    expect(curriculum.listSubjects({ gradeGroup: '초1-2' }).map((subject) => subject.name)).toContain('바른 생활');
-    expect(curriculum.listSubjectGroups({ schoolLevel: 'elementary' }).find((group) => group.name === '통합교과')?.subjectCount).toBe(3);
+    expect(highMath).toHaveLength(15);
+    expect(curriculum.listSubjects({ gradeGroup: '초등학교 1~2학년' }).map((subject) => subject.name)).toContain('바른 생활');
+    expect(curriculum.listSubjectGroups({ schoolLevel: 'elementary' }).map((group) => group.name)).toContain('슬기로운 생활');
   });
 
   it('이름이 같은 과목은 모두 찾고 학교급으로 좁힌다', () => {
     expect(curriculum.findSubjects('과학').map((subject) => subject.id)).toEqual(['elementary:과학:과학', 'middle:과학:과학']);
     expect(curriculum.findSubjects('과학', { schoolLevel: 'middle' })).toHaveLength(1);
     expect(curriculum.findSubjects('middle:과학:과학')).toHaveLength(1);
-    expect(curriculum.findSubjects('공통수학1').map((subject) => subject.name)).toEqual(['공통수학1, 공통수학2']);
-    expect(curriculum.findSubjects('공통영어2').map((subject) => subject.name)).toEqual(['공통영어1·2']);
+    expect(curriculum.findSubjects('공통수학1').map((subject) => subject.name)).toEqual(['공통수학1']);
+    expect(curriculum.findSubjects('공통영어2').map((subject) => subject.name)).toEqual(['공통영어2']);
     expect(curriculum.findSubjects('없는과목')).toEqual([]);
   });
 
@@ -233,7 +233,7 @@ describe('핵심 아이디어', () => {
   it('영역이 없는 과목은 과목 전체의 핵심 아이디어를 준다', () => {
     const [subject] = curriculum.findSubjects('공통수학1');
     const groups = curriculum.getCoreIdeas(subject!.id);
-    expect(groups.map((group) => group.subjectTitle)).toEqual(['공통수학1', '공통수학2']);
+    expect(groups.map((group) => group.subjectTitle)).toEqual(['공통수학1']);
     expect(groups.every((group) => group.domain === null)).toBe(true);
   });
 
