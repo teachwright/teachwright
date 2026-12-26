@@ -22,7 +22,7 @@ from fill_exam_checks import statement_lines, variable_line
 from fill_exam_key import BasisError, arranged_order, basis_line, basis_of, same_key_swaps
 from fill_exam_order import _choice_plain, _circled
 from fill_exam_parse import CIRCLED, GRID_TABLE, WRITTEN
-from fill_exam_spec import CHOICE_KINDS, PASSAGE, VERDICT, _validate
+from fill_exam_spec import CHOICE_KINDS, PASSAGE, VERDICT, _validate, printed_picture
 from fill_hwpx import FillError
 from make_hwpx_answers import ANSWER_HEADS, NUMBER_HEADS, WRITTEN_WORD
 from make_hwpx_text import real_newlines
@@ -40,8 +40,8 @@ def _strings(value: object) -> str:
 
 
 def _without_order(items: list[dict]) -> list[dict]:
-    """order의 "②①③"은 선지 번호를 가리키는 글이 아니다."""
-    return [{key: value for key, value in item.items() if key != "order"} for item in items]
+    """order의 "②①③"과 시험지에 찍히지 않는 그림 출처는 선지 번호를 가리키는 글이 아니다."""
+    return [{key: printed_picture(value) if key == "picture" else value for key, value in item.items() if key != "order"} for item in items]
 
 
 LEANS = re.compile(r"위와 달리|앞의\s*(?:두|세|네)?\s*(?:설명|선지)|그다음에는|앞 선지")          # 앞 선지를 이어받는 말 (2026-12-17 검토)
@@ -50,7 +50,7 @@ LEANS = re.compile(r"위와 달리|앞의\s*(?:두|세|네)?\s*(?:설명|선지)
 def _points_at_choices(item: dict, others: list[dict], number: int) -> bool:
     """문두·자료·선지·판정이나 다른 문항이 선지 번호(①~⑤)를 가리키거나, 선지가 앞 선지를 이어받으면("위와 달리") 참.
     이런 문항은 옮기면 글이 어긋난다."""
-    if NUMBER_MARK.search(_strings({key: value for key, value in item.items() if key not in ("choices", "order")})):
+    if NUMBER_MARK.search(_strings({key: value for key, value in _without_order([item])[0].items() if key != "choices"})):
         return True
     choices = [_choice_plain(choice) for choice in item.get("choices", [])]
     if any(NUMBER_MARK.search(text[1:]) or LEANS.search(text) for text in choices):      # 맨 앞의 ①은 번호로 적은 것

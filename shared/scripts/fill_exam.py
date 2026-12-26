@@ -102,7 +102,7 @@ from make_hwpx_equation import equation_script, equation_text_warnings, equation
 from make_hwpx_text import _clean, _xml_text, real_newlines
 from fill_exam_spec import (  # noqa: F401  (시험과 다른 모듈도 여기서 가져다 씀)
     CHOICE_KINDS, COMMON_KEYS, ITEM_KEYS, LAYOUT, PASSAGE, PICTURE_GUIDE, SPEC_KEYS, _check_item, _numbered, _plain,
-    _texts, _validate, verdict_notes)
+    _texts, _validate, printed_picture, verdict_notes)
 
 HEADER_ENTRY = "Contents/header.xml"
 NBSP = "\u00a0"                     # 한글 묶음 빈칸(hp:nbSpace)으로 바꿔 쓴다
@@ -701,7 +701,7 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     exam = read_exam(form)
     xml = form.section_xml[exam.section]
     header_xml = form.entries[HEADER_ENTRY].decode("utf-8")
-    notes = list(equation_text_warnings(spec.get("items")))
+    notes = list(equation_text_warnings([{**item, "picture": printed_picture(item.get("picture"))} for _, item in named]))
     named, moved = arrange_choices(named)
     notes += moved + choice_order_notes(named) + clue_notes(named) + verdict_notes(named) + rubric_notes(named, spec.get("key")) + scoring_notes(named, spec.get("key")) + teacher_notes(spec.get("clues")) + particle_notes(spec)
     manifest = form.entries.get(MANIFEST, b"").decode("utf-8", "ignore")

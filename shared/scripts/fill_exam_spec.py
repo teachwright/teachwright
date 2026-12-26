@@ -7,7 +7,8 @@ from __future__ import annotations
 import re
 
 from fill_exam_reason import direction_notes, value_reason_notes
-from fill_exam_checks import all_that_apply_notes, letter_case_notes, check_statements, check_variables, is_statement_set, reading_notes, shape_notes
+from fill_exam_checks import (all_that_apply_notes, check_key_statements, check_statements, check_variables, is_statement_set, key_statement_notes,
+                              letter_case_notes, reading_notes, shape_notes)
 from fill_exam_judge import ask, check_judged
 from fill_exam_key import BasisError, basis_of, order_problem
 from fill_exam_parse import CIRCLED, COMBO_TABLE, GRID_TABLE, PARAGRAPHS, SHORT_TABLE, WRITTEN
@@ -18,7 +19,7 @@ from make_hwpx_text import _clean
 PASSAGE = "passage"
 CHOICE_KINDS = (SHORT_TABLE, COMBO_TABLE, PARAGRAPHS)
 COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "table"}
-CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables"}
+CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key"}
 VERDICT = re.compile(r"\s*(정답|오답)\s*(?:[:：]\s*(.*\S))?\s*", re.S)
 # 덜 말했다는 까닭이면 그 선지는 맞는 말이다 (Codex 호환 시험 7차: "아이오딘 용액을 떨어뜨린다"를 "처리 과정이 생략되어 오답"이라 함)
 WEAK_REASON = re.compile(r"불완전|생략|충분하지 않|(?:설명|내용|근거|정보)[이가]?\s*부족|모두 (?:설명|말)하지|(?:맞|옳|필요하|사실이|가능하)(?:기는 하)?지만|항상 그[렇런]")
@@ -28,7 +29,11 @@ PAIR_STEM = re.compile(r"짝\s?(?:지|을)")
 PAIR_PARTS = re.compile(r"\s*(?:[-–—,/]|와\s|과\s)\s*")
 DIALOGUE_LAYOUTS = ("row", "column")
 SPEAKER_KEYS = {"who", "text", "figure"}
-PICTURE_KEYS = {"file", "width_mm", "caption"}
+PICTURE_KEYS = {"file", "width_mm", "caption", "credit"}         # credit는 정답및채점기준에만 찍는다 (make_exam.py)
+LICENSE_FULL = re.compile(r"(?<![A-Za-z])(?:CC\sBY(?:-NC)?(?:-SA|-ND)?\s\d\.\d(?!\d)|CC0)")
+LICENSE_SEEN = re.compile(r"(?<![A-Za-z])(?:CCL?(?![A-Za-z])(?!\s+(?!BY|NC|ND|SA)[A-Za-z])|(?i:cc[\s_-]*by))")          # "CC Chapman"은 사람 이름
+OPEN_LICENSE = re.compile(r"공공누리|퍼블릭 도메인|(?<![A-Za-z])CC(?:0|\sBY)")
+WEB_ADDRESS = re.compile(r"https?://[^\s·]+", re.I)
 MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
              PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order"},
@@ -102,12 +107,40 @@ def verdict_notes(named: list[tuple[str, dict]]) -> list[str]:
     """선지별 판정을 적지 않은 선택형을 한 줄로 알린다. 예전 지시도 만들 수 있게 막지는 않는다."""
     notes = [ask(f"{where}: 오답의 까닭이 틀린 사실이 아닙니다 ({', '.join(weak)}). 덜 말했다는 까닭(불완전, 생략, 필요하지만 등)이면 그 선지도 맞는 말입니다. "
              "선지를 분명히 틀린 말로 고치고 까닭에는 틀린 사실을 적어 주세요", ("틀린 사실임",), item.get("choices"), weak) for where, item in named if (weak := _weak_verdicts(item))]
+    notes += credit_notes(named) + key_statement_notes(named)
     notes += shape_notes(named) + reading_notes(named) + all_that_apply_notes(named) + letter_case_notes(named) + direction_notes(named) + value_reason_notes(named)
     missing = [where for where, item in named if "verdicts" in ITEM_KEYS[item["type"]] and "verdicts" not in item]
     if not missing:
         return notes
     return [*notes, f"{', '.join(missing)}: 선지별 판정이 없습니다. 선지를 하나씩 문두에 넣어 풀고 "
             '"verdicts": ["오답: 까닭", "정답: 까닭", …](<보기> 문항은 {"ㄱ": "맞음: 까닭", "ㄴ": "틀림: 까닭", …})을 더해 다시 만들어 주세요. 맞는 답이 둘이거나 answer와 다르면 도구가 알려 줍니다']
+
+
+def pictures_of(item: dict) -> list[dict]:
+    """문항의 그림들을 {"file": …} 꼴로."""
+    value = item.get("picture")
+    return [{"file": one} if isinstance(one, str) else one for one in (value if isinstance(value, list) else [value] if value else [])]
+
+
+def printed_picture(value: object) -> object:
+    """시험지에 찍히는 그림 칸. 출처(credit)는 찍히지 않아, 단서를 견주거나 선지를 옮길 때 보지 않는다."""
+    if isinstance(value, list):
+        return [printed_picture(one) for one in value]
+    return {key: one for key, one in value.items() if key != "credit"} if isinstance(value, dict) else value
+
+
+def credit_notes(named: list[tuple[str, dict]]) -> list[str]:
+    """그림 출처의 CC 사용권 이름이 온전하지 않거나 주소가 없으면 알린다. 막지는 않는다."""
+    notes = []
+    for where, item in named:
+        credits = [str(one["credit"]).strip() for one in pictures_of(item) if one.get("credit")]
+        unclear = [text for text in credits if LICENSE_SEEN.search(LICENSE_FULL.sub("", WEB_ADDRESS.sub("", text)))]
+        lost = [text for text in credits if OPEN_LICENSE.search(text) and not WEB_ADDRESS.search(text)]
+        if unclear:
+            notes.append(f'{where}: 그림 출처의 사용권 이름이 온전하지 않습니다 ({" / ".join(unclear)}). 원문을 열어 "CC BY-SA 4.0"처럼 종류와 판까지 적고, 찾지 못하면 답변의 확인 필요에 적어 주세요')
+        if lost:
+            notes.append(f'{where}: 그림 출처에 주소가 없습니다 ({" / ".join(lost)}). 그림이 있는 쪽의 주소를 " · https://…"로 뒤에 이어 적어 주세요')
+    return notes
 
 
 def _check_order(item: dict, where: str) -> None:
@@ -215,12 +248,14 @@ def _check_table_layout(value: dict, count: int, where: str) -> None:
 def _check_picture(value: object, where: str) -> None:
     spec = {"file": value} if isinstance(value, str) else value
     if not isinstance(spec, dict) or set(spec) - PICTURE_KEYS or not isinstance(spec.get("file"), str):
-        raise FillError(f'{where}: picture는 "그림.png"나 {{"file", "width_mm", "caption"}} 꼴이어야 함')
+        raise FillError(f'{where}: picture는 "그림.png"나 {{"file", "width_mm", "caption", "credit"}} 꼴이어야 함')
     width = spec.get("width_mm")
     if width is not None and (isinstance(width, bool) or not isinstance(width, (int, float)) or not 5 <= width <= 180):
         raise FillError(f"{where}: picture의 width_mm는 5~180 사이의 수여야 함")
     if "caption" in spec and not is_text(spec["caption"]):
         raise FillError(f"{where}: picture의 caption은 글이어야 함")
+    if "credit" in spec and not (isinstance(spec["credit"], str) and spec["credit"].strip()):
+        raise FillError(f'{where}: picture의 credit에는 "사진: 만든 이 · 사용권 · 출처"처럼 글을 적어 주세요. 모르면 지우고 답변의 확인 필요에 적습니다')
 
 
 def _check_grid(item: dict, where: str) -> None:
@@ -270,6 +305,7 @@ def _check_item(item: object, where: str) -> None:
         choices = _texts(item.get("choices"), where, "choices")
         _check_answer(item, len(choices), where)
         _check_verdicts(item, choices, where)
+        check_key_statements(item, choices, where)
         check_variables(item, where)
         _check_order_by(item, where)
 

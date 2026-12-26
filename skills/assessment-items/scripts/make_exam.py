@@ -22,6 +22,7 @@
   "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]}   # 문항정보표 (있을 때만 만든다)
 }
 서답형 확인 안내(written_notice.py), 점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
+그림 칸에 credit(출처)이 있으면 정답및채점기준 맨 끝에 "자료 출처"로 모은다. 시험지(원안지, 학생용)에는 찍지 않는다.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ from fill_exam_judge import ask, require_judged, settle  # noqa: E402
 from fill_exam_numbers import exam_written_notice  # noqa: E402
 from fill_exam_pairs import open_pairs  # noqa: E402
 from fill_exam_parse import WRITTEN  # noqa: E402
-from fill_exam_spec import PASSAGE, _validate  # noqa: E402
+from fill_exam_spec import PASSAGE, _validate, pictures_of  # noqa: E402
 from fill_exam_trial import open_trials  # noqa: E402
 from make_hwpx import build_hwpx  # noqa: E402
 from make_hwpx_answers import CIRCLED, check_key, explained_by_hand  # noqa: E402
@@ -89,8 +90,20 @@ def _score_table(chosen: list[dict], written: list[dict]) -> list[dict]:
     return [{"type": "table", "header": [name for name, _ in parts], "rows": [[_center(f"{round(points, 1):g}점") for _, points in parts]]}]
 
 
+def _picture_name(picture: dict) -> str:
+    return str(picture.get("caption") or "").strip() or str(re.split(r"[\\/]", picture["file"])[-1])
+
+
+def credit_blocks(items: list[dict]) -> list[dict]:
+    """그림 출처. 표에 넣으면 긴 주소가 칸을 넘어서 문단으로, 이름과 주소가 바뀌지 않게 글자 그대로(literal) 찍는다."""
+    lines = [f"{number}번 {_picture_name(one)}: {str(one['credit']).strip()}"
+            for number, item in enumerate(items, 1) for one in pictures_of(item) if one.get("credit")]
+    return [{"type": "heading", "level": 2, "text": "자료 출처"},
+            *({"type": "paragraph", "text": line, "align": "left", "literal": True} for line in lines)] if lines else []
+
+
 def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
-    """정답및채점기준 명세: 서답형 확인 안내(notice) → 점수표 → 선택형 정답표 → key에 적은 글(서답형 채점 기준 등) → 선택형 해설."""
+    """정답및채점기준 명세: 서답형 확인 안내(notice) → 점수표 → 선택형 정답표 → key에 적은 글(서답형 채점 기준 등) → 선택형 해설 → 그림 출처."""
     items = [item for item in spec["items"] if item["type"] != PASSAGE]
     written = [item for item in items if item["type"] == WRITTEN]
     chosen = [item for item in items if item["type"] != WRITTEN]
@@ -107,6 +120,7 @@ def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
     blocks += given
     if chosen:
         blocks += [{"type": "heading", "level": 2, "text": "선택형 해설"}, {"type": "exam_explain", "exam": exam}]
+    blocks += credit_blocks(items)
     return _document("정답 및 채점 기준", spec, blocks, folder)
 
 

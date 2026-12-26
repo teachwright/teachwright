@@ -4,6 +4,7 @@ import pytest
 
 from fill_exam_arrange import _explained, arrange_choices
 from fill_exam_checks import TWO_WAYS, reading_notes, shape_notes
+from fill_exam_judge import settle
 from fill_exam_order import choice_order_notes
 from fill_exam_spec import _validate, verdict_notes
 from fill_hwpx import FillError
@@ -160,3 +161,74 @@ def test_answer_heading_in_a_written_box_is_noted():
     item = {"type": "written", "stem": "서술하시오.", "points": 5, "box": ["[서술형 답안]", "어떻게 저장되는지 설명하시오."]}
     assert "자료를 넣는 곳" in reading_notes([("문항 1", item)])[0]
     assert not reading_notes([("문항 1", {**item, "box": ["<자료>", "잎을 가렸다."]})])
+
+
+# ---------------------------------------------------------------- 핵심 보기 (key)
+
+# 정답 ㄱ, ㄷ: ㄴ과 ㄷ만 풀어도 ㄱ, ㄷ만 남지만(ㄱ은 건너뛸 수 있다), ㄱ과 ㄴ만 풀면 ㄱ과 ㄱ, ㄷ이 남는다(ㄷ은 풀어야 한다)
+def key_notes_of(**change):
+    return [note for note in verdict_notes(check(BOGI, **change)) if "핵심 보기" in note]
+
+
+def test_a_key_statement_that_can_be_skipped_is_asked():
+    [note] = key_notes_of(key=["ㄱ"])
+    assert "ㄱ을 판단하지 않아도" in note and '"ㄷ"' in note          # 이 선지가 있으면 ㄱ을 판단해야 한다
+    assert re.fullmatch("[0-9A-F]{4}", note.code) and note.kinds
+    plain, waiting = settle([note], {note.code: f"{note.kinds[0]}: 교사가 선지까지 정해 준 문항이라 바꾸지 않음"})
+    assert plain and not waiting and settle([note], None)[1]
+
+
+def test_a_key_statement_that_must_be_judged_is_quiet():
+    assert key_notes_of(key=["ㄷ"]) == []
+    assert key_notes_of(key=["ㄱ"], choices=["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ"]) == []
+
+
+def test_an_item_gets_one_note_with_every_key_that_can_be_skipped():
+    [note] = key_notes_of(key=["ㄱ", "ㄷ"])
+    assert "ㄱ을 판단하지" in note and "ㄷ을 판단하지" not in note
+    [note] = key_notes_of(key=["ㄱ", "ㄴ"])
+    assert '"ㄷ"' in note and '"ㄱ, ㄴ, ㄷ"' in note
+
+
+def test_a_key_that_is_the_only_right_statement_needs_another_fix():
+    """핵심 보기만 옳으면 그것을 뺀 선지("없음")를 만들 수 없으니, 선지가 아니라 보기를 고치게 한다."""
+    [note] = key_notes_of(key=["ㄴ"], answer=2, verdicts={"ㄱ": "틀림: 가", "ㄴ": "맞음: 나", "ㄷ": "틀림: 다"})
+    assert "다른 보기" in note and '""' not in note
+
+
+def test_key_works_for_what_is_not_right():
+    stem = "옳지 않은 것만을 <보기>에서 있는 대로 고른 것은?"
+    assert key_notes_of(key=["ㄷ"], stem=stem, answer=2) == []
+    assert len(key_notes_of(key=["ㄴ"], stem=stem, answer=2)) == 1
+
+
+def test_when_every_choice_picks_two_the_stem_must_change_too():
+    """고르는 개수가 모두 같은 문항은 선지만 바꾸면 "있는 대로"가 없다는 알림에 다시 걸린다."""
+    pairs = {"stem": "옳은 것 두 가지를 <보기>에서 고른 것은?", "bogi": [*BOGI["bogi"], "호흡은 밤에도 한다."], "answer": 2, "verdicts": None,
+             "choices": ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄹ", "ㄴ, ㄷ", "ㄷ, ㄹ"]}
+    assert "있는 대로" in key_notes_of(key=["ㄱ"], **pairs)[0]
+    assert "있는 대로" not in key_notes_of(key=["ㄱ"])[0]
+
+
+def test_changing_the_item_changes_the_code_of_a_key_note():
+    codes = {key_notes_of(key=["ㄱ"], bogi=[*BOGI["bogi"][:2], text])[0].code for text in ("호흡은 에너지를 얻는다.", "호흡은 물을 만든다.")}
+    assert len(codes) == 2
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"key": ["ㄹ"]}, "ㄹ"), ({"key": ["ㄱ "]}, '"ㄱ "'), ({"key": "ㄱ"}, "목록"), ({"key": []}, "목록"), ({"key": [1]}, "목록"), ({"key": ["ㄱ", "ㄱ"]}, "한 번"),
+    ({"key": ["ㄱ"], "bogi": None}, "조합 문항"),
+    ({"key": ["ㄱ"], "choices": ["ㄱ", "ㄴ", "ㄷ"], "answer": 1, "verdicts": None}, "조합 문항"),
+    ({"key": ["ㄱ"], "choices": ["가", "나", "다", "라", "마"], "verdicts": None, "order_by": "길이"}, "조합 문항")])
+def test_a_key_that_does_not_fit_is_refused(change, message):
+    with pytest.raises(FillError, match=message):
+        check(BOGI, **change)
+
+
+def test_a_table_of_choices_cannot_take_a_key():
+    with pytest.raises(FillError, match="key"):
+        _validate({"items": [{"type": "grid_table", "stem": "문제", "head": ["ⓐ", "ⓑ"], "rows": [["가", "나"], ["가", "다"]], "answer": 1, "key": ["ㄱ"]}]})
+
+
+def test_an_item_without_a_key_is_as_before():
+    assert key_notes_of() == [] and verdict_notes(check(BOGI)) == []
