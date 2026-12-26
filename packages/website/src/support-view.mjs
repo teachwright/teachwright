@@ -1,7 +1,7 @@
 /** 앱마다 되는 것 표(HTML). 첫 화면과 설치 페이지가 함께 쓴다. 자료는 support-matrix.mjs 하나뿐이다. */
-import { GET_KINDS, GET_LEVELS, LEVELS_LEGEND } from './install-guide.mjs';
+import { GET_KINDS, GET_LEVELS } from './install-guide.mjs';
 import { escapeHtml as esc } from './layout.mjs';
-import { SUPPORT_NOTES, SUPPORT_ROWS } from './support-matrix.mjs';
+import { SUPPORT_LEGEND, SUPPORT_NOTES, SUPPORT_ROWS } from './support-matrix.mjs';
 
 /** 기호 한 칸. 화면 낭독기는 기호 대신 뜻을 읽는다. */
 const levelCell = (level) => `<td class="sup-${level}"><span role="img" aria-label="${GET_LEVELS[level].label}">${GET_LEVELS[level].mark}</span></td>`;
@@ -15,7 +15,7 @@ function rowHtml(row, guideBase) {
 export function supportTable({ guideBase = '' } = {}) {
   const head = GET_KINDS.map((kind) => `<th scope="col">${esc(kind.short)}</th>`).join('');
   return `<table class="support"><thead><tr><th scope="col">앱</th>${head}</tr></thead><tbody>${SUPPORT_ROWS.map((row) => rowHtml(row, guideBase)).join('')}</tbody></table>
-<p class="support-legend">${LEVELS_LEGEND}</p>
+<p class="support-legend">${SUPPORT_LEGEND}</p>
 <ul class="support-notes">${SUPPORT_NOTES.map((note) => `<li>${note}</li>`).join('')}</ul>`;
 }
 

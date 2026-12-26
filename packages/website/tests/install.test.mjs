@@ -6,11 +6,11 @@ import { describe, it } from 'node:test';
 
 import { ROOT, buildSite } from '../build.mjs';
 import {
-  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, LEVELS_LEGEND, RELEASE_ASSETS, RELEASE_TAG, getText, releaseFile,
+  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_ASSETS, RELEASE_TAG, getText, releaseFile,
 } from '../src/install-guide.mjs';
 import { TEACHER_KIT, TEACHER_KIT_COPY_COUNT } from '../src/teacher-kit-guide.mjs';
 import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary, supportMarkdown } from '../src/install-summary.mjs';
-import { SUPPORT_NOTES, SUPPORT_ROWS } from '../src/support-matrix.mjs';
+import { SUPPORT_LEGEND, SUPPORT_NOTES, SUPPORT_ROWS } from '../src/support-matrix.mjs';
 import { SUMMARY_FILES, syncSummaries } from '../sync-guide.mjs';
 
 const outDir = mkdtempSync(join(tmpdir(), 'teachwright-install-'));
@@ -81,7 +81,9 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(sectionOf('gemini').includes('@Teach') && sectionOf('gemini').includes('빈 파일'), '먼저 고르라고 알리고 빈 파일을 주의시킨다');
     assert.ok(sectionOf('gemini').includes('웹에서 학습지·지도안·채점 기준표·시험지'), '확인한 한글 파일을 밝힌다');
     assert.ok(sectionOf('gemini').includes('표로만 답하면'), '표로만 답할 때 할 일을 밝힌다');
-    assert.equal(byId.gemini.skills, 'lite');
+    assert.equal(byId.gemini.skills, 'yes');
+    assert.ok(sectionOf('gemini').includes('먼저 호출하고 일을 시킵니다') && sectionOf('gemini').includes('@rubric'), '스킬을 고르고 도구를 고르는 순서를 알린다');
+    assert.doesNotMatch(sectionOf('gemini'), /스킬 없이|스킬은 고르지/, '평가 문항도 스킬을 고른다');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
   });
 });
@@ -242,8 +244,8 @@ describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같�
     const readme = read('README.md');
     assert.ok(readme.indexOf('## 설치') < readme.indexOf('내 앱에서 무엇이 되나요?') && readme.indexOf('내 앱에서 무엇이 되나요?') < readme.indexOf('어떤 앱을 쓰세요?'));
     assert.ok(page.indexOf('id="support"') < page.indexOf('id="choose"') && home.includes('id="support"'));
-    assert.ok(readme.includes(LEVELS_LEGEND));
-    for (const html of [home, page]) for (const text of [LEVELS_LEGEND, ...SUPPORT_NOTES]) assert.ok(html.includes(text), text);
+    assert.ok(readme.includes(SUPPORT_LEGEND));
+    for (const html of [home, page]) for (const text of [SUPPORT_LEGEND, ...SUPPORT_NOTES]) assert.ok(html.includes(text), text);
   });
 
   it('설치 순서가 있는 앱은 그 앱의 표시와 같고, 없는 앱은 시험한 것처럼 쓰지 않는다', () => {
@@ -262,10 +264,16 @@ describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같�
     }
   });
 
-  it('Gemini 데스크톱 앱은 확인한 두 칸만 됨이고 스킬은 확인 전이다', () => {
-    const row = SUPPORT_ROWS.find((one) => one.name === 'Gemini 데스크톱 앱');
-    assert.deepEqual(row.gets, { data: 'yes', skills: 'untested', hwpx: 'yes' });
-    assert.match(read('docs/research/agent-compat.md'), /Gemini 데스크톱 앱\(Windows\): 데이터 도구, 한글 파일 \| 됨 \|.*지도안과 채점 기준표/);
+  it('Gemini 는 웹과 데스크톱 앱 모두 됨이고, 글과 표로 나오는 두 가지와 앱에서 확인한 것을 밝힌다', () => {
+    for (const name of ['Gemini 웹', 'Gemini 데스크톱 앱']) assert.deepEqual(SUPPORT_ROWS.find((one) => one.name === name).gets, { data: 'yes', skills: 'yes', hwpx: 'yes' }, name);
+    assert.equal(SUPPORT_NOTES[0], 'Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.');
+    assert.ok(SUPPORT_NOTES.some((note) => note.includes('Gemini 데스크톱 앱') && note.includes('지도안과 채점 기준표로 확인')));
+    assert.match(read('docs/research/agent-compat.md'), /Gemini 데스크톱 앱\(Windows\): 데이터 도구, 스킬, 한글 파일 \| 됨 \|.*지도안과 채점 기준표/);
+  });
+
+  it('기호 뜻에는 표에 나온 기호만 적는다', () => {
+    const used = new Set(expected.flatMap(([, ...marks]) => marks));
+    assert.deepEqual(SUPPORT_LEGEND.split(' · ').map((part) => part.split(' ')[0]), MARKS.filter((mark) => used.has(mark)));
   });
 
   it('회사 로고나 그림을 쓰지 않는다', () => {

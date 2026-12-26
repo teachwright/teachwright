@@ -8,6 +8,8 @@
  * - untested: 시험하지 않은 것. 회사 도움말에만 된다고 적힌 것도 여기에 넣는다.
  * 모바일 앱은 대상이 아니라 넣지 않는다. 회사 로고·아이콘은 쓰지 않고 이름은 글자로만 쓴다.
  */
+import { GET_LEVELS } from './install-guide.mjs';
+
 const row = (name, data, skills, hwpx, extra = {}) => ({ name, gets: { data, skills, hwpx }, ...extra });
 
 export const SUPPORT_ROWS = [
@@ -17,17 +19,21 @@ export const SUPPORT_ROWS = [
   row('ChatGPT 웹', 'yes', 'yes', 'yes', { guide: 'chatgpt' }),
   row('ChatGPT 데스크톱 앱', 'yes', 'yes', 'yes', { guide: 'chatgpt-desktop' }),
   row('Codex', 'yes', 'yes', 'yes', { guide: 'codex' }),
-  row('Gemini 웹', 'yes', 'lite', 'yes', { guide: 'gemini' }),
-  row('Gemini 데스크톱 앱', 'yes', 'untested', 'yes', { guide: 'gemini', untested: ['skills'] }),
+  row('Gemini 웹', 'yes', 'yes', 'yes', { guide: 'gemini' }),
+  row('Gemini 데스크톱 앱', 'yes', 'yes', 'yes', { guide: 'gemini' }),
   row('Antigravity', 'yes', 'yes', 'yes', { guide: 'antigravity' }),
 ];
 
+/** 기호 뜻 한 줄. 표에 나온 기호만 적는다. */
+export const SUPPORT_LEGEND = Object.entries(GET_LEVELS)
+  .filter(([key]) => SUPPORT_ROWS.some((one) => Object.values(one.gets).includes(key)))
+  .map(([, level]) => `${level.mark} ${level.label}`).join(' · ');
+
 /** 표 아래 짧은 설명. 글은 <b>·<code> 만 쓴다. */
 export const SUPPORT_NOTES = [
-  '<b>Gemini 웹 스킬(△)</b>: 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일까지 되는 것은 학습지·수업지도안·채점 기준표 스킬입니다(2026-12-26).',
+  'Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.',
   '<b>ChatGPT 웹 스킬</b>: 생각 단계를 「높음」으로 올려야 됩니다. 10개 중 2개로 시험했습니다.',
   '<b>Claude·ChatGPT·Gemini 웹의 한글 파일</b>: 데이터 도구를 붙이면 링크로 받습니다.',
-  '<b>Gemini</b>: 입력칸에 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 먼저 고르고 부탁하세요. 고르지 않으면 Gemini가 한글 파일을 직접 만들어 빈 파일이 나올 수 있습니다.',
-  '<b>Gemini가 표로만 답하면</b>: <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 골랐는지 보고 다시 부탁하세요.',
-  '<b>Gemini 평가 문항</b>: 스킬은 고르지 말고 <code>@Teach</code>로 <b>Teachwright 교육과정</b>만 골라 부탁하세요.',
+  '<b>Gemini</b>: 먼저 호출하고 일을 시키세요. 새 대화의 입력칸에 <code>@</code>와 스킬 이름(예: <code>@rubric</code>)을 쳐서 목록에서 스킬을 고르고, 이어서 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 고른 뒤 부탁합니다. 부르지 않으면 빈 파일이 나오거나 성취기준이 틀릴 수 있습니다.',
+  '<b>Gemini 데스크톱 앱</b>: 지도안과 채점 기준표로 확인했습니다.',
 ];

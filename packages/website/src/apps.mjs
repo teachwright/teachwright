@@ -59,7 +59,7 @@ export const APPS = [
   {
     env: 'web', id: 'gemini-web', name: 'Gemini', surface: '웹', status: 'tested', date: '2026-12-26',
     tile: '맞춤설정 → 커넥터 → + 맞춤',
-    detail: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 먼저 골라야 도구를 씁니다. 2026-12-26 웹에서 학습지·지도안·시험지 한글 파일 만들기를 확인했습니다.',
+    detail: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 먼저 호출하고 일을 시킵니다. 스킬을 올렸으면 <code>@</code>로 스킬을 고르고, 이어서 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 골라야 도구를 씁니다. 2026-12-26 웹에서 학습지·지도안·채점 기준표·시험지 한글 파일 만들기를 확인했습니다.',
     source: SOURCES.google,
   },
   {
