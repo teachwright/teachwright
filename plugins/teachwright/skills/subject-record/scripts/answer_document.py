@@ -200,6 +200,11 @@ def _plan_check(source: Source, draft: Draft) -> list[str]:
     return [f"- [확인 필요] {', '.join(missing)}: 이 답변에는 적지 않았습니다. 파일의 값이 학교 평가계획과 맞는지 확인해 주세요"] if missing else []
 
 
+def _file_checks(draft: Draft) -> list[str]:
+    """도구의 확인 안내를 답변에도 붙인다. AI가 같은 문장을 이미 옮겼으면 다시 넣지 않는다 (번호 없는 문장은 번호를 적은 문장이 있으면 넣지 않는다)."""
+    return [f"- [확인 필요] {line}" for line in draft.checks if line.removeprefix("서술형 문항은 ") not in draft.get("확인 필요")]
+
+
 def _with_notices(source: Source, draft: Draft, body: str, use: str, told: frozenset[str]) -> str:
     """스킬의 출력 절이 "그대로 덧붙인다"고 한 글. 본문에 이미 있으면 다시 넣지 않는다."""
     for name in draft.names:
@@ -233,6 +238,14 @@ def file_facts(skill: str, paths: list[Path]) -> tuple[tuple[FileFacts, ...], st
         return importlib.import_module(FACT_MODULE).file_facts(skill, paths) if skill in FACT_SKILLS and paths else ((), "")
     except Exception:          # 손본 파일의 뜻밖의 꼴로 읽기가 멈추면 값을 내지 않는다. 답변은 막지 않는다 (값을 짐작하지 않는 것과 같은 뜻)
         return (), ""
+
+
+def file_checks(skill: str, paths: list[Path]) -> tuple[str, ...]:
+    """서답형이 든 시험지의 확인 안내. 열지 못하는 파일은 앞의 scan_files가 오류로 알린다."""
+    try:
+        return tuple(importlib.import_module(FACT_MODULE).file_checks(skill, paths)) if skill == "assessment-items" and paths else ()
+    except Exception:          # file_facts와 같다: 파일을 읽지 못해도 답변은 막지 않는다
+        return ()
 
 
 def _same(facts: tuple[FileFacts, ...], unit: str, kind: str = "") -> float | None:
@@ -348,4 +361,4 @@ def document_result(source: Source, draft: Draft) -> tuple[list[str], list[str],
         problems.append(say("ask_in_result"))
     blocks = front_notices(source, use, told, asking=False) + bulleted(DEFAULTS, defaults) + asked
     blocks.append(with_preview(_with_notices(source, draft, body, use, told), draft.preview))
-    return blocks + facts_block(draft.facts) + _checks_block([*checks, *_plan_check(source, draft)]), problems, shown
+    return blocks + facts_block(draft.facts) + _checks_block([*checks, *_plan_check(source, draft), *_file_checks(draft)]), problems, shown

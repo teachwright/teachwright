@@ -70,6 +70,7 @@ class Draft:
     limit_bytes: int | None = None
     no_limit: bool = False
     facts: tuple[FileFacts, ...] = ()          # 만든 파일에서 도구가 읽은 값 (r56)
+    checks: tuple[str, ...] = ()               # 도구가 답변에 붙이는 확인 안내 (서답형 시험지)
     preview: str = ""                          # 도구가 시험지 순서로 만든 문항 미리보기 (문항 출제)
 
     def get(self, name: str) -> str:

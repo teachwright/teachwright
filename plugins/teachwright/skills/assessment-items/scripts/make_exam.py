@@ -21,7 +21,7 @@
   "trials": {"1": [{"시킨 것만": ["답 글", 5, "그 답이 들어가는 칸의 말", "문두의 말"], "답만": [...], "까닭만": [...], "자료만": [...], "다른 까닭": [...]}]},   # 서답형 채점표로 본보기 답을 매겨 본 기록. 부분 점수가 있는 채점 요소마다 꼭 있어야 한다 (fill_exam_trial.py)
   "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]}   # 문항정보표 (있을 때만 만든다)
 }
-점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
+서답형 확인 안내(written_notice.py), 점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
 """
 
 from __future__ import annotations
@@ -41,6 +41,7 @@ from exam_standards import standard_notes  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
 from fill_exam_arrange import ORDER_TITLE, answer_columns, arrange_choices, expand_blocks  # noqa: E402
 from fill_exam_judge import ask, require_judged, settle  # noqa: E402
+from fill_exam_numbers import exam_written_notice  # noqa: E402
 from fill_exam_pairs import open_pairs  # noqa: E402
 from fill_exam_parse import WRITTEN  # noqa: E402
 from fill_exam_spec import PASSAGE, _validate  # noqa: E402
@@ -88,8 +89,8 @@ def _score_table(chosen: list[dict], written: list[dict]) -> list[dict]:
     return [{"type": "table", "header": [name for name, _ in parts], "rows": [[_center(f"{round(points, 1):g}점") for _, points in parts]]}]
 
 
-def key_spec(spec: dict, exam: str, folder: Path) -> dict:
-    """정답및채점기준 명세: 점수표 → 선택형 정답표 → key에 적은 글(서답형 채점 기준 등) → 선택형 해설."""
+def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
+    """정답및채점기준 명세: 서답형 확인 안내(notice) → 점수표 → 선택형 정답표 → key에 적은 글(서답형 채점 기준 등) → 선택형 해설."""
     items = [item for item in spec["items"] if item["type"] != PASSAGE]
     written = [item for item in items if item["type"] == WRITTEN]
     chosen = [item for item in items if item["type"] != WRITTEN]
@@ -99,7 +100,7 @@ def key_spec(spec: dict, exam: str, folder: Path) -> dict:
     by_hand = explained_by_hand({"blocks": given}, set(range(1, len(chosen) + 1)))
     if by_hand:
         raise ValueError(f"key에 선택형 {', '.join(map(str, by_hand))}번의 해설이 있음. 선택형 해설은 verdicts에서 만드니 지우고, 덧붙일 까닭은 verdicts에 적어 주세요")
-    blocks = _score_table(chosen, written)
+    blocks = ([{"type": "paragraph", "text": notice}] if notice else []) + _score_table(chosen, written)
     if chosen:
         blocks += [{"type": "heading", "level": 2, "text": "선택형 정답"}, {"type": "exam_table", "exam": exam},
                    {"type": "heading", "level": 2, "text": ORDER_TITLE}, {"type": "exam_order", "exam": exam}]      # 도구가 정한 기준 (바147)
@@ -125,12 +126,13 @@ def _document(title: str, spec: dict, blocks: list[dict], folder: Path) -> dict:
     return expand_blocks({"page": "sheet", "page_numbers": "center", "title": title, "doc_title": f"{name} {title}".strip(), "blocks": blocks}, folder)
 
 
-def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[str]]:
-    """folder에 파일을 모두 만든다. (파일 이름들, 알림)"""
+def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[str], str]:
+    """folder에 파일을 모두 만든다. (파일 이름들, 알림, 서답형 확인 안내)"""
     spec = real_newlines(json.loads(source.read_text(encoding="utf-8-sig")))
     _validate(spec)
     check_head_given(form, spec)
-    documents = [(KEY, key_spec(spec, source.name, source.parent))]
+    notice = exam_written_notice(form, spec)          # 서답형이 있으면 늘 넣는다. 지시로 빼거나 고칠 수 없다
+    documents = [(KEY, key_spec(spec, source.name, source.parent, notice))]
     if spec.get("info"):
         documents.append((INFO, info_spec(spec, source.name, source.parent)))
     notes = list(fill_exam(form, spec, folder / TEACHER, False, source.parent).notes)
@@ -145,7 +147,7 @@ def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[
     problems = [f"{name}: {problem}" for name in names for problem in validate_package(folder / name)]
     if problems:
         raise RuntimeError("만든 파일 검사 실패\n" + "\n".join(problems))
-    return names, list(dict.fromkeys(notes))
+    return names, list(dict.fromkeys(notes)), notice
 
 
 def _metadata(path: Path) -> tuple[bytes, bytes]:
@@ -214,7 +216,7 @@ def run(source: Path, target: Path, form: Path, check: bool) -> str:
     refuse_changed(target, form)
     with tempfile.TemporaryDirectory(prefix="make_exam_") as temp:
         try:
-            names, notes = make_files(source, form, Path(temp))
+            names, notes, notice = make_files(source, form, Path(temp))
         except ValueError as error:
             if check and (early := _pairs_early(source)):          # 다른 오류를 고친 다음 실행까지 기다리지 않게 함께 알린다
                 raise type(error)(f"{error}\n문항 사이의 단서와 서답형 매겨 보기도 함께 고칩니다\n" + "\n".join(early)) from error
@@ -228,12 +230,13 @@ def run(source: Path, target: Path, form: Path, check: bool) -> str:
         if not check:
             publish_all(Path(temp), target, names)
     said = "".join(f"참고: {note}\n" for note in notes)
+    told = f"확인 필요: {notice}\n" if notice else ""
     if check:
         todo = "".join(f"- {question}\n" for question in waiting)
         first = f"판단이 필요한 곳 {len(waiting)}개. 문항을 고치거나 지시의 judged·clues·trials에 적어야 파일이 나옵니다\n{todo}" if waiting else ""
-        return f"미리 보기: 파일 {len(names)}개를 만들어 보았습니다(아직 만들지 않음). 아래를 고친 뒤 --check 없이 실행하세요\n{first}{said}"
+        return f"미리 보기: 파일 {len(names)}개를 만들어 보았습니다(아직 만들지 않음). 아래를 고친 뒤 --check 없이 실행하세요\n{first}{told}{said}"
     return (f"완료: {target} (파일 {len(names)}개, 구조 검사 통과)\n  {TEACHER}: 교사용. 정답에 형광펜이 있으니 학생에게 나눠 주지 않습니다\n"
-            f"  {STUDENT}: 학생에게 나눠 줄 문제지\n" + "".join(f"  {name}\n" for name in names[2:]) + said)
+            f"  {STUDENT}: 학생에게 나눠 줄 문제지\n" + "".join(f"  {name}\n" for name in names[2:]) + told + said)
 
 
 def main(argv: list[str] | None = None) -> int:

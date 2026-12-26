@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from answer_build import build_answer, soft_notes
-from answer_document import file_facts
+from answer_document import file_checks, file_facts
 from answer_draft import Draft, DraftError, parse_draft
 from answer_files import scan_files
 from answer_notes import say
@@ -167,7 +167,8 @@ def _build(args: argparse.Namespace) -> tuple[int, str]:
     draft = Draft(sections=sections, own_name=Path(args.draft).name,
                   names=tuple(Path(name).name for name in args.files), places=tuple(places),
                   memo=read_text_file(Path(args.memo), "메모 파일") if args.memo else None, today=today,
-                  limit=args.limit, limit_bytes=args.limit_bytes, no_limit=args.no_limit, facts=facts, preview=preview)
+                  limit=args.limit, limit_bytes=args.limit_bytes, no_limit=args.no_limit, facts=facts, preview=preview,
+                  checks=file_checks(source.skill, [Path(name) for name in args.files]))
     answer, problems, shown = build_answer(source, draft)
     if source.skill == "rubric" and args.files:          # 교사가 말한 평가 영역 수·총점을 파일에서 바꾸지 않았는가 (바130)
         told = importlib.import_module(TOLD_FILE_MODULE).told_file_problems(source.skill, sections.get("요청", ""), [Path(name) for name in args.files])          # 수행평가 묶음에만 든 모듈 (스킬마다 파일 200개 상한)
