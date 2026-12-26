@@ -5,6 +5,12 @@
 <h1 align="center">Teachwright</h1>
 
 <p align="center">
+  <b>한국어</b> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+</p>
+
+<h3 align="center">한국의 학교 선생님들을 위해 만들었습니다</h3>
+
+<p align="center">
   교육과정 MCP와 교사용 스킬을 Claude, ChatGPT, Gemini, Codex 같은 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음
 </p>
 

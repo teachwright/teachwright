@@ -5,6 +5,7 @@
  */
 import { REMOTE_MCP_URL } from './content.mjs';
 import { ARROW, escapeHtml as esc, pageBottom, pageTop } from './layout.mjs';
+import { installNote } from './en/notes.mjs';
 import {
   GET_KINDS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
 } from './install-guide.mjs';
@@ -99,7 +100,7 @@ function upkeep(guide) {
 }
 
 function guideSection(guide, index) {
-  const sources = guide.sources.map((source) => `<a href="${source.url}">${esc(source.label)}</a>`).join(' · ');
+  const sources = guide.sources.map((source) => `<span><a href="${source.url}">${esc(source.label)}</a></span>`).join(' · ');
   return `<section id="${guide.id}" class="guide guide-${guide.kind}${index % 2 ? ' band' : ''}" aria-labelledby="${guide.id}-title"><div class="wrap">
 <header class="guide-head"><div><p class="kicker">${KIND_LABELS[guide.kind]}</p><h2 id="${guide.id}-title">${esc(guide.name)} <span class="where">${esc(guide.where)}</span></h2></div>${guide.official ? OFFICIAL_ONLY_TAG : testedTag(guide.tested)}</header>
 <div class="receive"><b>받는 것</b>${getChips(guide.gets)}<p>${guide.getsNote}</p></div>
@@ -110,7 +111,7 @@ function guideSection(guide, index) {
 <div class="part part-faq"><h3><span class="pno">4</span>자주 막히는 곳</h3>${troubles(guide)}</div>
 </div>
 ${upkeep(guide)}
-<p class="guide-foot"><span>근거: ${sources}</span><a href="#choose">↑ 다른 앱 고르기</a></p>
+<p class="guide-foot"><span><span>근거:</span> ${sources}</span><a href="#choose">↑ 다른 앱 고르기</a></p>
 </div></section>`;
 }
 
@@ -128,11 +129,11 @@ function teacherKitSection() {
 </div></section>`;
 }
 
-function intro() {
+function intro(lang) {
   return `<header class="install-hero"><div class="wrap">
 <p class="eyebrow"><span class="dot"></span>${RELEASE_TAG} 기준 설치 안내</p>
 <h1>내 AI 앱에 Teachwright 설치하기</h1>
-<p class="lead">개발을 몰라도 따라 할 수 있게 앱마다 같은 순서로 적었습니다. <b>필요한 것 → 설치 순서 → 설치 확인 → 자주 막히는 곳</b>.</p>
+${lang === 'en' ? `${installNote()}\n` : ''}<p class="lead">개발을 몰라도 따라 할 수 있게 앱마다 같은 순서로 적었습니다. <b>필요한 것 → 설치 순서 → 설치 확인 → 자주 막히는 곳</b>.</p>
 <p class="muted">적힌 내용은 Teachwright가 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다. 시험하지 않은 것에는 ${UNTESTED_TAG}를 붙였습니다. 내려받는 파일은 <a href="${RELEASE_PAGE_URL}">${RELEASE_TAG} 릴리스</a>에 있습니다.</p>
 </div></header>`;
 }
@@ -168,11 +169,11 @@ export const INSTALL_CSS = `${SUPPORT_CSS}
 @media (max-width:640px){.install-hero{padding:36px 0 0}.install-hero h1{font-size:32px}.picks{grid-template-columns:1fr}.guide{padding:44px 0}.where{display:block;font-size:15px;margin-top:2px}.part{padding:16px}.dl{grid-template-columns:1fr}.upkeep{grid-template-columns:minmax(0,1fr)}.cmd-label{display:none}}`;
 
 /** 설치 안내 페이지 HTML. */
-export function renderInstallPage({ version }) {
+export function renderInstallPage({ version, lang = 'ko' }) {
   const description = `Claude·ChatGPT·Gemini·Claude Code·Codex·Antigravity에서 Teachwright를 설치하는 순서. 앱마다 필요한 것, 설치 확인, 자주 막히는 곳. ${RELEASE_TAG} 기준.`;
-  return `${pageTop({ title: '설치 안내 · Teachwright', description, path: '/install', css: INSTALL_CSS })}
+  return `${pageTop({ title: '설치 안내 · Teachwright', description, path: '/install', css: INSTALL_CSS, lang })}
 <main id="top">
-${intro()}
+${intro(lang)}
 ${supportSection()}
 ${chooser()}
 ${kindsSection()}

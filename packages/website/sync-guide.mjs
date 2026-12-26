@@ -1,17 +1,21 @@
 /**
  * README.md 와 docs/guide/install.md 의 설치 요약을 install-guide.mjs 에서 다시 만든다.
  * 실행: npm run guide:sync (고치기) · node sync-guide.mjs --check (다르면 실패만, 파일은 그대로)
+ * README.en.md 는 고친 README.md 를 src/en 의 짝으로 옮겨 통째로 다시 만든다. 짝이 없는 한국어가 있으면 멈춘다.
  * README.md 의 「이렇게 부르세요」 표도 함께 만든다(먼저 packages/mcp 를 빌드). 표시 사이만 바꾼다.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { siteInputs } from './build.mjs';
 import { replaceCallWords } from './src/call-view.mjs';
+import { englishReadme } from './src/en/index.mjs';
 import { replaceSummary } from './src/install-summary.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 export const SUMMARY_FILES = ['README.md', 'docs/guide/install.md'];
+export const ENGLISH_README = 'README.en.md';
 
 /** 요약이 자료와 다른 파일 목록. write 가 참이면 그 파일을 고쳐 쓴다. */
 export function syncSummaries({ write = false } = {}) {
@@ -23,6 +27,13 @@ export function syncSummaries({ write = false } = {}) {
     if (next === text) continue;
     stale.push(path);
     if (write) writeFileSync(full, next);
+  }
+  const korean = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  const english = englishReadme(replaceCallWords(replaceSummary(korean)), siteInputs());
+  const full = join(ROOT, ENGLISH_README);
+  if (!existsSync(full) || readFileSync(full, 'utf8').replace(/\r\n/g, '\n') !== english) {
+    stale.push(ENGLISH_README);
+    if (write) writeFileSync(full, english);
   }
   return stale;
 }

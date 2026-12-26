@@ -2,6 +2,9 @@
  * 공식 사이트의 글 내용 (숫자 말고). 문구는 README·설치 안내·MCP 소개 페이지와 같은 사실만 쓴다.
  */
 
+/** 누구를 위한 도구인지 밝히는 문장. 사이트 첫 화면과 README 맨 위가 함께 쓴다. */
+export const AUDIENCE = '한국의 학교 선생님들을 위해 만들었습니다';
+
 export const SITE_ORIGIN = 'https://teachwright.dev';
 export const REMOTE_MCP_URL = 'https://mcp.teachwright.dev/mcp';
 export const REPO_URL = 'https://github.com/teachwright/teachwright';

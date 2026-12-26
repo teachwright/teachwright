@@ -11,6 +11,16 @@ export const escapeHtml = (text) => String(text)
 export const GITHUB_ICON = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 export const ARROW = '<span aria-hidden="true">→</span>';
 
+/** 쓰는 언어. 한국어판이 원본이고 영문판은 en/ 의 사전으로 만든다. */
+export const LANGS = { ko: { prefix: '', name: '한국어' }, en: { prefix: '/en', name: 'English' } };
+/** 같은 페이지의 그 언어판 주소. path 는 한국어판 주소. */
+export const langPath = (lang, path) => (lang === 'ko' ? path : `${LANGS[lang].prefix}${path === '/' ? '' : path}`);
+/** 다른 언어의 같은 페이지로 가는 링크 (모든 페이지의 메뉴 줄에 둔다). */
+export function langLink(lang, path) {
+  const other = lang === 'ko' ? 'en' : 'ko';
+  return `<a class="nav-lang" href="${langPath(other, path)}" hreflang="${other}" lang="${other}">${LANGS[other].name}</a>`;
+}
+
 /** 설치 안내 페이지의 사이트 안 주소 (Workers 정적 파일이 install.html 을 /install 로 준다). */
 export const INSTALL_PATH = '/install';
 
@@ -23,6 +33,9 @@ nav.top{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:s
 nav.top .wrap{display:flex;align-items:center;gap:20px;height:60px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--text);font-size:17px}.brand img{width:28px;height:28px}.brand:hover{text-decoration:none}
 .nav-links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}.nav-links a{color:var(--sub)}.nav-links a:hover{color:var(--text);text-decoration:none}
 .nav-gh{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--card)}.nav-gh:hover{text-decoration:none;border-color:var(--sub)}
+.nav-lang{font-weight:700;font-size:14px;color:var(--text);white-space:nowrap}.gloss{color:var(--sub);font-weight:400}
+html[lang=en] body{overflow-wrap:break-word}html[lang=en] code{overflow-wrap:anywhere}html[lang=en] .calls kbd{white-space:normal}q .gloss{display:block}.ask .gloss{flex-basis:100%;font-size:13.5px}.terms{margin:0 0 72px;display:grid;gap:12px}.terms dt{font-weight:800}.terms dd{margin:2px 0 0;color:var(--sub);font-size:15px}.en-note{max-width:760px;margin:0 0 14px;padding:12px 16px;border-left:4px solid var(--blue);background:var(--card);border-radius:12px;font-size:15px}
+.audience{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.35;margin:0 0 12px;color:var(--text)}
 .hero{position:relative;overflow:hidden;text-align:center;padding:72px 0 40px}.glow{position:absolute;inset:-200px 0 auto;height:720px;background:radial-gradient(600px 320px at 30% 30%,var(--glow1),transparent 70%),radial-gradient(520px 300px at 72% 24%,var(--glow2),transparent 70%);pointer-events:none}
 .hero .wrap{position:relative}.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin:0 0 24px}.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .hero-logo{display:block;margin:0 auto}.hero h1{font-size:64px;line-height:1.1;letter-spacing:-.035em;margin:18px 0 14px;padding-bottom:4px;background:linear-gradient(135deg,var(--text) 30%,var(--blue) 70%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -56,7 +69,7 @@ figure{margin:0}figure img{display:block;width:100%;border-radius:12px;border:1p
 .finale{text-align:center;padding:96px 0;background:radial-gradient(600px 260px at 50% 0,var(--glow1),transparent 70%)}.finale .sub{margin:0 auto}
 footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);font-size:13px}footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}footer p{margin:4px 0}.foot-links{display:flex;gap:18px;flex-wrap:wrap}
 @media (max-width:960px){.skills{grid-template-columns:repeat(2,1fr)}.mcp-grid{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.nav-links{display:none}.nav-gh{margin-left:auto}.hero{padding:44px 0 28px}.hero h1{font-size:44px}.lead{font-size:17px}.strip{grid-template-columns:repeat(2,1fr)}.strip b{font-size:28px}
+@media (max-width:640px){.nav-links{display:none}.nav-lang{margin-left:auto}html[lang=en] .calls thead{display:none}html[lang=en] .calls :is(tr,th,td){display:block}html[lang=en] .calls tr{border-top:1px solid var(--line);padding:10px 0}html[lang=en] .calls :is(th,td){border:0;padding:2px 0}nav.top .wrap{gap:14px}.audience{font-size:19px}.hero{padding:44px 0 28px}.hero h1{font-size:44px}.lead{font-size:17px}.strip{grid-template-columns:repeat(2,1fr)}.strip b{font-size:28px}
 section{padding:56px 0}h2{font-size:28px}.sub{font-size:16px}.g2,.g3,.g4,.tools{grid-template-columns:minmax(0,1fr)}.apps code{overflow-wrap:anywhere}.sheets{grid-template-columns:repeat(2,1fr)}.big{font-size:36px}.copy-label{display:none}.copy{padding-left:14px}.copy code{font-size:13.5px}.showcase img{margin-top:32px;border-radius:12px}.btn{padding:11px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
@@ -67,26 +80,29 @@ export const COPY_SCRIPT = "document.querySelectorAll('[data-copy]').forEach(fun
   + "else{var r=document.createRange();r.selectNodeContents(document.getElementById(b.getAttribute('data-target')));var s=getSelection();s.removeAllRanges();s.addRange(r);d('골라 두었습니다')}})})";
 
 /**
- * 문서 머리부터 메뉴까지. path 는 '/' 또는 '/install'. home 이 아니면 첫 화면 절 링크 앞에 '/' 를 붙인다.
+ * 문서 머리부터 메뉴까지. path 는 '/' 또는 '/install'(한국어판 주소), lang 은 'ko' 또는 'en'. home 이 아니면 첫 화면 절 링크 앞에 '/' 를 붙인다.
  */
-export function pageTop({ title, description, path, css }) {
+export function pageTop({ title, description, path, css, lang = 'ko' }) {
   const home = path === '/';
   const base = home ? '' : '/';
   const link = (href, label) => `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${SITE_ORIGIN}${path}">
+<link rel="canonical" href="${SITE_ORIGIN}${langPath(lang, path)}">
+<link rel="alternate" hreflang="ko" href="${SITE_ORIGIN}${path}">
+<link rel="alternate" hreflang="en" href="${SITE_ORIGIN}${langPath('en', path)}">
+<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${path}">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1126" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${SITE_ORIGIN}${path}">
+<meta property="og:url" content="${SITE_ORIGIN}${langPath(lang, path)}">
 <meta property="og:image" content="${SITE_ORIGIN}/img/showcase-light.webp">
 <style>${BASE_CSS}
 ${css}</style>
@@ -94,7 +110,7 @@ ${css}</style>
 <body>
 <nav class="top" aria-label="주 메뉴"><div class="wrap"><a class="brand" href="${home ? '#top' : '/'}"><img src="/img/logo.svg" width="28" height="28" alt="">Teachwright</a>
 <div class="nav-links">${link(INSTALL_PATH, '설치')}<a href="${base}#skills">스킬</a><a href="${base}#mcp">MCP</a><a href="${base}#data">데이터</a><a href="${base}#gallery">갤러리</a></div>
-<a class="nav-gh" href="${REPO_URL}">${GITHUB_ICON}GitHub</a></div></nav>`;
+${langLink(lang, path)}<a class="nav-gh" href="${REPO_URL}">${GITHUB_ICON}GitHub</a></div></nav>`;
 }
 
 /** 바닥글부터 문서 끝까지. */
