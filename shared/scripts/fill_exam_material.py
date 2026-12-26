@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from fill_exam_graph import read_table
 from fill_exam_order import _choice_plain
 
 ENDINGS = ("은", "는", "이", "가", "의", "와", "과")       # 주어·주제·견줌·매김 조사만: "물을 준 씨는", "냉장고 안에 둔"은 대상이 아니라 목적어·자리
@@ -59,7 +60,7 @@ def joined_parts(text: str, start: int) -> list[str]:
 
 def _cells(item: dict) -> list[tuple[str, str]]:
     """(칸 글, 축): 머리 줄은 "열", 줄의 첫 칸은 "행", 나머지는 "칸". 표에 적힌 순서(머리 줄부터 줄마다 왼쪽에서 오른쪽)."""
-    table = item.get("table") if isinstance(item.get("table"), dict) else {}
+    table = read_table(item)
     rows = [table.get("head", []), *table.get("rows", [])]
     return [(_choice_plain(cell), "열" if not y else "행" if not x else "칸") for y, row in enumerate(rows) if isinstance(row, list)
             for x, cell in enumerate(row) if isinstance(cell, str) and (x or y)]          # 왼쪽 위 칸("씨", "구분")은 행 이름들의 갈래 이름이다

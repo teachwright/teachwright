@@ -111,7 +111,8 @@ def direction_notes(named: list[tuple[str, dict]]) -> list[str]:
     """바꾸어 놓은 뒤의 방향을 묻는데 "같은 쪽"의 기준이 없는 진술. 기준에 따라 맞기도 틀리기도 한다."""
     notes = []
     for where, item in named:
-        told = "\n".join(str(item.get(part) or "") for part in ("stem", "box", "table", "rows", "after"))
+        # 그래프가 없는 문항의 글이 한 글자라도 달라지면 교사가 적어 둔 판단 표시가 무효가 되므로, graph는 있을 때만 더한다
+        told = "\n".join(str(item.get(part) or "") for part in ("stem", "box", "table", "rows", "after", *(["graph"] if item.get("graph") else [])))
         told = SIDE_OF_PAGE.sub("", told)
         texts = [str(text) for text in [*(item.get("choices") or []), *(item.get("bogi") or [])]]
         doubtful = [text for text in texts if TURNED.search(text) and HEADING.search(text) and not FIXED.search(text)]

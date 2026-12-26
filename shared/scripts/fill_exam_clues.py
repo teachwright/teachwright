@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from fill_exam_graph import graph_words
 from fill_exam_judge import Question, ask
 from fill_exam_order import ION, _choice_plain, _label_kind
 from fill_exam_parse import WRITTEN
@@ -18,7 +19,7 @@ from fill_exam_parse import WRITTEN
 ION_IN_TEXT = re.compile(r"(?<![A-Za-z₀-₉])(?:[A-Z][a-z]?[₀-₉]*)+[⁰¹²³⁴-⁹]*[⁺⁻]")
 ASKS_TO_WRITE = re.compile(r"이온식[을를]?\s*(?:각각\s*)?(?:쓰|적|나타내)")
 SMALL_NUMBER = re.compile("[₀-₉]")
-SHOWN = ("stem", "box", "dialogue", "bogi", "table", "rows", "choices", "subs")
+SHOWN = ("stem", "box", "dialogue", "bogi", "table", "graph", "rows", "choices", "subs")
 # 원자가 이온으로 될 때 무엇이 달라지는지 묻는 글: 판단할 진술이거나, 과정을 설명하게 하는 서답형
 CHANGE_STATEMENT = re.compile(r"(?:전자|양성자)(?:의)?\s*(?:개)?수[가는도]?\s*(?:달라|변하|변함|바뀌|그대로|늘어|줄어)")
 CHANGE_WRITTEN = re.compile(r"이온(?:이|으로)\s*(?:되|될|된)[^.?]*(?:변화|과정|이동|달라)")
@@ -41,6 +42,11 @@ def _strings(value: object) -> list[str]:
     if isinstance(value, dict):
         return [text for one in value.values() for text in _strings(one)]
     return [text for one in value for text in _strings(one)] if isinstance(value, list) else []
+
+
+def _told(item: dict, key: str) -> list[str]:
+    """item의 key 칸에 적힌 글. 그래프는 값도 단서라 찍히는 수까지 읽는다."""
+    return graph_words(item["graph"]) if key == "graph" and item.get("graph") else _strings(item.get(key))
 
 
 def _ion_choices(item: dict) -> list[str]:
@@ -71,7 +77,7 @@ def _clues(item: dict, ions: list[str]) -> list[str]:
 
 
 def _ions(item: dict) -> list[str]:
-    shown = " ".join(_choice_plain(text) for key in SHOWN for text in _strings(item.get(key)))
+    shown = " ".join(_choice_plain(text) for key in SHOWN for text in _told(item, key))
     return list(dict.fromkeys(ION_IN_TEXT.findall(shown)))
 
 
@@ -94,7 +100,7 @@ def ion_notation_notes(named: list) -> list[str]:
 
 
 def _shown_text(item: dict) -> str:
-    return " ".join(_choice_plain(text) for key in SHOWN for text in _strings(item.get(key)))
+    return " ".join(_choice_plain(text) for key in SHOWN for text in _told(item, key))
 
 
 def _asks_change(item: dict) -> bool:
@@ -103,7 +109,7 @@ def _asks_change(item: dict) -> bool:
 
 
 def _shows_ion_counts(item: dict) -> bool:
-    data = " ".join(_choice_plain(text) for key in ("box", "dialogue", "table", "rows") for text in _strings(item.get(key)))
+    data = " ".join(_choice_plain(text) for key in ("box", "dialogue", "table", "graph", "rows") for text in _told(item, key))
     text = _shown_text(item)
     return bool(FROM_ATOM.search(text)) and "양성자" in text and "전자" in text and bool(re.search(r"\d", data))
 
@@ -142,7 +148,7 @@ def ion_charge_notes(named: list) -> list[str]:
 
 def charge_name_notes(named: list) -> list[str]:
     """이온의 전하를 쓰게 하는 서답형마다, 입자 이름과 전하의 부호를 한 문장에 적은 다른 문항을 알린다. 틀린 선지라도 그 짝은 맞는 말로 읽힌다 (r73 문항 1 r4)."""
-    telling = [where for where, item in named if any(NAMED_CHARGE.search(_choice_plain(text)) for key in SHOWN for text in _strings(item.get(key)))]
+    telling = [where for where, item in named if any(NAMED_CHARGE.search(_choice_plain(text)) for key in SHOWN for text in _told(item, key))]
     notes = []
     for where, item in named:
         if item.get("type") != WRITTEN or where in telling or not ASKS_CHARGE.search(_choice_plain(str(item.get("stem")))):
@@ -157,7 +163,7 @@ def charge_name_notes(named: list) -> list[str]:
 def _signs_of_particles(item: dict) -> bool:
     """원자를 이루는 입자의 전하를 자료에 부호로 적은 문항인가. 이온의 전하를 다루는 문항은 ion_charge_notes가 본다."""
     text = _shown_text(item)
-    data = " ".join(_choice_plain(told) for key in ("box", "table", "rows", "dialogue") for told in _strings(item.get(key)))
+    data = " ".join(_choice_plain(told) for key in ("box", "table", "graph", "rows", "dialogue") for told in _told(item, key))
     return "전자" in text and "이온" not in text and bool(IN_ATOM.search(text)) and bool(SIGN_GIVEN.search(data))
 
 

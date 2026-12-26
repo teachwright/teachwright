@@ -16,6 +16,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from fill_exam_clues import _shown_text, _strings
+from fill_exam_graph import read_table
 from fill_exam_material import SYMBOLS, WORD_END
 from fill_exam_order import _choice_plain
 from fill_exam_parse import WRITTEN
@@ -109,7 +110,7 @@ def _words(text: str) -> set[str]:
 
 
 def _digest(item: dict) -> str:
-    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item)], ensure_ascii=False, sort_keys=True)
+    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item), *([item["graph"]] if "graph" in item else [])], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(seen.encode("utf-8")).hexdigest()[:CODE_SIZE].upper()
 
 
@@ -154,7 +155,7 @@ def _statements(item: dict) -> list[tuple[str, str, str]]:
 def _given(item: dict, questions: bool = False) -> list[str]:
     """학생이 사실로 받아들이는 글: 문두, 자료, 대화, 표의 줄. 맞는지 모르는 선지와 <보기>, 묻는 문장(questions면 넣음), 표의 머리줄, "임의의 원소 기호" 줄은 뺀다."""
     lines = [one for key in GIVEN for text in _strings(item.get(key)) for one in re.split(r"(?<=[.?!])\s+|\n", _choice_plain(text))]
-    table = item.get("table") if isinstance(item.get("table"), dict) else {}
+    table = read_table(item)
     return [line for line in lines if line.strip() and "임의의" not in line and (questions or not re.search(r"(?:\?|시오\.?)\s*(?:\(.*\)|\[.*\])?\s*$", line))] + [" ".join(_choice_plain(str(cell)) for cell in row) for row in table.get("rows") or []]
 
 
