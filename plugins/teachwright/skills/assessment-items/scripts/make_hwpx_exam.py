@@ -25,6 +25,8 @@ STEM_HANG = EM                          # 기준선: 번호 자리에서 글자 
 CHOICE_HANG = 1430                      # "① " 뒤 글 시작 (① 한 글자 + 빈칸)
 CHOICE_PAD_RIGHT = 141                  # 선지 칸 오른쪽 여백 (옆 칸 글과 붙지 않게)
 LINE_HEIGHT = 1760                      # 본문 줄 높이 (11pt, 160%)
+# 선지 칸 아래 여백. 줄 수를 적게 어림한 칸은 한글이 늘려 주는데 마지막 줄 아래 줄 간격은 빼고 늘려, 여백이 없으면 다음 선지가 겹쳐 보인다
+CHOICE_PAD_BOTTOM = LINE_HEIGHT - EM
 ITEM_GAP = 1760                         # 문항 사이 빈 줄 하나
 BOX_GAP_ABOVE, BOX_GAP_BELOW = 1100, 1400   # 문두 → 상자 1em, 상자 → 선지 1.3em쯤
 BOX_PAD_X, BOX_PAD_TOP, BOX_PAD_BOTTOM = 825, 990, 660   # 상자 안 여백 (좌우 0.75em, 위 0.9em, 아래 0.6em)
@@ -215,7 +217,7 @@ def _choice_row(writer, row: list[str], row_index: int, widths: list[int], heigh
         text = row[col] if col < len(row) else ""
         content = writer.paragraph(_runs(writer, text), "choice_cell", in_cell=True)
         cells.append(_cell_xml(writer, content, col, row_index, (width, height), writer.styles.no_border,
-                               (0, CHOICE_PAD_RIGHT, 0, 0)))
+                               (0, CHOICE_PAD_RIGHT, 0, CHOICE_PAD_BOTTOM)))
     return "".join(cells)
 
 

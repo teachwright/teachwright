@@ -1,8 +1,8 @@
 """4세대 디자인(g0001~, 부품 9개 조합) → make_worksheet 입력의 theme (Teachpod server/ws-templates.js 의 d4* 를 옮김).
 
-디자인 하나 = 부품 9개(A 쪽 테두리·장면 … I 글꼴) + 색 묶음 + 가까운 옛 변주. 사전은 그림 묶음 d4.zip 에 있다:
+디자인 하나 = 부품 9개(A 쪽 테두리·장면 … I 글꼴) + 색 묶음 + 가까운 옛 변주. 사전은 그림 묶음 d4.pack 에 있다:
 index.json(디자인 줄) · parts/A~I.json(부품) · packs.json(색 묶음) · fit.json(틀마다 빽빽 등급·못 쓰는 틀) · bg/*.png(쪽 배경).
-장면이 있는 디자인의 쪽 배경은 scenes.zip, 마스코트 그림은 art.zip(없으면 mascot.zip)에서 꺼낸다.
+장면이 있는 디자인의 쪽 배경은 scenes.pack, 마스코트 그림은 art.pack(없으면 mascot.pack)에서 꺼낸다.
 묶음이 없으면 PackMissing 을 던진다(부르는 쪽이 그 디자인을 건너뛰고 기본 하우스 스타일로 만든다).
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ RECOMMEND_N, RECOMMEND_MAX, TOPIC_MAX = 6, 24, 600
 
 
 class PackMissing(frame_assets.AssetError):
-    """4세대 디자인 묶음(d4.zip)이 없거나 읽을 수 없다."""
+    """4세대 디자인 묶음(d4.pack)이 없거나 읽을 수 없다."""
 
 
 def _clamp(value, low: int, high: int, default: int) -> int:
@@ -78,7 +78,7 @@ def _index() -> dict:
     """사전 전체 {rows, parts, packs, fit, order}. 묶음이 없으면 PackMissing."""
     index = asset_packs.read_json(PACK, "index.json")
     if not isinstance(index, dict) or not isinstance(index.get("rows"), list):
-        raise PackMissing("4세대 디자인 묶음(assets/packs/d4.zip)이 없거나 읽을 수 없습니다.")
+        raise PackMissing("4세대 디자인 묶음(assets/packs/d4.pack)이 없거나 읽을 수 없습니다.")
     rows: dict = {}
     for row in filter(None, map(_row, index["rows"])):
         rows.setdefault(row["id"], row)
@@ -235,7 +235,7 @@ def _files(info: dict, switches: dict, art: int, notes: list[str]) -> dict:
         if folder:
             out["art_dir"] = str(folder)
         else:
-            notes.append("그림 묶음(art.zip · mascot.zip)이 없어 마스코트 그림 없이 만듭니다.")
+            notes.append("그림 묶음(art.pack · mascot.pack)이 없어 마스코트 그림 없이 만듭니다.")
     return out
 
 
