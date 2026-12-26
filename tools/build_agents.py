@@ -30,7 +30,7 @@ CHATGPT_MCP_FILE = "mcp.json"
 CHATGPT_ZIP_SUFFIX = "-plugin.zip"
 # 플러그인 전용 묶음 말고도 더 빼는 파일 (zip 을 30MB 아래로 줄이려고. 학습지 장면 쪽 배경 묶음 9.6MB:
 # 없으면 변환 도구가 "그림 묶음이 없어 건너뛴다"고 알리고 꾸밈 없이 만든다, skills/worksheet/references/frames.md)
-CHATGPT_EXTRA_EXCLUDES = ("skills/worksheet/assets/packs/scenes.zip",)
+CHATGPT_EXTRA_EXCLUDES = ("skills/worksheet/assets/packs/scenes.pack",)
 
 
 def _shell(root: Path, config_dir: str, destination: Path) -> None:

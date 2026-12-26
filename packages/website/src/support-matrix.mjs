@@ -34,6 +34,6 @@ export const SUPPORT_NOTES = [
   'Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.',
   '<b>ChatGPT 웹 스킬</b>: 생각 단계를 「높음」으로 올려야 됩니다. 10개 중 2개로 시험했습니다.',
   '<b>Claude·ChatGPT·Gemini 웹의 한글 파일</b>: 데이터 도구를 붙이면 링크로 받습니다.',
-  '<b>Gemini</b>: 먼저 호출하고 일을 시키세요. 새 대화의 입력칸에 <code>@</code>와 스킬 이름(예: <code>@rubric</code>)을 쳐서 목록에서 스킬을 고르고, 이어서 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 고른 뒤 부탁합니다. 부르지 않으면 빈 파일이 나오거나 성취기준이 틀릴 수 있습니다.',
+  '<b>Gemini</b>: 먼저 호출하고 일을 시키세요. 새 대화의 입력칸에 <code>@</code>와 스킬 이름(예: <code>@rubric</code>)을 쳐서 목록에서 스킬을 고르고, 이어서 <code>@Teach</code>를 쳐서 <b>Teachwright</b>를 고른 뒤 부탁합니다. 부르지 않으면 빈 파일이 나오거나 성취기준이 틀릴 수 있습니다.',
   '<b>Gemini 데스크톱 앱</b>: 지도안과 채점 기준표로 확인했습니다.',
 ];

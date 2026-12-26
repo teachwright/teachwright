@@ -129,3 +129,13 @@ def test_shadow_box_leaves_room_below_for_the_next_line(design_id):
     box, after = _source_and_next(make_worksheet.build_spec(doc))
     assert box["gap_px"][1] >= 10
     assert after is not None and after["type"] == "paragraph"
+
+
+def test_packs_are_found_by_pack_name_and_by_the_old_zip_name(monkeypatch, tmp_path):
+    source = asset_packs.PACKS / "mascot.pack"
+    monkeypatch.setattr(asset_packs, "PACKS", tmp_path)
+    assert asset_packs.pack_path("mascot") is None
+    for name in ("mascot.pack", "mascot.zip"):
+        (tmp_path / name).write_bytes(source.read_bytes())
+        assert asset_packs.pack_path("mascot") == tmp_path / name
+        assert "pack.json" in asset_packs.names("mascot")

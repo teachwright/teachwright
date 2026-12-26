@@ -12,7 +12,7 @@
 *.zip binary
 *.pptx binary
 *.xlsx binary
-*.zip binary
+*.pack binary
 *.webp binary
 # 한글 미리보기 글(PrvText)은 줄바꿈이 \r\n 이라 원격 MCP 기준 파일은 바이트 그대로 둔다
 packages/mcp-remote/tests/fixtures/*.preview.txt -text

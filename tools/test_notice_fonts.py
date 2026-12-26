@@ -29,16 +29,16 @@ class NoticeFontTest(unittest.TestCase):
 
     def test_own_work_is_declared_mit(self):
         section = NOTICE.split("## 저작자 본인 제작")[1].split("\n## ")[0]
-        for name in ("d4.zip", "scenes.zip", "mascot.zip", "d4-thumbs.zip", "themes.js", "families/*.js",
+        for name in ("d4.pack", "scenes.pack", "mascot.pack", "d4-thumbs.pack", "themes.js", "families/*.js",
                      "parts.js", "ws-d4.css", "MIT"):
             with self.subTest(name=name):
                 self.assertIn(name, section)
         self.assertIn("평가계획 예시", section)
 
     def test_own_work_files_exist(self):
-        for rel in ("skills/worksheet/assets/packs/d4.zip", "skills/worksheet/assets/packs/scenes.zip",
-                    "skills/worksheet/assets/packs/mascot.zip", "extras/worksheet-packs/d4-thumbs.zip",
-                    "extras/worksheet-packs/art.zip", "packages/slides/engine/themes.js",
+        for rel in ("skills/worksheet/assets/packs/d4.pack", "skills/worksheet/assets/packs/scenes.pack",
+                    "skills/worksheet/assets/packs/mascot.pack", "extras/worksheet-packs/d4-thumbs.pack",
+                    "extras/worksheet-packs/art.pack", "packages/slides/engine/themes.js",
                     "skills/worksheet/assets/templates/parts.json"):
             with self.subTest(path=rel):
                 self.assertTrue((ROOT / rel).exists())

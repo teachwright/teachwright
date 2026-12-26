@@ -112,7 +112,7 @@ jobs:
 
           **ChatGPT (웹)**: 플러그인 설정에 아래 교육과정 도구 주소를 넣습니다. 스킬은 zip 을 하나씩 올리고, 모델 선택을 "높음"으로 올린 대화에서 씁니다. 묶음 zip(\`teachwright-chatgpt-plugin.zip\`)은 권하지 않습니다.
 
-          **Gemini 웹 앱**: \`teachwright-gemini-web.zip\` 을 풀면 스킬별 가벼운 zip 이 나옵니다. 하나씩 Gemini 의 스킬에 올립니다. 한글(hwpx) 파일은 만들지 못합니다.
+          **Gemini 웹 앱**: \`teachwright-gemini-web.zip\` 을 풀면 스킬별 가벼운 zip 이 나옵니다. 하나씩 Gemini 의 스킬에 올립니다. 교육과정 도구를 함께 고르면 학습지·수업지도안·채점 기준표·시험지를 한글(hwpx) 파일로 만듭니다. 교과진도평가계획과 단원 설계는 글과 표로 나옵니다.
 
           **교육과정 도구만 (MCP)**: 앱의 커넥터에 \`https://mcp.teachwright.dev/mcp\` 를 넣습니다 (로그인 없음).
 

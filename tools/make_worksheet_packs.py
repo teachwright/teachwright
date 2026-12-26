@@ -1,4 +1,4 @@
-"""학습지 그림 원본 폴더 → 그림 묶음(zip). 같은 입력이면 같은 바이트가 나온다(시간·순서 고정). 표준 라이브러리만 쓴다.
+"""학습지 그림 원본 폴더 → 그림 묶음(.pack, zip 형식). 같은 입력이면 같은 바이트가 나온다(시간·순서 고정). 표준 라이브러리만 쓴다.
 
     python tools/make_worksheet_packs.py <그림 원본 폴더>
 
@@ -10,8 +10,8 @@
   public/ws-d4/thumbs/         g*.webp
 
 만드는 묶음:
-  skills/worksheet/assets/packs/d4.zip · scenes.zip · mascot.zip      (모든 배포물)
-  extras/worksheet-packs/art.zip · d4-thumbs.zip                      (플러그인·agent-skills 배포물만, tools/build.py)
+  skills/worksheet/assets/packs/d4.pack · scenes.pack · mascot.pack      (모든 배포물)
+  extras/worksheet-packs/art.pack · d4-thumbs.pack                      (플러그인·agent-skills 배포물만, tools/build.py)
 묶음을 다시 만든 뒤에는 `python tools/make_d4_frame_table.py` 로 디자인 × 틀 맞춤 표도 다시 만든다.
 """
 from __future__ import annotations
@@ -87,11 +87,11 @@ def make_packs(source: Path, root: Path) -> list[tuple[str, int, int]]:
     templates, public = source / "server" / "ws-templates", source / "public"
     skill, extras = "skills/worksheet/assets/packs", "extras/worksheet-packs"
     plan = {
-        f"{skill}/d4.zip": d4_members(templates),
-        f"{skill}/scenes.zip": scene_members(templates),
-        f"{skill}/mascot.zip": art_members(templates, public / "ws-art", SMALL_ART),
-        f"{extras}/art.zip": art_members(templates, public / "ws-art"),
-        f"{extras}/d4-thumbs.zip": {p.name: p for p in sorted((public / "ws-d4" / "thumbs").glob("g*.webp"))},
+        f"{skill}/d4.pack": d4_members(templates),
+        f"{skill}/scenes.pack": scene_members(templates),
+        f"{skill}/mascot.pack": art_members(templates, public / "ws-art", SMALL_ART),
+        f"{extras}/art.pack": art_members(templates, public / "ws-art"),
+        f"{extras}/d4-thumbs.pack": {p.name: p for p in sorted((public / "ws-d4" / "thumbs").glob("g*.webp"))},
     }
     empty = [name for name, members in plan.items() if not members]
     if empty:
@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="학습지 그림 원본 폴더에서 그림 묶음(zip)을 만든다.")
+    parser = argparse.ArgumentParser(description="학습지 그림 원본 폴더에서 그림 묶음(.pack)을 만든다.")
     parser.add_argument("source", help="그림 원본 폴더(server/ws-templates 와 public 이 든 폴더)")
     args = parser.parse_args(argv)
     source = Path(args.source)

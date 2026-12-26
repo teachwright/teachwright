@@ -109,7 +109,7 @@ class AgentOutputsTest(unittest.TestCase):
     def test_chatgpt_zip_drops_plugin_only_files_but_codex_plugin_keeps_them(self):
         from unittest import mock
         import build
-        extra = ("assets/packs/art.zip", "extras/pack.zip")
+        extra = ("assets/packs/art.pack", "extras/pack.zip")
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_root(tmp, {"extras/pack.zip": "big"})
             with mock.patch.dict(build.PLUGIN_ONLY_FILES, {"sample-skill": (extra,)}):
@@ -118,9 +118,9 @@ class AgentOutputsTest(unittest.TestCase):
                 names = set(archive.namelist())
             readme = (root / "dist/chatgpt/README.md").read_text(encoding="utf-8")
             self.assertIn("kit/skills/sample-skill/SKILL.md", names)
-            self.assertNotIn("kit/skills/sample-skill/assets/packs/art.zip", names)
-            self.assertIn("skills/sample-skill/assets/packs/art.zip", readme)
-            self.assertTrue((root / "dist/codex-plugin/kit/skills/sample-skill/assets/packs/art.zip").is_file())
+            self.assertNotIn("kit/skills/sample-skill/assets/packs/art.pack", names)
+            self.assertIn("skills/sample-skill/assets/packs/art.pack", readme)
+            self.assertTrue((root / "dist/codex-plugin/kit/skills/sample-skill/assets/packs/art.pack").is_file())
 
 
 if __name__ == "__main__":

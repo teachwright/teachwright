@@ -22,6 +22,15 @@ describe('평가 문항: 파이썬 make_exam_plain.py 와 같은 본문', () => 
   }
 });
 
+describe('선지 칸', () => {
+  it('마지막 줄 아래 줄 간격을 칸 여백으로 둔다 (한글이 칸을 늘려도 다음 선지와 겹치지 않게)', () => {
+    const choices = ['엽록체에서 빛에너지를 이용해 양분을 만든다.', '나'];
+    const { section } = examSection(readExam({ title: '형성평가', subject: '과학', items: [{ stem: '옳은 것은?', points: 5, choices, answer: 1, layout: '5x1' }] }), false);
+    const cells = [...section.matchAll(/borderFillIDRef="\d+"><hp:subList(?:(?!<\/hp:tc>).)*[①②](?:(?!<\/hp:tc>).)*<hp:cellMargin [^>]*bottom="(\d+)"/gs)];
+    expect(cells.map((cell) => cell[1])).toEqual(['660', '660']);
+  });
+});
+
 describe('평가 문항 입력 검사', () => {
   const item = { stem: '옳은 것은?', points: 4, choices: ['가', '나', '다', '라', '마'], answer: 3 };
   const exam = (extra: Record<string, unknown> = {}, items: unknown[] = [item]) => ({ title: '중간고사', subject: '수학', items, ...extra });
