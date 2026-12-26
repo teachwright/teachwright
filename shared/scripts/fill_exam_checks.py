@@ -208,7 +208,8 @@ def letter_case_notes(named: list[tuple[str, dict]]) -> list[str]:
     notes = []
     for where, item in named:
         choices = [str(choice) for choice in item.get("choices") or []]
-        told = "\n".join(str(item.get(part) or "") for part in ("box", "bogi", "table", "rows"))
+        # 그래프가 없는 문항의 글이 한 글자라도 달라지면 교사가 적어 둔 판단 표시가 무효가 되므로, graph는 있을 때만 더한다
+        told = "\n".join(str(item.get(part) or "") for part in ("box", "bogi", "table", "rows", *(["graph"] if item.get("graph") else [])))
         shown = re.search(r"대문자|소문자|(?<![A-Za-z])[A-Z][a-z](?![A-Za-z])", told)     # 자료에 "Ca" 같은 본보기가 있으면 거기서 규칙을 찾는다
         twins = len({choice.casefold() for choice in choices}) < len(set(choices))
         if twins and re.search(r"규칙|방법|방식|글자", told) and not shown:
