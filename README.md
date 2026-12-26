@@ -122,7 +122,7 @@ O 됨
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
 | Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. 2026-12-26까지 1.1.0을 설치하셨다면 버전이 같아 「already at the latest version」만 나옵니다. `claude plugin uninstall teachwright@teachwright` 뒤 `claude plugin install teachwright@teachwright`로 지우고 다시 설치하세요. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
 | Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2026-12-26) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
 | Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험함 2026-12-26) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 

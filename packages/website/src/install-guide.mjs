@@ -223,7 +223,7 @@ export const GUIDES = [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
     ],
-    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다.', tested: '2026-12-26' }],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 2026-12-26까지 1.1.0을 설치하셨다면 버전이 같아 「already at the latest version」만 나옵니다. <code>claude plugin uninstall teachwright@teachwright</code> 뒤 <code>claude plugin install teachwright@teachwright</code>로 지우고 다시 설치하세요.', tested: '2026-12-26' }],
     remove: [{ html: '터미널에서 <code>claude plugin uninstall teachwright@teachwright</code>를 입력합니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
   },
