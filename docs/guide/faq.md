@@ -213,7 +213,7 @@ PPT 파일에는 정답이 들어 있습니다. 클릭하면 나오는 정답, �
 ## 업데이트는 어떻게 하나요
 
 - claude.ai: 릴리스 페이지에서 새 zip을 받아 설정의 스킬 메뉴에서 같은 이름의 스킬을 **⋯ → 교체**로 올립니다.
-- Claude Code: `claude plugin marketplace update teachwright`와 `claude plugin update teachwright@teachwright`를 입력합니다.
+- Claude Code: `claude plugin marketplace update teachwright`와 `claude plugin update teachwright@teachwright`를 입력합니다. 2026-12-26까지 1.1.0을 설치하셨다면 「already at the latest version」만 나오니, `claude plugin uninstall teachwright@teachwright` 뒤 `claude plugin install teachwright@teachwright`로 지우고 다시 설치합니다.
 - teacher-kit에서 넘어오실 때: [옮겨 오기](install.md#11-teacher-kit에서-옮겨-오기)를 보세요.
 - Codex: `codex plugin marketplace upgrade`를 입력하고 새 세션을 엽니다. 스킬 폴더로 설치했다면 새 스킬 폴더로 바꿔 복사합니다.
 - Antigravity: 새 zip을 풀어 `agy plugin install`을 다시 합니다.
