@@ -8,7 +8,7 @@ import { ARROW, escapeHtml as esc, pageBottom, pageTop } from './layout.mjs';
 import {
   GET_KINDS, GET_LEVELS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
 } from './install-guide.mjs';
-
+import { SUPPORT_CSS, supportTable } from './support-view.mjs';
 import { TEACHER_KIT } from './teacher-kit-guide.mjs';
 
 const KIND_LABELS = { web: '웹 · 앱', cli: '터미널' };
@@ -44,6 +44,14 @@ function chooser() {
 <p class="sub">쓰시는 앱을 누르면 그 앱의 설치 순서로 갑니다. 앱마다 받는 것이 다릅니다.</p>
 <ul class="picks">${cards}</ul>
 <p class="sub moving"><a href="#${TEACHER_KIT.id}">teacher-kit을 쓰고 계셨나요? 옮겨 오기 안내 ${ARROW}</a></p>
+</section>`;
+}
+
+function supportSection() {
+  return `<section id="support" class="wrap choose" aria-labelledby="support-title">
+<h2 id="support-title">내 앱에서 무엇이 되나요?</h2>
+<p class="sub">이름을 누르면 그 앱의 설치 순서로 갑니다.</p>
+${supportTable()}
 </section>`;
 }
 
@@ -135,7 +143,8 @@ function intro() {
 </div></header>`;
 }
 
-export const INSTALL_CSS = `.install-hero{padding:56px 0 8px}.install-hero h1{font-size:44px;line-height:1.15;letter-spacing:-.03em;margin:14px 0 12px}.install-hero .lead{margin:0 0 10px;max-width:760px}.install-hero .muted{max-width:760px;margin:0;font-size:15px}
+export const INSTALL_CSS = `${SUPPORT_CSS}
+.install-hero{padding:56px 0 8px}.install-hero h1{font-size:44px;line-height:1.15;letter-spacing:-.03em;margin:14px 0 12px}.install-hero .lead{margin:0 0 10px;max-width:760px}.install-hero .muted{max-width:760px;margin:0;font-size:15px}
 .choose{padding-top:40px}.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .pick{display:flex;flex-direction:column;gap:8px;height:100%;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--kind);border-radius:16px;padding:18px;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
 .pick:hover{text-decoration:none;transform:translateY(-2px);border-color:var(--kind);box-shadow:0 10px 24px rgba(20,32,74,.12)}.pick-web{--kind:var(--blue)}.pick-cli{--kind:var(--orange)}
@@ -173,6 +182,7 @@ export function renderInstallPage({ version }) {
   return `${pageTop({ title: '설치 안내 · Teachwright', description, path: '/install', css: INSTALL_CSS })}
 <main id="top">
 ${intro()}
+${supportSection()}
 ${chooser()}
 ${compareTable()}
 ${GUIDES.map(guideSection).join('\n')}

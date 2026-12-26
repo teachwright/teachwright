@@ -3,6 +3,23 @@
 Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 · 스킬 · 한글 파일 만들기)과 설치 방법이 다릅니다. 아래 표에서 앱을 고르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 절로 갑니다. 이 문서에는 그림이 든 단계별 기록과 시험 기록을 자세히 적었습니다(1절 claude.ai · 2절 Claude Code · 3절 Codex · 4절 그 밖의 에이전트 · 7절 Antigravity · 8절 Gemini · 9절 ChatGPT). teacher-kit을 쓰고 계셨다면 [11절 옮겨 오기](#11-teacher-kit에서-옮겨-오기)를 보세요.
 
 <!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->
+**내 앱에서 무엇이 되나요?**
+
+| | 웹 | 데스크톱 앱 | 모바일 앱 | CLI (터미널) |
+|---|---|---|---|---|
+| **Claude** | **웹**<sup>1</sup><br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 | **데스크톱 앱**<sup>2</sup><br>데이터 도구 ○ 공식 안내<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>2</sup><br>데이터 도구 ? 시험 전<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **Claude Code**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
+| **ChatGPT** | **웹**<sup>3</sup><br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 | **데스크톱 앱**<sup>4</sup><br>데이터 도구 ? 시험 전<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>4</sup><br>데이터 도구 — 안 됨<br>스킬 ? 시험 전<br>한글 파일 ? 시험 전 | **Codex**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
+| **Gemini** | **웹**<sup>5</sup><br>데이터 도구 ✓ 됨<br>스킬 △ 일부<br>한글 파일 — 안 됨 | **데스크톱 앱**<sup>6</sup><br>데이터 도구 — 안 됨<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **모바일 앱**<sup>6</sup><br>데이터 도구 ○ 공식 안내<br>스킬 ○ 공식 안내<br>한글 파일 ? 시험 전 | **Antigravity**<br>데이터 도구 ✓ 됨<br>스킬 ✓ 됨<br>한글 파일 ✓ 됨 |
+
+✓ 됨(직접 시험함) · △ 일부(직접 시험함, 일부만 됨) · ○ 공식 안내(회사 도움말에는 된다고 적혀 있고 직접 시험은 전) · ? 시험 전(아직 모름) · — 안 됨(시험 결과나 회사 도움말에서 안 됨)
+
+1. **Claude 웹**: 한글 파일은 데이터 도구(커넥터)를 붙이면 받기 링크로 받습니다.
+2. **Claude 앱**: 도움말은 사용자 지정 커넥터를 데스크톱 앱에서 쓸 수 있다고 안내합니다. 모바일 앱에서 되는지는 분명히 적혀 있지 않습니다. [공식 도움말 1](https://support.claude.com/en/articles/11175166) [공식 도움말 2](https://support.claude.com/en/articles/11176164)
+3. **ChatGPT 웹**: 스킬은 생각 단계를 「높음」으로 올려야 됩니다. 스킬 10개 가운데 학습지와 수업지도안 두 개로 시험했습니다.
+4. **ChatGPT 앱**: 도움말은 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 데이터 도구는 모바일 앱에서 연결할 수 없고 웹에서만 됩니다. 웹에서 연결한 것이 앱에서도 보이는지는 적혀 있지 않습니다. [공식 도움말 1](https://learn.chatgpt.com/docs/build-skills) [공식 도움말 2](https://help.openai.com/en/articles/12584461)
+5. **Gemini 웹**: 스킬은 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일 대신 표와 글로 답합니다.
+6. **Gemini 앱**: 도움말은 데이터 도구를 웹에서 붙인 뒤 모바일 앱에서도 쓸 수 있고, 스킬은 Mac 앱과 모바일 앱에서 쓸 수 있다고 안내합니다. 올린다면 가벼운 판을 쓰세요. [공식 도움말 1](https://support.google.com/gemini/answer/17209137) [공식 도움말 2](https://support.google.com/gemini/answer/17094296)
+
 **어떤 앱을 쓰세요?** 앱 이름을 누르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 설치 순서로 갑니다. 앱마다 **필요한 것 → 설치 순서(복사 단추) → 설치 확인 → 자주 막히는 곳**을 같은 틀로 적었습니다.
 
 | 쓰는 앱 | 설치 방법 | 데이터 도구 | 스킬 | 한글 파일 | 시험 |

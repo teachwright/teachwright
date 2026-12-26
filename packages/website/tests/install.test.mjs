@@ -9,7 +9,8 @@ import {
   GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_ASSETS, RELEASE_TAG, releaseFile,
 } from '../src/install-guide.mjs';
 import { TEACHER_KIT, TEACHER_KIT_COPY_COUNT } from '../src/teacher-kit-guide.mjs';
-import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary } from '../src/install-summary.mjs';
+import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary, supportMarkdown } from '../src/install-summary.mjs';
+import { SUPPORT_LEVELS, SUPPORT_NOTES, SUPPORT_PLACES, SUPPORT_ROWS, supportText } from '../src/support-matrix.mjs';
 import { SUMMARY_FILES, syncSummaries } from '../sync-guide.mjs';
 
 const outDir = mkdtempSync(join(tmpdir(), 'teachwright-install-'));
@@ -170,7 +171,7 @@ describe('설치 안내: 근거', () => {
     for (const guide of officialOnly) {
       assert.equal(guide.tested, undefined);
       assert.ok(Object.values(guide.gets).every((level) => level === 'untested'), guide.id);
-      assert.ok(guide.sources.every((source) => source.url.startsWith('https://help.openai.com/')), guide.id);
+      assert.ok(guide.sources.every((source) => /^https:\/\/(help\.openai|learn\.chatgpt)\.com\//.test(source.url)), guide.id);
       assert.ok(sectionOf(guide.id).includes('시험 전 · 공식 도움말만'));
       assert.doesNotMatch(sectionOf(guide.id), /시험함 ·/);
       assert.ok(read('README.md').includes(`(https://teachwright.dev/install#${guide.id})`));
@@ -194,7 +195,7 @@ describe('설치 안내: 근거', () => {
   });
 
   it('공식 도움말은 회사 도움말 주소만, 시험 기록은 저장소 문서로 잇는다', () => {
-    const official = /^https:\/\/(support\.claude\.com|help\.openai\.com|support\.google\.com)\//;
+    const official = /^https:\/\/(support\.claude\.com|help\.openai\.com|learn\.chatgpt\.com|support\.google\.com)\//;
     const repoDoc = /^https:\/\/github\.com\/teachwright\/teachwright\/blob\/main\/docs\//;
     for (const guide of GUIDES) {
       assert.ok(guide.sources.length > 0, guide.id);
@@ -208,6 +209,52 @@ describe('설치 안내: 근거', () => {
     const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
     assert.doesNotMatch(main, /<(img|picture|object|embed|canvas|svg)\b/i);
     assert.doesNotMatch(page, /url\(/i);
+  });
+});
+
+describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같은 자료', () => {
+  const cells = SUPPORT_ROWS.flatMap((row) => SUPPORT_PLACES.map((place) => row.cells[place.id]));
+  const expected = cells.map((item) => GET_KINDS.map((kind) => `${kind.short} ${supportText(item.gets[kind.key])}`));
+  const tableOf = (html) => html.slice(html.indexOf('<table class="support">'), html.indexOf('</table>', html.indexOf('<table class="support">')));
+
+  it('세 곳의 칸마다 표시가 같다', () => {
+    for (const html of [home, page]) {
+      const shown = [...tableOf(html).matchAll(/<td>(.*?)<\/td>/g)].map(([, body]) => [...body.matchAll(/<span>(.*?)<\/span><b>(.*?)<\/b>/g)].map((m) => `${m[1]} ${m[2]}`));
+      assert.deepEqual(shown, expected);
+    }
+    const readme = read('README.md');
+    const rows = SUPPORT_ROWS.map((row) => readme.split('\n').find((line) => line.startsWith(`| **${row.company}** |`)));
+    const shown = rows.flatMap((line) => line.split(' | ').slice(1).map((text) => text.replace(/ \|$/, '').split('<br>').slice(-GET_KINDS.length)));
+    assert.deepEqual(shown, expected);
+    assert.ok(readme.includes(supportMarkdown().join('\n')));
+  });
+
+  it('README 설치 절과 설치 페이지의 맨 위에 있고, 조건과 표시 뜻이 함께 나온다', () => {
+    const readme = read('README.md');
+    assert.ok(readme.indexOf('## 설치') < readme.indexOf('내 앱에서 무엇이 되나요?') && readme.indexOf('내 앱에서 무엇이 되나요?') < readme.indexOf('어떤 앱을 쓰세요?'));
+    assert.ok(page.indexOf('id="support"') < page.indexOf('id="choose"') && home.includes('id="support"'));
+    for (const html of [home, page]) {
+      for (const note of SUPPORT_NOTES) assert.ok(html.includes(note.html), note.id);
+      for (const level of Object.values(SUPPORT_LEVELS)) assert.ok(html.includes(level.meaning), level.label);
+    }
+  });
+
+  it('「됨·일부」는 직접 시험한 앱의 표시와 같고, 나머지 칸은 시험한 것처럼 쓰지 않는다', () => {
+    for (const item of cells) {
+      const guide = GUIDES.find((one) => one.id === item.guide);
+      if (guide) {
+        assert.ok(guide.tested, item.guide);
+        assert.deepEqual(item.gets, guide.gets, item.guide);
+        continue;
+      }
+      const levels = Object.values(item.gets);
+      assert.ok(levels.every((level) => ['official', 'untested', 'no'].includes(level)));
+      if (levels.some((level) => level !== 'untested')) assert.ok(SUPPORT_NOTES.find((note) => note.id === item.note).sources.length, item.note);
+    }
+  });
+
+  it('회사 로고나 그림을 쓰지 않는다', () => {
+    for (const html of [home, page]) assert.doesNotMatch(tableOf(html), /<(img|svg|picture)/);
   });
 });
 
@@ -225,7 +272,7 @@ describe('설치 안내: README·문서와 같은 자료', () => {
       for (const item of [...guide.update, ...guide.remove]) assert.ok(summary.includes(htmlToMarkdown(item.html)), guide.id);
     }
     assert.ok(summary.includes('어떤 앱을 쓰세요?'));
-    assert.doesNotMatch(summary, /<(?!br>|details>|\/details>|summary>|\/summary>|b>|\/b>|!--)/);
+    assert.doesNotMatch(summary, /<(?!br>|details>|\/details>|summary>|\/summary>|b>|\/b>|sup>|\/sup>|!--)/);
   });
 
   it('표시가 한 쌍이 아니면 고치지 않고 오류를 낸다', () => {
