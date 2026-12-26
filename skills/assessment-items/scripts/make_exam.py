@@ -6,6 +6,7 @@
 사용법:
     python make_exam.py 지시.json 결과폴더 --check              # 파일을 남기지 않고 고칠 곳만 본다
     python make_exam.py 지시.json 결과폴더                      # 파일을 만든다
+    python make_exam.py 지시.json 결과폴더 --verify 검산.py      # 정답을 따로 계산해 견주고, 다르면 만들지 않는다 (references/verify.md)
     python make_exam.py 지시.json 결과폴더 --form 학교양식.hwpx  # 학교 시험지 양식 (머리와 꼬리는 fills로 고친다)
 
 지시 JSON은 fill_exam.py와 같고(head, fills, items. 선택형마다 verdicts가 있어야 한다), 아래를 더한다.
@@ -39,6 +40,7 @@ if not (SCRIPT_DIR / "fill_exam.py").exists():
     sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
 
 from exam_standards import standard_notes  # noqa: E402
+from exam_verify import run_checker  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
 from fill_exam_arrange import ORDER_TITLE, answer_columns, arrange_choices, expand_blocks  # noqa: E402
 from fill_exam_judge import ask, require_judged, settle  # noqa: E402
@@ -225,9 +227,22 @@ def _pairs_early(source: Path) -> list[str]:
         return []
 
 
-def run(source: Path, target: Path, form: Path, check: bool) -> str:
-    """임시 폴더에 모두 만들어 본 뒤 결과 폴더에 쓴다."""
+def verify(source: Path, checker: Path | None) -> str:
+    """검산 결과로 보여 줄 글. 검산 파일이 없으면 facts가 있는 문항만 알린다. 통과하지 못하면 VerifyFailed."""
+    spec = real_newlines(json.loads(source.read_text(encoding="utf-8-sig")))
+    _validate(spec)
+    if checker:
+        return f"검산 통과: {checker.name}\n{run_checker(checker, source)}\n"
+    items = [item for item in spec["items"] if item["type"] != PASSAGE]
+    left = [f"{number}번" for number, item in enumerate(items, 1) if item.get("facts")]
+    return f"참고: {', '.join(left)}에 facts가 있는데 검산하지 않았습니다. --verify 검산.py를 붙이면 정답을 따로 계산해 견줍니다\n" if left else ""
+
+
+def run(source: Path, target: Path, form: Path, check: bool, checker: Path | None = None) -> str:
+    """검산하고, 임시 폴더에 모두 만들어 본 뒤 결과 폴더에 쓴다."""
     refuse_changed(target, form)
+    before = source.read_bytes()
+    checked = verify(source, checker)
     with tempfile.TemporaryDirectory(prefix="make_exam_") as temp:
         try:
             names, notes, notice = make_files(source, form, Path(temp))
@@ -242,8 +257,11 @@ def run(source: Path, target: Path, form: Path, check: bool) -> str:
         notes, waiting = settle(notes, judged) if check else (require_judged(notes, judged, pairs), [])
         waiting += pairs if check else []
         if not check:
+            if source.read_bytes() != before:
+                raise ValueError("파일을 만드는 동안 지시 파일이 바뀌었습니다. 다시 실행해 주세요")
+            refuse_changed(target, form)          # 검산하는 동안 교사가 저장했을 수 있다
             publish_all(Path(temp), target, names)
-    said = "".join(f"참고: {note}\n" for note in notes)
+    said = "".join(f"참고: {note}\n" for note in notes) + checked
     told = f"확인 필요: {notice}\n" if notice else ""
     if check:
         todo = "".join(f"- {question}\n" for question in waiting)
@@ -265,11 +283,15 @@ def main(argv: list[str] | None = None) -> int:
     if "--form" in args[:-1]:
         at = args.index("--form")
         form, args = Path(args[at + 1]), args[:at] + args[at + 2:]
+    checker = None
+    if "--verify" in args[:-1]:
+        at = args.index("--verify")
+        checker, args = Path(args[at + 1]), args[:at] + args[at + 2:]
     if len(args) != 2 or any(arg.startswith("--") for arg in args):
         sys.stdout.write("사용법:" + __doc__.split("사용법:")[1].split("지시 JSON은")[0])
         return 2
     try:
-        sys.stdout.write(run(Path(args[0]).resolve(), Path(args[1]).resolve(), form, check))
+        sys.stdout.write(run(Path(args[0]).resolve(), Path(args[1]).resolve(), form, check, checker))
         return 0
     except OSError as error:
         failure = file_error_message(error)

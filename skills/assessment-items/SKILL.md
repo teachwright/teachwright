@@ -10,8 +10,6 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 
 **결과 파일을 실제로 만든 뒤에 답한다.** 파일 없이 채팅 글로만 답하지 않는다(교사가 글만 원한다고 말한 경우는 예외).
 
-성취기준에 맞는 문항을 출제하고, 정답을 직접 풀어 검증한 뒤, 문제지와 정답지와 문항정보표를 만든다.
-
 **표준은 학교 정기시험 원안지다.** 형성평가·단원평가도 원안지 양식과 같은 형식(머리 표, 2단, 문항 틀, 정렬)과 같은 검토(정답 검증, 문항 간 단서 검토, 문항정보표)를 거친다. 한 장짜리 간이 평가지 꼴로 낮추지 않는다. 정렬과 배치는 `references/exam-layout.md`를 따른다.
 
 **교사에게 하는 안내·질문·설명은 작업 중간 말까지 모두 한국어로 쓴다.** (도구 출력이 영어여도)
@@ -119,7 +117,9 @@ python scripts/make_exam.py 지시.json 결과폴더
 
 `--check`의 알림을 고친 뒤 만든다. 정답표와 선택형 해설은 도구가 만드니 적지 않는다. 한 파일만 만들 때는 `scripts/fill_exam.py`(학생용은 `--student`)를 쓴다.
 
-**만든 뒤 확인(반드시).** `make_exam.py`가 "구조 검사 통과"를 알려야 한다. 다른 스크립트로 만든 파일은 `python scripts/make_hwpx.py --check 파일.hwpx`로 "통과"를 받는다. 고칠 수 없으면 `references/script-failure.md`대로 알린다. 7절의 "만든 파일 목록"에는 통과한 파일만 적고, **정답이 표시된 원안지 말고 학생용을 나눠 주라고** 쓴다. 파일 없이 문항을 채팅 글로만 내지 않는다(교사가 글만 원한 경우는 예외).
+**수·표·그래프로 답이 정해지는 선택형이 있으면** `references/verify.md`대로 정답을 해설과 따로 계산하는 `검산.py`를 쓰고 `--verify 작업폴더/검산.py`를 붙여 만든다.
+
+**만든 뒤 확인(반드시).** `make_exam.py`가 "구조 검사 통과"를 알려야 한다. 다른 스크립트로 만든 파일은 `python scripts/make_hwpx.py --check 파일.hwpx`로 "통과"를 받는다. 고칠 수 없으면 `references/script-failure.md`대로 알린다. 7절의 "만든 파일 목록"에는 통과한 파일만 적고, **정답이 표시된 원안지 말고 학생용을 나눠 주라고** 쓴다.
 
 `fill_exam.py` 알림 처리, `answer`·`points`, 모르는 값, 쪽 수는 `references/exam-file-making.md`의 "원안지 채우기 요점"을 따른다.
 
