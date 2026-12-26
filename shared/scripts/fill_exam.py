@@ -82,8 +82,9 @@ from fill_exam_parse import (box_body, fill_page_numbers,
     CIRCLED, COMBO_TABLE, GRID_TABLE, ITEM_START, PARAGRAPHS, POINTS_AT_END, SHORT_TABLE, WRITTEN,
     CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label,
     plainest, read_exam, run_counts)
+from fill_exam_figure import figure_parts
 from fill_exam_graph import graph_parts
-from fill_exam_grid import picture_parts, table_parts
+from fill_exam_grid import panel_part, picture_parts, table_parts
 from fill_exam_numbers import assign_numbers, exam_written_notice
 from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
 from fill_exam_frames import _pick_frame, _reduced
@@ -392,6 +393,10 @@ class Writer:
             parts += picture_parts(self.media, item["picture"], frame.stem, where)
         if "graph" in item:
             parts += graph_parts(self.media, item["graph"], frame.stem, where, notes)
+        if "figure" in item:
+            parts += figure_parts(self.media, item["figure"], frame.stem, where)
+        if "panel" in item:
+            parts.append(panel_part(self, item["panel"], frame.stem, where))
         if "box" in item:
             parts.append(self._data_box(item["box"], where))
         if "table" in item:

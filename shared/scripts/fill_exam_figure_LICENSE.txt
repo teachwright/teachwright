@@ -1,0 +1,8 @@
+fill_exam_figure_*.png 사용권
+
+이 인물 그림은 OpenMoji 15.1.0의 검은 선 그림을 바꾼 것입니다.
+- 만든 이: OpenMoji - the open-source emoji and icon project (https://openmoji.org)
+- 사용권: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.ko)
+- 바꾼 것: SVG의 빈 가장자리를 잘라 내고 흰 바탕 PNG(300x330)로 바꿈. 이 PNG도 같은 CC BY-SA 4.0으로 나눕니다.
+- 쓴 그림: 1F466(student_m1), 1F468(student_m2), 1F467(student_f1), 1F469(student_f2), 1F9D1-200D-1F3EB(teacher_f, teacher_m), 1F474(elder_m), 1F475(elder_f)
+- 시험지에 쓰면 make_exam.py가 정답및채점기준의 "자료 출처"에 출처를 적습니다.

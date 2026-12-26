@@ -349,6 +349,8 @@ class Media:
         self.loaded: dict[Path, Picture] = {}
         self.aligned: dict[tuple[str, str], str] = {}
         self.fill: str | None = None
+        self.room: int | None = None                        # 자료 틀 안에 넣는 동안의 너비
+        self.figure_chars: dict[tuple[str, int, bool], str] = {}     # 직접 그린 그림의 글자 모양 (바탕, 크기, 굵게)
         self.ruled: tuple[str, str] | None = None            # 표의 (글 칸, 머리 칸) 칸 모양 번호
         self.fill_ops: list[tuple[object, str]] = []        # header에 칸 모양을 더한 일과 그때 받은 번호
         self.fill_header = writer.header_xml                # 칸 모양을 더해 가며 번호를 미리 정하는 header
@@ -390,6 +392,8 @@ class Media:
         return int(found.group(1)) if found else DEFAULT_SPACING
 
     def _width(self) -> int:
+        if self.room is not None:
+            return self.room
         width = self.writer.column_width
         return (width - TABLE_SIDE) if width else FALLBACK_WIDTH
 

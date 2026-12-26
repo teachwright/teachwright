@@ -9,17 +9,19 @@ import re
 from fill_exam_reason import direction_notes, value_reason_notes
 from fill_exam_checks import (all_that_apply_notes, check_key_statements, check_statements, check_variables, is_statement_set, key_statement_notes,
                               letter_case_notes, reading_notes, shape_notes)
+from fill_exam_figure import check_figure
 from fill_exam_graph import check_graph
 from fill_exam_judge import ask, check_judged
 from fill_exam_key import BasisError, basis_of, order_problem
 from fill_exam_parse import CIRCLED, COMBO_TABLE, GRID_TABLE, PARAGRAPHS, SHORT_TABLE, WRITTEN
+from fill_exam_panel import check_panel
 from fill_hwpx import FillError, is_count, is_text, validate_spec
 from make_hwpx_save import unknown_keys
 from make_hwpx_text import _clean
 
 PASSAGE = "passage"
 CHOICE_KINDS = (SHORT_TABLE, COMBO_TABLE, PARAGRAPHS)
-COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "graph", "table"}
+COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "graph", "figure", "panel", "table", "base"}
 CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key", "facts"}
 VERDICT = re.compile(r"\s*(정답|오답)\s*(?:[:：]\s*(.*\S))?\s*", re.S)
 # 덜 말했다는 까닭이면 그 선지는 맞는 말이다 (Codex 호환 시험 7차: "아이오딘 용액을 떨어뜨린다"를 "처리 과정이 생략되어 오답"이라 함)
@@ -38,9 +40,9 @@ WEB_ADDRESS = re.compile(r"https?://[^\s·]+", re.I)
 MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
              PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order", "facts"},
-             WRITTEN: {"type", "stem", "points", "box"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
+             WRITTEN: {"type", "stem", "points", "box", "base"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
 SPEC_KEYS = {"head", "fills", "items", "key", "info", "judged", "clues", "trials"}        # key와 info는 make_exam.py가 쓴다
-PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 막대·꺾은선·산점도는 "graph", 대화 장면은 "dialogue", 칸 있는 표는 "table"로 넣어 주세요. '
+PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 막대·꺾은선·산점도는 "graph", 직접 그린 장치·모식도·연표·도형은 "figure", 신문·누리집·탐구 카드는 "panel", 대화 장면은 "dialogue", 칸 있는 표는 "table"로 넣어 주세요. '
                  "서답형(written)과 지문(passage)에는 넣을 수 없습니다. 서답형의 자료 글은 box에 적어 주세요")
 TABLE_KEYS = {"head", "rows", "caption", "widths", "align"}
 MAX_TABLE_COLS = 8
@@ -119,8 +121,10 @@ def verdict_notes(named: list[tuple[str, dict]]) -> list[str]:
 
 def pictures_of(item: dict) -> list[dict]:
     """문항의 그림들을 {"file": …} 꼴로."""
-    value = item.get("picture")
-    return [{"file": one} if isinstance(one, str) else one for one in (value if isinstance(value, list) else [value] if value else [])]
+    panel = item.get("panel")
+    found = [item.get("picture"), panel.get("picture") if isinstance(panel, dict) else None]
+    return [{"file": one} if isinstance(one, str) else one for value in found
+            for one in (value if isinstance(value, list) else [value] if value else [])]
 
 
 def printed_picture(value: object) -> object:
@@ -198,6 +202,10 @@ def _check_common(item: dict, where: str) -> None:
         _check_pictures(item["picture"], where)
     if "graph" in item:
         check_graph(item["graph"], where)
+    if "figure" in item:
+        check_figure(item["figure"], where)
+    if "panel" in item:
+        check_panel(item["panel"], where, _check_pictures)
     if "table" in item:
         _check_table(item["table"], where)
     if "layout" in item and not (isinstance(item["layout"], str) and LAYOUT.fullmatch(item["layout"].strip())):
@@ -303,7 +311,7 @@ def _check_item(item: object, where: str) -> None:
     kind = item.get("type")
     if kind not in ITEM_KEYS:
         raise FillError(f"{where}: type은 {', '.join(ITEM_KEYS)} 가운데 하나여야 함")
-    if "image" in item or (kind in (WRITTEN, PASSAGE) and {"picture", "graph", "dialogue", "table"} & set(item)):
+    if "image" in item or (kind in (WRITTEN, PASSAGE) and {"picture", "graph", "figure", "panel", "dialogue", "table"} & set(item)):
         raise FillError(f"{where}: {PICTURE_GUIDE}")
     extra = set(item) - ITEM_KEYS[kind]
     if extra:

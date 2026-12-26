@@ -24,7 +24,17 @@ INFO = {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 
         "rows": [["1", "선택형", "빛", "[9과12-01]", "분석", "보통", "60", ""], ["서답형 1", "서술형", "빛", "[9과12-01]", "탐구", "보통", "40", "별첨"]]}
 
 
+BASE = {"code": "[9과12-01]", "text": "광합성 과정을 이해하고, 환경 요인과 광합성의 관계를 탐구하는 실험을 설계할 수 있다.", "does": "탐구", "source": "받은 자료 없음"}
+
+
+def based(spec):
+    """근거를 보지 않는 시험의 문항에 근거를 채운다."""
+    items = spec.get("items")
+    return {**spec, "items": [{"base": BASE, **item} if isinstance(item, dict) and item.get("type") != "passage" else item for item in items]} if isinstance(items, list) else spec
+
+
 def write(folder, spec, name="지시.json"):
+    spec = based(spec)
     (folder / name).write_text(json.dumps(with_clues(spec), ensure_ascii=False), encoding="utf-8")
     return str(folder / name)
 
@@ -67,7 +77,7 @@ def test_one_command_makes_teacher_student_and_key_files(tmp_path, capsys):
 def test_files_need_a_record_of_every_pair(tmp_path, capsys):
     """바166: 문항 쌍을 대조한 기록이 없으면 하나도 만들지 않고, 미리 보기는 적을 꼴을 알린다."""
     out, source = tmp_path / "결과", tmp_path / "지시.json"
-    source.write_text(json.dumps(exam(), ensure_ascii=False), encoding="utf-8")
+    source.write_text(json.dumps(based(exam()), ensure_ascii=False), encoding="utf-8")
     assert make_exam.main([str(source), str(out)]) == 1 and not out.exists()
     assert "[대조]" in capsys.readouterr().out
     assert make_exam.main([str(source), str(out), "--check"]) == 0 and '"clues"' in capsys.readouterr().out

@@ -110,7 +110,7 @@ def _words(text: str) -> set[str]:
 
 
 def _digest(item: dict) -> str:
-    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item), *([item["graph"]] if "graph" in item else [])], ensure_ascii=False, sort_keys=True)
+    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item), *(item[name] for name in ("graph", "figure", "panel") if name in item)], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(seen.encode("utf-8")).hexdigest()[:CODE_SIZE].upper()
 
 

@@ -74,7 +74,7 @@ def test_written_item_takes_a_data_box_before_the_answer_box(tmp_path, capsys):
 def test_input_error_says_what_is_allowed_and_to_run_again(tmp_path, capsys):
     code, out, text = run(tmp_path, capsys, {"items": [{"type": "written", "stem": "가", "points": 2, "bogi": ["ㄱ"]}]})
     assert code == 1 and not out.exists()
-    assert text.startswith("입력 오류: 문항 1: 모르는 항목 bogi. 쓸 수 있는 항목: box, points, stem, type")
+    assert text.startswith("입력 오류: 문항 1: 모르는 항목 bogi. 쓸 수 있는 항목: base, box, points, stem, type")
     assert "같은 명령을 다시 실행" in text
     assert input_error("파일 오류: 잠김") == "파일 오류: 잠김" and input_error(KeyError("blocks")).startswith("입력 오류: 'blocks' 값이 필요함")
 
