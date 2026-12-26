@@ -20,7 +20,7 @@ from make_hwpx_text import _clean
 PASSAGE = "passage"
 CHOICE_KINDS = (SHORT_TABLE, COMBO_TABLE, PARAGRAPHS)
 COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "graph", "table"}
-CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key"}
+CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key", "facts"}
 VERDICT = re.compile(r"\s*(정답|오답)\s*(?:[:：]\s*(.*\S))?\s*", re.S)
 # 덜 말했다는 까닭이면 그 선지는 맞는 말이다 (Codex 호환 시험 7차: "아이오딘 용액을 떨어뜨린다"를 "처리 과정이 생략되어 오답"이라 함)
 WEAK_REASON = re.compile(r"불완전|생략|충분하지 않|(?:설명|내용|근거|정보)[이가]?\s*부족|모두 (?:설명|말)하지|(?:맞|옳|필요하|사실이|가능하)(?:기는 하)?지만|항상 그[렇런]")
@@ -37,7 +37,7 @@ OPEN_LICENSE = re.compile(r"공공누리|퍼블릭 도메인|(?<![A-Za-z])CC(?:0
 WEB_ADDRESS = re.compile(r"https?://[^\s·]+", re.I)
 MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
-             PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order"},
+             PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order", "facts"},
              WRITTEN: {"type", "stem", "points", "box"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
 SPEC_KEYS = {"head", "fills", "items", "key", "info", "judged", "clues", "trials"}        # key와 info는 make_exam.py가 쓴다
 PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 막대·꺾은선·산점도는 "graph", 대화 장면은 "dialogue", 칸 있는 표는 "table"로 넣어 주세요. '
@@ -165,6 +165,15 @@ def _check_order_by(item: dict, where: str) -> None:
         raise FillError(f"{where}: {problem}")
 
 
+def _check_facts(item: dict, where: str) -> None:
+    """facts는 자료를 만든 수를 적어 두는 칸이다. 문제지에 찍히지 않고 검산(make_exam.py --verify)만 읽는다."""
+    facts = item.get("facts")
+    if "facts" in item and (not isinstance(facts, dict) or not facts):
+        raise FillError(f'{where}: facts는 {{"이름": 값}} 꼴이어야 함. 적을 것이 없으면 지워 주세요')
+    if again := sorted({"graph", "table"} & set(facts or {})):
+        raise FillError(f"{where}: facts에 {', '.join(again)}의 값을 다시 적지 않습니다. 검산이 문항의 {', '.join(again)} 칸을 그대로 읽습니다")
+
+
 def _check_common(item: dict, where: str) -> None:
     if not is_text(item.get("stem")) or not str(item.get("stem")).strip():
         raise FillError(f"{where}: stem에 문제 글을 적어 주세요")
@@ -174,6 +183,7 @@ def _check_common(item: dict, where: str) -> None:
     if kept is not None and kept is not False and not (isinstance(kept, str) and kept.strip()):
         raise FillError(f"{where}: keep_order를 지워 주세요. 교사가 선지 순서를 직접 정해 준 문항에만 쓰고, 그때는 true 대신 교사가 한 말을 글로 적습니다")
     _check_order(item, where)
+    _check_facts(item, where)
     if "box" in item and not (is_text(item["box"]) or isinstance(item["box"], list)):
         raise FillError(f"{where}: box는 글이나 글 목록이어야 함")
     if "box" in item and isinstance(item["box"], list):
