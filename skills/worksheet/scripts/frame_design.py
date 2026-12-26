@@ -2,8 +2,8 @@
 
 디자인은 색 8가지·글꼴·부품 모양·쪽 배경 장면을 한 벌로 묶은 것이다. 가까운 옛 변주 값 위에
 design(부품 값을 풀어 넣은 것)과 deco(장면·마스코트·스티커 켬·끔)를 얹어 생성기에 넘긴다.
-자료: assets/templates/designs.json(디자인·장면 값), parts.json(부품), 그림 묶음 assets/packs/scenes.zip(쪽 배경 그림)
-      · art.zip 또는 mascot.zip(마스코트 그림). 묶음이 없으면 그 그림 없이 만든다.
+자료: assets/templates/designs.json(디자인·장면 값), parts.json(부품), 그림 묶음 assets/packs/scenes.pack(쪽 배경 그림)
+      · art.pack 또는 mascot.pack(마스코트 그림). 묶음이 없으면 그 그림 없이 만든다.
 """
 from __future__ import annotations
 
@@ -121,8 +121,8 @@ def _dense(scene: dict) -> dict:
 def design_theme(design_id: str, frame_id: str | None = None, deco=None, art_dir: str | Path | None = None) -> dict:
     """생성기 입력의 theme: 가까운 옛 변주 값 + name + design + deco.
 
-    frame_id 가 빽빽한 틀이면 장면 여백을 줄인다. 장면을 켰고 장면 그림이 묶음(scenes.zip)에 있으면 꺼내 그 경로를 넣는다.
-    art_dir 는 마스코트 그림 폴더(pack.json 과 PNG). 주지 않으면 그림 묶음(art.zip · mascot.zip)에서 꺼내 쓰고,
+    frame_id 가 빽빽한 틀이면 장면 여백을 줄인다. 장면을 켰고 장면 그림이 묶음(scenes.pack)에 있으면 꺼내 그 경로를 넣는다.
+    art_dir 는 마스코트 그림 폴더(pack.json 과 PNG). 주지 않으면 그림 묶음(art.pack · mascot.pack)에서 꺼내 쓰고,
     묶음도 없으면 마스코트 그림 없이 만든다.
     """
     design = design_info(design_id)
