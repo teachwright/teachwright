@@ -22,7 +22,7 @@
            ["장기 미인정 결시로 수행과정에 참여하지 않음(기본점수의 -1)", "○점 [확인 필요]"]],   # 점수는 교사가 준 학교 규정 값만. 모르면 이렇게 둔다
   "notes": ["수행평가 과정에서 …"],                          # 학생 유의사항 줄. 없으면 양식의 AI 활용 유의사항 4줄
   # 점수를 쓰지 않는 초등은 점수 자리에 단계 이름을 쓴다: "levels": [["기준 문장", "잘함"], …]. 점수·만점 글이 모두 빠진다
-  "scale": [30, 29, 28]                                     # 평가 척도(선택). 없으면 나올 수 있는 합(10개 넘으면 점수 구간)
+  "scale": [30, 29, 28]                                     # 학교가 정한 평가 척도가 있을 때만. 없으면 나올 수 있는 합을 모두 적음
 }
 "tasks": [위 객체, …] 로 주면 과제마다 제목과 표를 이어 붙인다.
 
@@ -51,6 +51,7 @@ from make_hwpx_text import _clean, real_newlines  # noqa: E402
 
 FORM = SCRIPTS.parent / "assets" / "rubric_form.hwpx"
 SECTION = "Contents/section0.xml"
+HEADER = "Contents/header.xml"
 METHODS = ("서술·논술", "구술·발표", "토의·토론", "프로젝트", "실험·실습", "포트폴리오", "기타")
 DEFAULT_NOTES = (
     "수행평가 과정에서 AI, 전자기기, 인터넷 사용은 교사가 허용한 범위 내에서만 활용해야 하며, 그 외의 경우 적발 시 부정행위로 간주함",
@@ -65,6 +66,9 @@ MIN_ROW = 1848                     # 양식의 한 줄 행 높이
 TABLE_RE = re.compile(r"<hp:tbl .*?</hp:tbl>", re.S)
 CELL_RE = re.compile(r"<hp:tc .*?</hp:tc>", re.S)
 PARA_RE = re.compile(r"<hp:p .*?</hp:p>", re.S)
+BORDER_RE = re.compile(r'borderFillIDRef="(\d+)"')
+FILL_RE = re.compile(r'<hh:borderFill id="(\d+)".*?</hh:borderFill>', re.S)
+BOTTOM_RE = re.compile(r'<hh:bottomBorder type="\w+" width="[^"]+"')
 ADDR_RE = re.compile(r'(<hp:cellAddr colAddr="\d+" rowAddr=")\d+')
 
 
@@ -211,52 +215,79 @@ def _check_task(task, where: str) -> dict:
             "notes": list(DEFAULT_NOTES) if notes is None else notes, "scale": task.get("scale")}
 
 
-SCALE_ROWS = 10        # 나올 수 있는 합이 이 수 이하이면 하나씩, 넘으면 점수 구간으로 묶는다
-SCALE_BANDS = (3, 5)   # 구간 수: 요소의 가장 많은 수준 수를 3~5개로 맞춘다
-SCALE_SUMS = 400       # 합의 가짓수가 이보다 많으면 셀 수 없다고 알린다 (소수 점수가 뒤섞인 경우)
+SCALE_SUMS = 400       # 합의 가짓수가 이보다 많으면 칸에 다 적을 수 없다고 알린다 (소수 점수가 뒤섞인 경우)
+SCALE_PER_LINE = 4     # 척도 칸이 넘칠 때 한 줄에 적는 점수의 최대 개수
 
 
-def _sums(elements: list[dict]) -> list[float]:
+def _sums(task: dict) -> list[float]:
     """요소마다 수준 하나씩 고를 때 나올 수 있는 합 (큰 것부터)."""
     totals = {0}
-    for element in elements:
-        totals = {total + score for total in totals for _, score in element["levels"]}
-        if len(totals) > SCALE_SUMS:
-            raise FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요")
+    for area in task["areas"]:
+        for element in area["elements"]:
+            totals = {round(total + score, 4) for total in totals for _, score in element["levels"]}
+            if len(totals) > SCALE_SUMS:
+                raise FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 수준 점수의 소수를 줄이거나 'scale'로 직접 적어 주세요")
     return sorted(totals, reverse=True)
 
 
-def _bands(values: list[float], elements: list[dict]) -> list[str]:
-    """점수 목록(큰 것부터)을 SCALE_ROWS개 이하면 그대로, 넘으면 수준 수(3~5)만큼 같은 폭의 구간으로."""
-    if len(values) <= SCALE_ROWS:
-        return [_fmt(value) for value in values]
-    bands = min(max(max(len(element["levels"]) for element in elements), SCALE_BANDS[0]), SCALE_BANDS[1])
-    top, low = values[0], values[-1]
-    width = (top - low) / bands
-    groups: list[list[float]] = [[] for _ in range(bands)]
-    for value in values:
-        groups[min(bands - 1, math.floor((top - value) / width))].append(value)
-    return [_fmt(group[0]) if len(group) == 1 else f"{_fmt(group[0])}~{_fmt(group[-1])}" for group in groups if group]
-
-
 def _scale(task: dict) -> list[str]:
-    """평가 척도. 'scale'이 없으면 나올 수 있는 합을 계산한다.
+    """평가 척도. 학교가 정한 'scale'이 있으면 준 대로, 없으면 실제로 나올 수 있는 합을 큰 것부터 빠짐없이 적는다.
 
-    합이 SCALE_ROWS개 이하이면 하나씩 적고, 넘으면 만점~최저 합을 수준 수(3~5)만큼 같은 폭의 구간으로
-    나눠 "100~93"처럼 적는다 (구간 끝은 그 구간에서 실제로 나올 수 있는 합).
-    'scale'을 수만으로 길게(SCALE_ROWS개 넘게) 주어도 같은 규칙으로 묶는다. 글("9~6")이 섞이면 준 대로 쓴다.
-    """
-    elements = [element for area in task["areas"] for element in area["elements"]]
+    나올 수 없는 점수는 넣지 않고 "30~25" 같은 구간으로 묶지도 않는다 (2026-12-26 사용자 결정)."""
     if task["scale"] is not None:
         if not isinstance(task["scale"], list) or not task["scale"]:
             raise FormError("'scale'은 점수 목록이어야 함")
-        if any(isinstance(value, str) for value in task["scale"]):
-            return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
-        given = sorted({_score(value, "scale") for value in task["scale"]}, reverse=True)
-        return _bands(given, elements)
+        return [value if isinstance(value, str) else _fmt(_score(value, "scale")) for value in task["scale"]]
     if task.get("stages"):
-        return list(dict.fromkeys(mark for element in elements for _, mark in element["levels"]))
-    return _bands(_sums(elements), elements)
+        return list(dict.fromkeys(mark for area in task["areas"] for element in area["elements"]
+                                  for _, mark in element["levels"]))
+    return list(dict.fromkeys(_fmt(value) for value in _sums(task)))
+
+
+def _impossible(task: dict) -> list[str]:
+    """학교가 준 척도 가운데 요소 점수를 더해 나올 수 없는 점수. "9~6" 같은 글은 양 끝 수를 본다."""
+    if task["scale"] is None or task["stages"]:
+        return []
+    possible = {_fmt(value) for value in _sums(task)}
+    numbers = [number for value in _scale(task) for number in re.findall(r"[0-9]+(?:\.[0-9]+)?", value)]
+    return [number for number in dict.fromkeys(_fmt(float(number)) for number in numbers) if number not in possible]
+
+
+def _scale_lines(task: dict, width: int, height: int) -> list[str]:
+    """척도 칸의 줄. 한 줄에 하나씩 적고, 칸 높이를 넘치면 칸 너비에 들어가는 만큼 한 줄에 여러 점수를 적는다."""
+    lines = values = _scale(task)
+    if task["stages"]:
+        return lines
+    room = max(1, (height - 400) // LINE_PITCH)
+    for count in range(2, SCALE_PER_LINE + 1):
+        packed = [", ".join(values[i:i + count]) for i in range(0, len(values), count)]
+        if len(lines) <= room or any(_lines(line, width) > 1 for line in packed):
+            break
+        lines = packed
+    return lines
+
+
+def _top(task: dict) -> float:
+    """만점: 요소마다 가장 높은 점수의 합."""
+    return sum(max(score for _, score in element["levels"]) for area in task["areas"] for element in area["elements"])
+
+
+def _notices(tasks: list[dict]) -> list[str]:
+    """만든 뒤 교사에게 확인받을 점: 만점, 나올 수 없는 척도 점수."""
+    lines = []
+    for task in tasks:
+        if task["stages"]:
+            continue
+        lines.append(f"'{task['title']}' 만점: {_fmt(_top(task))}점. 선생님이 만점을 말하지 않았으면 이 만점이 맞는지 답변에서 묻는다")
+        try:
+            wrong = _impossible(task)
+        except FormError:          # 학교가 척도를 주었으면 합을 다 세지 못해도 파일은 만든다
+            lines.append(f"'{task['title']}' 나올 수 있는 합이 너무 많아, 주신 평가 척도에 나올 수 없는 점수가 있는지 확인하지 못함. 답변에서 알린다")
+            continue
+        if wrong:
+            lines.append(f"'{task['title']}' 평가 척도에 요소 점수를 더해 나올 수 없는 점수가 있음: {', '.join(wrong)}. "
+                         "학교가 정한 척도면 그대로 두고 답변에서 알리고, 아니면 'scale'을 빼고 다시 만든다")
+    return lines
 
 
 # ---------------------------------------------------------------- 표
@@ -280,13 +311,23 @@ def _head_rows(get, task: dict) -> tuple[list[str], list[int]]:
     return rows, [std_h, MIN_ROW, header_h]
 
 
-def _points(elements: list[dict], stages: bool) -> list[str]:
-    """이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다."""
-    return [] if stages else [f"({_fmt(sum(max(score for _, score in e['levels']) for e in elements))}점)"]
+def _points(elements: list[dict], stages: bool, width: int) -> list[str]:
+    """이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다. "(100점)"처럼 칸보다 길어 "점)"만 넘어가면 괄호를 뺀다."""
+    if stages:
+        return []
+    points = f"{_fmt(sum(max(score for _, score in e['levels']) for e in elements))}점"
+    return [points if _lines(f"({points})", width) > 1 else f"({points})"]
+
+
+def _bordered(tc: str, other: str) -> str:
+    """tc 칸의 테두리만 other 칸의 것으로."""
+    return tc.replace(BORDER_RE.search(tc).group(0), BORDER_RE.search(other).group(0), 1)
 
 
 def _body_rows(get, task: dict, start: int) -> tuple[list[str], list[int]]:
-    """평가 영역·요소·수준 행. 첫 행은 양식 3행(위 굵은 선), 요소 첫 행은 7행, 나머지는 4행 칸을 본뜬다."""
+    """평가 영역·요소·수준 행. 첫 행은 양식 3행(위 굵은 선), 요소 첫 행은 7행, 나머지는 4행 칸을 본뜬다.
+    양식에는 영역이 하나라 영역 칸(0, 3)의 위쪽이 머리행과 맞닿는 두 줄이다. 둘째 영역부터는 같은 열에서 위쪽이 한 줄인
+    기본점수 칸(0, 19)의 테두리를 쓴다."""
     plan = []
     for a_index, area in enumerate(task["areas"]):
         for e_index, element in enumerate(area["elements"]):
@@ -297,20 +338,26 @@ def _body_rows(get, task: dict, start: int) -> tuple[list[str], list[int]]:
     marks = [mark if stages else _fmt(mark) for *_, mark, _ in plan]
     heights = [max(_row_height(text, _width(get((2, kind)))), _row_height(shown, _width(get((3, kind)))))
                for (*_, text, _, kind), shown in zip(plan, marks)]
-    scale = _scale(task)
+    scale_width = _width(get((4, 3)))
+    scale = _scale_lines(task, scale_width, sum(heights))
+    lacking = len(scale) * LINE_PITCH + 400 - sum(heights)
+    if lacking > 0 and not stages:          # 그래도 넘치면 모든 행을 고르게 늘린다 (한글은 마지막 행만 늘린다)
+        heights = [height + math.ceil(lacking / len(heights)) for height in heights]
+    later_area = _bordered(get((0, 3)), get((0, 19)))
     rows = []
     for position, (area, a_index, element, e_index, l_index, text, _, kind) in enumerate(plan):
         row_no = start + position
         cells = ""
         if e_index == 0 and l_index == 0:
             span = sum(len(e["levels"]) for e in area["elements"])
-            cells += _cell(get((0, 3)), row_no, sum(heights[position:position + span]),
-                           _texts(get((0, 3)), [area["name"], *_points(area["elements"], stages)]), span)
+            source = get((0, 3)) if position == 0 else later_area
+            cells += _cell(source, row_no, sum(heights[position:position + span]),
+                           _texts(source, [area["name"], *_points(area["elements"], stages, _width(source))]), span)
         if l_index == 0:
             span = len(element["levels"])
             source = get((1, 3)) if kind == 3 else get((1, 7))
             cells += _cell(source, row_no, sum(heights[position:position + span]),
-                           _texts(source, [element["name"], *_points([element], stages)]), span)
+                           _texts(source, [element["name"], *_points([element], stages, _width(source))]), span)
         cells += _cell(get((2, kind)), row_no, heights[position], _texts(get((2, kind)), [text]))
         cells += _cell(get((3, kind)), row_no, heights[position], _texts(get((3, kind)), [marks[position]]))
         if position == 0:
@@ -393,11 +440,52 @@ def _section(section: str, tasks: list[dict]) -> str:
     return section[:title_start] + "".join(pieces) + section[holder_end:]
 
 
-def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
+def _close_tables(section: str, header: str) -> tuple[str, str]:
+    """표마다 맨 아래 선을 바깥 선(0.4 mm)으로. 유의사항 행이 없으면 기본점수나 채점 기준 행이 마지막이라 아래만 가늘다.
+    양식에 그런 테두리가 없으면 머리 정보에 하나 더한다."""
+    fills = {found.group(1): found.group(0) for found in FILL_RE.finditer(header)}
+    added: dict[str, str] = {}
+
+    def closed(fill_id: str) -> str:
+        fill = BOTTOM_RE.sub('<hh:bottomBorder type="SOLID" width="0.4 mm"', fills[fill_id], count=1)
+        if fill == fills[fill_id]:
+            return fill_id
+        if fill_id not in added:
+            new_id = str(max(map(int, fills)) + len(added) + 1)
+            added[fill_id] = new_id
+            extra.append(fill.replace(f'id="{fill_id}"', f'id="{new_id}"', 1))
+        return added[fill_id]
+
+    def close(table: re.Match) -> str:
+        rows = int(re.search(r'rowCnt="(\d+)"', table.group(0)).group(1))
+        return CELL_RE.sub(lambda tc: _closed_cell(tc.group(0), rows, closed), table.group(0))
+
+    extra: list[str] = []
+    section = TABLE_RE.sub(close, section)
+    if extra:
+        count = len(fills) + len(extra)
+        header = re.sub(r'(<hh:borderFills itemCnt=")\d+', rf"\g<1>{count}", header, count=1)
+        header = header.replace("</hh:borderFills>", "".join(extra) + "</hh:borderFills>", 1)
+    return section, header
+
+
+def _closed_cell(tc: str, rows: int, closed) -> str:
+    row = int(re.search(r'rowAddr="(\d+)"', tc).group(1)) + int(re.search(r'rowSpan="(\d+)"', tc).group(1))
+    if row != rows:
+        return tc
+    return BORDER_RE.sub(lambda found: f'borderFillIDRef="{closed(found.group(1))}"', tc, count=1)
+
+
+def _tasks(spec) -> list[dict]:
     raw = spec.get("tasks") if isinstance(spec, dict) and "tasks" in spec else [spec]
     if not isinstance(raw, list) or not raw:
         raise FormError("'tasks'는 과제 목록이어야 함")
-    tasks = [_check_task(task, f"과제 {index}") for index, task in enumerate(raw, 1)]
+    return [_check_task(task, f"과제 {index}") for index, task in enumerate(raw, 1)]
+
+
+def build(spec: dict, out_path: Path, form: Path = FORM) -> list[str]:
+    """파일을 만들고, 교사에게 확인받을 점을 돌려준다."""
+    tasks = _tasks(spec)
     out_path = Path(out_path)
     if out_path.exists():
         raise FormError(f"이미 있는 파일이라 덮어쓰지 않음: {out_path.name}. 다른 이름을 적어 주세요")
@@ -406,12 +494,14 @@ def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
     with zipfile.ZipFile(form) as source:
         infos = source.infolist()
         entries = {info.filename: source.read(info.filename) for info in infos}
-    entries[SECTION] = _section(entries[SECTION].decode("utf-8"), tasks).encode("utf-8")
+    section, header = _close_tables(_section(entries[SECTION].decode("utf-8"), tasks), entries[HEADER].decode("utf-8"))
+    entries[SECTION], entries[HEADER] = section.encode("utf-8"), header.encode("utf-8")
     if "Preview/PrvText.txt" in entries:
         entries["Preview/PrvText.txt"] = "\r\n".join(_clean(task["title"]) for task in tasks).encode("utf-8")
     # 같은 폴더의 임시 파일에 쓰고 hwpx 검사를 통과해야 결과 파일로 옮긴다 (깨진 파일이 남지 않게)
     save_atomically(out_path, lambda path: write_zip(path, infos, entries),
                     hwpx_check(FormError, "만든 hwpx 검사 실패:", (), validate_package))
+    return _notices(tasks)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -423,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         print("사용법: python make_rubric_form.py 입력.json 출력.hwpx")
         return 2
     try:
-        build(real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))), Path(args[1]))
+        notices = build(real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))), Path(args[1]))
     except (FormError, ValueError) as error:      # JSON·글자 인코딩 오류도 ValueError
         print(input_error(error))
         return 1
@@ -431,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"만들지 못함: {file_error_message(error)}")
         return 1
     print(f"완료: {args[1]}. 한글에서 열어 쪽이 넘어가는 자리를 확인해 주세요")
+    for notice in notices:
+        print(f"확인: {notice}")
     # 만들었다는 말로 답을 열어 책임 안내가 맨 위에 오지 않았다 (2026-12-16 전체 평가 4회차)
     print("최종 답변의 첫 줄은 책임 안내(> AI가 만드는 것은 초안입니다.)이고, 만들고 검사한 일은 '만든 파일' 항목에 쓴다")
     return 0

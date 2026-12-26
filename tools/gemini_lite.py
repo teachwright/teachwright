@@ -57,6 +57,24 @@ LITE_SCRIPT_RULES = (
     (r"^\*\*답변 순서는 `references/answer-order\.md`를 따른다\.\*\*.*$",
      "**답변 순서는 `references/answer-order.md`를 따르고, 답변은 직접 쓴다.**"),
 )
+# 평가 문항 6절은 "지시.json 하나로 파일 서너 개를 한 번에" 만드는 스크립트 절차라, 칸 이름도 부르는 횟수도 도구와 다르다.
+# 스킬과 도구를 함께 고르면 Gemini 가 답을 만들다 오류로 끝난 적이 있어(2026-12-26, 두 번) 도구에 맞는 절차로 통째로 바꾼다
+LITE_SECTIONS = {
+    "assessment-items": (r"^## 6\. 파일 만들기$.*?(?=^## 7\. )", """## 6. 파일 만들기
+
+`make_exam_hwpx` 도구를 **두 번 차례로** 부른다. 한 번에 파일 하나만 나온다. 지시 파일(JSON)을 쓰거나 코드를 돌리지 않는다.
+
+1. `part`를 `exam`으로 부른다 (학생용 문제지).
+2. 링크를 받은 뒤 같은 `items`를 그대로 넣고 `part`만 `answers`로 바꾸어 부른다 (정답·해설).
+
+- `title`(시험 이름), `subject`(과목), `kind`(형성평가·단원평가는 `quiz`, 정기시험은 `regular`), `unit`(단원)
+- `items`의 문항마다 `stem`(문두), `points`(배점). 선택형은 `choices`(번호 없이 글만), `answer`(정답 선지 번호, 첫 선지가 1), `answer_text`(정답 선지의 글 그대로), `explanation`(해설). 서답형은 `choices`를 빼고 `answer`에 모범 답안을 적는다.
+- 선택형의 자료 상자는 `box`, <보기>는 `bogi`에 줄마다 하나씩 적는다. 서답형에는 이 두 칸을 쓸 수 없으므로 자료 글을 `stem` 안에 줄을 바꾸어 넣는다. 쓰지 않는 칸은 빈 값으로 채우지 말고 뺀다.
+- 도구가 고칠 곳을 알리면 그 칸만 고쳐 다시 부른다.
+- 문항정보표는 이 도구로 만들 수 없다. 단원평가·정기시험이면 답에 표로 적는다. 학교 원안지 양식이 필요하면 Claude나 Codex의 Teachwright 스킬에서 만들 수 있다고 알린다.
+
+"""),
+}
 LITE_TEXT_ONLY = (
     "내용을 표와 글로 답에 내고 교사가 한글에 옮겨 붙이도록 안내한다. "
 )
@@ -145,6 +163,16 @@ def make_lite(files: dict[str, Path]) -> LiteSkill:
     return LiteSkill(renamed, log, len(files))
 
 
+# 스킬 하나에만 더하는 안내. 도구에 넘기는 값과 답에서 물을 것
+LITE_EXTRA = {
+    "rubric": (
+        "만점은 교사가 말한 점수를 그대로 쓰고, 말하지 않으면 30점으로 만든 뒤 답에서 \"만점을 30점으로 만들었습니다. 30점이 맞나요?\"라고 묻는다"
+        "(점수를 쓰지 않는 초등 표는 단계 이름만). 평가 척도는 도구가 실제로 나올 수 있는 합을 모두 적으므로 `scale`은 학교가 정한 척도가 있을 때만 넣고, "
+        "답에도 구간(\"30~25\")으로 묶어 쓰지 않는다. 도구가 \"확인 필요\"로 준 말은 답에 옮긴다.\n>\n> "
+    ),
+}
+
+
 def lite_note(name: str) -> str:
     """스킬 이름에 맞는 환경 안내. 데이터 도구로 한글 파일을 만들 수 있는 스킬은 그 도구를 부르게 한다."""
     if name not in LITE_HWPX_TOOLS:
@@ -159,7 +187,7 @@ def lite_note(name: str) -> str:
         f"\"{LITE_PICK_TOOL}\" 교사가 글만 원한다고 하면 그때 표와 글로 쓰되, 성취기준은 references/curriculum/ 파일의 원문을 그대로 옮기고 "
         "찾지 못하면 [확인 필요]로 둔다.\n>\n> "
     )
-    return LITE_HEAD + file_note + LITE_TAIL
+    return LITE_HEAD + file_note + LITE_EXTRA.get(name, "") + LITE_TAIL
 
 
 def _replace_script_rules(name: str, body: str) -> str:
@@ -169,6 +197,11 @@ def _replace_script_rules(name: str, body: str) -> str:
         body, count = re.subn(pattern, lambda _: replacement.format(tool=tool), body, flags=re.M)
         if count != 1:
             raise ValueError(f"{name}: 가벼운 판에서 바꿀 지시를 {count}번 찾음 (한 번이어야 함): {pattern}")
+    if name in LITE_SECTIONS:
+        pattern, section = LITE_SECTIONS[name]
+        body, count = re.subn(pattern, lambda _: section, body, flags=re.M | re.S)
+        if count != 1:
+            raise ValueError(f"{name}: 가벼운 판에서 바꿀 절을 {count}번 찾음 (한 번이어야 함): {pattern}")
     return body
 
 

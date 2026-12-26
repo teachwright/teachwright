@@ -1,4 +1,5 @@
 """수행평가 세부 계획(기본 양식) 생성기 시험."""
+import itertools
 import re
 import sys
 import zipfile
@@ -56,7 +57,7 @@ def test_texts_points_and_scale(tmp_path):
     assert "1. 생활 속 명제 발표하기" in words
     assert "(30점)" in words and "(10점)" in words
     assert "■구술·발표" in words and "■기타(관찰)" in words and "□서술·논술" in words
-    assert "30~2726~2322~1918~15" in words                         # 평가 척도: 나올 수 있는 합 14가지 → 수준 수(4)만큼 구간
+    assert "30, 2827, 2625, 24" in words             # 평가 척도: 나올 수 있는 합 전부. 칸을 넘쳐 한 줄에 둘씩
     assert DEFAULT_NOTES[0] in words
     assert "근현대" not in words and "전시실" not in words                # 양식의 옛 글이 남지 않는다
 
@@ -157,31 +158,112 @@ def test_scale_lists_each_reachable_total_when_few():
     assert _scale(_task([10, 6], [5, 3])) == ["15", "13", "11", "9"]
 
 
-def test_scale_groups_many_totals_into_level_bands():
-    # 요소 셋 × 5수준(40·35·30·25·20 / 같음 / 20·18·16·14·12) → 만점 100, 최저 52, 구간 5개
-    assert _scale(_task([40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12])) == [
-        "100~91", "90~81", "80~72", "71~62", "61~52"]
-    # 수준이 2개뿐이면 구간은 3개 (3~5개로 맞춘다), 100점 만점이어도 칸이 길어지지 않는다
-    many = _scale(_task(*[[10, 0]] * 10))
-    assert many == ["100~70", "60~40", "30~0"]
+def _reachable(*levels_per_element):
+    """코드와 따로 센 나올 수 있는 합 (모든 고르기를 하나씩 더함)."""
+    return sorted({round(sum(pick), 4) for pick in itertools.product(*levels_per_element)}, reverse=True)
 
 
-def test_scale_handles_decimal_scores_and_explicit_scale():
-    assert _scale(_task([8, 6, 4], [12, 9.5, 7], [10, 8])) == ["30~27.5", "26~23", "21.5~19"]
+@pytest.mark.parametrize("levels", [
+    [[10, 8, 6, 5]] * 3,                                                  # 30점: 29, 27점은 나올 수 없다
+    [[40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12]],   # 100점
+    [[10, 0]] * 10,
+    [[8, 6, 4], [12, 9.5, 7], [10, 8]],                                   # 소수
+    [[0.1, 0], [0.2, 0], [0.3, 0]],                                       # 0.1+0.2와 0.3은 같은 점수
+])
+def test_scale_is_exactly_the_reachable_totals(levels):
+    """나올 수 있는 합만, 큰 것부터, 하나도 빼거나 구간으로 묶지 않는다 (2026-12-26 사용자 결정)."""
+    assert [float(value) for value in _scale(_task(*levels))] == _reachable(*levels)
+
+
+def test_thirty_point_scale_skips_totals_nobody_can_get():
+    assert _scale(_task(*[[10, 8, 6, 5]] * 3)) == [
+        "30", "28", "26", "25", "24", "23", "22", "21", "20", "19", "18", "17", "16", "15"]
+
+
+def test_school_scale_is_kept_and_impossible_scores_are_told(tmp_path):
     assert _scale(_task([10, 5], scale=[10, "9~6", 5])) == ["10", "9~6", "5"]
+    long = list(range(100, 19, -2))
+    assert _scale(_task([20, 16, 12, 8, 4], scale=long)) == [str(value) for value in long]
+    task = {**_full(30, 1), "scale": [30, 29, 28, 27]}
+    notices = build(task, tmp_path / "x.hwpx")
+    assert any("나올 수 없는 점수가 있음: 29, 27." in line for line in notices)
+    assert not any("나올 수 없는" in line for line in build(_full(30, 1), tmp_path / "y.hwpx"))
+
+
+def _full(total, areas):
+    """만점 total, 평가 영역 areas개인 과제."""
+    levels = {30: [[10, 8, 6, 5]] * 3, 100: [[40, 32, 24, 20], [35, 28, 21, 18], [25, 20, 15, 12]]}[total]
+    elements = [{"name": f"요소{i}", "levels": [[f"기준 {score}", score] for score in scores]} for i, scores in enumerate(levels)]
+    parts = [elements[i:i + 1] for i in range(areas - 1)] + [elements[areas - 1:]]
+    return {"title": "1. 과제", "standards": ["[9과12-01] 문장"], "methods": ["서술·논술"],
+            "areas": [{"name": f"영역{i}", "elements": part} for i, part in enumerate(parts)], "base": [["미참여", "2"]]}
+
+
+def _tcs(xml):
+    return re.findall(r"<hp:tc .*?</hp:tc>", re.search(r"<hp:tbl .*?</hp:tbl>", xml, re.S).group(0), re.S)
+
+
+def _border(path, tc):
+    header = zipfile.ZipFile(path).read("Contents/header.xml").decode("utf-8")
+    number = re.search(r'borderFillIDRef="(\d+)"', tc).group(1)
+    fill = re.search(rf'<hh:borderFill id="{number}".*?</hh:borderFill>', header, re.S).group(0)
+    return {side: re.search(rf'<hh:{side}Border type="(\w+)" width="([^"]+)"', fill).groups()
+            for side in ("top", "left", "bottom")}
+
+
+@pytest.mark.parametrize("total", [30, 100])
+@pytest.mark.parametrize("areas", [1, 2, 3])
+def test_only_the_first_area_has_the_double_top_line(tmp_path, total, areas):
+    """둘째 영역부터는 옆 칸처럼 위쪽이 한 줄이고, 왼쪽 바깥 선은 굵다."""
+    out = tmp_path / "x.hwpx"
+    assert build(_full(total, areas), out) == [f"'1. 과제' 만점: {total}점. 선생님이 만점을 말하지 않았으면 이 만점이 맞는지 답변에서 묻는다"]
+    assert not validate_package(out)
+    cells = [next(tc for tc in _tcs(section(out)) if f">영역{i}<" in tc) for i in range(areas)]
+    borders = [_border(out, tc) for tc in cells]
+    assert borders[0]["top"][0] == "DOUBLE_SLIM"
+    assert all(border["top"] == ("SOLID", "0.12 mm") for border in borders[1:])
+    assert all(border["left"] == ("SOLID", "0.4 mm") for border in borders)
+
+
+@pytest.mark.parametrize("extra", [{"notes": []}, {"notes": [], "base": []}, {}])
+def test_the_last_row_closes_the_table_with_the_outer_line(tmp_path, extra):
+    out = tmp_path / "x.hwpx"
+    build({**_full(30, 2), **extra}, out)
+    assert not validate_package(out)
+    tcs = _tcs(section(out))
+    ends = [(int(re.search(r'rowAddr="(\d+)"', tc).group(1)) + int(re.search(r'rowSpan="(\d+)"', tc).group(1)), tc) for tc in tcs]
+    last = [tc for end, tc in ends if end == max(end for end, _ in ends)]
+    assert last and all(_border(out, tc)["bottom"] == ("SOLID", "0.4 mm") for tc in last)
+
+
+def test_school_scale_still_works_when_totals_are_too_many_to_count(tmp_path):
+    """학교 척도를 주면 합이 400가지를 넘어도 만든다. 파일만 남기고 오류로 끝나지 않는다."""
+    odd = [[20, 16.3, 12.1, 8.7, 4.9], [20, 15.8, 11.6, 7.3, 3.2], [20, 17.1, 13.4, 9.2, 5.5],
+           [20, 14.9, 10.7, 6.1, 2.4], [20, 18.2, 12.9, 8.3, 1.6]]
+    task = {**_full(30, 1), "scale": [100, 90, 80], "areas": [{"name": "가", "elements": [
+        {"name": f"요소{i}", "levels": [[f"기준 {s}", s] for s in scores]} for i, scores in enumerate(odd)]}]}
+    notices = build(task, tmp_path / "x.hwpx")
+    assert "만점: 100점" in notices[0] and "확인하지 못함" in notices[1]
+    with pytest.raises(FormError, match="'scale'로 직접"):
+        build({**task, "scale": None}, tmp_path / "y.hwpx")
+    assert not (tmp_path / "y.hwpx").exists()
+
+
+def test_a_crowded_scale_cell_puts_several_scores_on_a_line(tmp_path):
+    """100점: 합이 39가지라 한 줄에 하나씩은 칸을 넘친다. 한 줄에 여러 점수를 적고 빠뜨리지 않는다."""
+    out = tmp_path / "x.hwpx"
+    build(_full(100, 1), out)
+    cell = next(tc for tc in _tcs(section(out)) if ">100, 95<" in tc)
+    lines = re.findall(r"<hp:t>([^<]*)</hp:t>", cell)
+    values = ", ".join(lines).split(", ")
+    assert [float(value) for value in values] == _reachable([40, 32, 24, 20], [35, 28, 21, 18], [25, 20, 15, 12])
+    assert any(">100점<" in tc and ">영역0<" in tc for tc in _tcs(section(out)))          # "(100점)"은 좁은 칸에서 "점)"만 넘어간다
 
 
 def test_scale_refuses_when_totals_explode():
     odd = [[round(level + element * 0.013 + level * level * 0.0007, 4) for level in range(10)] for element in range(4)]
     with pytest.raises(FormError, match="'scale'로 직접"):
         _scale(_task(*odd))
-
-
-def test_long_numeric_scale_from_the_ai_is_grouped_too():
-    # ChatGPT가 척도를 100, 98, …, 20으로 길게 넘겨도 칸이 길어지지 않는다 (2026-12-13 시험에서 본 입력)
-    levels = [20, 16, 12, 8, 4]
-    assert _scale(_task(levels, scale=list(range(100, 19, -2)))) == ["100~86", "84~70", "68~54", "52~38", "36~20"]
-    assert _scale(_task(levels, scale=[20, 16, 12])) == ["20", "16", "12"]          # 짧으면 준 대로
 
 
 # ---------------------------------------------------------------- 초등: 점수 없이 단계 이름

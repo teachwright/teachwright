@@ -4,7 +4,7 @@
 채점 기준 부분은 기본 양식 두 가지를 열 수로 가른다.
 - 세로(1학기 양식, 5열): 평가 영역 | 평가 요소 | 채점 기준 | 배점 | 평가 척도. 수준마다 한 행.
 - 가로(2학기 양식, 7열): 평가 영역 | 평가 요소 | 수준1 … 수준k | 평가 척도. 요소마다 배점 행과 기준 행 두 행.
-평가 척도에는 수준 점수를 하나씩 골라 더해 나올 수 있는 합을 모두 적는다(학교 양식의 '조합 가능 점수').
+평가 척도에는 수준 점수를 하나씩 골라 더해 나올 수 있는 합을 큰 것부터 모두 적는다(학교 양식의 '조합 가능 점수').
 """
 
 from __future__ import annotations
@@ -14,21 +14,20 @@ from dataclasses import dataclass
 
 from make_course_plan_check import number_text
 from make_course_plan_layout import TODO
-from make_course_plan_rubric import method_line
+from make_course_plan_rubric import method_line, scale_lines, scale_values, share_lines
 
 from course_form_marks import rule_lines
 
-from course_form_xml import (FIT_RATIO, GAP_HEIGHT, HEADING_HEIGHT, TITLE_HEIGHT, build_table, cell_height, cell_map, cell_paragraphs, cell_width, char_with, fill_cell,
-                             first_char, page_break_before, para, plain, run_chars, split_widths, table_shape,
+from course_form_xml import (CELL_PAD, FIT_RATIO, GAP_HEIGHT, HEADING_HEIGHT, LINE_RATIO, ROW_PAD, TITLE_HEIGHT, build_table, cell_height, cell_map, cell_paragraphs, cell_width, char_with, fill_cell,
+                             first_char, line_count, page_break_before, para, plain, run_chars, split_widths, table_shape,
                              table_width, tables_in, text_cell, text_height)
 
 SIZE = 900
 TASK_BREAK = "CELL"             # 쪽 높이를 모를 때: 행 단위로 나누면 채점 기준 덩어리가 통째로 넘어가 머리행만 남는다
-MAX_SCALE_LINES = 40            # 나올 수 있는 합이 이보다 많으면 '최고 ~ 최저'로 줄여 쓴다
-MAX_SUMS = 5000
 NOTE_LINES = 2000                # 유의사항 본문을 머리행 아래에 이어 쓰려면 남아야 하는 높이 (두 줄 남짓)
 LONG_START = 0.4                # 한 쪽보다 긴 덩어리는 남은 자리가 쪽의 이만큼보다 적으면 다음 쪽에서 시작
 NUMBER_RE = re.compile(r"^\s*\d+\.\s")
+BORDER_RE = re.compile(r'borderFillIDRef="\d+"')
 SPAN_RE = re.compile(r'<hp:cellSpan colSpan="(\d+)" rowSpan="(\d+)"/>')
 
 
@@ -36,19 +35,27 @@ def _colspan(tc: str) -> int:
     return int(SPAN_RE.search(tc).group(1))
 
 
-def scale_lines(task: dict) -> list[str]:
-    """수준 점수를 하나씩 골라 더해 나올 수 있는 합 (큰 것부터)."""
-    elements = [element for area in task["areas"] for element in area["elements"]]
-    top = sum(max(level["score"] for level in element["levels"]) for element in elements)
-    low = sum(min(level["score"] for level in element["levels"]) for element in elements)
-    sums = {0}
-    for element in elements:
-        sums = {total + level["score"] for total in sums for level in element["levels"]}
-        if len(sums) > MAX_SUMS:                          # 너무 많으면 세지 않고 최고 ~ 최저로
-            break
-    if len(sums) > MAX_SCALE_LINES:
-        return [number_text(top), "~", number_text(low)]
-    return [number_text(value) for value in sorted(sums, reverse=True)]
+def _scale_and_growth(task: dict, heights: list[int], width: int, pieces: int) -> tuple[list[str], int]:
+    """(척도 칸의 줄들, 행마다 늘릴 높이). 여러 점수를 한 줄에 적어도 넘치면 행을 고르게 늘린다(한글은 마지막 행만 늘린다).
+    쪽을 넘어 pieces칸으로 나누면 칸마다 여백과 한 줄이 안 되는 자투리가 빠진다."""
+    line, total = round(SIZE * LINE_RATIO), sum(heights)
+    lines = scale_lines(scale_values(task), max(1, (total - ROW_PAD) // line),
+                        lambda text: line_count(text, width - CELL_PAD, SIZE) == 1)
+    lacking = len(lines) * line + pieces * (ROW_PAD + line) - total if pieces > 1 else len(lines) * line + ROW_PAD - total
+    return lines, max(0, -(-lacking // len(heights)))
+
+
+def _scale_shares(lines: list[str], heights: list[int]) -> list[list[str]]:
+    """새 쪽에서 이어지는 척도 칸(높이 heights)마다 적을 줄."""
+    return share_lines(lines, [(height - ROW_PAD) // round(SIZE * LINE_RATIO) for height in heights])
+
+
+def _later(cells: dict, places: dict, first: str, col: int) -> str:
+    """머리행과 맞닿은 첫 행 칸 first(위쪽이 두 줄)를 아래 행에서 쓸 때: 같은 쪽 끝의 기본점수 칸 테두리로 바꾼다."""
+    source = cells.get((col, places["base_rows"][0])) if places["base_rows"] else None
+    if source is None:
+        return first
+    return BORDER_RE.sub(lambda _: BORDER_RE.search(source).group(0), first, count=1)
 
 
 def _element_lines(element: dict) -> list[str]:
@@ -141,7 +148,7 @@ def _area_runs(owners: list[int], start: int, end: int) -> list[tuple[int, int]]
 
 # ---------------------------------------------------------------- 세로 양식 (수준마다 한 행)
 
-def _vertical_body(cells: dict, task: dict, scale: list[str],
+def _vertical_body(cells: dict, task: dict, places: dict,
                    cuts: tuple[int, ...] = ()) -> tuple[list[list[str]], list[int], list[int]]:
     """(행들, 행 높이, 요소마다의 높이). cuts의 요소에서 영역·평가 척도 칸을 새로 합친다."""
     criteria_width = cell_width(cells[(2, 3)])
@@ -150,14 +157,19 @@ def _vertical_body(cells: dict, task: dict, scale: list[str],
     starts = [sum(len(element["levels"]) for _, element in elements[:k]) for k in range(len(elements) + 1)]
     heights = [max(cell_height(cells[(2, 4)]), text_height(level["text"], criteria_width, SIZE))
                for _, element in elements for level in element["levels"]]
+    lines, growth = _scale_and_growth(task, heights, cell_width(cells[(4, 3)]), len(cuts) + 1)
+    heights = [height + growth for height in heights]
     lead, trail = {}, {}
-    for s, e in _segments(len(elements), cuts):
+    segments = _segments(len(elements), cuts)
+    shares = _scale_shares(lines, [sum(heights[starts[s]:starts[e]]) for s, e in segments])
+    for (s, e), share in zip(segments, shares):
         for k, j in _area_runs(owners, s, e):
             r0, r1 = starts[k], starts[j]
-            lead[r0] = text_cell(cells[(0, 3)], _area_lines(task["areas"][owners[k]]), row=3 + r0,
+            lead[r0] = text_cell(cells[(0, 3)] if r0 == 0 else _later(cells, places, cells[(0, 3)], 0), _area_lines(task["areas"][owners[k]]), row=3 + r0,
                                  rowspan=r1 - r0, height=sum(heights[r0:r1]))
         r0, r1 = starts[s], starts[e]
-        trail[r0] = text_cell(cells[(4, 3)], scale if s == 0 else "", row=3 + r0, rowspan=r1 - r0,
+        trail[r0] = text_cell(cells[(4, 3)] if r0 == 0 else _later(cells, places, cells[(4, 3)], 4),
+                              share or "", row=3 + r0, rowspan=r1 - r0,
                               height=sum(heights[r0:r1]))
     later_element = (1, 5) if (1, 5) in cells else (1, 3)
     rows = []
@@ -183,12 +195,12 @@ def _vertical_body(cells: dict, task: dict, scale: list[str],
 # ---------------------------------------------------------------- 가로 양식 (수준마다 한 열)
 
 def _element_rows(cells: dict, element: dict, row_no: int, widths: list[int],
-                  first: bool) -> tuple[list[str], list[str], int, int]:
-    """요소 하나의 배점 행과 기준 행. 수준이 열 수보다 적으면 마지막 수준 칸을 합친다."""
+                  first: bool, growth: int = 0) -> tuple[list[str], list[str], int, int]:
+    """요소 하나의 배점 행과 기준 행(growth만큼 높임). 수준이 열 수보다 적으면 마지막 수준 칸을 합친다."""
     score_src, text_src = (3, 4) if first else (5, 6)
     count, levels = len(widths), element["levels"]
     text_h = max([cell_height(cells[(2, text_src)])] +
-                 [text_height(level["text"], widths[min(i, count - 1)], SIZE) for i, level in enumerate(levels)])
+                 [text_height(level["text"], widths[min(i, count - 1)], SIZE) for i, level in enumerate(levels)]) + growth
     score_h = cell_height(cells[(2, score_src)])
     score_row = [text_cell(cells[(1, score_src)], _element_lines(element), row=row_no, rowspan=2,
                            height=score_h + text_h)]
@@ -203,22 +215,36 @@ def _element_rows(cells: dict, element: dict, row_no: int, widths: list[int],
     return score_row, text_row, score_h, text_h
 
 
-def _horizontal_body(cells: dict, task: dict, scale: list[str], widths: list[int], scale_col: int,
-                     cuts: tuple[int, ...] = ()) -> tuple[list[list[str]], list[int], list[int]]:
-    """(행들, 행 높이, 요소마다의 높이). cuts의 요소에서 영역·평가 척도 칸을 새로 합친다."""
-    rows, heights, owners = [], [], []
-    for index, area in enumerate(task["areas"]):
+def _horizontal_rows(cells: dict, task: dict, widths: list[int],
+                     growth: int = 0) -> tuple[list[list[str]], list[int]]:
+    rows, heights = [], []
+    for area in task["areas"]:
         for element in area["elements"]:
-            score_row, text_row, score_h, text_h = _element_rows(cells, element, 3 + len(rows), widths, not rows)
+            score_row, text_row, score_h, text_h = _element_rows(cells, element, 3 + len(rows), widths, not rows, growth)
             rows += [score_row, text_row]
             heights += [score_h, text_h]
-            owners.append(index)
+    return rows, heights
+
+
+def _horizontal_body(cells: dict, task: dict, places: dict, widths: list[int], scale_col: int,
+                     cuts: tuple[int, ...] = ()) -> tuple[list[list[str]], list[int], list[int]]:
+    """(행들, 행 높이, 요소마다의 높이). cuts의 요소에서 영역·평가 척도 칸을 새로 합친다."""
+    owners = [index for index, area in enumerate(task["areas"]) for _ in area["elements"]]
     old_scale = scale_col_of(cells)
-    for s, e in _segments(len(owners), cuts):
+    area_cell, scale_cell = cells[(0, 3)], cells[(old_scale, 3)]
+    rows, heights = _horizontal_rows(cells, task, widths)
+    lines, growth = _scale_and_growth(task, heights, cell_width(scale_cell), len(cuts) + 1)
+    if growth:
+        rows, heights = _horizontal_rows(cells, task, widths, 2 * growth)          # 기준 행만 늘린다
+    segments = _segments(len(owners), cuts)
+    shares = _scale_shares(lines, [sum(heights[2 * s:2 * e]) for s, e in segments])
+    for (s, e), share in zip(segments, shares):
         for k, j in _area_runs(owners, s, e):
-            rows[2 * k].insert(0, text_cell(cells[(0, 3)], _area_lines(task["areas"][owners[k]]), row=3 + 2 * k,
+            source = area_cell if k == 0 else _later(cells, places, area_cell, 0)
+            rows[2 * k].insert(0, text_cell(source, _area_lines(task["areas"][owners[k]]), row=3 + 2 * k,
                                             rowspan=2 * (j - k), height=sum(heights[2 * k:2 * j])))
-        rows[2 * s].append(text_cell(cells[(old_scale, 3)], scale if s == 0 else "", col=scale_col, row=3 + 2 * s,
+        source = scale_cell if s == 0 else _later(cells, places, scale_cell, old_scale)
+        rows[2 * s].append(text_cell(source, share or "", col=scale_col, row=3 + 2 * s,
                                      rowspan=2 * (e - s), height=sum(heights[2 * s:2 * e])))
     blocks = [heights[2 * k] + heights[2 * k + 1] for k in range(len(owners))]
     return rows, heights, blocks
@@ -245,14 +271,14 @@ def task_layout(base: str, task: dict, cuts: tuple[int, ...] = ()) -> TaskLayout
     요소 번호들(그 요소에서 영역·평가 척도 칸을 새로 합쳐, 행 단위로 나눌 때 요소 경계에서 쪽이 나뉜다)."""
     cells = cell_map(base)
     places = _places(cells)
-    width, scale = table_width(base), scale_lines(task)
+    width = table_width(base)
     label_width = cell_width(cells[(0, 0)])
     head_height = cell_height(cells[(2, 2)])
     notes = bool(task["notes"])
     if places["cols"] <= 5:                                  # 세로 양식
         top, top_h = _top_rows(cells, task, 3, width - label_width)
         header = [cells[(col, 2)] for col in sorted(c for c, r in cells if r == 2)]
-        body, body_h, blocks = _vertical_body(cells, task, scale, cuts)
+        body, body_h, blocks = _vertical_body(cells, task, places, cuts)
         tail, tail_h = _tail_rows(cells, task, places, 3 + len(body), 5, 4, width)
         return TaskLayout(top + [header] + body + tail, top_h + [head_height] + body_h + tail_h, None,
                           3 + len(body), blocks, notes)
@@ -265,7 +291,7 @@ def task_layout(base: str, task: dict, cuts: tuple[int, ...] = ()) -> TaskLayout
     header = [cells[(0, 2)], cells[(1, 2)],
               text_cell(cells[(2, 2)], plain(cells[(2, 2)]), colspan=count, width=level_total),
               fill_cell(cells[(old_scale, 2)], cell_paragraphs(cells[(old_scale, 2)]), col=scale_col)]
-    body, body_h, blocks = _horizontal_body(cells, task, scale, widths, scale_col, cuts)
+    body, body_h, blocks = _horizontal_body(cells, task, places, widths, scale_col, cuts)
     tail, tail_h = _tail_rows(cells, task, places, 3 + len(body), cols, scale_col, width)
     return TaskLayout(top + [header] + body + tail, top_h + [head_height] + body_h + tail_h, cols, 3 + len(body),
                       blocks, notes)

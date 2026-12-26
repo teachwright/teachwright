@@ -7,14 +7,19 @@
 
 from __future__ import annotations
 
+import math
 import re
+from collections.abc import Callable
 
 from make_course_plan_check import number_text
-from make_course_plan_layout import CHUNK_LIMIT, TODO, cell, col_inner, head, marked, section, text_height
+from make_course_plan_layout import CHUNK_LIMIT, LINE_HEIGHT, ROW_MIN, ROW_PAD, TODO, cell, col_inner, head, marked, section, text_height
 
 METHOD_BOXES = ("서술·논술", "구술·발표", "토의·토론", "프로젝트", "실험·실습", "포트폴리오", "기타")
-GROUPED_WIDTHS = [13, 12, 13, 56, 8, 9]
-PLAIN_WIDTHS = [14, 18, 60, 8, 9]
+GROUPED_WIDTHS = [13, 12, 13, 55, 8, 10]          # 척도 열은 "100, 95"가 한 줄에 드는 너비
+PLAIN_WIDTHS = [14, 18, 59, 8, 10]
+MAX_SUMS = 400              # 척도에 적을 수 있는 합의 가짓수
+HWPUNIT_PER_PX = 75
+SCALE_PER_LINE = 4          # 척도 칸이 넘칠 때 한 줄에 적는 점수의 최대 개수
 
 
 # ---------------------------------------------------------------- 성취기준·방법·시기
@@ -58,13 +63,38 @@ def notes_table(task: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- 채점 기준 표
 
-def _scale_text(task: dict, rows: int) -> str:
-    elements = [element for area in task["areas"] for element in area["elements"]]
-    top = sum(max(level["score"] for level in element["levels"]) for element in elements)
-    low = sum(min(level["score"] for level in element["levels"]) for element in elements)
-    if not (float(top).is_integer() and float(low).is_integer()) or top - low > 2 * rows:
-        return f"{number_text(top)}\n~\n{number_text(low)}"
-    return "\n".join(str(score) for score in range(int(top), int(low) - 1, -1))
+def scale_values(task: dict) -> list[str]:
+    """평가 척도: 요소마다 수준 점수를 하나씩 골라 더해 실제로 나올 수 있는 합을 큰 것부터 빠짐없이.
+
+    나올 수 없는 점수는 넣지 않고 구간("30~25")이나 "최고 ~ 최저"로 줄이지 않는다 (2026-12-26 사용자 결정)."""
+    sums = {0}
+    for area in task["areas"]:
+        for element in area["elements"]:
+            sums = {round(total + level["score"], 4) for total in sums for level in element["levels"]}
+            if len(sums) > MAX_SUMS:                      # 소수 배점이 뒤섞여 칸에 다 적을 수 없다
+                return [TODO]
+    return list(dict.fromkeys(number_text(value) for value in sorted(sums, reverse=True)))
+
+
+def scale_lines(values: list[str], room: int, fits: Callable[[str], bool]) -> list[str]:
+    """척도 칸의 줄. 한 줄에 하나씩 적고, room줄을 넘치면 fits(칸 너비에 들어감)인 만큼 한 줄에 여러 점수를 적는다."""
+    lines = values
+    for count in range(2, SCALE_PER_LINE + 1):
+        packed = [", ".join(values[i:i + count]) for i in range(0, len(values), count)]
+        if len(lines) <= room or not all(map(fits, packed)):
+            break
+        lines = packed
+    return lines
+
+
+def share_lines(lines: list[str], rooms: list[int]) -> list[list[str]]:
+    """나눈 척도 칸마다 적을 줄: 앞 칸이 차면 다음 칸에 잇고, 남은 줄은 마지막 칸에 둔다."""
+    shares, start = [], 0
+    for index, room in enumerate(rooms):
+        end = len(lines) if index == len(rooms) - 1 else start + max(1, room)
+        shares.append(lines[start:end])
+        start = end
+    return shares
 
 
 def _group_runs(elements: list[dict]) -> dict[int, tuple[int, float]]:
@@ -126,17 +156,33 @@ def _chunk_rows(units: list[tuple[dict, list[dict]]], grouped: bool) -> list[lis
     return rows
 
 
+def _stretched(rows: list[list[dict]], natural: list[int], lines: int) -> list[list[dict]]:
+    """척도 lines줄이 행 높이 합 natural을 넘치면 행을 고르게 늘린다 (한글은 마지막 행만 늘린다)."""
+    lacking = lines * LINE_HEIGHT + ROW_PAD - sum(natural)
+    if lacking <= 0:
+        return rows
+    growth = lacking / len(rows)
+    return [[*row[:-1], {**row[-1], "height_px": math.ceil((height + growth) / HWPUNIT_PER_PX)}]
+            for row, height in zip(rows, natural)]
+
+
 def rubric_tables(task: dict) -> list[dict]:
     """채점 기준 표(들). 기본점수 줄은 마지막 표에 둔다."""
     grouped = any(element["group"] for area in task["areas"] for element in area["elements"])
     widths = GROUPED_WIDTHS if grouped else PLAIN_WIDTHS
     header = [head("평가 영역"), head("평가 요소", colspan=2 if grouped else 1), head("채점 기준"), head("배점"),
               head("평가\n척도")]
-    chunks = _chunks(task, col_inner(widths, len(widths) - 3))
+    inner, scale_inner = col_inner(widths, len(widths) - 3), col_inner(widths, len(widths) - 1)
+    chunks = _chunks(task, inner)
+    naturals = [[text_height(level["text"], inner) for _, part in units for element in part for level in element["levels"]]
+                for units in chunks]
+    rooms = [(sum(natural) - ROW_PAD) // LINE_HEIGHT for natural in naturals]
+    lines = scale_lines(scale_values(task), sum(rooms), lambda line: text_height(line, scale_inner) <= ROW_MIN)
+    scales = share_lines(lines, rooms)
     tables = []
     for index, units in enumerate(chunks):
-        rows = _chunk_rows(units, grouped)
-        rows[0].append(cell(_scale_text(task, len(rows)) if index == 0 else "", rowspan=len(rows)))
+        rows = _stretched(_chunk_rows(units, grouped), naturals[index], len(scales[index]))
+        rows[0].append(cell("\n".join(scales[index]), rowspan=len(rows)))
         if index == len(chunks) - 1:
             rows += [[cell(marked(base), colspan=len(widths) - 2), cell(base["score"], colspan=2)]
                      for base in task["base"]]

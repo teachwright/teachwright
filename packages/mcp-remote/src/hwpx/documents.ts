@@ -12,7 +12,7 @@ import {
   rejectLostFields, rubricMisplaced, withoutBlanks, worksheetMisplaced,
 } from './fields.js';
 import { LESSON_LIMITS, lessonTitle, prepareLesson } from './lesson.js';
-import { METHODS, RUBRIC_LIMITS, baseWarnings, prepareRubric } from './rubric.js';
+import { METHODS, RUBRIC_LIMITS, baseWarnings, prepareRubric, scoreNotices } from './rubric.js';
 
 export const TOOL_NAME = 'make_worksheet_hwpx';
 export const RUBRIC_TOOL_NAME = 'make_rubric_hwpx';
@@ -115,7 +115,7 @@ const RUBRIC_TASK_SCHEMA = {
       type: 'array',
       minItems: 1,
       maxItems: RUBRIC_LIMITS.areas,
-      description: '평가 영역. 영역 만점은 요소 만점의 합, 요소 만점은 수준 점수 가운데 가장 큰 값 (자동 계산)',
+      description: '평가 영역. 선생님이 만점을 말하면 그 점수로, 말하지 않으면 모든 요소 만점의 합이 30점이 되게 나누고 답에서 만점 30점이 맞는지 물어보세요 (점수를 쓰지 않는 초등 표는 단계 이름만). 영역 만점은 요소 만점의 합, 요소 만점은 수준 점수 가운데 가장 큰 값 (자동 계산)',
       items: {
         type: 'object',
         properties: {
@@ -151,7 +151,7 @@ const RUBRIC_TASK_SCHEMA = {
       description: '기본점수·예외 행 [글, 점수 글]. 점수는 학교 규정이 정하므로 선생님이 준 값만 적고, 모르면 지어내지 말고 "○점 [확인 필요]"로 적은 뒤 답변에서도 확인할 값으로 알리세요 (예: ["수행과정 미참여 또는 미제출 (기본점수)", "○점 [확인 필요]"]). 없으면 행을 뺌',
     },
     notes: { ...texts('학생 유의사항 줄 (선택). 없으면 양식의 AI 활용 유의사항 4줄, 빈 목록 []이면 유의사항을 넣지 않음'), maxItems: RUBRIC_LIMITS.notes },
-    scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '평가 척도. 보통 비워 두세요: 서버가 나올 수 있는 합을 계산해 10가지 이하면 하나씩, 넘으면 수준 수(3~5)만큼 점수 구간("100~91")으로 적습니다. 학교가 정한 척도가 있을 때만 적고, 수만 10개 넘게 주면 같은 규칙으로 묶습니다' },
+    scale: { type: 'array', items: SCORE_OR_TEXT, maxItems: RUBRIC_LIMITS.scale, description: '학교가 정한 평가 척도가 있을 때만 적습니다. 보통 비워 두세요: 서버가 요소별 수준 점수를 더해 실제로 나올 수 있는 합을 큰 것부터 모두 적습니다. 「30~25」 같은 구간으로 묶어 적지 마세요' },
   },
   required: ['title', 'areas'],
 };
@@ -179,6 +179,7 @@ export const RUBRIC_DOCUMENT: HwpxDocument = {
   description: [
     '수행평가 세부 계획(채점 기준표)을 학교 양식 그대로 한글(hwpx) 파일로 만들고, 1시간 동안 받을 수 있는 링크를 돌려줍니다.',
     '성취기준·평가 방법·평가 영역·요소·수준별 기준과 점수, 평가 척도, 기본점수, 피드백 계획, 학생 유의사항이 한 표에 들어가고, 영역·요소 칸은 세로로 합쳐집니다.',
+    '선생님이 만점을 말하지 않았으면 만점 30점으로 만들고, 답에서 만점이 30점이 맞는지 꼭 물어보세요. 평가 척도는 실제로 나올 수 있는 합을 서버가 모두 적습니다.',
     `과제가 여럿이면 tasks 에 차례로 넣습니다. ${STANDARD_RULE}`,
   ],
   inputSchema: RUBRIC_SCHEMA,
@@ -186,7 +187,8 @@ export const RUBRIC_DOCUMENT: HwpxDocument = {
     const spec = rubricSpec(input);
     rejectLostFields(spec, RUBRIC_SCHEMA, RUBRIC_HINTS, rubricMisplaced(spec));
     const { tasks, build } = prepareRubric(withoutBlanks(spec, RUBRIC_SCHEMA, ['notes']));
-    return { fileName: safeFileName(`채점기준표 ${tasks[0]?.title ?? ''}`), warnings: baseWarnings(tasks), build };
+    const { notes, warnings } = scoreNotices(tasks);
+    return { fileName: safeFileName(`채점기준표 ${tasks[0]?.title ?? ''}`), warnings: [...baseWarnings(tasks), ...warnings], notes, build };
   },
 };
 

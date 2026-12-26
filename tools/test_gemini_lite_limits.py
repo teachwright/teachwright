@@ -88,6 +88,20 @@ class GeminiLiteLimitTest(unittest.TestCase):
                 self.assertIn("hwpx를 직접 만들지 않는다", text)
                 self.assertIn("기억으로 쓰거나", text)
 
+    def test_exam_skill_describes_the_two_tool_calls_not_the_script_files(self):
+        text = lite_skill_md("assessment-items", self.lites["assessment-items"].files[SKILL_MD].read_text(encoding="utf-8"))
+        section = text.split("## 6. 파일 만들기")[1].split("## 7. ")[0]
+        for word in ("`exam`", "`answers`", "`answer_text`", "`stem`", "두 번 차례로"):
+            self.assertIn(word, section)
+        self.assertNotIn("make_exam.py", text)
+        self.assertNotIn("지시.json", text)
+
+    def test_rubric_skill_asks_about_the_thirty_point_default(self):
+        note = lite_note("rubric")
+        self.assertIn("30점이 맞나요?", note)
+        self.assertIn("실제로 나올 수 있는 합", note)
+        self.assertNotIn("30점이 맞나요?", lite_note("worksheet"))
+
 
 if __name__ == "__main__":
     unittest.main()
