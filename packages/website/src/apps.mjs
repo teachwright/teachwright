@@ -70,6 +70,12 @@ export const APPS = [
     source: SOURCES.anthropic,
   },
   {
+    env: 'app', id: 'chatgpt-desktop-app', name: 'ChatGPT', surface: '데스크톱 앱', status: 'tested', date: '2026-12-26',
+    tile: '웹에서 연결한 뒤 앱에서 사용',
+    detail: '먼저 ChatGPT 웹에서 주소를 연결합니다. 데스크톱 앱에 같은 계정으로 로그인하고 「Teachwright로 …」처럼 물어봅니다. 2026-12-26 앱에서 성취기준 찾기를 확인했습니다.',
+    source: SOURCES.openai,
+  },
+  {
     env: 'app', id: 'claude-desktop', name: 'Claude', surface: '데스크톱 앱', status: 'official',
     tile: '웹에서 붙인 커넥터를 씀',
     detail: 'Anthropic 도움말은 사용자 지정 커넥터를 Claude Desktop에서도 쓸 수 있다고 안내합니다. 추가는 웹 설정에서 합니다. 모바일 앱에서 쓸 수 있는지는 도움말에 분명히 적혀 있지 않습니다. 아직 시험하지 않았습니다.',
@@ -84,7 +90,7 @@ export const APPS = [
   {
     env: 'app', id: 'chatgpt-app', name: 'ChatGPT', surface: '모바일 앱', status: 'limited',
     tile: '모바일에서는 연결 불가 (웹 전용)',
-    detail: 'OpenAI 도움말: 사용자 지정 MCP 서버는 모바일에서 연결할 수 없고 웹에서만 됩니다. 데스크톱 앱에 대한 안내는 도움말에 없습니다. 시험하지 않았습니다.',
+    detail: 'OpenAI 도움말: 사용자 지정 MCP 서버는 모바일에서 연결할 수 없고 웹에서만 됩니다. 시험하지 않았습니다.',
     source: SOURCES.openai,
   },
   {

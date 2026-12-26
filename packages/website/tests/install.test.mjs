@@ -165,18 +165,12 @@ describe('설치 안내: 근거', () => {
     }
   });
 
-  it('공식 도움말만으로 쓴 앱은 시험 날짜 없이 「시험 전 · 공식 도움말만」을 달고, 모든 칸이 시험 전이다', () => {
-    const officialOnly = GUIDES.filter((guide) => guide.official);
-    assert.deepEqual(officialOnly.map((guide) => guide.id), ['chatgpt-desktop']);
-    for (const guide of officialOnly) {
-      assert.equal(guide.tested, undefined);
-      assert.ok(Object.values(guide.gets).every((level) => level === 'untested'), guide.id);
-      assert.ok(guide.sources.every((source) => /^https:\/\/(help\.openai|learn\.chatgpt)\.com\//.test(source.url)), guide.id);
-      assert.ok(sectionOf(guide.id).includes('시험 전 · 공식 도움말만'));
-      assert.doesNotMatch(sectionOf(guide.id), /시험함 ·/);
-      assert.ok(read('README.md').includes(`(https://teachwright.dev/install#${guide.id})`));
-      assert.match(read('README.md'), /시험 전 \(공식 도움말만\)/);
-    }
+  it('ChatGPT 데스크톱 앱은 데이터 도구만 확인됨으로 쓰고, 스킬과 한글 파일은 시험 전으로 남긴다', () => {
+    const guide = GUIDES.find((one) => one.id === 'chatgpt-desktop');
+    assert.deepEqual(guide.gets, { data: 'yes', skills: 'untested', hwpx: 'untested' });
+    assert.ok(sectionOf(guide.id).includes('웹에서 연결한'));
+    assert.match(read('docs/research/agent-compat.md'), /ChatGPT 데스크톱 앱: 데이터 도구 \| 됨/);
+    assert.ok(GUIDES.every((one) => one.tested), '모든 앱에 시험 날짜가 있다');
   });
 
   it('시험하지 않은 것은 「시험 전」으로 밝힌다', () => {
@@ -244,7 +238,12 @@ describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같�
       const guide = GUIDES.find((one) => one.id === item.guide);
       if (guide) {
         assert.ok(guide.tested, item.guide);
-        assert.deepEqual(item.gets, guide.gets, item.guide);
+        for (const [key, level] of Object.entries(item.gets)) {
+          if (level === 'official') {
+            assert.equal(guide.gets[key], 'untested', `${item.guide} ${key}`);
+            assert.ok(SUPPORT_NOTES.find((note) => note.id === item.note).sources.length, item.note);
+          } else assert.equal(level, guide.gets[key], `${item.guide} ${key}`);
+        }
         continue;
       }
       const levels = Object.values(item.gets);
