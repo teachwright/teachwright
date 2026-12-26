@@ -86,6 +86,6 @@
 | 플러그인 zip 제출 | 템플릿 ZIP은 원격 MCP 서버를 정확히 하나, 비밀 값 없이. ZIP 한도는 문서에 없음. ChatGPT 웹의 "플러그인 압축 파일 업로드"가 이 형식인지는 문서로 못 찾음 | 같은 문서 (**확인 필요**) |
 | 코드 실행 환경 | Python·Node 버전·인터넷은 공식 문서에 없음 (`agent-runtimes.md`) | **확인 필요** |
 
-만든 것: `dist/chatgpt/teachwright-plugin.zip` = Codex 플러그인 폴더 + 이식형 `mcp.json`. 안에는 `.codex-plugin/plugin.json`(호환), 루트 `plugin.json`(이식형), `.mcp.json`(호환), `mcp.json`(이식형), `skills/`가 모두 있다. 맨 위는 폴더 `teachwright/` 하나다(API 스킬 규칙을 따름, 플러그인에도 같은지 **확인 필요**). 크기 약 25MB(원래 약 58MB였으나 플러그인 전용 큰 그림 묶음 3개와 학습지 장면 쪽 배경 `scenes.zip`을 빼서 30MB 아래로 줄임. 뺀 파일은 `dist/chatgpt/README.md`에 자동 기록), 파일 약 1,170개이며, ChatGPT 업로드 한도는 문서에 없어 모르는 상태다. `agy plugin validate` 는 이 zip 을 읽어 스킬 10개와 MCP 서버 1개를 확인했다(`extensions` 필드는 무시 경고).
+만든 것: `dist/chatgpt/teachwright-plugin.zip` = Codex 플러그인 폴더 + 이식형 `mcp.json`. 안에는 `.codex-plugin/plugin.json`(호환), 루트 `plugin.json`(이식형), `.mcp.json`(호환), `mcp.json`(이식형), `skills/`가 모두 있다. 맨 위는 폴더 `teachwright/` 하나다(API 스킬 규칙을 따름, 플러그인에도 같은지 **확인 필요**). 크기 약 25MB(원래 약 58MB였으나 플러그인 전용 큰 그림 묶음 3개와 학습지 장면 쪽 배경 `scenes.pack`을 빼서 30MB 아래로 줄임. 뺀 파일은 `dist/chatgpt/README.md`에 자동 기록), 파일 약 1,170개이며, ChatGPT 업로드 한도는 문서에 없어 모르는 상태다. `agy plugin validate` 는 이 zip 을 읽어 스킬 10개와 MCP 서버 1개를 확인했다(`extensions` 필드는 무시 경고).
 
 단독 스킬 zip 은 `dist/claude-ai/<스킬>.zip` 과 같은 모양(맨 위 폴더 하나, `SKILL.md`)이라 그대로 올려 볼 수 있다. 이 zip 은 description 이 200자로 줄어 있다.

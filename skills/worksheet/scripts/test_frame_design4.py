@@ -188,16 +188,16 @@ def test_writing_cells_of_several_lines_split_into_rows_without_error(frame_id):
 def test_pick_design_gives_names_and_preview_pictures_when_the_preview_pack_is_there(monkeypatch, tmp_path, capsys):
     import shutil
     repo = Path(__file__).resolve().parents[3]
-    thumbs = repo / "extras" / "worksheet-packs" / "d4-thumbs.zip"
+    thumbs = repo / "extras" / "worksheet-packs" / "d4-thumbs.pack"
     args = ["--pick-design", "--subject", "과학", "--topic", "자석", "--frame", "f24", "--count", "2"]
     assert convert_frame.main(args) == 0
     plain = json.loads(capsys.readouterr().out)
     assert len(plain["names"]) == 2 and "previews" not in plain
     if not thumbs.is_file():
-        pytest.skip("미리보기 묶음(extras/worksheet-packs/d4-thumbs.zip)이 없음")
-    for name in ("d4.zip", "scenes.zip", "mascot.zip"):
+        pytest.skip("미리보기 묶음(extras/worksheet-packs/d4-thumbs.pack)이 없음")
+    for name in ("d4.pack", "scenes.pack", "mascot.pack"):
         shutil.copy2(asset_packs.PACKS / name, tmp_path / name)
-    shutil.copy2(thumbs, tmp_path / "d4-thumbs.zip")
+    shutil.copy2(thumbs, tmp_path / "d4-thumbs.pack")
     monkeypatch.setattr(asset_packs, "PACKS", tmp_path)
     assert convert_frame.main(args) == 0
     picked = json.loads(capsys.readouterr().out)

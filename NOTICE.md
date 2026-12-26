@@ -22,7 +22,7 @@ Teachwright의 코드와 문서는 MIT 라이선스(`LICENSE`)를 따릅니다. 
 | `packages/slides/fonts/` | 한글 글꼴 16종 (Pretendard, SUIT, IBM Plex 등) | SIL Open Font License 1.1 | `packages/slides/THIRD-PARTY-NOTICES.md`, 각 폴더 `LICENSE.txt` |
 | `packages/slides/engine/` | Teachpod 0.1.1 슬라이드 엔진 (같은 저작자) | MIT | `packages/slides/THIRD-PARTY-NOTICES.md` |
 | `packages/slides/engine/themes.js`, `packages/slides/engine/families/*.js` | 슬라이드 디자인 파일(기본 테마 10종, 디자인 묶음 98종·색 갈래 980종) | MIT | 이 파일 "저작자 본인 제작" |
-| `skills/worksheet/assets/packs/` (`d4.zip`, `scenes.zip`, `mascot.zip`), `extras/worksheet-packs/` (`art.zip`, `d4-thumbs.zip` 미리보기 그림) | 학습지 그림 묶음과 디자인 미리보기 그림 | MIT | 이 파일 "저작자 본인 제작" |
+| `skills/worksheet/assets/packs/` (`d4.pack`, `scenes.pack`, `mascot.pack`), `extras/worksheet-packs/` (`art.pack`, `d4-thumbs.pack` 미리보기 그림) | 학습지 그림 묶음과 디자인 미리보기 그림 | MIT | 이 파일 "저작자 본인 제작" |
 | `skills/worksheet/assets/templates/` (`parts.json`, `d4_frames.json`, `designs.json` 등) | 학습지 4세대 부품(Teachpod `parts.js`, `ws-d4.css`)과 디자인 값을 옮긴 자료 | MIT | 이 파일 "저작자 본인 제작" |
 | `skills/`, `shared/`, `tools/` | teacher-kit 0.6.1 (같은 저작자, CC BY-NC 4.0에서 MIT로 다시 내놓음) | MIT | 이 파일 |
 
@@ -30,7 +30,7 @@ Teachwright의 코드와 문서는 MIT 라이선스(`LICENSE`)를 따릅니다. 
 
 아래 파일은 Teachwright 저작자가 직접 그리고 만든 것입니다(다른 사람의 그림·글꼴·코드를 넣지 않았습니다). 저장소의 다른 코드와 똑같이 MIT 라이선스(`LICENSE`)로 배포합니다.
 
-- 학습지 그림 묶음: `skills/worksheet/assets/packs/d4.zip`(4세대 디자인 부품 그림), `scenes.zip`(쪽 배경 그림), `mascot.zip`(마스코트), `extras/worksheet-packs/art.zip`(그림 전체 묶음), `extras/worksheet-packs/d4-thumbs.zip`(4세대 디자인 미리보기 그림 244장)
+- 학습지 그림 묶음: `skills/worksheet/assets/packs/d4.pack`(4세대 디자인 부품 그림), `scenes.pack`(쪽 배경 그림), `mascot.pack`(마스코트), `extras/worksheet-packs/art.pack`(그림 전체 묶음), `extras/worksheet-packs/d4-thumbs.pack`(4세대 디자인 미리보기 그림 244장)
 - 슬라이드 디자인 파일: `packages/slides/engine/themes.js`(기본 테마), `packages/slides/engine/families/*.js`(디자인 묶음과 색 갈래)
 - 학습지 4세대 부품: Teachpod의 `parts.js`, `ws-d4.css`. 이 저장소에는 그 값을 옮긴 `skills/worksheet/assets/templates/`의 JSON 자료와 위 그림 묶음으로 들어 있습니다.
 

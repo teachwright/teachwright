@@ -17,7 +17,7 @@ AI 는 틀의 작성 안내와 규격대로 내용만 쓰고, 이 도구가 생�
 --design 은 컬러 디자인(d001~d012: 색·글꼴·부품 모양·쪽 배경 그림 한 벌)이나 4세대 디자인(g0001~: 부품 9개 조합)이다.
 --variant 와 함께 쓰지 않는다.
 --frame·--guide·--variant·--design 에는 번호 대신 한글 이름을 줘도 된다(예: --frame "빈칸 채움형", --design "신문 · 낫표").
-이름이 여럿에 맞거나(기본 학습지 f22~f25) 비슷한 것만 있으면 바꾸지 않고 후보를 보여 준다(종료 코드 2). 그림은 assets/packs 의 묶음(d4.zip · scenes.zip · mascot.zip 또는 art.zip)에서 꺼내 쓴다.
+이름이 여럿에 맞거나(기본 학습지 f22~f25) 비슷한 것만 있으면 바꾸지 않고 후보를 보여 준다(종료 코드 2). 그림은 assets/packs 의 묶음(d4.pack · scenes.pack · mascot.pack 또는 art.pack)에서 꺼내 쓴다.
 4세대 디자인 묶음이 없는 배포물이면 그 디자인을 건너뛰고 기본 하우스 스타일로 만든다고 알린다.
 --no-deco 는 쪽 배경 그림과 마스코트를 끈다(흑백 인쇄). --art-dir 로 마스코트 그림 폴더를 줄 수 있다(d001~d012).
 
@@ -66,7 +66,7 @@ def convert(frame_id: str, content: dict, variant_id: str | None = None, design_
             theme, notes = frame_design4.design_theme(design_id, frame_id, deco)
         except frame_design4.PackMissing:       # 묶음이 없는 배포물: 디자인을 건너뛰고 기본 하우스 스타일로
             doc = {key: value for key, value in doc.items() if key != "theme"}
-            return doc, [*losses, f"{design_id} 디자인: 그림 묶음(assets/packs/d4.zip)이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"]
+            return doc, [*losses, f"{design_id} 디자인: 그림 묶음(assets/packs/d4.pack)이 없어 건너뛰고 기본 하우스 스타일로 만듭니다"]
         return {**doc, "theme": theme}, [*losses, *(f"{design_id} 디자인: {note}" for note in notes)]
     if design_id:
         doc = {**doc, "theme": frame_design.design_theme(design_id, frame_id, deco, art_dir)}
@@ -92,7 +92,7 @@ def list_text() -> str:
         lines.append(f"  {d['id']} {d['name']} — {levels}{denied}")
     count = len(frame_design4.designs()) if frame_design4.available() else 0
     lines.append(f"[4세대 디자인] g0001~ {count}개 — --designs 로 목록, --pick-design 으로 주제에 맞는 것 고르기"
-                 if count else "[4세대 디자인] 그림 묶음(assets/packs/d4.zip)이 없어 쓸 수 없음")
+                 if count else "[4세대 디자인] 그림 묶음(assets/packs/d4.pack)이 없어 쓸 수 없음")
     return "\n".join(lines) + "\n"
 
 
@@ -102,7 +102,7 @@ MOOD_NAMES = {"cute": "귀여움", "pop": "선명함", "pretty": "예쁨", "cool
 def designs_text(frame_id: str | None = None) -> str:
     """4세대 디자인 목록(한 줄에 하나). frame_id 를 주면 그 틀에 쓸 수 있는 것만."""
     if not frame_design4.available():
-        return "4세대 디자인 그림 묶음(assets/packs/d4.zip)이 없습니다. d001~d012 나 변주(v1~v17)를 씁니다.\n"
+        return "4세대 디자인 그림 묶음(assets/packs/d4.pack)이 없습니다. d001~d012 나 변주(v1~v17)를 씁니다.\n"
     lines = []
     for d in frame_design4.designs():
         if frame_id and frame_id in d["deny"]:
@@ -195,7 +195,7 @@ def _run(args: argparse.Namespace) -> int:
         picked = {"designs": found, "names": {design_id: names[design_id] for design_id in found}}
         previews = {design_id: str(path) for design_id in found
                     if (path := asset_packs.extract("d4-thumbs", f"{design_id}.webp"))}
-        if previews:            # 미리보기 묶음(d4-thumbs.zip)이 있는 배포물에서만: 꺼낸 그림 파일 경로
+        if previews:            # 미리보기 묶음(d4-thumbs.pack)이 있는 배포물에서만: 꺼낸 그림 파일 경로
             picked["previews"] = previews
         sys.stdout.write(json.dumps(picked, ensure_ascii=False) + "\n")
         return 0

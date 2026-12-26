@@ -45,16 +45,16 @@ def test_packs_are_made_from_a_source_folder_and_are_byte_stable(tmp_path, capsy
     source, root = _source(tmp_path / "src"), tmp_path / "repo"
     assert packs.main([str(source)], root) == 0
     skill, extras = root / "skills/worksheet/assets/packs", root / "extras/worksheet-packs"
-    assert {"index.json", "parts/A.json", "bg/g0001.png"} <= _names(skill / "d4.zip")
-    assert _names(skill / "scenes.zip") == {"sc-a.png"}                       # -base 그림은 뺀다
-    small = _names(skill / "mascot.zip")
+    assert {"index.json", "parts/A.json", "bg/g0001.png"} <= _names(skill / "d4.pack")
+    assert _names(skill / "scenes.pack") == {"sc-a.png"}                       # -base 그림은 뺀다
+    small = _names(skill / "mascot.pack")
     assert "extra-object.png" not in small and len(small) == len(packs.SMALL_ART) + 1
-    assert "extra-object.png" in _names(extras / "art.zip") and _names(extras / "d4-thumbs.zip") == {"g0001.webp"}
-    assert not (extras / "scenes-svg.zip").exists()
+    assert "extra-object.png" in _names(extras / "art.pack") and _names(extras / "d4-thumbs.pack") == {"g0001.webp"}
+    assert not (extras / "scenes-svg.pack").exists()
     first = {path.name: path.read_bytes() for path in [*skill.iterdir(), *extras.iterdir()]}
     assert packs.main([str(source)], root) == 0
     assert first == {path.name: path.read_bytes() for path in [*skill.iterdir(), *extras.iterdir()]}
-    assert "d4.zip: 파일 13개" in capsys.readouterr().out
+    assert "d4.pack: 파일 13개" in capsys.readouterr().out
 
 
 def test_wrong_source_folder_and_missing_mascot_are_reported(tmp_path, capsys):

@@ -1,6 +1,7 @@
-"""학습지 그림 묶음(assets/packs/*.zip)에서 필요한 파일만 꺼내 쓴다. 표준 라이브러리만 쓴다.
+"""학습지 그림 묶음(assets/packs/*.pack)에서 필요한 파일만 꺼내 쓴다. 표준 라이브러리만 쓴다.
 
 그림 수백 장을 스킬 파일로 하나씩 두면 스킬 파일 수 상한(200개)을 넘으므로 묶음 하나로 둔다.
+묶음은 zip 형식이고 확장자만 .pack 이다(claude.ai 는 스킬 zip 안에 .zip 이 있으면 받지 않는다).
 묶음이 없으면 None 을 돌려준다(부르는 쪽이 그 디자인·그림을 건너뛰고 알린다).
 
 묶음: d4(4세대 디자인 사전·쪽 배경) · scenes(장면 쪽 배경) · mascot(마스코트 몇 장)
@@ -27,8 +28,8 @@ def pack_path(name: str) -> Path | None:
     """묶음 파일 경로. 이름이 틀리거나 파일이 없으면 None."""
     if not PACK_NAME.match(str(name or "")):
         return None
-    path = PACKS / f"{name}.zip"
-    return path if path.is_file() else None
+    paths = (PACKS / f"{name}{suffix}" for suffix in (".zip", ".pack"))      # claude.ai 는 zip 안의 zip 을 받지 않아 .pack 으로 싣는다
+    return next((path for path in paths if path.is_file()), None)
 
 
 def has(name: str) -> bool:

@@ -27,8 +27,8 @@ GEMINI_MAX_FILES = 100                 # 이하여야 한다 (문서: no more th
 LITE_MAX_FILES = GEMINI_MAX_FILES - 1  # 100개 미만으로 만든다 (여유 1개)
 GEMINI_MAX_BYTES = 100 * 1024 * 1024
 LITE_MAX_FILE_BYTES = 1024 * 1024      # 큰 자산 기준
-# 문서가 막는 형식: 압축 파일(.hwpx 도 zip), 구형 Office, 오디오·비디오, 일부 코드, 그림 원본. 글꼴·ps1 은 쓸 곳이 없어 뺀다
-GEMINI_UNSUPPORTED_SUFFIXES = (".hwpx", ".zip", ".tar", ".gz", ".7z", ".rar", ".skill", ".ps1",
+# 문서가 막는 형식: 압축 파일(.hwpx 와 그림 묶음 .pack 도 zip), 구형 Office, 오디오·비디오, 일부 코드, 그림 원본. 글꼴·ps1 은 쓸 곳이 없어 뺀다
+GEMINI_UNSUPPORTED_SUFFIXES = (".hwpx", ".zip", ".pack", ".tar", ".gz", ".7z", ".rar", ".skill", ".ps1",
                                ".woff", ".woff2", ".ttf", ".otf", ".eot", ".ts", ".tsx", ".jsx", ".sql",
                                ".cs", ".kt", ".kts", ".php", ".r", ".rb", ".scala", ".swift",
                                ".doc", ".xls", ".ppt", ".mp3", ".mp4", ".wav", ".pyc",

@@ -125,8 +125,8 @@ SKILL_PACKAGES: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
 # 스킬 이름 -> ((스킬 안 경로, 저장소 안 원본), ...). claude.ai zip(파일 200개·30MB 상한)에는 넣지 않는다.
 # 학습지: claude.ai 에는 스킬 폴더의 핵심 묶음(d4·scenes·mascot)만, 플러그인에는 그림 전체·디자인 미리보기까지
 PLUGIN_ONLY_FILES: dict[str, tuple[tuple[str, str], ...]] = {
-    "worksheet": (("assets/packs/art.zip", "extras/worksheet-packs/art.zip"),
-                  ("assets/packs/d4-thumbs.zip", "extras/worksheet-packs/d4-thumbs.zip")),
+    "worksheet": (("assets/packs/art.pack", "extras/worksheet-packs/art.pack"),
+                  ("assets/packs/d4-thumbs.pack", "extras/worksheet-packs/d4-thumbs.pack")),
 }
 
 
@@ -506,6 +506,12 @@ def plugin_only_files(root: Path, name: str) -> tuple[dict[str, Path], list[str]
     return files, errors
 
 
+def nested_zip_errors(name: str, targets) -> list[str]:
+    """스킬 안의 .zip 파일. claude.ai 는 이런 스킬 zip 을 "zip cannot contain zip files"로 거절한다. 묶음은 .pack 으로 싣는다."""
+    return [f"{name}: '{target}'은(는) 스킬 zip 안에 넣을 수 없음 (claude.ai 업로드 거부, 확장자를 .pack 으로)"
+            for target in targets if target.lower().endswith(".zip")]
+
+
 def skill_bytes(files: dict[str, Path]) -> int:
     """스킬 파일들의 압축 전 용량 합."""
     return sum(path.stat().st_size for path in files.values())
@@ -565,6 +571,7 @@ def check(root: Path) -> tuple[dict[str, dict[str, Path]], list[str]]:
         # claude.ai 업로드는 한글·괄호·+ 가 든 경로를 "invalid characters"로 거부한다
         errors += [f"{skill_dir.name}: '{target}' 경로는 ASCII 글자만 써야 함 (claude.ai 업로드 거부)"
                    for target in manifests[skill_dir.name] if not target.isascii()]
+        errors += nested_zip_errors(skill_dir.name, [*manifests[skill_dir.name], *(t for t, _ in PLUGIN_ONLY_FILES.get(skill_dir.name, ()))])
         if len(manifests[skill_dir.name]) > MAX_SKILL_FILES:
             errors.append(f"{skill_dir.name}: 파일 {len(manifests[skill_dir.name])}개 "
                           f"(claude.ai 업로드는 {MAX_SKILL_FILES}개까지)")

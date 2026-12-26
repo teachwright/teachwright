@@ -59,7 +59,7 @@ def test_same_name_gives_candidates():
     assert "f25" in str(err.value)
 
 
-@pytest.mark.skipif(not frame_design4.available(), reason="d4.zip 없음")
+@pytest.mark.skipif(not frame_design4.available(), reason="d4.pack 없음")
 def test_similar_name_gives_candidates_across_kinds():
     with pytest.raises(tn.NameChoiceError) as err:
         tn.resolve("design", "칠판")
