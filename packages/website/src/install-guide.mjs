@@ -50,8 +50,6 @@ export const GET_LEVELS = {
   no: { label: '안 됨', mark: 'X' },
   untested: { label: '아직 확인 전', mark: '-' },
 };
-/** 기호 뜻 한 줄: 「O 됨 · △ 일부만 됨 · …」 */
-export const LEVELS_LEGEND = Object.values(GET_LEVELS).map((level) => `${level.mark} ${level.label}`).join(' · ');
 
 const copy = (label, value) => ({ label, value });
 const SAMPLE_PLAN = '지도안: 중2 과학 물질의 구성 1차시';
@@ -174,8 +172,8 @@ export const GUIDES = [
   {
     id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-26',
     method: '커넥터에 주소 + 가벼운 판 스킬 zip 올리기',
-    gets: { data: 'yes', skills: 'lite', hwpx: 'yes' },
-    getsNote: '한글 파일은 데이터 도구(커넥터)가 만들어 받기 링크로 줍니다. 2026-12-26 웹에서 학습지·지도안·채점 기준표·시험지, 데스크톱 앱에서 지도안·채점 기준표로 확인했습니다. 스킬은 스크립트를 뺀 가벼운 판입니다.',
+    gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
+    getsNote: '한글 파일은 데이터 도구(커넥터)가 만들어 받기 링크로 줍니다. 2026-12-26 웹에서 학습지·지도안·채점 기준표·시험지, 데스크톱 앱에서 지도안·채점 기준표로 확인했습니다. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.',
     needs: [
       '만 18세 이상 <b>개인 Google 계정</b>. 직장·학교 계정은 아직 안 됩니다(Google 도움말).',
       '컴퓨터의 웹 브라우저. 스킬 올리기는 웹과 Mac 앱에서만 됩니다(Google 도움말).',
@@ -186,13 +184,13 @@ export const GUIDES = [
       { html: '「Google이 검토하지 않은 앱에 정보를 보내도록 허용」 안내에 동의합니다. <b>맞춤 앱</b>에 「Teachwright 교육과정」이 보이면 연결된 것입니다.' },
       { html: '<b>스킬</b>: 아래 묶음을 내려받아 <b>압축을 풉니다</b>. 안에 스킬 zip 10개가 있습니다.', downloads: [{ file: 'teachwright-gemini-web.zip', label: 'Gemini용 스킬 묶음' }] },
       { html: '<b>맞춤설정 → 스킬 → 만들기 → 업로드하기</b>에서 스킬 zip 하나를 고릅니다(이 zip은 풀지 않습니다). 내용이 채워지면 <b>만들기</b>를 누르고 「기능 생성됨」을 확인합니다. 10개를 하나씩 올립니다.' },
-      { html: '<b>쓸 때마다 먼저</b> 입력칸에 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 고르고 부탁합니다. 고르지 않으면 Gemini가 한글 파일을 직접 만들어 <b>빈 파일</b>이 나올 수 있습니다. 파일 도구를 써도 되는지 물으면 <b>한 번 허용</b>을 누릅니다.' },
+      { html: '<b>먼저 호출하고 일을 시킵니다.</b> 새 대화의 입력칸에 <code>@</code>와 스킬 이름(예: <code>@rubric</code>)을 쳐서 목록에서 스킬을 고르고, 이어서 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 고른 뒤 부탁합니다. 부르지 않으면 Gemini가 한글 파일을 직접 만들어 <b>빈 파일</b>이 나올 수 있습니다. 파일 도구를 써도 되는지 물으면 <b>한 번 허용</b>을 누릅니다.' },
     ],
     verify: { ask: '@Teachwright 교육과정 중1 과학 상태 변화 성취기준 알려줘', expect: '[9과04-03]·[9과04-04]처럼 맞는 코드와 원문이 나오고, 끝에 「Teachwright Curriculum Atlas (교육부 고시 원문 기반)」 같은 출처가 붙습니다. 출처가 없으면 도구를 쓰지 않은 답입니다.' },
     troubles: [
       { q: '성취기준 코드가 틀려요', a: '<code>@</code>로 부르지 않으면 Gemini가 도구 없이 기억으로 답합니다. 시험에서 상태 변화 단원에 다른 단원 코드 [9과02-01]을 붙였습니다. 꼭 <code>@</code>로 <b>Teachwright 교육과정</b>을 부르세요.' },
-      { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다.' },
-      { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 평가 문항은 스킬 없이 <b>Teachwright 교육과정</b>만 골라야 됐습니다. 표로만 답하면 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 골랐는지 보고 다시 부탁하세요. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
+      { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다. <code>@</code> 뒤에 이름을 치고 목록에서 그 스킬을 눌러 고릅니다. 바로 Enter를 누르면 목록 맨 위의 다른 스킬이 골라질 수 있습니다.' },
+      { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 스킬과 <b>Teachwright 교육과정</b>을 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 1.1.0 묶음의 평가 문항 스킬에서 오류가 되풀이되면 새 대화에서 <b>Teachwright 교육과정</b>만 골라 부탁하세요. 표로만 답하면 <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 골랐는지 보고 다시 부탁하세요. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
       { q: '학생부 글자 수·바이트가 맞나요', a: 'Gemini에서는 세는 스크립트가 없어 어림값입니다. NEIS 입력 칸에서 꼭 확인하세요.' },
       { q: '같은 이름이라 저장이 안 돼요', a: '스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다(2026-12-26 확인). 오류가 나면 옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다.' },
     ],

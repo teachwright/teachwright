@@ -4,9 +4,9 @@
  * 두 파일의 START·END 표시 사이만 바꾼다(sync-guide.mjs). 시험이 두 파일이 이 결과와 같은지 본다.
  */
 import {
-  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, LEVELS_LEGEND, RELEASE_PAGE_URL, RELEASE_TAG,
+  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_PAGE_URL, RELEASE_TAG,
 } from './install-guide.mjs';
-import { SUPPORT_NOTES, SUPPORT_ROWS } from './support-matrix.mjs';
+import { SUPPORT_LEGEND, SUPPORT_NOTES, SUPPORT_ROWS } from './support-matrix.mjs';
 
 export const SUMMARY_START = '<!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->';
 export const SUMMARY_END = '<!-- install-guide:end -->';
@@ -34,7 +34,7 @@ export function supportMarkdown() {
     `|---|${GET_KINDS.map(() => ':---:').join('|')}|`,
     ...SUPPORT_ROWS.map((row) => `| ${row.name} | ${GET_KINDS.map((kind) => GET_LEVELS[row.gets[kind.key]].mark).join(' | ')} |`),
     '',
-    LEVELS_LEGEND,
+    SUPPORT_LEGEND,
     '',
     ...SUPPORT_NOTES.map((note) => `- ${htmlToMarkdown(note)}`),
   ];
