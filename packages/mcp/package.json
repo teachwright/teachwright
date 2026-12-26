@@ -1,6 +1,6 @@
 {
   "name": "teachwright-mcp",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "MCP server (stdio) that gives any AI agent grounded access to national curriculum standards (first pack: Korea 2022)",
   "license": "MIT",
   "repository": {
@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@teachwright/curriculum": "^0.1.1"
+    "@teachwright/curriculum": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

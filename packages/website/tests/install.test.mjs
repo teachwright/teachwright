@@ -8,6 +8,7 @@ import { ROOT, buildSite } from '../build.mjs';
 import {
   GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_ASSETS, RELEASE_TAG, releaseFile,
 } from '../src/install-guide.mjs';
+import { TEACHER_KIT, TEACHER_KIT_COPY_COUNT } from '../src/teacher-kit-guide.mjs';
 import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary } from '../src/install-summary.mjs';
 import { SUMMARY_FILES, syncSummaries } from '../sync-guide.mjs';
 
@@ -74,7 +75,7 @@ describe('설치 안내: 앱 고르기', () => {
     assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'yes', hwpx: 'yes' });
     assert.ok(sectionOf('chatgpt').includes('Work') && sectionOf('chatgpt').includes('Instant'), '스킬은 Work 에서만 된 것을 밝힌다');
     assert.deepEqual(byId['claude-web'], { data: 'yes', skills: 'yes', hwpx: 'yes' });
-    assert.ok(sectionOf('codex').includes('codex mcp add teachwright --url https://mcp.teachwright.dev/mcp'), 'v0.1.1 은 도구를 따로 연결한다');
+    assert.ok(sectionOf('codex').includes('1.0.0부터 저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '0.1.1 사용자는 업데이트한다');
     assert.equal(byId.gemini.hwpx, 'no');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
@@ -100,7 +101,7 @@ describe('설치 안내: 앱마다 같은 틀', () => {
     const expected = GUIDES.reduce((total, guide) => total + 1
       + guide.steps.filter((step) => step.copy).length
       + guide.troubles.filter((item) => item.copy).length
-      + (guide.optional?.copy ? 1 : 0), 0);
+      + (guide.optional?.copy ? 1 : 0), 0) + TEACHER_KIT_COPY_COUNT;
     assert.equal(boxes.length, expected);
     const ids = boxes.map((box) => box[1]);
     assert.equal(new Set(ids).size, ids.length, '복사 상자 id 는 하나씩');
@@ -124,6 +125,30 @@ describe('설치 안내: 앱마다 같은 틀', () => {
       assert.ok(RELEASE_ASSETS.includes(file), file);
     }
     assert.doesNotMatch(page, /releases\/latest/);
+  });
+});
+
+describe('설치 안내: teacher-kit에서 옮겨 오기', () => {
+  const section = sectionOf('teacher-kit');
+
+  it('앱 고르기 아래에서 옮겨 오기 절로 가고, 웹의 교체는 시험 전·Claude Code 는 시험함으로 나온다', () => {
+    assert.ok(sectionOf('choose').includes('href="#teacher-kit"'));
+    assert.equal((section.match(/시험 전<\/span>/g) ?? []).length, 1);
+    assert.ok(section.includes(`시험함 · ${TEACHER_KIT.code.tested}`));
+  });
+
+  it('옛 것을 먼저 지우고 새 것을 설치하는 순서이고, 문서(install.md)와 명령이 같다', () => {
+    const commands = TEACHER_KIT.code.steps.map((step) => step.copy.value);
+    assert.deepEqual(commands, [
+      'claude plugin uninstall teacher-kit@claude-teacher', 'claude plugin marketplace remove claude-teacher',
+      'claude plugin marketplace add teachwright/teachwright', 'claude plugin install teachwright@teachwright',
+    ]);
+    const doc = read('docs/guide/install.md').replace(/\r\n/g, '\n');
+    assert.ok(doc.includes(commands.join('\n')));
+  });
+
+  it('그대로 쓰는 것과 라이선스가 바뀐 점을 알린다', () => {
+    for (const text of ['[교사 프로필]', '부르는 말', 'CC BY-NC 4.0', 'MIT']) assert.ok(section.includes(text), text);
   });
 });
 

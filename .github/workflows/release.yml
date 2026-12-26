@@ -104,13 +104,13 @@ jobs:
 
           **Claude Code**: \`/plugin marketplace add teachwright/teachwright\` → \`/plugin install teachwright@teachwright\`
 
-          **Codex**: \`codex plugin marketplace add teachwright/teachwright\` 뒤 \`/plugins\` 에서 설치
+          **Codex**: \`codex plugin marketplace add teachwright/teachwright\` → \`codex plugin add teachwright@teachwright\`
 
           **그 밖의 에이전트**: \`teachwright-agent-skills.zip\` 을 풀어 스킬 폴더를 \`.agents/skills/\` 등에 복사합니다.
 
           **Antigravity (agy)**: \`teachwright-antigravity.zip\` 을 풀고 \`agy plugin install <풀린 teachwright 폴더>\` 를 실행합니다 (zip 째로는 설치되지 않습니다).
 
-          **ChatGPT**: \`teachwright-chatgpt-plugin.zip\` 을 ChatGPT 의 플러그인에 올립니다. 업로드는 시험 전이고, 큰 그림 묶음 일부는 용량 때문에 빠져 있습니다.
+          **ChatGPT (웹)**: 플러그인 설정에 아래 교육과정 도구 주소를 넣습니다. 스킬은 zip 을 하나씩 올리고, 모델 선택을 "높음"으로 올린 대화에서 씁니다. 묶음 zip(\`teachwright-chatgpt-plugin.zip\`)은 권하지 않습니다.
 
           **Gemini 웹 앱**: \`teachwright-gemini-web.zip\` 을 풀면 스킬별 가벼운 zip 이 나옵니다. 하나씩 Gemini 의 스킬에 올립니다. 한글(hwpx) 파일은 만들지 못합니다.
 

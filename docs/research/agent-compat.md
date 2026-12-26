@@ -382,3 +382,9 @@ agy -p "<질문>" --settings '{"permissions":{"allow":["mcp(teachwright_teachwri
 - ChatGPT용 `mcp.json`을 그대로 넣으면 `unknown field extensions` 오류로 역시 실리지 않았다. `extensions`를 뺀 `plugins/codex/mcp.json`을 더하니 도구 16개와 스킬 10개가 모두 실렸다.
 - 고친 판(미배포): 계정 앱 연결을 끈 대화에서 플러그인의 `search_curriculum`을 불러 세 성취기준을 데이터와 같게 답했다. 0.1.1에서 `marketplace upgrade`로 올라갔고 위 순서로 지워졌다.
 - 위 2026-12-11 기록의 발견 1(`codex_apps` 아래로 들어옴)은 플러그인이 아니라 ChatGPT 계정에 붙인 연결이었을 수 있다. 이번에 그 연결을 끄니 도구가 없었다.
+
+## teacher-kit 0.6.1에서 옮겨 오기 (2026-12-26, Claude Code 2.1.357, 임시 설정)
+
+- teacher-kit 0.6.1과 스킬 이름 10개, 부르는 말, [교사 프로필] 블록이 같다. 옛 판에만 있는 스킬·공용 파일은 이름이 바뀐 디자인 묶음 하나뿐이다.
+- 둘을 함께 설치하면 스킬 20개(이름 10개가 두 벌)가 보인다. teacher-kit과 옛 마켓플레이스를 빼면 스킬 10개, 교육과정 도구 16개만 남는다. 이때 Teachwright는 0.1.1이었다.
+- Claude 웹에서 teacher-kit 스킬을 "교체"로 바꾸는 것은 시험 전이다.

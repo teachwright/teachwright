@@ -1,6 +1,6 @@
 {
   "name": "@teachwright/website",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Teachwright official site (teachwright.dev): static pages built from repository data, served by Cloudflare Workers static assets",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "guide:sync": "node sync-guide.mjs"
   },
   "dependencies": {
-    "teachwright-mcp": "^0.1.1"
+    "teachwright-mcp": "^1.0.0"
   },
   "devDependencies": {
     "wrangler": "^4.172.1"

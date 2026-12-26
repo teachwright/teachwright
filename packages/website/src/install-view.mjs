@@ -9,6 +9,8 @@ import {
   GET_KINDS, GET_LEVELS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
 } from './install-guide.mjs';
 
+import { TEACHER_KIT } from './teacher-kit-guide.mjs';
+
 const KIND_LABELS = { web: '웹 · 앱', cli: '터미널' };
 const INSTALL_DOC_URL = 'https://github.com/teachwright/teachwright/blob/main/docs/guide/install.md';
 export const UNTESTED_TAG = '<span class="tag-untested">시험 전</span>';
@@ -41,6 +43,7 @@ function chooser() {
 <h2 id="choose-title">어떤 앱을 쓰세요?</h2>
 <p class="sub">쓰시는 앱을 누르면 그 앱의 설치 순서로 갑니다. 앱마다 받는 것이 다릅니다.</p>
 <ul class="picks">${cards}</ul>
+<p class="sub moving"><a href="#${TEACHER_KIT.id}">teacher-kit을 쓰고 계셨나요? 옮겨 오기 안내 ${ARROW}</a></p>
 </section>`;
 }
 
@@ -109,6 +112,20 @@ ${upkeep(guide)}
 </div></section>`;
 }
 
+/** teacher-kit(이전 이름의 플러그인)에서 옮겨 오기. 앱 고르기(GUIDES)와 따로 둔다. */
+function teacherKitSection() {
+  const { id, title, lead, web, code, same, changed } = TEACHER_KIT;
+  const part = (key, item) => `<div class="part"><h3>${esc(item.title)}${markTag(item)}</h3>${steps({ id: `${id}-${key}`, steps: item.steps })}</div>`;
+  const list = (heading, items) => `<div><h3>${heading}</h3><ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul></div>`;
+  return `<section id="${id}" class="guide guide-web" aria-labelledby="${id}-title"><div class="wrap">
+<header class="guide-head"><div><p class="kicker">이미 쓰고 계셨다면</p><h2 id="${id}-title">${esc(title)}</h2></div></header>
+<div class="receive"><p>${lead}</p></div>
+<div class="moving-grid">${part('web', web)}${part('code', code)}</div>
+<div class="upkeep">${list('그대로 쓰는 것', same)}${list('달라진 점', changed)}</div>
+<p class="guide-foot"><a href="#choose">↑ 다른 앱 고르기</a></p>
+</div></section>`;
+}
+
 function intro() {
   return `<header class="install-hero"><div class="wrap">
 <p class="eyebrow"><span class="dot"></span>${RELEASE_TAG} 기준 설치 안내</p>
@@ -145,8 +162,9 @@ export const INSTALL_CSS = `.install-hero{padding:56px 0 8px}.install-hero h1{fo
 .faq{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.faq dt{font-weight:800;font-size:15px}.faq dt::before{content:"Q. ";color:var(--kind)}.faq dd{margin:3px 0 0;font-size:14.5px;color:var(--sub)}
 .upkeep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}.upkeep>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.upkeep ul{margin:0;padding-left:18px;font-size:14.5px;display:grid;gap:6px}
 .guide-foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:16px 0 0;font-size:13px;color:var(--sub)}.guide-foot a{font-weight:700}
+.moving{margin:20px 0 0;font-weight:700}.moving-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .finale-mini{padding:40px 24px 56px}.nav-links a[aria-current]{color:var(--text)}
-@media (max-width:960px){.picks{grid-template-columns:repeat(2,1fr)}.guide-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.part-steps,.part-needs,.part-verify,.part-faq{grid-column:auto;grid-row:auto}}
+@media (max-width:960px){.moving-grid{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:repeat(2,1fr)}.guide-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.part-steps,.part-needs,.part-verify,.part-faq{grid-column:auto;grid-row:auto}}
 @media (max-width:640px){.install-hero{padding:36px 0 0}.install-hero h1{font-size:32px}.picks{grid-template-columns:1fr}.guide{padding:44px 0}.where{display:block;font-size:15px;margin-top:2px}.part{padding:16px}.dl{grid-template-columns:1fr}.upkeep{grid-template-columns:minmax(0,1fr)}.cmd-label{display:none}.compare{font-size:14px}}`;
 
 /** 설치 안내 페이지 HTML. */
@@ -158,6 +176,7 @@ ${intro()}
 ${chooser()}
 ${compareTable()}
 ${GUIDES.map(guideSection).join('\n')}
+${teacherKitSection()}
 <section class="wrap finale-mini"><p class="muted">교육과정 데이터 도구 주소는 모든 앱에서 같습니다: <code>${REMOTE_MCP_URL}</code>. 더 자세한 기록은 <a href="${INSTALL_DOC_URL}">설치와 업데이트 문서</a>에 있습니다.</p></section>
 </main>
 ${pageBottom(version)}`;
