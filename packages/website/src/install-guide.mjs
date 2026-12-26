@@ -31,6 +31,7 @@ const OFFICIAL = {
   openaiDesktop: 'https://help.openai.com/en/articles/20001276',
   openaiPlugins: 'https://help.openai.com/en/articles/20001256',
   openaiSkills: 'https://help.openai.com/en/articles/20001066',
+  openaiBuildSkills: 'https://learn.chatgpt.com/docs/build-skills',
   geminiSkills: 'https://support.google.com/gemini/answer/18977944',
   geminiApps: 'https://support.google.com/gemini/answer/17209137',
 };
@@ -141,7 +142,7 @@ export const GUIDES = [
     id: 'chatgpt-desktop', name: 'ChatGPT', where: '데스크톱 앱 (Windows · macOS)', kind: 'web', official: true,
     method: '공식 안내만 정리 · 직접 시험 전',
     gets: { data: 'untested', skills: 'untested', hwpx: 'untested' },
-    getsNote: '이 칸은 OpenAI 공식 도움말에 있는 내용만 모았고, Teachwright가 데스크톱 앱에서 직접 시험하지는 않았습니다. 웹에서 붙인 데이터 도구가 데스크톱 앱에서 보이는지, 스킬·한글 파일이 되는지는 도움말에 적혀 있지 않습니다. 확실하게 쓰려면 위 <b>ChatGPT 웹</b> 순서를 따르세요.',
+    getsNote: '이 칸은 OpenAI 공식 도움말에 있는 내용만 모았고, Teachwright가 데스크톱 앱에서 직접 시험하지는 않았습니다. OpenAI 문서는 직접 만든 스킬을 데스크톱 앱에서 쓸 수 있다고 안내합니다. 웹에서 붙인 데이터 도구가 데스크톱 앱에서 보이는지, 한글 파일이 되는지는 적혀 있지 않습니다. 확실하게 쓰려면 위 <b>ChatGPT 웹</b> 순서를 따르세요.',
     needs: [
       'OpenAI 도움말: 새 ChatGPT 데스크톱 앱은 Windows와 macOS에서 <b>Chat · Work · Codex</b>를 함께 담고 있습니다. 옛 앱은 「ChatGPT Classic」이라 부르며, 새 기능은 새 앱에만 나올 수 있다고 안내합니다.',
       'OpenAI 도움말은 사용자 지정 MCP 서버 연결을 <b>Business · Enterprise/Edu 요금제의 ChatGPT 웹</b> 기준으로 설명합니다. 데스크톱 앱에서 연결을 더하거나 쓸 수 있는지는 도움말에 없습니다.',
@@ -165,6 +166,7 @@ export const GUIDES = [
       { label: 'OpenAI 도움말: 사용자 지정 MCP', url: OFFICIAL.openaiMcp },
       { label: 'OpenAI 도움말: 플러그인', url: OFFICIAL.openaiPlugins },
       { label: 'OpenAI 도움말: 스킬', url: OFFICIAL.openaiSkills },
+      { label: 'OpenAI 문서: 스킬 만들기', url: OFFICIAL.openaiBuildSkills },
     ],
   },
   {

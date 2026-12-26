@@ -4,6 +4,7 @@
  */
 import { APPS, ENVIRONMENTS, STATUS_LABELS, TRADEMARK_NOTE, statusText } from './apps.mjs';
 import { REMOTE_MCP_URL } from './content.mjs';
+import { SUPPORT_CSS, supportTable } from './support-view.mjs';
 
 const esc = (text) => String(text)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -48,6 +49,8 @@ function flowSteps() {
 /** 첫 화면의 Works with 묶음. */
 export function worksWith() {
   return `<div class="works" id="works-with">
+<div id="support" class="works-support"><p class="works-title">내 앱에서 무엇이 되나요? <span>· 이름을 누르면 설치 순서로 갑니다</span></p>
+${supportTable({ guideBase: '/install' })}</div>
 <p class="works-title">Works with <span>· 쓰는 환경에 따라 연결 방식이 다릅니다</span></p>
 <div class="envs">${ENVIRONMENTS.map(envGroup).join('')}</div>
 <div class="works-flow"><p class="works-title">웹에서 주소로 연결하기 <span>· 세 단계</span></p>${flowSteps()}</div>
@@ -68,7 +71,8 @@ export function connectList() {
     + `<ul class="apps">${appsOf(env.id).map(connectItem).join('')}</ul>`).join('');
 }
 
-export const APPS_CSS = `.env-web{--env:var(--blue)}.env-app{--env:var(--purple)}.env-cli{--env:var(--orange)}
+export const APPS_CSS = `${SUPPORT_CSS}
+.works-support{margin-bottom:28px;scroll-margin-top:84px}.env-web{--env:var(--blue)}.env-app{--env:var(--purple)}.env-cli{--env:var(--orange)}
 .works{margin:36px auto 0;text-align:left}.works-title{margin:0 0 12px;font-weight:800;font-size:15px}.works-title span{color:var(--sub);font-weight:600}
 .envs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .env{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--env);border-radius:18px;padding:18px;display:flex;flex-direction:column}

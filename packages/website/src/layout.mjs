@@ -54,9 +54,9 @@ section{padding:84px 0}.band{background:var(--bg2);border-top:1px solid var(--li
 figure{margin:0}figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);transition:transform .15s}figure img:hover{transform:scale(1.02)}figcaption{font-size:13px;color:var(--sub);margin-top:6px;text-align:center}
 .finale{text-align:center;padding:96px 0;background:radial-gradient(600px 260px at 50% 0,var(--glow1),transparent 70%)}.finale .sub{margin:0 auto}
 footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);font-size:13px}footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}footer p{margin:4px 0}.foot-links{display:flex;gap:18px;flex-wrap:wrap}
-@media (max-width:960px){.skills{grid-template-columns:repeat(2,1fr)}.mcp-grid{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:960px){.skills{grid-template-columns:repeat(2,1fr)}.mcp-grid{grid-template-columns:minmax(0,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.nav-links{display:none}.nav-gh{margin-left:auto}.hero{padding:44px 0 28px}.hero h1{font-size:44px}.lead{font-size:17px}.strip{grid-template-columns:repeat(2,1fr)}.strip b{font-size:28px}
-section{padding:56px 0}h2{font-size:28px}.sub{font-size:16px}.g2,.g3,.g4,.tools{grid-template-columns:1fr}.sheets{grid-template-columns:repeat(2,1fr)}.big{font-size:36px}.copy-label{display:none}.copy{padding-left:14px}.copy code{font-size:13.5px}.showcase img{margin-top:32px;border-radius:12px}.btn{padding:11px 16px}}
+section{padding:56px 0}h2{font-size:28px}.sub{font-size:16px}.g2,.g3,.g4,.tools{grid-template-columns:minmax(0,1fr)}.apps code{overflow-wrap:anywhere}.sheets{grid-template-columns:repeat(2,1fr)}.big{font-size:36px}.copy-label{display:none}.copy{padding-left:14px}.copy code{font-size:13.5px}.showcase img{margin-top:32px;border-radius:12px}.btn{padding:11px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
 /** 복사 단추. 클립보드를 못 쓰면 주소를 골라 두어 직접 복사하게 한다. */
