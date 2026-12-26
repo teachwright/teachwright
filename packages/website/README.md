@@ -20,6 +20,7 @@ Teachwright 공식 사이트 **teachwright.dev** 입니다. 저장소 데이터�
 | `src/install-guide.mjs` | 앱별 설치 안내의 단 하나의 자료 (필요한 것·설치 순서·확인·막히는 곳·업데이트·지우기, 시험 날짜와 「시험 전」 표시) |
 | `src/install-view.mjs` | 설치 안내 페이지 HTML (「어떤 앱을 쓰세요?」 → 앱별 절) |
 | `src/install-summary.mjs`, `sync-guide.mjs` | 같은 자료로 README.md·docs/guide/install.md 의 설치 요약을 만든다. 자료를 고치면 `npm run guide:sync` (시험이 어긋남을 잡는다) |
+| `src/mark.mjs`, `sync-mark.mjs` | Teachwright 마크의 하나뿐인 원본. 로고·README 배너·서버 아이콘(`packages/mcp/src/mark.ts`)을 만든다. 고치면 `npm run mark:sync` (시험이 어긋남을 잡는다) |
 | `src/en/` | 영문판. `home`·`install`·`readme-text` 는 [한국어, 영어] 짝, `index` 는 숫자·버전이 든 짝, `notes` 는 영문판에만 있는 용어 풀이, `translate`·`readme` 는 옮기는 틀 |
 | `src/worker.js`, `src/site.mjs` | www → 본 주소 이동, 정적 파일에 보안 머리글 |
 

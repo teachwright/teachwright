@@ -9,6 +9,7 @@ import { COURSE_PLAN_CONTEXT_TOOL } from './course-plan-tool.js';
 import { DOCUMENT_TOOL, documentTool } from './document-tool.js';
 import { PREREQUISITES_TOOL, hasPrerequisiteGraph } from './graph-tool.js';
 import { LEVEL_EVIDENCE_TOOL } from './level-evidence-tool.js';
+import { SERVER_ICONS } from './mark.js';
 import { BASE_TOOLS, renderResult, type ToolDefinition } from './tools.js';
 import { UNIT_CONTEXT_TOOL } from './unit-context-tool.js';
 import { ToolInputError, validateArguments } from './validate.js';
@@ -21,6 +22,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   ...BASE_TOOLS, UNIT_CONTEXT_TOOL, COURSE_PLAN_CONTEXT_TOOL, ALIGNMENT_TOOL, ACHIEVEMENT_LEVELS_TOOL, DOCUMENT_TOOL, LEVEL_EVIDENCE_TOOL, PREREQUISITES_TOOL,
 ];
 export type { ToolDefinition } from './tools.js';
+export { MARK_SVG, SERVER_ICONS } from './mark.js';
 export { CALL_WORDS, callWordInstructions, callWordNote, type CallWord } from './call-words.js';
 export { MAX_LEVEL_CODES, MAX_LEVELS_RESPONSE_CHARS } from './achievement-tool.js';
 export { MAX_UNIT_CODES, MAX_UNIT_RESPONSE_CHARS } from './unit-context-tool.js';
@@ -97,7 +99,7 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown, l
 export function createServer(curriculum: Curriculum, limits: ServerLimits = {}, extraTools: readonly ExtraTool[] = []): Server {
   const toolNames = new Set([...availableTools(curriculum, limits), ...extraTools].map((tool) => tool.name));
   const server = new Server(
-    { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright' },
+    { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright', icons: SERVER_ICONS },
     {
       capabilities: { tools: {} },
       instructions: [

@@ -5,6 +5,7 @@
  * - JSON 상태 응답(/health, Accept 가 HTML 이 아닌 /)과 /mcp 는 handler.ts 가 그대로 처리한다.
  */
 import type { PackData } from '@teachwright/curriculum/core';
+import { MARK_SVG } from 'teachwright-mcp';
 
 /** 원격 MCP 주소 (복사 단추와 앱별 안내에 쓴다). */
 export const REMOTE_MCP_URL = 'https://mcp.teachwright.dev/mcp';
@@ -109,12 +110,7 @@ export function percent(part: number, whole: number): string {
   return `${Math.min(99.9, Math.round((part / whole) * 1000) / 10).toFixed(1)}%`;
 }
 
-const LOGO = '<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lm" x1="0" y1="0" x2="1" y2="1">'
-  + '<stop offset="0" stop-color="#1f3a8a"/><stop offset="1" stop-color="#5a2d82"/></linearGradient><linearGradient id="la" x1="0" y1="0" x2="1" y2="0">'
-  + '<stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#e76f51"/></linearGradient></defs>'
-  + '<rect width="120" height="120" rx="28" fill="url(#lm)"/><path d="M24 44c12-6 24-6 36 2v46c-12-8-24-8-36-2z" fill="#fff" fill-opacity=".95"/>'
-  + '<path d="M96 44c-12-6-24-6-36 2v46c12-8 24-8 36-2z" fill="#dfe6ff"/>'
-  + '<rect x="70" y="18" width="12" height="48" rx="3" transform="rotate(35 76 42)" fill="url(#la)"/></svg>';
+const LOGO = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true">${MARK_SVG}</svg>`;
 
 /** 앱별 연결 방법. 상태는 설치 안내와 실제 시험(2026-12-10 ChatGPT, 2026-12-12 Gemini 웹)에 맞춘다. */
 const APPS: ReadonlyArray<{ app: string; how: string; status: string; ok: boolean }> = [
