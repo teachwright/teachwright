@@ -20,7 +20,7 @@ from fill_exam_material import SYMBOLS, WORD_END
 from fill_exam_order import _choice_plain
 from fill_exam_parse import WRITTEN
 from fill_exam_parts import part_faults
-from fill_exam_spec import PASSAGE
+from fill_exam_spec import PASSAGE, printed_picture
 from fill_hwpx import FillError
 
 REASON_MIN = 10
@@ -109,7 +109,7 @@ def _words(text: str) -> set[str]:
 
 
 def _digest(item: dict) -> str:
-    seen = json.dumps([_shown_text(item), item.get("picture"), _answers(item)], ensure_ascii=False, sort_keys=True)
+    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item)], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(seen.encode("utf-8")).hexdigest()[:CODE_SIZE].upper()
 
 

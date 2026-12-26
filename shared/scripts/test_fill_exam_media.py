@@ -9,6 +9,8 @@ import pytest
 
 from fill_exam import fill_exam
 from fill_exam_media import FIGURES, figure_path, image_size, next_item_ids, speakers, wrapped_lines
+from fill_exam_pairs import _digest
+from fill_exam_spec import verdict_notes
 from fill_hwpx import FillError
 
 FORM = Path(__file__).resolve().parents[2] / "skills" / "assessment-items" / "assets" / "exam_form.hwpx"
@@ -116,6 +118,8 @@ def test_student_copy_keeps_pictures(tmp_path):
     ({"dialogue_layout": "row"}, "dialogue_layout"),
     ({"picture": {"file": "a.png", "width_mm": 500}}, "width_mm"),
     ({"picture": 3}, "picture"),
+    ({"picture": {"file": "a.png", "credit": ""}}, "credit"),
+    ({"picture": {"file": "a.png", "credit": ["사진: 가"]}}, "credit"),
 ])
 def test_bad_media_specs_are_refused(tmp_path, extra, message):
     with pytest.raises(FillError, match=message):
@@ -157,3 +161,58 @@ def test_speakers_get_distinct_default_figures():
 def test_item_ids_avoid_existing_names():
     manifest = '<opf:item id="image1" href="BinData/image1.png"/><opf:item id="pic" href="BinData/image2.jpg"/>'
     assert next_item_ids(manifest, 2) == ["image3", "image4"]
+
+
+# ---------------------------------------------------------------- 그림 출처 (credit)
+
+def credit_notes_of(credit, **more):
+    return [note for note in verdict_notes([("문항 1", item(picture={"file": "a.png", "credit": credit, **more}))]) if "사용권" in note]
+
+
+@pytest.mark.parametrize("credit", [
+    "사진: Kim Lee · CC BY-SA 4.0 · 위키미디어 공용", "사진: Jane · CC BY 2.0 · Flickr (Openverse)", "사진: 가 · CC BY 2.0 KR · 나",
+    "사진: 작가 미상 · CC0 · 메트로폴리탄 미술관", "사진: 국가유산청 · 공공누리 제1유형 · 국가유산포털", "사진: 작가 미상 · 퍼블릭 도메인 · 위키미디어 공용",
+    "사진: 가 · CC BY-SA 4.0을 따름", "사진: 저작권CC BY 4.0", "사진: 가 · CC BY-SA\u00a04.0 · 나", "사진: CC Chapman · 공공누리 제1유형 · 나",
+    "사진: ACCESS CCTV · 공공누리 제1유형 · 가", "사진: 가 · CC BY 4.0 · 나 · https://example.org/cc-by/CC.jpg"])
+def test_a_full_license_name_is_quiet(credit):
+    assert credit_notes_of(credit) == []
+
+
+@pytest.mark.parametrize("credit", ["사진: 가 · CC BY · 나", "사진: 가 · CC BY-SA · 나", "사진: 가 · CC 4.0 · 나", "사진: 가 · CC-BY-SA-4.0 · 나",
+                                    "사진: 가 · cc by 4.0 · 나", "사진: 가 · CCBY 4.0 · 나", "사진: 가(CC) · 나", "사진: 가 · CCL · 나",
+                                    "사진: 가 · Cc By 4.0 · 나", "https://a.b/·CC BY", "사진: 가 · CC BY-SA 4.05 · 나"])
+def test_an_unclear_license_is_told_without_stopping(credit):
+    [note] = credit_notes_of(credit)
+    assert "문항 1" in note and "CC BY-SA 4.0" in note and not hasattr(note, "code")
+
+
+def test_an_open_license_without_an_address_is_told():
+    def lost(credit):
+        return [note for note in verdict_notes([("문항 1", item(picture={"file": "a.png", "credit": credit}))]) if "주소가 없습니다" in note]
+    assert len(lost("사진: 국가유산청 · 공공누리 제1유형 · 국가유산포털")) == 1
+    assert lost("사진: 국가유산청 · 공공누리 제1유형 · 국가유산포털 · https://www.heritage.go.kr/a") == [] and lost("그림: 교사가 그림") == []
+
+
+def test_both_pictures_are_checked():
+    pair = [{"file": "a.png", "credit": "사진: 가 · CC BY · 나"}, {"file": "b.png", "credit": "사진: 다 · CC · 라"}]
+    [note] = [note for note in verdict_notes([("문항 1", item(picture=pair))]) if "사용권" in note]
+    assert "가 · CC BY" in note and "다 · CC" in note
+
+
+def test_a_credit_does_not_reopen_the_clue_record():
+    """출처는 시험지에 찍히지 않으니, 출처만 더하면 문항 사이 단서를 다시 대조하지 않는다."""
+    plain = {"file": "a.png", "caption": "(가)"}
+    assert _digest(item(picture=plain)) == _digest(item(picture={**plain, "credit": "사진: 가"}))
+    assert _digest(item(picture=[plain, "b.png"])) == _digest(item(picture=[{**plain, "credit": "사진: 가"}, "b.png"]))
+    assert _digest(item(picture=plain)) != _digest(item(picture={**plain, "caption": "(나)"}))
+
+
+@pytest.mark.parametrize("student", [False, True])
+def test_a_credit_never_changes_the_paper(tmp_path, student):
+    (tmp_path / "a.png").write_bytes(png(40, 20))
+    papers = []
+    for name, more in (("없음", {}), ("있음", {"credit": "사진: 홍길동 · CC BY-SA 4.0 · 위키미디어 공용"})):
+        fill_exam(FORM, {"items": [item(picture={"file": "a.png", "caption": "(가)", **more})]}, tmp_path / f"{name}.hwpx", student, tmp_path)
+        with zipfile.ZipFile(tmp_path / f"{name}.hwpx") as archive:
+            papers.append({one: archive.read(one) for one in archive.namelist()})
+    assert papers[0] == papers[1]

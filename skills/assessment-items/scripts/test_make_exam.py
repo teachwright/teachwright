@@ -2,6 +2,7 @@
 import json
 import re
 import zipfile
+from html import unescape
 
 import pytest
 
@@ -9,6 +10,8 @@ import make_exam  # 먼저 불러야 저장소에서 shared/scripts를 찾는다
 import fill_exam
 import make_hwpx
 from fill_exam_order import choice_order_notes
+from image_search import make_credit
+from test_fill_exam_media import png
 from test_fill_exam_pairs import with_clues
 
 HEAD = {"school": "○○중학교", "year": 2026, "exam": "광합성 형성평가", "grade": 1, "subject": "과학"}
@@ -331,3 +334,59 @@ def test_a_rubric_with_partial_points_needs_sample_answers_graded(tmp_path, caps
     trials = {"1": [{"시킨 것만": ["빛이 세졌기 때문이다.", 40, "빛의 세기를 들어", "빛의 세기를 들어"], "답만": none, "까닭만": none,
                      "자료만": ["기포 수가 달라졌다.", 0, "자료만 옮기거나"], "다른 까닭": ["빛 때문이다.", 20, "빛이라고만 씀"]}]}
     assert make_exam.main([write(tmp_path, exam(items=[ITEM, item], key=key, trials=trials)), str(out)]) == 0, capsys.readouterr().out
+
+
+CREDIT = "사진: Kim_Lee__Studio · CC BY-SA 4.0 · 위키미디어 공용 · https://commons.wikimedia.org/wiki/File:A__b__c.jpg"
+
+
+def pictured(tmp_path, *pictures):
+    for name in ("가.png", "나.png"):
+        (tmp_path / name).write_bytes(png(40, 20))
+    return {**ITEM, "picture": list(pictures) if len(pictures) > 1 else pictures[0]}
+
+
+def test_picture_credits_end_the_key_and_stay_off_the_papers(tmp_path, capsys):
+    out = tmp_path / "결과"
+    item = pictured(tmp_path, {"file": "가.png", "caption": "(가)", "credit": CREDIT}, {"file": "나.png", "credit": "사진: 국가유산청 · 공공누리 제1유형 · 국가유산포털"})
+    info = {**INFO, "rows": [INFO["rows"][0], ["2", *INFO["rows"][0][1:]], INFO["rows"][1]]}
+    assert make_exam.main([write(tmp_path, exam(items=[ITEM | {"points": 30}, item | {"points": 30, "stem": "그림에 맞는 것은?"}, WRITTEN], info=info)), str(out)]) == 0, capsys.readouterr().out
+    key = words(out / make_exam.KEY)
+    assert key.count("자료 출처") == 1 and key.index("자료 출처") > key.index("선택형 해설") > key.index("예시 답안")
+    tail = key[key.index("자료 출처"):]
+    assert "2번 (가)" in tail and CREDIT in tail and "2번 나.png" in tail and "공공누리 제1유형" in tail
+    for name in (make_exam.TEACHER, make_exam.STUDENT, make_exam.INFO):
+        assert "자료 출처" not in words(out / name) and "Kim_Lee" not in xml(out / name) and "국가유산청" not in xml(out / name)
+
+
+def test_only_the_file_name_of_a_picture_is_printed(tmp_path):
+    """그림 경로에는 교사의 컴퓨터 폴더 이름이 들어 있을 수 있다."""
+    folder = tmp_path / "교사폴더"
+    folder.mkdir()
+    (folder / "가.png").write_bytes(png(40, 20))
+    blocks = make_exam.credit_blocks([{**ITEM, "picture": {"file": str(folder / "가.png"), "credit": CREDIT}}])
+    assert "1번 가.png" in str(blocks) and "교사폴더" not in str(blocks)
+
+
+@pytest.mark.parametrize("author, page", [
+    ("Kim Lee", "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=00010000&ccbaCtcd=11&x=1"),
+    ("__Kim__", "https://commons.wikimedia.org/wiki/File:Leaf_(__a__).jpg"), ("**별**", "https://commons.wikimedia.org/wiki/File:Leaf_2019-05-03.jpg"),
+    ("{{Kim}}", "https://example.org/a"), ("{{김=1}} ①", "https://example.org/b")])
+def test_a_found_picture_is_credited_letter_for_letter(tmp_path, capsys, author, page):
+    """image_search.py가 준 글과 주소가 바뀌지 않고, 도구가 고칠 수 없는 알림(칸 너비, 날짜, 수식)도 나오지 않는다."""
+    credit = make_credit(author, "CC BY-SA 4.0", "위키미디어 공용") + " · " + page
+    out = tmp_path / "결과"
+    assert make_exam.main([write(tmp_path, exam(items=[pictured(tmp_path, {"file": "가.png", "credit": credit}), WRITTEN])), str(out)]) == 0, capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert credit in unescape(words(out / make_exam.KEY))
+    assert not [word for word in ("칸보다 넓어", "공문서 표기", "수식 안에", "출처") if word in said]
+
+
+def test_a_blank_caption_falls_back_to_the_file_name():
+    blocks = make_exam.credit_blocks([ITEM, {**ITEM, "picture": {"file": "가.png", "caption": " ", "credit": CREDIT}}])
+    assert blocks[1]["text"].startswith("2번 가.png: 사진: ")
+
+
+def test_without_credits_the_key_is_as_before(tmp_path):
+    out = tmp_path / "결과"
+    assert make_exam.main([write(tmp_path, exam(items=[pictured(tmp_path, {"file": "가.png"}), WRITTEN])), str(out)]) == 0
+    assert "자료 출처" not in words(out / make_exam.KEY) and make_exam.credit_blocks([ITEM, pictured(tmp_path, "가.png")]) == []
