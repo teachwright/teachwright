@@ -1,12 +1,13 @@
 /**
  * README.md 와 docs/guide/install.md 의 설치 요약을 install-guide.mjs 에서 다시 만든다.
  * 실행: npm run guide:sync (고치기) · node sync-guide.mjs --check (다르면 실패만, 파일은 그대로)
- * 두 파일에서 install-guide 표시 사이만 바꾼다.
+ * README.md 의 「이렇게 부르세요」 표도 함께 만든다(먼저 packages/mcp 를 빌드). 표시 사이만 바꾼다.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { replaceCallWords } from './src/call-view.mjs';
 import { replaceSummary } from './src/install-summary.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -18,7 +19,7 @@ export function syncSummaries({ write = false } = {}) {
   for (const path of SUMMARY_FILES) {
     const full = join(ROOT, path);
     const text = readFileSync(full, 'utf8');
-    const next = replaceSummary(text);
+    const next = path === 'README.md' ? replaceCallWords(replaceSummary(text)) : replaceSummary(text);
     if (next === text) continue;
     stale.push(path);
     if (write) writeFileSync(full, next);
