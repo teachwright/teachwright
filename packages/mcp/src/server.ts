@@ -97,7 +97,7 @@ export function callTool(curriculum: Curriculum, name: string, input: unknown, l
 export function createServer(curriculum: Curriculum, limits: ServerLimits = {}, extraTools: readonly ExtraTool[] = []): Server {
   const toolNames = new Set([...availableTools(curriculum, limits), ...extraTools].map((tool) => tool.name));
   const server = new Server(
-    { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright 교육과정' },
+    { name: SERVER_NAME, version: SERVER_VERSION, title: 'Teachwright' },
     {
       capabilities: { tools: {} },
       instructions: [

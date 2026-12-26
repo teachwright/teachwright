@@ -37,7 +37,7 @@ SKILL_MD = "SKILL.md"
 LICENSE_NAME, LICENSE_TXT = "LICENSE", "LICENSE.txt"   # 확장자 없는 파일은 올릴 때 거부될 수 있어 .txt 로 바꾼다
 
 LITE_NOTE_MARK = "Gemini 웹 앱 가벼운 판"   # 환경 안내가 들어갔는지 알아보는 표지
-CONNECTOR_NAME = "Teachwright 교육과정"
+CONNECTOR_NAME = "Teachwright"
 # 데이터 도구(커넥터)로 한글 파일을 만들 수 있는 스킬 {스킬: (도구, 만드는 것)}. 도구는 packages/mcp-remote 에 있다
 LITE_HWPX_TOOLS = {
     "worksheet": ("make_worksheet_hwpx", "학습지"),
@@ -46,7 +46,7 @@ LITE_HWPX_TOOLS = {
     "assessment-items": ("make_exam_hwpx", "시험지와 정답·해설"),
 }
 LITE_PICK_TOOL = (
-    f"한글 파일을 만들 도구를 부를 수 없습니다. 새 대화의 입력칸에 @Teach를 쳐서 {CONNECTOR_NAME}을 고른 뒤 다시 부탁해 주세요."
+    f"한글 파일을 만들 도구를 부를 수 없습니다. 새 대화의 입력칸에 @Teach를 쳐서 {CONNECTOR_NAME}를 고른 뒤 다시 부탁해 주세요."
 )
 # 원본에서 "스크립트로만 파일을 만들라"는 지시와 바꿀 말. 네 스킬에 똑같이 한 번씩 있다
 LITE_SCRIPT_RULES = (

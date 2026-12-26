@@ -88,7 +88,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('initialize 에 서버 정보와 도구 기능으로 답한다', () => {
     expect(initialized.error).toBeUndefined();
-    expect(initialized.result.serverInfo).toMatchObject({ name: 'teachwright-mcp', version: '1.1.0' });
+    expect(initialized.result.serverInfo).toMatchObject({ name: 'teachwright-mcp', title: 'Teachwright', version: '1.1.0' });
     expect(initialized.result.capabilities.tools).toBeDefined();
     expect(initialized.result.instructions).toContain('search_curriculum');
   });

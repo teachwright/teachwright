@@ -119,7 +119,7 @@ const LOGO = '<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><defs><
 /** 앱별 연결 방법. 상태는 설치 안내와 실제 시험(2026-12-10 ChatGPT, 2026-12-12 Gemini 웹)에 맞춘다. */
 const APPS: ReadonlyArray<{ app: string; how: string; status: string; ok: boolean }> = [
   { app: 'ChatGPT (웹·앱)', how: '사이드바 <b>플러그인 → 추가 → 사용자 지정 MCP 서버 추가</b>에 주소를 넣고 인증은 <b>없음</b>으로 둡니다.', status: '확인됨 · 2026-12-10', ok: true },
-  { app: 'Gemini 웹', how: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 입력칸에 <code>@</code>를 쳐서 <b>Teachwright 교육과정</b>을 불러야 도구를 씁니다.', status: '확인됨 · 2026-12-12', ok: true },
+  { app: 'Gemini 웹', how: '<b>맞춤설정 → 커넥터 → + 맞춤</b>에 주소를 넣습니다. 요청할 때 입력칸에 <code>@Teach</code>를 쳐서 <b>Teachwright</b>를 불러야 도구를 씁니다.', status: '확인됨 · 2026-12-12', ok: true },
   { app: 'Claude (웹·데스크톱·앱)', how: '설정의 커넥터에서 사용자 지정 커넥터로 주소를 더합니다.', status: '확인 필요', ok: false },
   { app: 'Claude Code', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다. <code>/mcp</code>로 확인합니다.', status: '플러그인 길은 확인 필요', ok: false },
   { app: 'Codex', how: 'Teachwright 플러그인을 설치하면 함께 연결됩니다.', status: '플러그인 길은 확인 필요', ok: false },
@@ -191,14 +191,14 @@ export function renderLanding(stats: LandingStats, tools: readonly LandingTool[]
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teachwright 교육과정 MCP</title>
+<title>Teachwright MCP</title>
 <meta name="description" content="2022 개정 교육과정 성취기준·성취수준을 AI 앱에 출처와 함께 내주는 원격 MCP 서버. 주소: ${REMOTE_MCP_URL}">
 <style>${CSS}</style>
 </head>
 <body>
 <header class="wrap">
 ${LOGO}
-<h1>Teachwright 교육과정 MCP</h1>
+<h1>Teachwright MCP</h1>
 <p class="lead">AI 앱이 성취기준을 지어내지 않도록, 2022 개정 교육과정 원문과 성취수준을 출처와 함께 내주는 원격 MCP 서버입니다.</p>
 <div class="copy"><code id="mcp-url">${REMOTE_MCP_URL}</code><button type="button" data-copy="${REMOTE_MCP_URL}" aria-label="MCP 주소 복사">복사</button></div>
 <p class="hint">인증 없이 씁니다 · 읽기 전용 · 모든 답에 고시 출처</p>
