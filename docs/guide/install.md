@@ -32,7 +32,7 @@ Teachwright는 쓰시는 앱에 따라 받는 것(교육과정 데이터 도구 
 | [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-26 |
 | [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 | ✓ 됨 | ✓ 됨 | ✓ 됨 | 2026-12-10 |
 
-✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v1.0.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.0.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
+✓ 됨 · △ 가벼운 판 · ? 시험 전 · — 안 됨. 「△ 가벼운 판」은 스크립트·한글 양식을 뺀 스킬입니다. 내려받는 파일은 [v1.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.1.0)에 있습니다. 적힌 내용은 직접 시험한 것과 회사 공식 도움말에 있는 것뿐입니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>
@@ -411,7 +411,7 @@ teacher-kit([AKAZ01/claude-teacher](https://github.com/AKAZ01/claude-teacher), �
 
 ### 11-1. Claude 웹·데스크톱 앱 (시험 전)
 
-1. [1.0.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.0.0)에서 쓰시던 스킬의 zip을 받습니다. 압축은 풀지 않습니다.
+1. [1.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.1.0)에서 쓰시던 스킬의 zip을 받습니다. 압축은 풀지 않습니다.
 2. 설정 → **Skills**에서 **같은 이름**의 스킬을 열고 **⋯ → 교체**로 새 zip을 올립니다([1-5절](#1-5-새-판이-나왔을-때-업데이트)의 그림). 스킬마다 되풀이합니다. 새로 **추가**하면 같은 스킬이 겹칠 수 있습니다.
 3. 교육과정 도구도 쓰려면 커넥터에 `https://mcp.teachwright.dev/mcp`를 더합니다([1-6절](#1-6-교육과정-도구-붙이기-선택)).
 

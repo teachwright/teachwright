@@ -3,7 +3,7 @@
   "name": "io.github.teachwright/teachwright",
   "title": "Teachwright",
   "description": "Korean curriculum standards & HWPX worksheets, rubrics, exams · 교육과정 성취기준 조회와 한글 문서",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://teachwright.dev",
   "repository": {
     "url": "https://github.com/teachwright/teachwright",
