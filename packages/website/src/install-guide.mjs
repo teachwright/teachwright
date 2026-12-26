@@ -190,7 +190,7 @@ export const GUIDES = [
     troubles: [
       { q: '성취기준 코드가 틀려요', a: '<code>@</code>로 부르지 않으면 Gemini가 도구 없이 기억으로 답합니다. 시험에서 상태 변화 단원에 다른 단원 코드 [9과02-01]을 붙였습니다. 꼭 <code>@Teach</code>를 쳐서 <b>Teachwright</b>를 고르세요.' },
       { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다. <code>@</code> 뒤에 이름을 치고 목록에서 그 스킬을 눌러 고릅니다. 바로 Enter를 누르면 목록 맨 위의 다른 스킬이 골라질 수 있습니다.' },
-      { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 스킬과 <b>Teachwright</b>를 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 2026-12-26까지 받은 묶음을 올리셨다면 위 단추로 다시 내려받아 스킬을 새로 올리세요. 그 묶음의 평가 문항 스킬은 오류가 날 수 있습니다. 표로만 답하면 <code>@Teach</code>로 <b>Teachwright</b>를 골랐는지 보고 다시 부탁하세요. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
+      { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 스킬과 <b>Teachwright</b>를 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 표로만 답하면 <code>@Teach</code>로 <b>Teachwright</b>를 골랐는지 보고 다시 부탁하세요. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
       { q: '학생부 글자 수·바이트가 맞나요', a: 'Gemini에서는 세는 스크립트가 없어 어림값입니다. NEIS 입력 칸에서 꼭 확인하세요.' },
       { q: '같은 이름이라 저장이 안 돼요', a: '스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다(2026-12-26 확인). 오류가 나면 옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다.' },
     ],
@@ -223,7 +223,7 @@ export const GUIDES = [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
     ],
-    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다. 2026-12-26까지 1.1.0을 설치하셨다면 버전이 같아 「already at the latest version」만 나옵니다. <code>claude plugin uninstall teachwright@teachwright</code> 뒤 <code>claude plugin install teachwright@teachwright</code>로 지우고 다시 설치하세요.', tested: '2026-12-26' }],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다.', tested: '2026-12-26' }],
     remove: [{ html: '터미널에서 <code>claude plugin uninstall teachwright@teachwright</code>를 입력합니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
   },
@@ -231,7 +231,7 @@ export const GUIDES = [
     id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-26',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
-    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. 데이터 도구는 1.0.0부터 저절로 연결됩니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
+    getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. 데이터 도구는 저절로 연결됩니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
     needs: [
       '컴퓨터에 설치한 Codex CLI.',
       '한글·PPT 파일을 만들려면 <b>Python 3.11 이상</b>.',
@@ -242,9 +242,8 @@ export const GUIDES = [
       { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'codex plugin add teachwright@teachwright') },
       { html: '<code>codex</code>를 <b>새로</b> 실행해 새 세션에서 씁니다.' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 2026-12-26에는 1.0.0에 넣은 고친 플러그인으로 데이터 도구 16개가 실리고 대화에서 불리는 것을 확인했습니다.' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 2026-12-26에는 데이터 도구 16개가 실리고 대화에서 불리는 것을 확인했습니다.' },
     troubles: [
-      { q: '0.1.1을 쓰는데 데이터 도구가 안 보여요', a: '0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 명령으로 1.1.0으로 올리고 새 세션을 여세요. <code>codex mcp add</code>로 따로 연결해 두셨다면 그대로 두어도 겹쳐 보이지 않고, <code>codex mcp remove teachwright</code>로 빼도 됩니다.', copy: copy('명령', 'codex plugin marketplace upgrade') },
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
     ],

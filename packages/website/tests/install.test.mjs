@@ -76,7 +76,8 @@ describe('설치 안내: 앱 고르기', () => {
     assert.deepEqual(byId.chatgpt, { data: 'yes', skills: 'yes', hwpx: 'yes' });
     assert.ok(sectionOf('chatgpt').includes('Work') && sectionOf('chatgpt').includes('Instant'), '스킬은 Work 에서만 된 것을 밝힌다');
     assert.deepEqual(byId['claude-web'], { data: 'yes', skills: 'yes', hwpx: 'yes' });
-    assert.ok(sectionOf('codex').includes('1.0.0부터 저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '0.1.1 사용자는 업데이트한다');
+    assert.ok(sectionOf('codex').includes('저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '데이터 도구가 함께 연결되고 업데이트 방법이 있다');
+    assert.ok(!/까지 (받은|1\.1\.0을 설치)|already at the latest|0\.1\.1을 쓰/.test(page), '예전 파일을 받은 사람을 위한 안내를 두지 않는다');
     assert.equal(byId.gemini.hwpx, 'yes');
     assert.ok(sectionOf('gemini').includes('@Teach') && sectionOf('gemini').includes('빈 파일'), '먼저 고르라고 알리고 빈 파일을 주의시킨다');
     assert.ok(sectionOf('gemini').includes('웹에서 학습지·지도안·채점 기준표·시험지'), '확인한 한글 파일을 밝힌다');
