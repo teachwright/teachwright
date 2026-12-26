@@ -55,7 +55,7 @@
   "source": {
     "curriculum": "2022 개정 교육과정",
     "notices": ["교육부 고시 제2022-33호", "국가교육위원회 고시 제2024-3호"],
-    "dataSource": "교육부 고시 원문, Teachwright 추출",
+    "dataSource": "Teachwright Curriculum Atlas (교육부 고시 원문 기반)",
     "license": "CC BY 4.0"
   }
 }
@@ -365,5 +365,5 @@ gemini mcp add -s user teachwright node /절대/경로/packages/mcp/dist/cli.js
 ## 출처와 라이선스
 
 - 코드: MIT
-- 성취기준 데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
+- 성취기준 데이터: Teachwright Curriculum Atlas (교육부 고시 원문 기반) (CC BY 4.0). 원문은 교육부 고시 제2022-33호와 국가교육위원회 고시 제2024-3호다. 자세한 것은 저장소의 `data/kr/README.md`에 있다.
 - 성취수준 데이터: 한국교육과정평가원, 2022 개정 교육과정에 따른 고등학교 공통과목·선택과목 성취수준(2024~2025), 국가교육과정정보센터(NCIC). 쓸 때 출처를 밝힌다. MIT·CC BY 4.0이 적용되지 않는다. 자세한 것은 `data/kr/2022/achievement-levels/README.md`.

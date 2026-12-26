@@ -40,7 +40,7 @@ describe('모든 답에 출처가 붙는다', () => {
     const { isError, data } = run(name, input);
     expect(isError).toBe(false);
     expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
-    expect(data.source.dataSource).toBe('교육부 고시 원문, Teachwright 추출');
+    expect(data.source.dataSource).toBe('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
     expect(data.source.license).toBe('CC BY 4.0');
   });
 });

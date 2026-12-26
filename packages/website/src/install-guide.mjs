@@ -187,7 +187,7 @@ export const GUIDES = [
       { html: '<b>맞춤설정 → 스킬 → 만들기 → 업로드하기</b>에서 스킬 zip 하나를 고릅니다(이 zip은 풀지 않습니다). 내용이 채워지면 <b>만들기</b>를 누르고 「기능 생성됨」을 확인합니다. 10개를 하나씩 올립니다.' },
       { html: '쓸 때는 입력칸에 <code>@</code>를 쳐서 <b>Teachwright 교육과정</b>이나 스킬(예: <code>@lesson-plan</code>)을 고릅니다.' },
     ],
-    verify: { ask: '@Teachwright 교육과정 중1 과학 상태 변화 성취기준 알려줘', expect: '[9과04-03]·[9과04-04]처럼 맞는 코드와 원문이 나오고, 끝에 「교육부 고시 원문, Teachwright 추출」 같은 출처가 붙습니다. 출처가 없으면 도구를 쓰지 않은 답입니다.' },
+    verify: { ask: '@Teachwright 교육과정 중1 과학 상태 변화 성취기준 알려줘', expect: '[9과04-03]·[9과04-04]처럼 맞는 코드와 원문이 나오고, 끝에 「Teachwright Curriculum Atlas (교육부 고시 원문 기반)」 같은 출처가 붙습니다. 출처가 없으면 도구를 쓰지 않은 답입니다.' },
     troubles: [
       { q: '성취기준 코드가 틀려요', a: '<code>@</code>로 부르지 않으면 Gemini가 도구 없이 기억으로 답합니다. 시험에서 상태 변화 단원에 다른 단원 코드 [9과02-01]을 붙였습니다. 꼭 <code>@</code>로 <b>Teachwright 교육과정</b>을 부르세요.' },
       { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다.' },

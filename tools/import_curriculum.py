@@ -35,7 +35,7 @@ TEACHING_HEADERS_FILE = Path("markdown") / "teaching-assessment-headers.json"
 CONSIDERATIONS_HEADING = "### 영역별 성취기준 적용 시 고려 사항"
 TEACHING_HEADING = "### 교수⋅학습 및 평가"
 TEACHING_GROUPS = ("teachingLearning", "assessment")  # 가. 교수⋅학습, 나. 평가 (md 에 나오는 순서)
-SOURCE = ("데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0) / "
+SOURCE = ("데이터: Teachwright Curriculum Atlas (교육부 고시 원문 기반) (CC BY 4.0) / "
           "원문: 교육부 고시 제2022-33호 및 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터)")
 # 외국어·국제 계열 선택 과목은 다른 고시의 별책이라 별책 표기에 고시 번호가 붙는다 (예: 별책23(2015-74호)).
 TRACK_SOURCE = ("원문: {document} (국가교육과정정보센터). 2022 개정 총론(국가교육위원회 고시 제2024-3호)이 "
