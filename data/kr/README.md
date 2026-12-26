@@ -17,7 +17,7 @@ Teachwright의 첫 나라 팩이다. 2022 개정 교육과정(초·중·고, 직
 - **성취기준·해설·영역 4,451행** (2026-12-26부터): 교육부 고시 제2022-33호 별책 2, 5~14, 16~22의 한글 파일에서 `tools/national-standards`가 직접 뽑는다. 원문 파일의 sha256, 원문 오기를 고친 곳과 까닭, 다시 만드는 법은 `tools/national-standards/README.md`.
 - **과목 이름과 과목 id** (2026-12-26부터): 고시의 과목 제목과 교과(군) 이름을 쓴다. 정한 규칙은 `tools/national-standards/README.md`, 예전 이름과 id를 받아 주는 표는 `packages/curriculum/src/former-names.ts`.
 - **학년(군)** (2026-12-26부터): `초등학교 1~2학년`, `고등학교 공통 과목`처럼 고시의 말로 적는다. 예전 줄임 표기도 도구 입력으로 받는다(`packages/curriculum/src/former-names.ts`).
-- **출처 표시**: "교육부 고시 원문, Teachwright 추출". 고시 원문은 공공저작물이고, Teachwright가 뽑아 정리한 데이터는 **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>)이다. 0.1.x 미리보기 판은 greatsong/k-curriculum-2022 v3.0.1(CC BY 4.0)을 바탕으로 했고, 그 판을 쓸 때는 그 판의 출처 표시를 따른다.
+- **출처 표시**: "교육부 고시 원문, Teachwright 추출". 고시 원문은 공공저작물이고, Teachwright가 뽑아 정리한 데이터는 **CC BY 4.0** (<https://creativecommons.org/licenses/by/4.0/>)이다. 0.1.x와 1.0.0은 greatsong/k-curriculum-2022 v3.0.1(CC BY 4.0)을 바탕으로 했고, 그 판을 쓸 때는 그 판의 출처 표시를 따른다.
   - 직업계 전문 교과(1,993행)는 싣지 않는다. 핵심 아이디어 연결(`coreIdeaIds`)은 이 저장소가 더했다.
 - **외국어·국제 계열 선택 과목 59개의 성취기준 716행** (2026-12-11 추가): 국가교육위원회 고시 제2024-3호 총론이 "【별책 1】에서 <표 6>의 고등학교 외국어⋅국제 계열 선택 과목 교육과정(＊과목 제외)은 교육부 고시 제2015-74호의 【별책 23】과 국가교육위원회 고시 제2024-1호의 【별책 24】에 따릅니다"라고 정했으므로, 그 두 별책(국가교육과정정보센터 NCIC 고시문 원문 HWP)에서 성취기준 절을 옮겼다. 고시 원문(공공저작물)이고, 항목의 `source.book` 이 `별책23(2015-74호)`, `별책24(2024-1호)` 다. 해설·핵심 아이디어·교수⋅학습 및 평가는 아직 없다. 원문 파일, sha256, 원문 오기 고침(코드 2건)과 다시 만드는 법은 `tools/foreign-intl/README.md`.
 - **핵심 아이디어**: 교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮긴 문장이다(처음에는 claude-teacher 키트의 `shared/curriculum/core-ideas/`를 거쳐 왔다). 이제는 `2022/core-ideas.json`이 원천이다.
