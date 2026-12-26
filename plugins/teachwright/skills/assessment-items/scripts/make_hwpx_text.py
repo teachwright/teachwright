@@ -22,6 +22,11 @@ def _xml_text(text: str) -> str:
     return escape(cleaned).replace("\n", "<hp:lineBreak/>")
 
 
+def literal_run(text: str, char_id: int) -> str:
+    """**, __, {{ }}를 꾸밈으로 읽지 않고 글자 그대로 찍는 run. 주소와 사람 이름에 쓴다 (paragraph의 literal)."""
+    return f'<hp:run charPrIDRef="{char_id}"><hp:t>{_xml_text(text)}</hp:t></hp:run>'
+
+
 # 줄바꿈 대신 들어온 글자 "\\n". 수식 {{ }}, 함수에 넣은 코드 글 ("…\\n"), 따옴표 바로 앞, LaTeX 명령(\\nu, \\neq)은 그대로 둔다.
 # 서버(packages/mcp-remote/src/hwpx/newlines.ts)와 같은 규칙이고, 같은 자료(hwpx-newlines.json)로 시험한다.
 _TYPED_NEWLINE = re.compile(r"""\{\{.*?\}\}|\(["'][^"'\n]*["']|\\(?:r\\)?n(?!["']|(?:u|e|eq|i|ot|otin|eg|abla|mid|ewline)(?![A-Za-z]))""")

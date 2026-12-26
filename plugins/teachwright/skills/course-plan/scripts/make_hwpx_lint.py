@@ -37,7 +37,7 @@ def _strings(value) -> list[str]:
     if isinstance(value, str):
         return [value]
     if isinstance(value, dict):
-        return [text for item in value.values() for text in _strings(item)]
+        return [] if value.get("literal") is True else [text for item in value.values() for text in _strings(item)]          # 글자 그대로 찍는 주소는 고칠 글이 아니다
     if isinstance(value, list):
         return [text for item in value for text in _strings(item)]
     return []

@@ -85,7 +85,7 @@ from make_hwpx_design import (
     DOT_MARKS, RUN_SIZE, WIDE_DOT_FONTS, blank_style, plain_dot_style, border_fill_xml, char_look, char_style, collect_designs, item_look_key, marked_style)
 from make_hwpx_design import _border_fill, _margin, _para_pr  # noqa: E402,F401  (헤더 XML 조각: 디자인 모듈에 둠)
 from make_hwpx_shapes import PX, read_shape, shape_xml
-from make_hwpx_text import BACKSLASH_FOR_HANGUL_FONTS, _clean, _xml_text, as_text, update_metadata, _outline_marker, real_newlines  # noqa: F401  (여기서도 쓸 수 있게 다시 내보냄)
+from make_hwpx_text import BACKSLASH_FOR_HANGUL_FONTS, _clean, _xml_text, as_text, literal_run, update_metadata, _outline_marker, real_newlines  # noqa: F401  (여기서도 쓸 수 있게 다시 내보냄)
 from make_hwpx_cells import (  # noqa: F401  (표 칸 모양·크기 어림. 여기서도 쓸 수 있게 다시 내보냄)
     ANSWER_LINE_HEIGHT, CELL_ALIGNS, CELL_FULL_CHAR_WIDTH, CELL_HALF_CHAR_WIDTH, CELL_LINE_HEIGHT, CELL_MARGIN_X,
     CELL_MARGIN_Y, CELL_PADDING_X, CELL_PADDING_Y, CELL_VALIGNS, MAX_LINES, ROW_HEIGHT, MAX_SPAN, MAX_TABLE_COLS, MAX_TABLE_ROWS,
@@ -540,7 +540,8 @@ class SectionWriter:
         size = _choice(block.get("size"), "size", tuple(SIZE_TO_CHAR), "normal")
         keep = _bool_option(block.get("keep_with_next"), "keep_with_next", False)
         para = ALIGN_TO_PARA[align] + ("_keep" if keep else "")
-        return self.text_paragraph(block["text"], para, SIZE_TO_CHAR[size])
+        literal = _bool_option(block.get("literal"), "literal", False)
+        return self.paragraph(literal_run(block["text"], self.styles.char[SIZE_TO_CHAR[size]]), para) if literal else self.text_paragraph(block["text"], para, SIZE_TO_CHAR[size])
 
     def _outline_block(self, block: dict) -> str:
         return self.outline(block.get("items"), block.get("start", 1))

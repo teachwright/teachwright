@@ -6,6 +6,7 @@
 
     "dialogue": [{"who": "교사", "figure": "teacher_f", "text": "말"}, {"who": "갑", "text": "말"}]
     "picture": {"file": "그림.png", "width_mm": 60, "caption": "<그림> 설명"}   # 또는 "그림.png"
+    "credit": "사진: 만든 이 · CC BY-SA 4.0 · 위키미디어 공용 · https://…"   # 그림 칸에 더하는 출처. 시험지에는 찍지 않고 make_exam.py가 정답및채점기준 끝에 모은다
     "picture": [그림 둘]   # 한 줄에 나란히. 칸 있는 표 "table"과 함께 fill_exam_grid.py 상단 설명
 
 그림 파일은 결과 hwpx의 BinData에 압축 없이 넣고 Contents/content.hpf 목록에 올린다
