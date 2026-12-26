@@ -4,6 +4,7 @@
 (Codex 호환 시험 10차 문제 25·27, 2026-12-15). 지시에 적는 법:
     "verdicts": {"ㄱ": "맞음: 까닭", "ㄴ": "틀림: 까닭", "ㄷ": "맞음: 까닭"}                       <보기>(ㄱㄴㄷ) 조합 문항
     "variables": {"change": "빛의 세기", "keep": ["온도", "물의 양"], "measure": "기포 수"}       변인을 묻는 문항
+    "key": ["ㄱ"]                                                                    <보기> 조합 문항에서 핵심 개념을 판단하는 보기 (없어도 된다)
 """
 
 from __future__ import annotations
@@ -42,6 +43,27 @@ def _parts(choice: object) -> tuple[str, ...]:
 def is_statement_set(choices: list) -> bool:
     """모든 선지가 ㄱㄴㄷ 조합인가."""
     return bool(choices) and all(CONSONANTS.fullmatch(str(choice)) for choice in choices)
+
+
+def _statement_marks(item: dict) -> str:
+    return BOGI_MARKS[:len(item.get("bogi") or [])]
+
+
+def check_key_statements(item: dict, choices: list[str], where: str) -> None:
+    """key는 <보기> 조합 문항에서 핵심 개념을 판단하는 보기의 글자 목록이다."""
+    if "key" not in item:
+        return
+    marks, key = _statement_marks(item), item["key"]
+    if not marks or not is_statement_set(choices) or all(len(_parts(choice)) == 1 for choice in choices):
+        raise FillError(f'{where}: key는 <보기>(bogi)의 ㄱㄴㄷ을 "ㄱ, ㄴ"처럼 묶어 고르는 조합 문항에만 적습니다. 지워 주세요')
+    if not isinstance(key, list) or not key or not all(isinstance(mark, str) for mark in key):
+        raise FillError(f'{where}: key는 핵심 개념을 판단하는 보기의 글자 목록이어야 함 (예: "key": ["ㄱ"])')
+    unknown = [mark for mark in key if mark not in list(marks)]
+    if unknown:
+        shown = ", ".join(f'"{mark}"' for mark in unknown)
+        raise FillError(f"{where}: key의 {shown}는 <보기>에 없음. {', '.join(marks)} 가운데에서 적어 주세요")
+    if len(set(key)) != len(key):
+        raise FillError(f"{where}: key에는 같은 보기를 한 번만 적어 주세요")
 
 
 def _object(word: str) -> str:
@@ -134,6 +156,30 @@ def reading_notes(named: list[tuple[str, dict]]) -> list[str]:
     return notes
 
 
+def _skipped(item: dict) -> list[tuple[str, str]]:
+    """(판단하지 않아도 답이 정해지는 핵심 보기, 그 보기를 판단하게 만드는 선지) 목록. 핵심 보기만 답이면 그런 선지가 없어 빈 글."""
+    sets = {frozenset(_parts(choice)) for choice in item["choices"]}
+    right = frozenset(_parts(item["choices"][item["answer"] - 1]))
+    return [(mark, ", ".join(sorted(right ^ {mark}))) for mark in item["key"] if right ^ {mark} not in sets]
+
+
+def key_statement_notes(named: list[tuple[str, dict]]) -> list[str]:
+    """핵심 보기를 판단하지 않고 다른 보기만 풀어도 답이 하나로 정해지는 문항을 알린다. 핵심을 몰라도 맞히면 재려던 것을 재지 못한다."""
+    notes = []
+    for where, item in named:
+        skipped = _skipped(item) if item.get("key") else []
+        if not skipped:
+            continue
+        marks = _object(", ".join(mark for mark, _ in skipped))
+        fixes = [f'오답 선지 하나를 "{pair}"{"으로" if pair[-1] != "ㄹ" else "로"} 바꾸면 {_object(mark)} 판단해야 합니다' if pair else
+                 f"{mark}만 답인 문항은 선지로 막을 수 없으니, 다른 보기 하나도 답에 들게 보기와 선지를 고쳐 주세요" for mark, pair in skipped]
+        if len({len(_parts(choice)) for choice in item["choices"]}) == 1 and not ALL_THAT_APPLY.search(str(item.get("stem"))):
+            fixes.append('선지마다 고르는 개수가 달라지니 문두도 "옳은 것만을 <보기>에서 있는 대로 고른 것은?"처럼 고쳐 주세요')
+        notes.append(ask(f"{where}: 핵심 보기 {marks} 판단하지 않아도 다른 보기만으로 답이 하나로 정해집니다. {'. '.join(fixes)}",
+                         ("교사가 정한 문항", "핵심을 다른 곳에서 물음"), item["key"], item["bogi"], item["choices"], item["answer"]))
+    return notes
+
+
 def bogi_lines(texts: list[str]) -> list[str]:
     """<보기> 진술 앞에 기호를 한 번만 찍는다 (r72). "ㄱ) 물이"의 기호는 늘 떼고, "ㄱ 물이"는 모든 진술이 제 차례의 기호로 시작할 때만 뗀다.
     하나만 그러면 "ㄴ 첨가가 일어난다"처럼 문장의 글자다."""
@@ -162,7 +208,8 @@ def letter_case_notes(named: list[tuple[str, dict]]) -> list[str]:
     notes = []
     for where, item in named:
         choices = [str(choice) for choice in item.get("choices") or []]
-        told = "\n".join(str(item.get(part) or "") for part in ("box", "bogi", "table", "rows"))
+        # 그래프가 없는 문항의 글이 한 글자라도 달라지면 교사가 적어 둔 판단 표시가 무효가 되므로, graph는 있을 때만 더한다
+        told = "\n".join(str(item.get(part) or "") for part in ("box", "bogi", "table", "rows", *(["graph"] if item.get("graph") else [])))
         shown = re.search(r"대문자|소문자|(?<![A-Za-z])[A-Z][a-z](?![A-Za-z])", told)     # 자료에 "Ca" 같은 본보기가 있으면 거기서 규칙을 찾는다
         twins = len({choice.casefold() for choice in choices}) < len(set(choices))
         if twins and re.search(r"규칙|방법|방식|글자", told) and not shown:

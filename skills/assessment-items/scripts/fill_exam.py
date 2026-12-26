@@ -50,8 +50,8 @@
 - 빈칸은 ___(밑줄 문자 3개 이상)로 쓰면 실선 빈칸(밑줄 친 전각 빈칸)이 된다.
 - 글에는 **굵게**, __밑줄__, {{2/3}}(한글 수식)을 쓸 수 있다. \\n은 같은 문단의 줄바꿈이다.
 - dialogue(대화 장면: 인물 그림 위 말풍선)와 picture(그림 파일)를 어느 선택지 유형에나 더할 수 있다.
-  그림의 상대 경로는 지시 JSON이 있는 폴더에서 먼저 찾고 없으면 실행한 폴더에서 찾는다. 쓰는 법은 fill_exam_media.py 상단 설명. 순서는 문제 → picture → box → table → dialogue → bogi → 선택지다.
-  table(칸 있는 표)과 picture 목록(그림 두 장 나란히)은 fill_exam_grid.py 상단 설명.
+  그림의 상대 경로는 지시 JSON이 있는 폴더에서 먼저 찾고 없으면 실행한 폴더에서 찾는다. 쓰는 법은 fill_exam_media.py 상단 설명. 순서는 문제 → picture → graph → box → table → dialogue → bogi → 선택지다.
+  table(칸 있는 표)과 picture 목록(그림 두 장 나란히)은 fill_exam_grid.py, graph(막대·꺾은선·산점도 그래프)는 fill_exam_graph.py 상단 설명.
 - 틀이 없는 유형이나 선택지 수가 틀보다 많거나 줄일 수 없는 문항은 한 번에 모아 오류로 알린다.
 - 문제가 하나라도 있으면 파일을 만들지 않는다.
 """
@@ -82,6 +82,7 @@ from fill_exam_parse import (box_body, fill_page_numbers,
     CIRCLED, COMBO_TABLE, GRID_TABLE, ITEM_START, PARAGRAPHS, POINTS_AT_END, SHORT_TABLE, WRITTEN,
     CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label,
     plainest, read_exam, run_counts)
+from fill_exam_graph import graph_parts
 from fill_exam_grid import picture_parts, table_parts
 from fill_exam_numbers import assign_numbers, exam_written_notice
 from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
@@ -102,7 +103,7 @@ from make_hwpx_equation import equation_script, equation_text_warnings, equation
 from make_hwpx_text import _clean, _xml_text, real_newlines
 from fill_exam_spec import (  # noqa: F401  (시험과 다른 모듈도 여기서 가져다 씀)
     CHOICE_KINDS, COMMON_KEYS, ITEM_KEYS, LAYOUT, PASSAGE, PICTURE_GUIDE, SPEC_KEYS, _check_item, _numbered, _plain,
-    _texts, _validate, verdict_notes)
+    _texts, _validate, printed_picture, verdict_notes)
 
 HEADER_ENTRY = "Contents/header.xml"
 NBSP = "\u00a0"                     # 한글 묶음 빈칸(hp:nbSpace)으로 바꿔 쓴다
@@ -389,6 +390,8 @@ class Writer:
             return self._together(parts) + self.blank(frame.spacer or self.exam.spacer)
         if "picture" in item:
             parts += picture_parts(self.media, item["picture"], frame.stem, where)
+        if "graph" in item:
+            parts += graph_parts(self.media, item["graph"], frame.stem, where, notes)
         if "box" in item:
             parts.append(self._data_box(item["box"], where))
         if "table" in item:
@@ -701,7 +704,7 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     exam = read_exam(form)
     xml = form.section_xml[exam.section]
     header_xml = form.entries[HEADER_ENTRY].decode("utf-8")
-    notes = list(equation_text_warnings(spec.get("items")))
+    notes = list(equation_text_warnings([{**item, "picture": printed_picture(item.get("picture"))} for _, item in named]))
     named, moved = arrange_choices(named)
     notes += moved + choice_order_notes(named) + clue_notes(named) + verdict_notes(named) + rubric_notes(named, spec.get("key")) + scoring_notes(named, spec.get("key")) + teacher_notes(spec.get("clues")) + particle_notes(spec)
     manifest = form.entries.get(MANIFEST, b"").decode("utf-8", "ignore")

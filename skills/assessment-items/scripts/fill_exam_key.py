@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
+from fill_exam_graph import read_table
 from fill_exam_order import (ATOM, FORMULA, GOES_AROUND, ION, NUMBER_CHOICE, ORDINALS, PLAIN_NUMBER, RANGE, SHORT_NUMBER, SUBSCRIPT,
                              _charge, _choice_plain, _context, _has_math, _label_key, _label_kind, _leading_numbers, _numbers,
                              _people_words, declared_letters, label_of, labels_of)
@@ -342,7 +343,7 @@ def _compared(item: dict, texts: list[str], context: str) -> Basis | None:
     same = max(filter(None, heads), key=heads.count, default="")
     if not same or heads.count(same) < 3 or heads.count(same) * 2 <= len(texts) or _people_words(texts):
         return None
-    table = item.get("table") if isinstance(item.get("table"), dict) else {}
+    table = read_table(item)
     rows = [row[0] for row in table.get("rows", []) if isinstance(row, list) and row]
     labels = sorted(set(re.findall(_label(context), " ".join(texts))), key=_label_key)
     for targets in (labels, *(_names([_choice_plain(cell) for cell in cells]) for cells in (rows, table.get("head", [])[1:]))):
@@ -359,7 +360,7 @@ def _compared(item: dict, texts: list[str], context: str) -> Basis | None:
 
 
 def _by_table(item: dict, texts: list[str]) -> Basis | None:
-    table = item.get("table") if isinstance(item.get("table"), dict) else {}
+    table = read_table(item)
     rows = [row[0] for row in table.get("rows", []) if isinstance(row, list) and row]
     for cells in (rows, table.get("head", [])[1:]):
         names = _names([_choice_plain(cell) for cell in cells])
