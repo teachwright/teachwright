@@ -100,7 +100,7 @@ ${css}</style>
 /** 바닥글부터 문서 끝까지. */
 export function pageBottom(version) {
   return `<footer><div class="wrap">
-<div><p><b>Teachwright</b> ${escapeHtml(version)} · 코드 MIT · 교육과정 데이터 CC BY 4.0 (교육부 고시 원문, Teachwright 추출)</p>
+<div><p><b>Teachwright</b> ${escapeHtml(version)} · 코드 MIT · 교육과정 데이터 Teachwright Curriculum Atlas (교육부 고시 원문 기반), CC BY 4.0</p>
 <p>성취수준은 한국교육과정평가원 자료로 이용 조건이 따로 있습니다. 이 사이트는 쿠키·광고 추적·외부 글꼴을 쓰지 않습니다. 방문 수는 쿠키를 쓰지 않는 Cloudflare Web Analytics로만 셉니다.</p>
 <p>${escapeHtml(TRADEMARK_NOTE)}</p></div>
 <div class="foot-links"><a href="${REPO_URL}">GitHub</a><a href="${INSTALL_PATH}">설치 안내</a><a href="${GALLERY_URL}">양식 갤러리</a><a href="https://mcp.teachwright.dev/">MCP 서버</a></div>

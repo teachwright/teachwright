@@ -44,16 +44,6 @@
 - 국가기초학력지원센터(k-basics.org) 공지: 접속 거부로 확인 못 함.
 - "기초학력/성취수준 누리집"이라는 별도 배포처: 찾지 못함.
 
-## greatsong/k-curriculum-2022 에 성취수준이 있는가
-
-**없다.** (2026-12-10, GitHub API로 확인)
-
-- 데이터 파일은 `data/standards.json`, `data/standards.csv` 두 개이고, 열은 `key, code, subject_group, subject, school_level, grade_group, curriculum_category, area, content, keywords, explanation, application_notes, source_book, source_doc`이다. 성취수준(A~E) 열이 없다.
-- 저장소 설명: "2022 개정 교육과정 성취기준 6,444건 — 교육부 고시 별책 원문".
-- 이 저장소의 [LICENSE-DATA](https://github.com/greatsong/k-curriculum-2022/blob/main/LICENSE-DATA)는 원문(교육부 고시, 저작권법 제7조로 조건 없음)과 저장소가 더한 구조화 층(CC BY 4.0)을 나눈다. 교육부에 서면 확인을 요청했고 회신은 아직 게시되지 않았다([docs/LICENSE-REVIEW.md](https://github.com/greatsong/k-curriculum-2022/blob/main/docs/LICENSE-REVIEW.md)).
-- 같은 검토 문서도 "NCIC의 공공누리 제2유형은 평가원 저작물에 한한 것"이라고 적는다. 성취기준(교육부 고시)과 성취수준(평가원 저작물)의 조건이 다르다는 점에서 이 조사와 결론이 같다.
-- 참고: GitHub API는 이 저장소 라이선스를 `NOASSERTION`으로 표시한다(코드 MIT + 데이터 CC BY 4.0 이중 구성이라 자동 판별이 안 됨).
-
 ## design.md 에 대한 제안
 
 - 5절 "성취수준 데이터 (평가원 자료의 공공누리 유형 확인 뒤)"를 "평가원 서면 회신 뒤. 그 전에는 출처 링크만"으로 바꾼다.

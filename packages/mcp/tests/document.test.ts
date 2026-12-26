@@ -37,7 +37,7 @@ describe('check_document', () => {
     expect(data.summary).toMatchObject({ codesFound: 2, errors: 1, warnings: 1 });
     expect(data.findings.map((item: any) => item.kind)).toEqual(['statement_changed', 'unknown_code']);
     expect(data.notice).toContain('교사가 정합니다');
-    expect(data.source.dataSource).toBe('교육부 고시 원문, Teachwright 추출');
+    expect(data.source.dataSource).toBe('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
   });
 
   it('coverage 를 과목 없이 주면 한국어 오류', () => {

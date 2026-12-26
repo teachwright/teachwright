@@ -42,7 +42,7 @@ describe('check_alignment', () => {
     expect(data.limits.length).toBeGreaterThan(0);
     expect(data.verbTable.origin).toBe('interpretation');
     expect(data.source.notices).toEqual(['교육부 고시 제2022-33호', '국가교육위원회 고시 제2024-3호', '교육부 고시 제2015-74호', '국가교육위원회 고시 제2024-1호']);
-    expect(data.source.dataSource).toBe('교육부 고시 원문, Teachwright 추출');
+    expect(data.source.dataSource).toBe('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
   });
 
   it('kind 를 안 주면 other 로 본다', () => {
@@ -187,7 +187,7 @@ describe('get_unit_context', () => {
     expect(data.achievementLevels.conditions).not.toContain('비상업');
     // 수준별 진술문 본문은 싣지 않는다.
     expect(JSON.stringify(data)).not.toContain('역사적 맥락에서 파악할 수 있다');
-    expect(data.source.dataSource).toBe('교육부 고시 원문, Teachwright 추출');
+    expect(data.source.dataSource).toBe('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
   });
 
   it('영역별 핵심 아이디어가 있는 과목은 그 영역의 것을 준다', () => {

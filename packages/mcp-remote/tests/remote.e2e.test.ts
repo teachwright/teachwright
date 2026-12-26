@@ -199,7 +199,7 @@ describe('Worker 번들 (wrangler deploy --dry-run, 올리지 않음)', () => {
       const modules = readdirSync(outdir).filter((name) => name.endsWith('.js') || name.endsWith('.json'));
       expect(modules.filter((name) => name.endsWith('.json'))).toHaveLength(7);
       const text = modules.map((name) => readFileSync(join(outdir, name), 'utf8')).join('\n');
-      expect(text).toContain('교육부 고시 원문, Teachwright 추출');
+      expect(text).toContain('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
       expect(text).toMatch(/ncic-\d/);
       expect(text).toContain('국가교육위원회 고시 제2024-1호');
       expect(readFileSync(join(outdir, 'index.js'), 'utf8')).not.toMatch(/\\uc131\\ucde8/);  // '성취'가 \u 꼴로 묶이지 않았다

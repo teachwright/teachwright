@@ -114,7 +114,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(data.results[0].statement).toContain('광합성');
     expect(data.results[0].schoolLevel).toBe('중학교');
     expect(data.source.notices).toContain('교육부 고시 제2022-33호');
-    expect(data.source.dataSource).toContain('교육부 고시 원문, Teachwright 추출');
+    expect(data.source.dataSource).toContain('Teachwright Curriculum Atlas (교육부 고시 원문 기반)');
   });
 
   it('tools/call get_standard, get_subject, get_core_ideas, list_subjects 가 답한다', async () => {

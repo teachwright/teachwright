@@ -27,7 +27,7 @@ A 를 고른 이유: 이 저장소의 원칙(원문 근거, 지어내지 않기,
 
 ```json
 {
-  "schemaVersion": 1, "frameworkId": "k-curriculum-2022", "kind": "prerequisiteGraph", "rulesVersion": 4,
+  "schemaVersion": 1, "frameworkId": "kr-2022", "kind": "prerequisiteGraph", "rulesVersion": 4,
   "generator": "tools/curriculum-graph/build_graph.py",
   "notice": "… 참고용 연결 … 사람 검수 전 …",
   "methods": { "auto": "…", "needs_review": "…", "reviewed": "…" },

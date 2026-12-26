@@ -30,7 +30,7 @@ const REPO_ROOT = resolve(HERE, '..', '..', '..');
 const SCHEMA_VERSION = 1;
 const FRAMEWORK_ID = 'kr-2022';
 /** 모든 답과 문서에 붙는 데이터 출처. 고시 원문은 공공저작물이고, 뽑아 정리한 데이터는 CC BY 4.0 이다 (NOTICE.md). */
-const DATA_SOURCE = '교육부 고시 원문, Teachwright 추출';
+const DATA_SOURCE = 'Teachwright Curriculum Atlas (교육부 고시 원문 기반)';
 const NOTICES = [
   { id: '교육부 고시 제2022-33호', issuer: '교육부', date: '2022-12-22', title: '초·중등학교 교육과정' },
   { id: '국가교육위원회 고시 제2024-3호', issuer: '국가교육위원회', date: null, title: null },

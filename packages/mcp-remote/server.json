@@ -27,7 +27,7 @@
         "auth": "none",
         "license": "MIT",
         "data": {
-          "source": "교육부 고시 원문, Teachwright 추출",
+          "source": "Teachwright Curriculum Atlas (교육부 고시 원문 기반)",
           "url": "https://github.com/teachwright/teachwright",
           "license": "CC BY 4.0"
         },
