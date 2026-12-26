@@ -164,6 +164,20 @@ def test_rubric_table_groups_elements_and_lists_scale(tmp_path):
     assert "1. 탐구 보고서" in body and "수학자" not in body and "방정식과 부등식" not in body   # 양식 원래 글이 남지 않음
 
 
+def test_hundred_point_scale_is_packed_and_rows_grow_evenly():
+    """양식 없이 만드는 표: "100, 95"처럼 한 줄에 둘씩 적고, 그래도 모자라면 모든 행을 고르게 늘린다."""
+    sets = [[40, 32, 24, 20], [35, 28, 21, 18], [25, 20, 15, 12]]
+    elements = [{"name": f"요소{n}", "points": s[0], "levels": [{"text": f"기준 {v}", "score": v} for v in s]}
+                for n, s in enumerate(sets)]
+    plan = read_plan(changed(HIGH, "evaluation.tasks.0.areas", [{"area": "보고서", "points": 100, "elements": elements}]))
+    table = rubric_tables(plan["evaluation"]["tasks"][0])[0]
+    scale = table["rows"][0][-1]["text"]
+    totals = sorted({a + b + c for a in sets[0] for b in sets[1] for c in sets[2]}, reverse=True)
+    assert scale.startswith("100, 95\n") and scale.replace("\n", ", ") == ", ".join(map(str, totals))
+    heights = [cell["height_px"] for row in table["rows"] for cell in row if cell.get("height_px")]
+    assert len(heights) == 12 and max(heights) - min(heights) <= 1
+
+
 def test_long_rubric_is_split_into_tables_that_each_keep_their_header():
     """영역·척도 칸이 모든 행을 합쳐 한글이 행 단위로 나누지 못한다: 표마다 통째로 옮기고 묶음 경계에서 나눈다."""
     long_text = "채점 기준을 길게 적은 문장입니다. " * 6

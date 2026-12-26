@@ -6,7 +6,7 @@ import { equationWidth, roundHalfEven, splitEquations } from '../src/hwpx/equati
 import { FORM_LIMITS, HEADER, PREVIEW, SECTION } from '../src/hwpx/form.js';
 import { buildLessonHwpx, lessonTexts, parseLesson } from '../src/hwpx/lesson.js';
 import RUBRIC_FORM from '../src/hwpx/forms/rubric.json' with { type: 'json' };
-import { buildRubricHwpx, fmt, parseRubric, rubricTexts } from '../src/hwpx/rubric.js';
+import { buildRubricHwpx, fmt, parseRubric, rubricTexts, scoreNotices } from '../src/hwpx/rubric.js';
 
 // 기준 파일은 python tools/export_hwpx_forms.py 가 스킬 스크립트로 만든 것 (pytest 가 지금 스크립트와 같은지 본다)
 const fixture = (name: string): string => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -21,6 +21,12 @@ describe('수행평가 채점 기준표: 파이썬 make_rubric_form.py 와 같�
     expect(texts[HEADER]).toBeUndefined();
     expect((RUBRIC_FORM as { entries: Record<string, { text?: string }> }).entries[HEADER]?.text).toBe(fixture('hwpx-rubric.header.xml'));
     expect(lf(texts[PREVIEW] ?? '')).toBe(lf(fixture('hwpx-rubric.preview.txt')));
+  });
+
+  it('100점 만점, 유의사항 없는 표: 한 줄에 여러 점수, 새 아래 테두리까지 파이썬과 같다', () => {
+    const texts = rubricTexts(parseRubric(json('hwpx-rubric-100')));
+    expect(texts[SECTION]).toBe(fixture('hwpx-rubric-100.section0.xml'));
+    expect(texts[HEADER]).toBe(fixture('hwpx-rubric-100.header.xml'));
   });
 
   it('점수 대신 단계 이름을 주면 파이썬과 같은 점수 없는 표가 되고, 섞으면 오류', () => {
@@ -105,19 +111,35 @@ describe('입력 크기 상한', () => {
     expect(() => parseLesson({ title: long })).toThrow('문서 전체 글이 너무 깁니다');
   });
 
-  it('평가 척도는 나올 수 있는 합으로, 많으면 수준 수만큼 점수 구간으로 묶는다 (make_rubric_form.py 와 같은 값)', () => {
-    const scaleOf = (levels: number[][], scale?: unknown[]): string => {
-      const [task] = parseRubric({ tasks: [{ title: 'T', scale, areas: [{ name: '가', elements: levels.map((scores, i) => ({ name: `요소${i}`, levels: scores.map((s) => ['글', s]) })) }] }] });
-      const section = rubricTexts([task!])[SECTION] ?? '';
-      return [...section.matchAll(/<hp:t>([\d.~]+)<\/hp:t>/g)].map((m) => m[1]).filter((t): t is string => t !== undefined).join(' ');
-    };
-    expect(scaleOf([[10, 6], [5, 3]])).toContain('15 13 11 9');
-    expect(scaleOf([[40, 35, 30, 25, 20], [40, 35, 30, 25, 20], [20, 18, 16, 14, 12]])).toContain('100~91 90~81 80~72 71~62 61~52');
-    expect(scaleOf(Array.from({ length: 10 }, () => [10, 0]))).toContain('100~70 60~40 30~0');
-    expect(scaleOf([[8, 6, 4], [12, 9.5, 7], [10, 8]])).toContain('30~27.5 26~23 21.5~19');
-    // AI 가 수만으로 길게 넘긴 척도도 묶는다 (2026-12-13 ChatGPT 시험), 글이 섞이면 준 대로
-    const range = Array.from({ length: 41 }, (_, i) => 100 - i * 2);
-    expect(scaleOf([[20, 16, 12, 8, 4]], range)).toContain('100~86 84~70 68~54 52~38 36~20');
-    expect(scaleOf([[10, 5]], [10, '9~6', 5])).toContain('10 9~6 5');
+  const taskOf = (levels: number[][], scale?: unknown[]) => parseRubric({ tasks: [{ title: 'T', scale, notes: [], areas: [{ name: '가', elements: levels.map((scores, i) => ({ name: `요소${i}`, levels: scores.map((s) => ['글', s]) })) }] }] });
+  const scaleCell = (levels: number[][], scale?: unknown[]): string[] => {
+    const cells = [...(rubricTexts(taskOf(levels, scale))[SECTION] ?? '').matchAll(/<hp:tc .*?<\/hp:tc>/gs)].map(([tc]) => tc);
+    const cell = cells.find((tc) => tc.includes('colAddr="4" rowAddr="3"')) ?? '';
+    return [...cell.matchAll(/<hp:t>([^<]*)<\/hp:t>/g)].flatMap((m) => (m[1] ?? '').split(', '));
+  };
+
+  it('평가 척도는 나올 수 있는 합을 큰 것부터 모두 적고, 구간으로 묶지 않는다 (make_rubric_form.py 와 같은 값)', () => {
+    const reachable = (levels: number[][]): number[] => [...new Set(levels
+      .reduce((sums, scores) => sums.flatMap((sum) => scores.map((s) => sum + s)), [0]).map((sum) => Number(sum.toFixed(4))))].sort((a, b) => b - a);
+    for (const levels of [
+      [[10, 6], [5, 3]],
+      Array.from({ length: 3 }, () => [10, 8, 6, 5]),
+      [[40, 32, 24, 20], [35, 28, 21, 18], [25, 20, 15, 12]],
+      Array.from({ length: 10 }, () => [10, 0]),
+      [[8, 6, 4], [12, 9.5, 7], [10, 8]],
+      [[0.1, 0], [0.2, 0], [0.3, 0]],
+    ]) expect(scaleCell(levels).map(Number)).toEqual(reachable(levels));
+  });
+
+  it('학교가 준 척도는 그대로 두고, 나올 수 없는 점수와 만점을 알린다', () => {
+    expect(scaleCell([[10, 5]], [10, '9~6', 5])).toEqual(['10', '9~6', '5']);
+    expect(scoreNotices(taskOf([[10, 5]], [10, 7, 5])).warnings.join()).toContain('(7)');
+    expect(scoreNotices(taskOf([[10, 5]], [10, 5])).warnings).toEqual([]);
+    // 합이 400가지를 넘어도 학교 척도를 주었으면 만든다
+    const odd = [[20, 16.3, 12.1, 8.7, 4.9], [20, 15.8, 11.6, 7.3, 3.2], [20, 17.1, 13.4, 9.2, 5.5], [20, 14.9, 10.7, 6.1, 2.4], [20, 18.2, 12.9, 8.3, 1.6]];
+    expect(scaleCell(odd, [100, 90, 80])).toEqual(['100', '90', '80']);
+    expect(scoreNotices(taskOf(odd, [100, 90, 80])).warnings.join()).toContain('확인하지 못했습니다');
+    expect(() => scaleCell(odd)).toThrow("'scale'로 직접");
+    expect(scoreNotices(taskOf([[10, 8], [10, 8], [10, 8]])).notes.join()).toContain('만점: 30점');
   });
 });

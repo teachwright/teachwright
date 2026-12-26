@@ -483,3 +483,35 @@ def test_a_failed_highlight_step_leaves_the_earlier_elementary_file_and_no_draft
         build(ELEMENTARY, target)
     assert target.read_bytes() == before
     assert [p.name for p in tmp_path.iterdir()] == ["elem.hwpx"]
+
+
+# ---------------------------------------------------------------- 평가 척도와 영역 테두리 (2026-12-26)
+
+def scored_task(sets: list[list[int]], areas: int) -> dict:
+    """수준 점수 sets로 요소를 만들어 평가 영역 areas개에 차례로 나눈 과제."""
+    elements = [{"name": f"요소{n}", "points": scores[0], "levels": [{"text": f"기준 {s}", "score": s} for s in scores]}
+                for n, scores in enumerate(sets)]
+    parts = [elements[n:n + 1] for n in range(areas - 1)] + [elements[areas - 1:]]
+    return {**HIGH["evaluation"]["tasks"][0], "name": "척도 과제",
+            "areas": [{"area": f"가영역{n}", "points": sum(e["points"] for e in part), "elements": part}
+                      for n, part in enumerate(parts)]}
+
+
+@pytest.mark.parametrize("form", [None, TEACHING_FORM])
+@pytest.mark.parametrize("sets", [[[10, 8, 6, 5]] * 3, [[40, 32, 24, 20], [35, 28, 21, 18], [25, 20, 15, 12]]])
+def test_scale_is_every_reachable_total_and_later_areas_have_one_top_line(tmp_path, form, sets):
+    spec = changed(HIGH, "evaluation.tasks", [scored_task(sets, 3)])
+    _, _, xml = make(tmp_path, spec, form=form)
+    assert table_problems(xml) == []
+    table = next(t for t in re.findall(r"<hp:tbl .*?</hp:tbl>", xml, re.S) if "가영역0" in t)
+    words = [", ".join(re.findall(r"<hp:t>([^<]*)</hp:t>", tc)) for tc in re.findall(r"<hp:tc .*?</hp:tc>", table, re.S)]
+    totals = sorted({a + b + c for a in sets[0] for b in sets[1] for c in sets[2]}, reverse=True)
+    assert ", ".join(map(str, totals)) in words
+    header = zipfile.ZipFile(tmp_path / "out.hwpx").read("Contents/header.xml").decode("utf-8")
+
+    def top(name: str) -> str:
+        number = re.search(r'borderFillIDRef="(\d+)"', cell_with(table, name)).group(1)
+        fill = re.search(rf'<hh:borderFill id="{number}".*?</hh:borderFill>', header, re.S).group(0)
+        return re.search(r'<hh:topBorder type="(\w+)"', fill).group(1)
+
+    assert top("가영역0") == "DOUBLE_SLIM" and top("가영역1") == top("가영역2") == "SOLID"

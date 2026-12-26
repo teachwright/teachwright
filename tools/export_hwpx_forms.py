@@ -32,7 +32,7 @@ SHARED = ROOT / "shared" / "scripts"
 # 이름: (스킬 스크립트, 양식 파일, 시험 입력 이름들)
 FORMS = {
     "rubric": (ROOT / "skills" / "rubric" / "scripts" / "make_rubric_form.py",
-               ROOT / "skills" / "rubric" / "assets" / "rubric_form.hwpx", ("hwpx-rubric", "hwpx-rubric-stages")),
+               ROOT / "skills" / "rubric" / "assets" / "rubric_form.hwpx", ("hwpx-rubric", "hwpx-rubric-stages", "hwpx-rubric-100")),
     "lesson": (ROOT / "skills" / "lesson-plan" / "scripts" / "make_lesson_form.py",
                ROOT / "skills" / "lesson-plan" / "assets" / "lesson_plan_form.hwpx",
                ("hwpx-lesson-split", "hwpx-lesson-integrated", "hwpx-lesson-long")),

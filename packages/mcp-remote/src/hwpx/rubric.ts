@@ -7,7 +7,7 @@
 import FORM_JSON from './forms/rubric.json' with { type: 'json' };
 import { clean } from './build.js';
 import {
-  FormError, PREVIEW, SECTION, checkCount, checkSize, findAll, get, group, indexOf, isRecord, or, packForm, pyStr, replaceEvery, replaceOnce,
+  FormError, HEADER, PREVIEW, SECTION, checkCount, checkSize, findAll, get, group, indexOf, isRecord, or, packForm, pyStr, replaceEvery, replaceOnce,
   rfind, strip, subAll, subFirst, textUnits, xml, type FormPackage,
 } from './form.js';
 
@@ -170,48 +170,79 @@ function checkTask(task: unknown, where: string): RubricTask {
   };
 }
 
-/** make_rubric_form.py 의 SCALE_ROWS·SCALE_BANDS·SCALE_SUMS 와 같다. */
-const SCALE_ROWS = 10;
-const SCALE_BANDS = [3, 5] as const;
+/** make_rubric_form.py 의 SCALE_SUMS·SCALE_PER_LINE 과 같다. */
 const SCALE_SUMS = 400;
+const SCALE_PER_LINE = 4;
+
+const elementsOf = (task: RubricTask): Element[] => task.areas.flatMap((area) => area.elements);
+/** 파이썬 round(값, 4). 소수 점수를 더할 때 생기는 0.30000000000000004 같은 값을 하나로 본다. */
+const round4 = (value: number): number => Number(value.toFixed(4));
 
 /** 요소마다 수준 하나씩 고를 때 나올 수 있는 합 (큰 것부터). */
-function sums(elements: Element[]): number[] {
+function sums(task: RubricTask): number[] {
   let totals = new Set<number>([0]);
-  for (const element of elements) {
+  for (const element of elementsOf(task)) {
     const next = new Set<number>();
-    for (const total of totals) for (const [, points] of element.levels) next.add(total + Number(points));
+    for (const sum of totals) for (const [, points] of element.levels) next.add(round4(sum + Number(points)));
     totals = next;
-    if (totals.size > SCALE_SUMS) throw new FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 'scale'로 직접 적어 주세요");
+    if (totals.size > SCALE_SUMS) throw new FormError("나올 수 있는 점수 합이 너무 많아 평가 척도를 셀 수 없음. 수준 점수의 소수를 줄이거나 'scale'로 직접 적어 주세요");
   }
   return [...totals].sort((x, y) => y - x);
 }
 
-/** 점수 목록(큰 것부터)을 10개 이하면 그대로, 넘으면 수준 수(3~5)만큼 같은 폭의 구간으로 ("100~93"). */
-function bandsOf(values: number[], elements: Element[]): string[] {
-  if (values.length <= SCALE_ROWS) return values.map(fmt);
-  const bands = Math.min(Math.max(Math.max(...elements.map((element) => element.levels.length)), SCALE_BANDS[0]), SCALE_BANDS[1]);
-  const top = values[0] ?? 0;
-  const width = (top - (values.at(-1) ?? 0)) / bands;
-  const groups: number[][] = Array.from({ length: bands }, () => []);
-  for (const value of values) groups[Math.min(bands - 1, Math.floor((top - value) / width))]?.push(value);
-  return groups.filter((group) => group.length).map((group) => (group.length === 1 ? fmt(group[0]!) : `${fmt(group[0]!)}~${fmt(group.at(-1)!)}`));
-}
-
-/** 평가 척도: 'scale'이 없으면 나올 수 있는 합. 수만으로 된 긴 'scale'도 같은 규칙으로 묶고, 글이 섞이면 준 대로 쓴다. */
+/** 평가 척도: 학교가 정한 'scale'이 있으면 준 대로, 없으면 실제로 나올 수 있는 합을 큰 것부터 빠짐없이. 구간으로 묶지 않는다. */
 function scaleOf(task: RubricTask): string[] {
-  const elements = task.areas.flatMap((area) => area.elements);
   if (task.scale !== undefined && task.scale !== null) {
     if (!Array.isArray(task.scale) || task.scale.length === 0) throw new FormError("'scale'은 점수 목록이어야 함");
     checkCount(task.scale, RUBRIC_LIMITS.scale, "'scale'");
-    if (task.scale.some((value: unknown) => typeof value === 'string')) {
-      return task.scale.map((value: unknown) => (typeof value === 'string' ? value : fmt(score(value, 'scale'))));
-    }
-    const given = [...new Set(task.scale.map((value: unknown) => score(value, 'scale')))].sort((x, y) => y - x);
-    return bandsOf(given, elements);
+    return task.scale.map((value: unknown) => (typeof value === 'string' ? value : fmt(score(value, 'scale'))));
   }
-  if (task.stages) return [...new Set(elements.flatMap((element) => element.levels.map(([, mark]) => String(mark))))];
-  return bandsOf(sums(elements), elements);
+  if (task.stages) return [...new Set(elementsOf(task).flatMap((element) => element.levels.map(([, mark]) => String(mark))))];
+  return [...new Set(sums(task).map(fmt))];
+}
+
+/** 학교가 준 척도 가운데 요소 점수를 더해 나올 수 없는 점수. "9~6" 같은 글은 양 끝 수를 본다. */
+function impossible(task: RubricTask): string[] {
+  if (task.scale === undefined || task.scale === null || task.stages) return [];
+  const possible = new Set(sums(task).map(fmt));
+  const numbers = scaleOf(task).flatMap((value) => findAll(/[0-9]+(?:\.[0-9]+)?/, value));
+  return [...new Set(numbers.map((number) => fmt(Number(number))))].filter((number) => !possible.has(number));
+}
+
+/** 척도 칸의 줄. 한 줄에 하나씩, 칸 높이를 넘치면 칸 너비에 들어가는 만큼 한 줄에 여러 점수. */
+function scaleLines(task: RubricTask, width: number, height: number): string[] {
+  const values = scaleOf(task);
+  if (task.stages) return values;
+  const room = Math.max(1, Math.floor((height - 400) / LINE_PITCH));
+  let lines = values;
+  for (let count = 2; count <= SCALE_PER_LINE; count += 1) {
+    const packed = Array.from({ length: Math.ceil(values.length / count) }, (_, i) => values.slice(i * count, (i + 1) * count).join(', '));
+    if (lines.length <= room || packed.some((line) => linesIn(line, width) > 1)) break;
+    lines = packed;
+  }
+  return lines;
+}
+
+/** 나올 수 없는 점수 알림. 학교가 척도를 주었으면 합을 다 세지 못해도 파일은 만든다. */
+function scaleWarning(task: RubricTask): string[] {
+  const title = clean(task.title);
+  let wrong: string[];
+  try {
+    wrong = impossible(task);
+  } catch (error) {
+    if (!(error instanceof FormError)) throw error;
+    return [`「${title}」 나올 수 있는 합이 너무 많아, 주신 평가 척도에 나올 수 없는 점수가 있는지 확인하지 못했습니다. 선생님에게 알리세요`];
+  }
+  return wrong.length ? [`「${title}」 평가 척도에 요소 점수를 더해 나올 수 없는 점수가 있습니다 (${wrong.join(', ')}). 학교가 정한 척도면 그대로 두고 선생님에게 알리고, 아니면 scale 을 빼고 다시 만드세요`] : [];
+}
+
+/** 만든 뒤 AI 가 답에서 묻거나 알릴 점: 만점, 나올 수 없는 척도 점수. */
+export function scoreNotices(tasks: RubricTask[]): { notes: string[]; warnings: string[] } {
+  const scored = tasks.filter((task) => !task.stages);
+  return {
+    notes: scored.map((task) => `「${clean(task.title)}」 만점: ${fmt(total(elementsOf(task).map(maxScore)))}점. 선생님이 만점을 말하지 않았으면 답에서 이 만점이 맞는지 꼭 물어보세요`),
+    warnings: scored.flatMap(scaleWarning),
+  };
 }
 
 // ---------------------------------------------------------------- 표
@@ -237,8 +268,16 @@ function headRows(at: Get, task: RubricTask): [string[], number[]] {
 }
 
 const maxScore = (element: Element): number => Math.max(...element.levels.map(([, s]) => Number(s)));
-/** 이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다. */
-const pointsLine = (elements: Element[], stages: boolean): string[] => (stages ? [] : [`(${fmt(total(elements.map(maxScore)))}점)`]);
+/** 이름 아래 줄의 만점 "(9점)". 단계 이름만 쓰면 없다. "(100점)"처럼 칸보다 길어 "점)"만 넘어가면 괄호를 뺀다. */
+function pointsLine(elements: Element[], stages: boolean, width: number): string[] {
+  if (stages) return [];
+  const points = `${fmt(total(elements.map(maxScore)))}점`;
+  return [linesIn(`(${points})`, width) > 1 ? points : `(${points})`];
+}
+
+const BORDER_RE = /borderFillIDRef="(\d+)"/;
+/** tc 칸의 테두리만 other 칸의 것으로. */
+const bordered = (tc: string, other: string): string => subFirst(tc, BORDER_RE, () => group(BORDER_RE, other));
 
 function bodyRows(at: Get, task: RubricTask, start: number): [string[], number[]] {
   const plan: { area: Area; element: Element; e: number; l: number; text: string; mark: string; kind: number }[] = [];
@@ -250,8 +289,13 @@ function bodyRows(at: Get, task: RubricTask, start: number): [string[], number[]
       });
     });
   }
-  const heights = plan.map(({ text, mark, kind }) => Math.max(rowHeight(text, widthOf(at(2, kind))), rowHeight(mark, widthOf(at(3, kind)))));
-  const scale = scaleOf(task);
+  const written = plan.map(({ text, mark, kind }) => Math.max(rowHeight(text, widthOf(at(2, kind))), rowHeight(mark, widthOf(at(3, kind)))));
+  const scale = scaleLines(task, widthOf(at(4, 3)), total(written));
+  // 그래도 넘치면 모든 행을 고르게 늘린다 (한글은 마지막 행만 늘린다)
+  const lacking = task.stages ? 0 : Math.max(0, scale.length * LINE_PITCH + 400 - total(written));
+  const heights = written.map((height) => height + Math.ceil(lacking / written.length));
+  // 양식의 영역 칸(0, 3)은 머리행과 맞닿아 위쪽이 두 줄이다. 둘째 영역부터는 위쪽이 한 줄인 기본점수 칸(0, 19)의 테두리를 쓴다
+  const laterArea = bordered(at(0, 3), at(0, 19));
   const spanHeight = (from: number, span: number): number => total(heights.slice(from, from + span));
   const rows = plan.map(({ area, element, e, l, text, mark, kind }, position) => {
     const rowNo = start + position;
@@ -259,12 +303,13 @@ function bodyRows(at: Get, task: RubricTask, start: number): [string[], number[]
     let cells = '';
     if (e === 0 && l === 0) {
       const span = total(area.elements.map((item) => item.levels.length));
-      cells += cell(at(0, 3), rowNo, spanHeight(position, span), texts(at(0, 3), [area.name, ...pointsLine(area.elements, task.stages)]), span);
+      const source = position === 0 ? at(0, 3) : laterArea;
+      cells += cell(source, rowNo, spanHeight(position, span), texts(source, [area.name, ...pointsLine(area.elements, task.stages, widthOf(source))]), span);
     }
     if (l === 0) {
       const span = element.levels.length;
       const source = kind === 3 ? at(1, 3) : at(1, 7);
-      cells += cell(source, rowNo, spanHeight(position, span), texts(source, [element.name, ...pointsLine([element], task.stages)]), span);
+      cells += cell(source, rowNo, spanHeight(position, span), texts(source, [element.name, ...pointsLine([element], task.stages, widthOf(source))]), span);
     }
     cells += cell(at(2, kind), rowNo, height, texts(at(2, kind), [text]));
     cells += cell(at(3, kind), rowNo, height, texts(at(3, kind), [mark]));
@@ -374,10 +419,42 @@ export function baseWarnings(tasks: RubricTask[]): string[] {
   return [`기본점수·예외 점수가 학교 학업성적관리규정과 맞는지 선생님이 확인해야 합니다 (${[...new Set(given)].join(' / ')}). 선생님이 준 값이 아니면 "○점 [확인 필요]"로 바꿔 다시 만드세요`];
 }
 
-/** 바뀐 항목: 본문(section0.xml)과 미리 보기 글. */
+/** 표마다 맨 아래 선을 바깥 선(0.4 mm)으로 (파이썬 _close_tables). 양식에 그런 테두리가 없으면 머리 정보에 하나 더한다. */
+function closeTables(source: string, header: string): [string, string] {
+  const fills = new Map(findAll(/<hh:borderFill id="\d+".*?<\/hh:borderFill>/s, header).map((fill) => [group(/id="(\d+)"/, fill, 1), fill]));
+  const top = Math.max(...[...fills.keys()].map(Number));
+  const added = new Map<string, string>();
+  const extra: string[] = [];
+  const closed = (id: string): string => {
+    const old = fills.get(id) ?? '';
+    const fill = subFirst(old, /<hh:bottomBorder type="\w+" width="[^"]+"/, () => '<hh:bottomBorder type="SOLID" width="0.4 mm"');
+    if (fill === old) return id;
+    const known = added.get(id);
+    if (known !== undefined) return known;
+    const next = String(top + added.size + 1);
+    added.set(id, next);
+    extra.push(replaceOnce(fill, `id="${id}"`, `id="${next}"`));
+    return next;
+  };
+  const body = subAll(source, TABLE_RE, (found) => {
+    const rows = Number(group(/rowCnt="(\d+)"/, found, 1));
+    return subAll(found, CELL_RE, (tc) => {
+      const end = Number(group(/rowAddr="(\d+)"/, tc, 1)) + Number(group(/rowSpan="(\d+)"/, tc, 1));
+      return end === rows ? subFirst(tc, BORDER_RE, (_, id) => `borderFillIDRef="${closed(id ?? '')}"`) : tc;
+    });
+  });
+  if (!extra.length) return [body, header];
+  const counted = subFirst(header, /(<hh:borderFills itemCnt=")\d+/, (_, head) => `${head}${fills.size + extra.length}`);
+  return [body, replaceOnce(counted, '</hh:borderFills>', `${extra.join('')}</hh:borderFills>`)];
+}
+
+/** 바뀐 항목: 본문(section0.xml)과 미리 보기 글, 테두리를 더했으면 머리 정보(header.xml). */
 export function rubricTexts(tasks: RubricTask[]): Record<string, string> {
+  const original = FORM.entries[HEADER]?.text ?? '';
+  const [body, header] = closeTables(section(FORM.entries[SECTION]?.text ?? '', tasks), original);
   return {
-    [SECTION]: section(FORM.entries[SECTION]?.text ?? '', tasks),
+    [SECTION]: body,
+    ...(header === original ? {} : { [HEADER]: header }),
     [PREVIEW]: tasks.map((task) => clean(task.title)).join('\r\n'),
   };
 }
