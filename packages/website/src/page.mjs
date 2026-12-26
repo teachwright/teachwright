@@ -5,6 +5,7 @@
 import {
   GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
 } from './content.mjs';
+import { callWordsHtml } from './call-view.mjs';
 import { APPS_CSS, connectList, worksWith } from './apps-view.mjs';
 import { RELEASE_TAG } from './install-guide.mjs';
 import { ARROW, GITHUB_ICON, INSTALL_PATH, escapeHtml, pageBottom, pageTop } from './layout.mjs';
@@ -70,6 +71,7 @@ ${connectList()}
 <p class="muted small">메뉴 이름은 앱 판과 요금제에 따라 다를 수 있습니다. 로컬 서버와 단계별 안내는 <a href="${INSTALL_PATH}">앱별 설치 안내</a>에 있습니다.</p></div>
 <div><h3 class="tools-title">도구 ${tools.length}개 <span class="muted">· 이렇게 물어보세요</span></h3><ul class="tools">${toolItems}</ul></div>
 </div>
+${callWordsHtml()}
 </div></section>`;
 }
 

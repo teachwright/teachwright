@@ -12,6 +12,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { callWordInstructions } from 'teachwright-mcp';
 import { HWPX_DOCUMENTS } from '../src/hwpx/documents.js';
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -119,9 +120,14 @@ describe('원격 종단 시험 (wrangler dev ↔ 로컬 stdio)', () => {
     stop(wrangler);
   });
 
-  it('initialize: 서버 이름·판·안내문·기능이 같다', () => {
+  it('initialize: 서버 이름·판·안내문·기능이 같다', async () => {
     expect(remote.getServerVersion()).toEqual(local.getServerVersion());
-    expect(remote.getInstructions()).toEqual(local.getInstructions());
+    // 부르는 말 안내만 다르다: 한글 파일 도구는 원격에만 있다.
+    const names = async (client: typeof remote) => new Set((await client.listTools()).tools.map((tool) => tool.name));
+    const [remoteWords, localWords] = [callWordInstructions(await names(remote)), callWordInstructions(await names(local))];
+    expect(remoteWords).toContain('make_worksheet_hwpx');
+    expect(localWords).not.toContain('make_worksheet_hwpx');
+    expect(remote.getInstructions()?.replace(remoteWords, localWords)).toEqual(local.getInstructions());
     expect(remote.getServerCapabilities()).toEqual(local.getServerCapabilities());
   });
 

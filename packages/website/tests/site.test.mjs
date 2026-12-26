@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { TOOLS } from 'teachwright-mcp';
+import { CALL_WORDS, TOOLS } from 'teachwright-mcp';
 
 import { PACKAGE_DIR, ROOT, buildSite } from '../build.mjs';
+import { replaceCallWords } from '../src/call-view.mjs';
 import { REMOTE_MCP_URL, SKILLS, TOOL_EXAMPLES } from '../src/content.mjs';
 import { APPS, ENVIRONMENTS, STATUS_LABELS, TRADEMARK_NOTE, statusText } from '../src/apps.mjs';
 import { percent } from '../src/stats.mjs';
@@ -249,5 +250,18 @@ describe('Worker: www 이동과 보안 머리글', () => {
     assert.equal(config.assets.run_worker_first, true);
     assert.deepEqual(config.routes.map((route) => route.pattern).sort(), ['teachwright.dev', 'www.teachwright.dev']);
     assert.ok(config.routes.every((route) => route.custom_domain === true));
+  });
+});
+
+describe('「이렇게 부르세요」 표', () => {
+  it('첫 화면과 README 가 서버의 부르는 말과 같고, ChatGPT 는 시험 전으로 적는다', () => {
+    const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+    assert.equal(replaceCallWords(readme), readme, 'npm run guide:sync -w packages/website 로 다시 만드세요');
+    assert.throws(() => replaceCallWords('표시 없음'));
+    for (const item of CALL_WORDS) {
+      assert.ok(html.includes(`<kbd>${item.word}:</kbd>`), item.word);
+      assert.ok(readme.includes(`| \`${item.word}:\` | ${item.example} |`), item.word);
+    }
+    assert.match(html, /ChatGPT는 시험 전/);
   });
 });
