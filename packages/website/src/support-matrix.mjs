@@ -24,10 +24,10 @@ export const SUPPORT_ROWS = [
 
 /** 표 아래 짧은 설명. 글은 <b>·<code> 만 쓴다. */
 export const SUPPORT_NOTES = [
-  '<b>Gemini 웹 스킬(△)</b>: 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일까지 되는 것은 학습지·수업지도안 스킬입니다(2026-12-26).',
+  '<b>Gemini 웹 스킬(△)</b>: 스크립트와 한글 양식을 뺀 가벼운 판입니다. 한글 파일까지 되는 것은 학습지·수업지도안·채점 기준표 스킬입니다(2026-12-26).',
   '<b>ChatGPT 웹 스킬</b>: 생각 단계를 「높음」으로 올려야 됩니다. 10개 중 2개로 시험했습니다.',
   '<b>Claude·ChatGPT·Gemini 웹의 한글 파일</b>: 데이터 도구를 붙이면 링크로 받습니다.',
   '<b>Gemini</b>: 입력칸에 <code>@Teach</code>를 쳐서 <b>Teachwright 교육과정</b>을 먼저 고르고 부탁하세요. 고르지 않으면 Gemini가 한글 파일을 직접 만들어 빈 파일이 나올 수 있습니다.',
-  '<b>Gemini 채점 기준표</b>: 데스크톱 앱에서는 됩니다. 웹에서는 아직 안 될 수 있으니, 안 되면 데스크톱 앱이나 Claude, ChatGPT에서 만드세요.',
+  '<b>Gemini가 표로만 답하면</b>: <code>@Teach</code>로 <b>Teachwright 교육과정</b>을 골랐는지 보고 다시 부탁하세요.',
   '<b>Gemini 평가 문항</b>: 스킬은 고르지 말고 <code>@Teach</code>로 <b>Teachwright 교육과정</b>만 골라 부탁하세요.',
 ];

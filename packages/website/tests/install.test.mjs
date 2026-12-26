@@ -79,7 +79,8 @@ describe('설치 안내: 앱 고르기', () => {
     assert.ok(sectionOf('codex').includes('1.0.0부터 저절로 연결') && sectionOf('codex').includes('codex plugin marketplace upgrade'), '0.1.1 사용자는 업데이트한다');
     assert.equal(byId.gemini.hwpx, 'yes');
     assert.ok(sectionOf('gemini').includes('@Teach') && sectionOf('gemini').includes('빈 파일'), '먼저 고르라고 알리고 빈 파일을 주의시킨다');
-    assert.ok(sectionOf('gemini').includes('채점 기준표는 데스크톱 앱에서는 됩니다. 웹에서는 아직 안 될 수 있으니'), '안 되는 것을 밝힌다');
+    assert.ok(sectionOf('gemini').includes('웹에서 학습지·지도안·채점 기준표·시험지'), '확인한 한글 파일을 밝힌다');
+    assert.ok(sectionOf('gemini').includes('표로만 답하면'), '표로만 답할 때 할 일을 밝힌다');
     assert.equal(byId.gemini.skills, 'lite');
     for (const id of ['claude-code', 'codex', 'antigravity']) assert.deepEqual(byId[id], { data: 'yes', skills: 'yes', hwpx: 'yes' }, id);
   });
