@@ -10,7 +10,7 @@
  */
 import { REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS } from './content.mjs';
 
-export const RELEASE_TAG = 'v1.0.0';
+export const RELEASE_TAG = 'v1.1.0';
 export const RELEASE_PAGE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const INSTALL_PAGE_URL = `${SITE_ORIGIN}/install`;
 export const releaseFile = (name) => `${REPO_URL}/releases/download/${RELEASE_TAG}/${name}`;
@@ -245,7 +245,7 @@ export const GUIDES = [
     ],
     verify: { ask: SAMPLE_PLAN, expect: '스킬이 잡혀 빠진 정보를 묻거나 한글 지도안 파일을 만듭니다. 2026-12-11 플러그인 시험에서 지도안·학습지·단원 설계 hwpx가 만들어졌습니다. 2026-12-26에는 1.0.0에 넣은 고친 플러그인으로 데이터 도구 16개가 실리고 대화에서 불리는 것을 확인했습니다.' },
     troubles: [
-      { q: '0.1.1을 쓰는데 데이터 도구가 안 보여요', a: '0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 명령으로 1.0.0으로 올리고 새 세션을 여세요. <code>codex mcp add</code>로 따로 연결해 두셨다면 그대로 두어도 겹쳐 보이지 않고, <code>codex mcp remove teachwright</code>로 빼도 됩니다.', copy: copy('명령', 'codex plugin marketplace upgrade') },
+      { q: '0.1.1을 쓰는데 데이터 도구가 안 보여요', a: '0.1.1 플러그인에는 도구 연결 파일이 빠져 있었습니다. 아래 명령으로 1.1.0으로 올리고 새 세션을 여세요. <code>codex mcp add</code>로 따로 연결해 두셨다면 그대로 두어도 겹쳐 보이지 않고, <code>codex mcp remove teachwright</code>로 빼도 됩니다.', copy: copy('명령', 'codex plugin marketplace upgrade') },
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
     ],

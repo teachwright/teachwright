@@ -88,7 +88,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('initialize 에 서버 정보와 도구 기능으로 답한다', () => {
     expect(initialized.error).toBeUndefined();
-    expect(initialized.result.serverInfo).toMatchObject({ name: 'teachwright-mcp', version: '1.0.0' });
+    expect(initialized.result.serverInfo).toMatchObject({ name: 'teachwright-mcp', version: '1.1.0' });
     expect(initialized.result.capabilities.tools).toBeDefined();
     expect(initialized.result.instructions).toContain('search_curriculum');
   });
@@ -216,7 +216,7 @@ describe('실행 파일 옵션', () => {
   });
 
   it('--version 과 --help 를 보여 준다', async () => {
-    expect((await runCli(['--version'])).stdout.trim()).toBe('1.0.0');
+    expect((await runCli(['--version'])).stdout.trim()).toBe('1.1.0');
     expect((await runCli(['--help'])).stdout).toContain('사용법: teachwright-mcp');
   });
 

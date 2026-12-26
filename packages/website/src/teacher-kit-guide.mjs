@@ -14,7 +14,7 @@ export const TEACHER_KIT = {
     title: 'Claude 웹 · 데스크톱 앱',
     untested: true,
     steps: [
-      { html: '쓰시던 스킬의 zip을 <a href="#claude-web">1.0.0에서 내려받습니다</a>. 압축은 풀지 않습니다.' },
+      { html: '쓰시던 스킬의 zip을 <a href="#claude-web">1.1.0에서 내려받습니다</a>. 압축은 풀지 않습니다.' },
       { html: '설정 → <b>Skills</b>에서 <b>같은 이름</b>의 스킬을 열고 <b>⋯ → 교체</b>로 새 zip을 올립니다. 스킬마다 되풀이합니다. 새로 「추가」하면 같은 스킬이 겹칠 수 있습니다.' },
       { html: '교육과정 데이터 도구도 쓰려면 커넥터에 이 주소를 더합니다(선택).', copy: { label: 'MCP 주소', value: REMOTE_MCP_URL } },
     ],

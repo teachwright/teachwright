@@ -1,6 +1,6 @@
 {
   "name": "@teachwright/mcp-remote",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Remote (Streamable HTTP, stateless) Teachwright curriculum MCP server for Cloudflare Workers",
   "license": "MIT",
@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@teachwright/curriculum": "^1.0.0",
-    "teachwright-mcp": "^1.0.0"
+    "@teachwright/curriculum": "^1.1.0",
+    "teachwright-mcp": "^1.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

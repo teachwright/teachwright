@@ -270,7 +270,7 @@ describe('공식 SDK 클라이언트 (StreamableHTTPClientTransport)', () => {
   afterAll(async () => { await client.close(); });
 
   it('서버 정보와 안내문이 로컬 서버와 같다', () => {
-    expect(client.getServerVersion()).toMatchObject({ name: 'teachwright-mcp', version: '1.0.0' });
+    expect(client.getServerVersion()).toMatchObject({ name: 'teachwright-mcp', version: '1.1.0' });
     expect(client.getInstructions()).toMatch(/search_curriculum/);
   });
 
