@@ -94,7 +94,7 @@ function findStandard(curriculum: Curriculum, input: LevelEvidenceInput): Standa
   const names = found.map((item) => `'${item.subject}'`).join(', ');
   if (input.subject !== undefined) {
     const wanted = squash(input.subject);
-    const bySubject = found.filter((item) => squash(item.subject).includes(wanted) || item.subjectId === input.subject);
+    const bySubject = found.filter((item) => squash(item.subject).includes(wanted) || curriculum.isSubjectOf(item, input.subject!));
     if (bySubject.length === 0) {
       throw new CurriculumInputError(`성취기준 '${input.code}' 은(는) ${names} 과목의 코드라 subject '${input.subject}' 과(와) 맞지 않습니다. subject 를 고치거나 빼 주세요.`);
     }

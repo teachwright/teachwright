@@ -13,22 +13,22 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'
 describe('한국 2022 데이터 (data/kr/2022)', () => {
   const pack = loadPack({ country: 'kr', version: '2022', dataDir: repoData });
 
-  it('원본과 같은 개수를 담고 있다 (greatsong 4,451행 + 외국어·국제 계열 원문 716행)', () => {
+  it('원본과 같은 개수를 담고 있다 (초·중·고 별책 원문 4,451행 + 외국어·국제 계열 원문 716행)', () => {
     expect(pack.standards).toHaveLength(5167);
     expect(new Set(pack.standards.map((item) => item.code)).size).toBe(5156);
     expect(new Set(pack.standards.map((item) => item.id)).size).toBe(5167);
-    expect(pack.subjects).toHaveLength(323);
+    expect(pack.subjects).toHaveLength(327);
     expect(pack.coreIdeas).toHaveLength(1133);
     expect(pack.subjects.reduce((sum, subject) => sum + subject.standardCount, 0)).toBe(5167);
   });
 
   it('외국어·국제 계열 59과목은 2015 개정 별책23·24 원문에서 왔고 모두 고등학교 진로 선택이다', () => {
-    const track = pack.standards.filter((item) => ['외국어계열전문', '국제계열전문'].includes(item.subjectGroup));
+    const track = pack.standards.filter((item) => ['외국어 계열', '국제 계열'].includes(item.subjectGroup));
     expect(track).toHaveLength(716);
     expect(new Set(track.map((item) => item.subjectId)).size).toBe(59);
     expect(new Set(track.map((item) => item.source.book))).toEqual(new Set(['별책23(2015-74호)', '별책24(2024-1호)']));
     for (const item of track) {
-      expect([item.schoolLevel, item.gradeGroup, item.category, item.explanation]).toEqual(['high', '고선택', '진로선택', null]);
+      expect([item.schoolLevel, item.gradeGroup, item.category, item.explanation]).toEqual(['high', '고등학교 선택 과목', '진로선택', null]);
       expect(item.code).toMatch(/^\[12/);
     }
     const codes = new Set(track.map((item) => item.code));
@@ -90,7 +90,7 @@ describe('한국 2022 데이터 (data/kr/2022)', () => {
     expect(pack.framework.sources[0]?.license).toBe('CC BY 4.0');
   });
 
-  it('띄어쓰기 수정이 적용돼 있다', () => {
+  it('PDF 추출 때 생기던 낱말 안 띄어쓰기가 없다', () => {
     const text = pack.standards.map((item) => `${item.statement}\n${item.explanation ?? ''}`).join('\n');
     expect(text).not.toContain('특징으 로는');
     expect(text).not.toContain('파 형을');
@@ -114,16 +114,16 @@ describe('교수⋅학습 및 평가 선택 묶음 (data/kr/2022/teaching-assess
     expect(new Set(items.map((item) => item.source.book)).size).toBe(18);
   });
 
-  it('2022 개정 별책의 과목 264개가 모두 원문 과목 하나에 이어지고, 이은 근거가 적혀 있다 (외국어·국제 계열 59과목은 교수⋅학습 원문을 아직 옮기지 않음)', () => {
+  it('2022 개정 별책의 과목 268개가 모두 원문 과목 하나에 이어지고, 이은 근거가 적혀 있다 (외국어·국제 계열 59과목은 교수⋅학습 원문을 아직 옮기지 않음)', () => {
     const linked = new Map<string, number>();
     for (const item of items) for (const id of item.subjectIds) linked.set(id, (linked.get(id) ?? 0) + 1);
     const unlinked = pack.subjects.filter((subject) => linked.get(subject.id) !== 1);
     expect(unlinked).toHaveLength(59);
-    expect(new Set(unlinked.map((subject) => subject.subjectGroup))).toEqual(new Set(['외국어계열전문', '국제계열전문']));
+    expect(new Set(unlinked.map((subject) => subject.subjectGroup))).toEqual(new Set(['외국어 계열', '국제 계열']));
     for (const subject of unlinked) expect(linked.has(subject.id)).toBe(false);
     const counts = (basis: string): number => items.filter((item) => item.subjectLink === basis).length;
-    expect([counts('name+codes'), counts('codes'), counts('name'), counts('none')]).toEqual([245, 3, 1, 0]);
-    expect(items.filter((item) => item.subjectLink === 'codes').map((item) => item.subjectTitle)).toEqual(['영어 I', '실과 (초등학교)', '생물의 유전']);
+    expect([counts('name+codes'), counts('codes'), counts('name'), counts('none')]).toEqual([246, 2, 1, 0]);
+    expect(items.filter((item) => item.subjectLink === 'codes').map((item) => item.subjectTitle)).toEqual(['영어 I', '실과 (초등학교)']);
   });
 
   it('소제목은 방향·방법으로 읽히고, 패키지 사본이 원본과 같다', () => {

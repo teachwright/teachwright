@@ -33,7 +33,7 @@ const ENDINGS: readonly string[] = [
 const SCHOOL_LEVEL_WORDS: Readonly<Record<string, string>> = {
   초등: 'elementary', 초등학교: 'elementary', 중학교: 'middle', 중등: 'middle', 고등: 'high', 고등학교: 'high',
 };
-const GRADE_GROUP_OF_ELEMENTARY: Readonly<Record<string, string>> = { 1: '초1-2', 2: '초1-2', 3: '초3-4', 4: '초3-4', 5: '초5-6', 6: '초5-6' };
+const GRADE_GROUP_OF_ELEMENTARY: Readonly<Record<string, string>> = { 1: '초등학교 1~2학년', 2: '초등학교 1~2학년', 3: '초등학교 3~4학년', 4: '초등학교 3~4학년', 5: '초등학교 5~6학년', 6: '초등학교 5~6학년' };
 
 export interface ExpandedTerm {
   /** 사용자가 쓴 낱말 (squash 한 꼴) */
@@ -64,9 +64,9 @@ export function stemOf(term: string): string | null {
 function readGrade(term: string): { level: string; gradeGroup: string } | null {
   const elementary = /^(?:초등?학?교?)?([1-6])학년$/.exec(term) ?? /^초등?([1-6])$/.exec(term);
   if (elementary) return { level: 'elementary', gradeGroup: GRADE_GROUP_OF_ELEMENTARY[elementary[1]!]! };
-  if (/^중(?:학교|등)?[1-3](?:학년)?$/.test(term)) return { level: 'middle', gradeGroup: '중1-3' };
+  if (/^중(?:학교|등)?[1-3](?:학년)?$/.test(term)) return { level: 'middle', gradeGroup: '중학교 1~3학년' };
   const high = /^고(?:등학교|등)?([1-3])(?:학년)?$/.exec(term);
-  if (high) return { level: 'high', gradeGroup: high[1] === '1' ? '고공통' : '고선택' };
+  if (high) return { level: 'high', gradeGroup: high[1] === '1' ? '고등학교 공통 과목' : '고등학교 선택 과목' };
   return null;
 }
 

@@ -35,20 +35,22 @@ TEACHING_HEADERS_FILE = Path("markdown") / "teaching-assessment-headers.json"
 CONSIDERATIONS_HEADING = "### 영역별 성취기준 적용 시 고려 사항"
 TEACHING_HEADING = "### 교수⋅학습 및 평가"
 TEACHING_GROUPS = ("teachingLearning", "assessment")  # 가. 교수⋅학습, 나. 평가 (md 에 나오는 순서)
-SOURCE = ("데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0, https://github.com/greatsong/k-curriculum-2022) / "
+SOURCE = ("데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0) / "
           "원문: 교육부 고시 제2022-33호 및 국가교육위원회 고시 제2024-3호 (국가교육과정정보센터)")
-# greatsong 에 없는 과목(외국어·국제 계열 선택 과목)은 별책 표기에 고시 번호가 붙는다 (예: 별책23(2015-74호)).
+# 외국어·국제 계열 선택 과목은 다른 고시의 별책이라 별책 표기에 고시 번호가 붙는다 (예: 별책23(2015-74호)).
 TRACK_SOURCE = ("원문: {document} (국가교육과정정보센터). 2022 개정 총론(국가교육위원회 고시 제2024-3호)이 "
                 "외국어·국제 계열 선택 과목에 이 원문을 쓰도록 정했다")
-INDEX_TRACK_NOTE = ("교과군 '외국어계열전문'·'국제계열전문'은 교육부 고시 제2015-74호 [별책23]과 "
+INDEX_TRACK_NOTE = ("교과군 '외국어 계열'·'국제 계열'은 교육부 고시 제2015-74호 [별책23]과 "
                     "국가교육위원회 고시 제2024-1호 [별책24] 원문에서 옮겼다 (총론에 따름)")
 LEVEL_NAMES = {"elementary": "초등학교", "middle": "중학교", "high": "고등학교"}
 STANDARD_FIELDS = ("code", "statement", "schoolLevel", "subjectGroup", "subject")  # 문자열이어야 한다
 OPTIONAL_FIELDS = ("gradeGroup", "category", "area", "explanation")  # 문자열 또는 null
-# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 323개라
+# 같은 학교급·교과군의 과목을 한 파일에 이 크기(UTF-8 바이트)까지 담는다. 과목마다 한 파일이면 327개라
 # claude.ai 스킬 제한(200개)을 넘는다. 한 과목은 쪼개지 않는다. 40KB 에서 외국어·국제 계열 59과목을 더하자 70개가 되어
 # 파일이 가장 많은 스킬(class-slides)이 200개를 넘었으므로 48KB 로 올려 66개로 맞췄다 (2026-12-11)
 MAX_FILE_BYTES = 48 * 1024
+# 별책 15 하나에 함께 실린 초1~2 교과는 교과(군) 이름이 달라도 한 파일에 담는다 (파일 수 상한 때문)
+INTEGRATED_GROUPS = ("바른 생활", "슬기로운 생활", "즐거운 생활")
 AMENDMENT_NOTE = ("초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 "
                   "2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.")
 GENERATED = re.compile(r"[emh]\d{3}\.md")
@@ -62,6 +64,11 @@ def table_cell(text: str) -> str:
 def file_name(level: str, number: int) -> str:
     """학교급 첫 글자와 학교급 안 순번으로 만든 ASCII 파일 이름 (예: middle 5번째 → m005.md)."""
     return f"{level[0]}{number:03d}.md"
+
+
+def file_group(group: str) -> str:
+    """같은 파일에 담을 묶음 이름. 보통은 교과(군) 그대로다."""
+    return INTEGRATED_GROUPS[0] if group in INTEGRATED_GROUPS else group
 
 
 def load_items(path: Path, kind: str) -> list[dict]:
@@ -139,16 +146,16 @@ def render_standards(items: list[dict]) -> dict[str, str]:
     pages: dict[str, list[str]] = {}  # '학교급/파일 이름' → 과목 페이지들
     numbers: dict[str, int] = defaultdict(int)
     previous: tuple[str, str] | None = None
-    for (level, group, subject), rows in sorted(group_standards(items).items()):
+    for (level, group, subject), rows in sorted(group_standards(items).items(), key=lambda entry: (entry[0][0], file_group(entry[0][1]), entry[0])):
         page = render_subject(level, group, subject, rows)
         current = pages.get(f"{level}/{file_name(level, numbers[level])}") if numbers[level] else None
         used = len("\n".join(current).encode("utf-8")) if current else 0
-        if previous != (level, group) or current is None or used + len(page.encode("utf-8")) + 1 > MAX_FILE_BYTES:
+        if previous != (level, file_group(group)) or current is None or used + len(page.encode("utf-8")) + 1 > MAX_FILE_BYTES:
             numbers[level] += 1
         name = file_name(level, numbers[level])
         pages.setdefault(f"{level}/{name}", []).append(page)
         entries.append((level, group, subject, name, len(rows)))
-        previous = (level, group)
+        previous = (level, file_group(group))
     if not entries:
         raise ValueError("성취기준이 하나도 없음")
     outputs = {f"2022/{path}": "\n".join(subject_pages) for path, subject_pages in pages.items()}

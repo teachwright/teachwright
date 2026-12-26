@@ -114,7 +114,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect(data.results[0].statement).toContain('광합성');
     expect(data.results[0].schoolLevel).toBe('중학교');
     expect(data.source.notices).toContain('교육부 고시 제2022-33호');
-    expect(data.source.dataSource).toContain('greatsong/k-curriculum-2022 v3.0.1');
+    expect(data.source.dataSource).toContain('교육부 고시 원문, Teachwright 추출');
   });
 
   it('tools/call get_standard, get_subject, get_core_ideas, list_subjects 가 답한다', async () => {
@@ -126,7 +126,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
     expect((await call('get_standard', { code: '9과01-01' })).standards[0].code).toBe('[9과01-01]');
     expect((await call('get_subject', { subject: '과학', school_level: '중학교' })).subject.standardCount).toBe(87);
     expect((await call('get_core_ideas', { subject: '수학', school_level: '중학교' })).count).toBeGreaterThan(0);
-    expect((await call('list_subjects', { school_level: '초등학교' })).count).toBe(14);
+    expect((await call('list_subjects', { school_level: '초등학교' })).count).toBe(13);
   });
 
   it('tools/call get_unit_context 와 check_alignment 가 단원 맥락과 정렬 신호를 준다', async () => {
@@ -186,7 +186,7 @@ describe('stdio 종단 시험 (node dist/cli.js)', () => {
 
   it('표준 출력에는 JSON-RPC 만 나가고, 알림 글은 표준 오류로 나간다', () => {
     expect(client.nonJsonLines).toEqual([]);
-    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 5167개, 과목 323개, 성취수준 실음, 선수학습 그래프 실음(수학·과학·국어·영어·사회)');
+    expect(client.stderr.join('')).toContain('준비됨: 2022 개정 교육과정 (성취기준 5167개, 과목 327개, 성취수준 실음, 선수학습 그래프 실음(수학·과학·국어·영어·사회)');
   });
 });
 
@@ -198,7 +198,7 @@ describe('--no-achievement-levels (성취수준 없이)', () => {
       client.notify('notifications/initialized');
       const { result } = await client.request('tools/list', {});
       expect(result.tools.map((tool: any) => tool.name)).toEqual(['search_curriculum', 'get_standard', 'list_subjects', 'get_subject', 'get_core_ideas', 'get_unit_context', 'get_course_plan_context', 'check_alignment', 'check_document', 'find_prerequisites']);
-      expect(client.stderr.join('')).toContain('(성취기준 5167개, 과목 323개, 선수학습 그래프 실음(수학·과학·국어·영어·사회)');
+      expect(client.stderr.join('')).toContain('(성취기준 5167개, 과목 327개, 선수학습 그래프 실음(수학·과학·국어·영어·사회)');
     } finally {
       await client.close();
     }

@@ -15,7 +15,7 @@
 - A 와 B 의 성취기준 문장에 함께 나오는 내용 낱말(공유 핵심어)이 있어야 한다. 낱말마다 그 교과(군)에서의 드묾(IDF)을 더해 점수로 쓴다.
 - B 마다 점수 기준을 넘는 A 중 가장 가까운 학년(군)의 것만, 점수 높은 순으로 몇 개만 남긴다 (먼 학년으로 건너뛰는 중복 연결을 줄인다).
   같은 영역(핵심 아이디어) 후보가 있는 학년(군)을 먼저 찾고, 없을 때만 다른 영역 후보를 쓴다.
-- 고선택은 일반선택 → 진로·융합선택 두 단계로 본다 (standards.json 의 category).
+- 고등학교 선택 과목은 일반선택 → 진로·융합선택 두 단계로 본다 (standards.json 의 category).
 - 공유 낱말 가운데 하나는 두 문장 모두에 따로 쓰여야 한다. 같은 영역끼리는 한쪽 합성어의 중심어(뒤쪽)여도 된다
   (분수 ↔ 단위분수 는 받고, 최대 ↔ 최대공약수 처럼 앞쪽으로만 겹치거나 영역이 다른 등식 ↔ 부등식 은 버림).
 - 그 낱말이 드문 세 글자 이상 낱말(이차방정식·다항식)이거나 한쪽 영역 이름에 든 낱말(확률·수열)이면
@@ -64,9 +64,11 @@ SCHEMA_VERSION = 1
 # 그래프를 만드는 교과(군). 하나씩 더하며 표본을 읽어 품질을 본다 (설계 문서 "교과별 기록"). 교과(군)별 규칙은 GROUP_RULES.
 SUBJECT_GROUPS: tuple[str, ...] = ("수학", "과학", "국어", "영어", "사회")
 
-GRADE_ORDER = {"초1-2": 0, "초3-4": 1, "초5-6": 2, "중1-3": 3, "고공통": 4, "고선택": 5}
-# 고선택 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
+GRADE_ORDER = {"초등학교 1~2학년": 0, "초등학교 3~4학년": 1, "초등학교 5~6학년": 2, "중학교 1~3학년": 3, "고등학교 공통 과목": 4, "고등학교 선택 과목": 5}
+# 고등학교 선택 과목 안에서는 일반선택(대수·미적분Ⅰ·확률과 통계) 다음에 진로·융합선택(미적분Ⅱ·기하·경제 수학 등)을 둔다.
 # 2022 교육과정의 과목 구조(standards.json 의 category)를 그대로 따른다.
+# 공통수학1 → 공통수학2 처럼 1과 2로 나뉜 고1 과목은 같은 영역 이름과 번호로 이어 배운다. 앞뒤 코드 순서로 잇도록 한 과목처럼 본다
+PAIRED_COURSES = {f"{name}{n}": name for name in ("공통국어", "공통수학", "기본수학", "공통영어", "기본영어") for n in (1, 2)}
 LATER_CATEGORIES = frozenset({"진로선택", "융합선택"})
 
 MAX_PREREQUISITES = 3      # 성취기준 하나에 남기는 선수 연결 수 상한
@@ -158,7 +160,7 @@ SCIENCE_STOPWORDS = frozenset(
     # 뜻이 여럿이라 낱말만으로는 줄기를 가릴 수 없는 말 (힘의 평형 ↔ 화학 평형 ↔ 생태계 평형, 생물의 진화 ↔ 별의 진화)
     "평형 진화 자원 생명체".split()
 )
-# 국어: 영역(듣기⋅말하기·읽기·쓰기·문법·문학·매체)이 초1-2 부터 고공통까지 같아 같은 영역 근거는 흔하다.
+# 국어: 영역(듣기⋅말하기·읽기·쓰기·문법·문학·매체)이 초등학교 1~2학년 부터 고등학교 공통 과목까지 같아 같은 영역 근거는 흔하다.
 # 성취기준이 활동·태도 낱말(생각·관점·소통·공동체)로 쓰여 그런 낱말의 겹침은 내용의 선후를 말해 주지 못한다.
 KOREAN_STOPWORDS = frozenset(
     "자료 매체 작품 관점 공동체 소통 분야 생각 효과 국어생활 양상 전략 형성 대상 의도 다룬 환경 상대 이유 세계 방식 "
@@ -240,12 +242,12 @@ def rules_of(group: str) -> GroupRules:
 
 
 def level_of(grade_group: str, category: str) -> int:
-    """학년(군)·과목 구분의 순서. 고선택의 진로·융합선택은 일반선택보다 한 단계 뒤."""
-    return GRADE_ORDER[grade_group] + (1 if grade_group == "고선택" and category in LATER_CATEGORIES else 0)
+    """학년(군)·과목 구분의 순서. 고등학교 선택 과목의 진로·융합선택은 일반선택보다 한 단계 뒤."""
+    return GRADE_ORDER[grade_group] + (1 if grade_group == "고등학교 선택 과목" and category in LATER_CATEGORIES else 0)
 
 
 def level_label(grade_group: str, category: str) -> str:
-    return f"{grade_group}({category})" if grade_group == "고선택" and category else grade_group
+    return f"{grade_group}({category})" if grade_group == "고등학교 선택 과목" and category else grade_group
 
 
 # 조사·어미. 낱말 끝에서 가장 긴 것 하나만 뗀다.
@@ -298,7 +300,8 @@ def read_standards(path: Path = STANDARDS) -> list[Standard]:
     return [
         Standard(
             id=item["id"], code=item["code"], statement=item["statement"], subject_group=item["subjectGroup"],
-            subject=item["subject"], area=item.get("area") or "", grade_group=item["gradeGroup"],
+            subject=PAIRED_COURSES.get(item["subject"], item["subject"]), area=item.get("area") or item["subject"],  # 원문에 영역이 없는 과목은 과목 하나를 한 영역으로 본다
+            grade_group=item["gradeGroup"],
             core_ideas=frozenset(item.get("coreIdeaIds") or ()), category=item.get("category") or "",
             explanation=item.get("explanation") or "",
         )
@@ -837,7 +840,7 @@ def build(
     pairs = Counter(f"{group_of[str(edge['from'])]} → {group_of[str(edge['to'])]}" for edge in crossing)
     return {
         "schemaVersion": SCHEMA_VERSION,
-        "frameworkId": "k-curriculum-2022",
+        "frameworkId": "kr-2022",
         "kind": "prerequisiteGraph",
         "rulesVersion": RULES_VERSION,
         "generator": "tools/curriculum-graph/build_graph.py",

@@ -13,14 +13,14 @@ export function buildCases(): AuditCase[] {
   // search_curriculum
   for (const q of ['광합성', '분수 덧셈', '기후 변화', '[9과01-01]', '9과01-01']) add('search_curriculum', 'normal', { query: q });
   for (const lv of ['초등학교', '중학교', '고등학교', 'elementary', 'middle', 'high', '초', '중', '고']) add('search_curriculum', 'level', { query: '수', school_level: lv });
-  for (const g of ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택']) add('search_curriculum', 'grade', { query: '수', grade_group: g });
+  for (const g of ['초등학교 1~2학년', '초등학교 3~4학년', '초등학교 5~6학년', '중학교 1~3학년', '고등학교 공통 과목', '고등학교 선택 과목']) add('search_curriculum', 'grade', { query: '수', grade_group: g });
   for (const sg of ['국어', '수학', '과학', '사회', '영어', '음악', '미술', '체육', '도덕', '실과', '통합교과', '제2외국어', '한문', '정보', '기술·가정', '교양']) add('search_curriculum', 'group', { query: '이해', subject_group: sg });
   for (const q of ['', '   ', '·', '的', 'a b c d e f g h i j k l m n o p', 'x'.repeat(201), '😀']) add('search_curriculum', 'badquery', { query: q });
   add('search_curriculum', 'missing', {}); add('search_curriculum', 'missing', undefined); add('search_curriculum', 'missing', null); add('search_curriculum', 'badtype', 'text'); add('search_curriculum', 'badtype', []);
   add('search_curriculum', 'badtype', { query: 1 }); add('search_curriculum', 'badtype', { query: ['a'] });
   add('search_curriculum', 'badargs', { query: '수', limit: 0 }); add('search_curriculum', 'badargs', { query: '수', limit: 1000 }); add('search_curriculum', 'badargs', { query: '수', limit: '5' }); add('search_curriculum', 'badargs', { query: '수', offset: -1 }); add('search_curriculum', 'badargs', { query: '수', offset: 99999 });
   add('search_curriculum', 'badargs', { query: '수', school_level: '대학교' }); add('search_curriculum', 'badargs', { query: '수', grade_group: '초7' }); add('search_curriculum', 'badargs', { query: '수', category: '필수' }); add('search_curriculum', 'badargs', { query: '수', foo: 1 });
-  add('search_curriculum', 'badargs', { query: '수', subject: '없는과목' }); add('search_curriculum', 'badargs', { query: '수', school_level: '초등학교', grade_group: '고공통' });
+  add('search_curriculum', 'badargs', { query: '수', subject: '없는과목' }); add('search_curriculum', 'badargs', { query: '수', school_level: '초등학교', grade_group: '고등학교 공통 과목' });
   add('search_curriculum', 'large', { query: '이해', limit: 50, include_explanation: true }); add('search_curriculum', 'large', { query: '수', limit: 50, include_explanation: true });
   add('search_curriculum', 'legacy', { query: '10수학01-01' }); add('search_curriculum', 'legacy', { query: '12영Ⅰ01-01' });
   // get_standard
@@ -34,7 +34,7 @@ export function buildCases(): AuditCase[] {
   for (const lv of ['초등학교', '중학교', '고등학교', 'elementary', 'middle', 'high', '초', '대학교']) add('list_subjects', 'level', { school_level: lv });
   for (const sg of ['국어', '수학', '과학', '사회', '영어', '음악', '미술', '체육', '도덕', '실과', '통합교과', '제2외국어', '한문', '정보', '기술·가정', '교양', '과학계열전문', '없는교과']) add('list_subjects', 'group', { subject_group: sg });
   for (const cat of ['공통', '선택', '일반선택', '진로선택', '융합선택', '전문', '']) add('list_subjects', 'category', { category: cat });
-  for (const g of ['초1-2', '초3-4', '초5-6', '중1-3', '고공통', '고선택', '초9']) add('list_subjects', 'grade', { grade_group: g });
+  for (const g of ['초등학교 1~2학년', '초등학교 3~4학년', '초등학교 5~6학년', '중학교 1~3학년', '고등학교 공통 과목', '고등학교 선택 과목', '초9']) add('list_subjects', 'grade', { grade_group: g });
   add('list_subjects', 'combo', { school_level: '고등학교', category: '공통' }); add('list_subjects', 'combo', { school_level: '초등학교', category: '진로선택' });
   // get_subject / get_core_ideas / get_unit_context / get_course_plan_context
   const NAMES: Array<[string | undefined, string]> = [['초등학교', '수학'], ['초등학교', '국어'], ['초등학교', '과학'], ['초등학교', '통합교과'], [undefined, '과학'], ['중학교', '과학'], ['중학교', '수학'], ['중학교', '영어'], ['고등학교', '공통수학1'], ['고등학교', '한국사1'], ['고등학교', '통합사회'], ['고등학교', '통합사회1'], ['고등학교', '물리학'], [undefined, '수학'], [undefined, '영어'], [undefined, '국어'], [undefined, '독일어'], [undefined, '한문'], [undefined, '체육'], [undefined, '음악'], [undefined, '미술'], [undefined, '정보'], [undefined, '도덕'], [undefined, '기술'], [undefined, '심화 영어'], [undefined, '없는과목'], [undefined, ' 수학 '], [undefined, '공통 수학1'], [undefined, '공통수학１'], [undefined, '과'], [undefined, '']];
@@ -63,10 +63,10 @@ export function buildCases(): AuditCase[] {
   add('get_achievement_levels', 'both', { code: '[9과01-01]', subject: '과학' }); add('get_achievement_levels', 'both', { code: '[9과01-01]', school_level: '중학교' }); add('get_achievement_levels', 'both', { code: '[9과01-01]', area: '생물' });
   add('get_achievement_levels', 'codes', { codes: Array.from({ length: 11 }, (_: unknown, i: number) => `[9과01-0${i}]`) });
   for (const [lv, name] of NAMES) add('get_achievement_levels', 'byname', { subject: name, ...(lv ? { school_level: lv } : {}) });
-  add('get_achievement_levels', 'subjectOnly', { school_level: '중학교' }); add('get_achievement_levels', 'subjectOnly', { grade_group: '초3-4' }); add('get_achievement_levels', 'subjectOnly', { area: '생물' });
+  add('get_achievement_levels', 'subjectOnly', { school_level: '중학교' }); add('get_achievement_levels', 'subjectOnly', { grade_group: '초등학교 3~4학년' }); add('get_achievement_levels', 'subjectOnly', { area: '생물' });
   add('get_achievement_levels', 'large', { subject: '수학', school_level: '초등학교' }); add('get_achievement_levels', 'large', { subject: '수학', school_level: '초등학교', include_area_levels: true });
-  add('get_achievement_levels', 'large', { subject: '수학', school_level: '초등학교', area: '도형과 측정', grade_group: '초3-4' });
-  add('get_achievement_levels', 'scope', { subject: '과학', school_level: '중학교', grade_group: '초3-4' }); add('get_achievement_levels', 'scope', { subject: '과학', grade_group: '초3-4' }); add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', grade_group: '고공통' }); add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', grade_group: '초7' });
+  add('get_achievement_levels', 'large', { subject: '수학', school_level: '초등학교', area: '도형과 측정', grade_group: '초등학교 3~4학년' });
+  add('get_achievement_levels', 'scope', { subject: '과학', school_level: '중학교', grade_group: '초등학교 3~4학년' }); add('get_achievement_levels', 'scope', { subject: '과학', grade_group: '초등학교 3~4학년' }); add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', grade_group: '고등학교 공통 과목' }); add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', grade_group: '초7' });
   add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', area: '없는영역' }); add('get_achievement_levels', 'scope', { subject: '수학', school_level: '초등학교', area: ' ' });
   add('get_achievement_levels', 'scope', { subject_id: 'nope' }); add('get_achievement_levels', 'scope', { subject: '없는과목' });
   // check_alignment

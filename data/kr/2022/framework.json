@@ -35,16 +35,341 @@
   ],
   "sources": [
     {
-      "id": "k-curriculum-2022",
-      "role": "성취기준, 성취기준 해설",
-      "name": "greatsong/k-curriculum-2022",
-      "version": "v3.0.1",
-      "url": "https://github.com/greatsong/k-curriculum-2022",
-      "file": "data/standards.json",
-      "sha256": "f1c997a04f2ef7a06bf0c5e4168af6d3442187d6c6ac68e275d0dd1285325090",
+      "id": "national-standards",
+      "role": "성취기준, 성취기준 해설, 영역, 과목 이름 (외국어·국제 계열 제외)",
+      "name": "NCIC 교육과정 원문 (한글 파일)",
+      "version": null,
+      "url": "https://ncic.re.kr",
+      "file": "tools/national-standards/standards.json",
+      "sha256": "173b4daca7c6a75ac372327a0fe964e09f741ce53123dfa48beb2f1df9fe2c8c",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "attribution": "greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0)"
+      "attribution": "교육부 고시 원문, Teachwright 추출",
+      "basis": "교육부 고시 제2022-33호 별책 2, 5~14, 16~22 원문(공공저작물)에서 직접 뽑음",
+      "documents": [
+        {
+          "id": "book02",
+          "book": "별책2",
+          "document": "[별책2] 초등학교 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "bbb12851304ac2fd5dae45bac8ccc0bbb57a37469afb7a298a0a2550f827fe8b"
+        },
+        {
+          "id": "book05",
+          "book": "별책5",
+          "document": "[별책5] 국어과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "4676c508a0d895447475de5ac6bf7f30c21976eecbe3f721312d8dda4a997b12"
+        },
+        {
+          "id": "book06",
+          "book": "별책6",
+          "document": "[별책6] 도덕과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "769330933b3d8f0dc8a14c538b7d6a61f7ec6fa91a1ec3ffed90d86b5c8d3d97"
+        },
+        {
+          "id": "book07",
+          "book": "별책7",
+          "document": "[별책7] 사회과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "3815d0c5254d3012026e3a0b6ee36873ec566c47217bb5a660098ec2a82f93d6"
+        },
+        {
+          "id": "book08",
+          "book": "별책8",
+          "document": "[별책8] 수학과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "aab8eed59ecf244223d04afad75f4cf5ac5085fadcfc3cf52c2f6d54ddfc7856"
+        },
+        {
+          "id": "book09",
+          "book": "별책9",
+          "document": "[별책9] 과학과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "d049caa5b3e7420a0505345dc70ca325faf65a18468ba393eec103b44b78c790"
+        },
+        {
+          "id": "book10",
+          "book": "별책10",
+          "document": "[별책10] 실과(기술·가정)/정보과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "3cd7a23dc33ab58d94aaa3b8cf081f1fc8adf143f6e7b1e741d0feb6b7053818"
+        },
+        {
+          "id": "book11",
+          "book": "별책11",
+          "document": "[별책11] 체육과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "a7e55b984bec384e65b0d167f74788fd801b87a45ada082b6eb85d49ae509ee7"
+        },
+        {
+          "id": "book12",
+          "book": "별책12",
+          "document": "[별책12] 음악과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "e8d09ded2708e080d470e79a1a298df68860189e75cc1c480e97a3afa4309d03"
+        },
+        {
+          "id": "book13",
+          "book": "별책13",
+          "document": "[별책13] 미술과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "029bf171f97590c099535555b5ac4d9a097d818ad78aecfb86a0de34aaa25426"
+        },
+        {
+          "id": "book14",
+          "book": "별책14",
+          "document": "[별책14] 영어과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "0e006d706ba2666ec32135ce2d8e739cd3748764559492e04fb7a3e04b77aeb6"
+        },
+        {
+          "id": "book16",
+          "book": "별책16",
+          "document": "[별책16] 제2외국어과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "ed3751b3c6c0981554674f13a2b68cb3ccb83265741a491bcc732866401320e0"
+        },
+        {
+          "id": "book17",
+          "book": "별책17",
+          "document": "[별책17] 한문과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "69fc0307bc982b6dc75d99c47aca087b9da985247407c232e6d7e3c1940dfb77"
+        },
+        {
+          "id": "book18",
+          "book": "별책18",
+          "document": "[별책18] 중학교 선택 교과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "934c101c88beadb3b1ecfd46677936d3e0a38e3c9294f004e1da323abd7d6195"
+        },
+        {
+          "id": "book19",
+          "book": "별책19",
+          "document": "[별책19] 고등학교 교양 교과 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "03c71fb1ccf18ca743c11c8908ea97e5c74d81711d05162da0497cc9a95ae75f"
+        },
+        {
+          "id": "book20",
+          "book": "별책20",
+          "document": "[별책20] 과학 계열 선택 과목 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "4b0aaa86a2899b6bbc68b83a8ef66177fc0bbaa827fae35c35851bf27971ef3a"
+        },
+        {
+          "id": "book21",
+          "book": "별책21",
+          "document": "[별책21] 체육 계열 선택 과목 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "e041033f9354fe8fc23f30eaf74de18778131c28117c36601b12197dadfb1676"
+        },
+        {
+          "id": "book22",
+          "book": "별책22",
+          "document": "[별책22] 예술 계열 선택 과목 교육과정",
+          "notice": "교육부 고시 제2022-33호",
+          "sha256": "a65f250eb3cdd9e33667138253cd7d7e5fc91050c024c4e53f9ed9e6407affc5"
+        }
+      ],
+      "codeFixes": [
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "한국 사회에는 해결해야 다양한 교육 문제들",
+          "to": "한국 사회에는 해결해야 할 다양한 교육 문제들",
+          "reason": "같은 과목 내용 체계표가 '해결해야 할 여러 교육 문제들'로 적음 (글자 빠짐)"
+        },
+        {
+          "books": [
+            "book02",
+            "book07"
+          ],
+          "from": "[4사01–01]",
+          "to": "[4사01-01]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book02",
+            "book07"
+          ],
+          "from": "[4사01–02]",
+          "to": "[4사01-02]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book07"
+          ],
+          "from": "[12동역-01-01]",
+          "to": "[12동역01-01]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book07"
+          ],
+          "from": "[12동역-01-02]",
+          "to": "[12동역01-02]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book07"
+          ],
+          "from": "[9사(일사)08-2]",
+          "to": "[9사(일사)08-02]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book07"
+          ],
+          "from": "[9사(일사)08-3]",
+          "to": "[9사(일사)08-03]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book09"
+          ],
+          "from": "[10과탐02-01-03]",
+          "to": "[10과탐2-01-03]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book16"
+          ],
+          "from": "[12러회01-9]",
+          "to": "[12러회01-09]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book18"
+          ],
+          "from": "[[9환01-01]",
+          "to": "[9환01-01]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "[12삶종교01-03]",
+          "to": "[12삶종01-03]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "[12보건03–03]",
+          "to": "[12보건03-03]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "[인경02-01]",
+          "to": "[12인경02-01]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "[논술01-02]",
+          "to": "[12논술01-02]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book19"
+          ],
+          "from": "[논술01-03]",
+          "to": "[12논술01-03]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book21"
+          ],
+          "from": "[12스경02-02] 스포츠 행정 및 경영 분야의 관리 사례",
+          "to": "[12스경02-03] 스포츠 행정 및 경영 분야의 관리 사례",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book22"
+          ],
+          "from": "12연몸02-04] 감각",
+          "to": "[12연몸02-04] 감각",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book07"
+          ],
+          "from": "[9사(일사]11-01]",
+          "to": "[9사(일사)11-01]",
+          "reason": "코드 표기 오기"
+        },
+        {
+          "books": [
+            "book10"
+          ],
+          "from": "[12자립02-02] 이 성취기준은 안전한 주거",
+          "to": "[12자립03-02] 이 성취기준은 안전한 주거",
+          "reason": "'일상생활 자립'(03) 영역의 해설인데 코드가 02로 적힘. 해설 내용이 03 영역의 성취기준과 맞음"
+        },
+        {
+          "books": [
+            "book10"
+          ],
+          "from": "[12자립02-03] 이 성취기준은 자신의 개성",
+          "to": "[12자립03-03] 이 성취기준은 자신의 개성",
+          "reason": "'일상생활 자립'(03) 영역의 해설인데 코드가 02로 적힘. 해설 내용이 03 영역의 성취기준과 맞음"
+        },
+        {
+          "books": [
+            "book10"
+          ],
+          "from": "[12자립02-04] 이 성취기준은 국가가 운영",
+          "to": "[12자립03-04] 이 성취기준은 국가가 운영",
+          "reason": "'일상생활 자립'(03) 영역의 해설인데 코드가 02로 적힘. 해설 내용이 03 영역의 성취기준과 맞음"
+        },
+        {
+          "books": [
+            "book10"
+          ],
+          "from": "[12자립02-04] 이 성취기준은 남에게 과시",
+          "to": "[12자립03-05] 이 성취기준은 남에게 과시",
+          "reason": "'일상생활 자립'(03) 영역의 해설인데 코드가 02로 적힘. 해설 내용이 03 영역의 성취기준과 맞음"
+        },
+        {
+          "books": [
+            "book10"
+          ],
+          "from": "합 기술의 가치를 인식하다.",
+          "to": "합 기술의 가치를 인식한다.",
+          "reason": "학교급 합본 [별책2]의 같은 성취기준은 '인식한다.'"
+        },
+        {
+          "books": [
+            "book06"
+          ],
+          "from": "한국 교의 개방적",
+          "to": "한국 불교의 개방적",
+          "reason": "같은 과목 성취기준이 '한국 불교의'로 적음 (글자 빠짐)"
+        }
+      ]
     },
     {
       "id": "foreign-intl-track",
@@ -53,7 +378,7 @@
       "version": null,
       "url": "https://ncic.re.kr/inv/org/list.do",
       "file": "tools/foreign-intl/standards.json",
-      "sha256": "4127addd4ad086c61259679d7115666b23aa7014bfb194d4ee7418c4ac58eada",
+      "sha256": "56e0f3576c4f6aafb59a9477ff2b7237cdb81d2fa559c3f4594f074f371f3f86",
       "license": "공공저작물 (고시 원문)",
       "licenseUrl": null,
       "attribution": "교육부 고시 제2015-74호 [별책23] 외국어 계열 고등학교 전문 교과 교육과정 (교육부 고시 제2015-74호); 국가교육위원회 고시 제2024-1호 [별책24] 국제 계열 전문 교과 교육과정 (국가교육위원회 고시 제2024-1호)",
@@ -110,12 +435,12 @@
       "attribution": "교육부 고시 제2022-33호 별책 5~22의 내용 체계표에서 옮김"
     }
   ],
-  "citation": "2022 개정 교육과정 (교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: greatsong/k-curriculum-2022 v3.0.1 (CC BY 4.0). 외국어·국제 계열 선택 과목: 교육부 고시 제2015-74호 [별책23], 국가교육위원회 고시 제2024-1호 [별책24] 원문",
+  "citation": "2022 개정 교육과정 (교육부 고시 제2022-33호, 국가교육위원회 고시 제2024-3호). 데이터: 교육부 고시 원문, Teachwright 추출 (CC BY 4.0). 외국어·국제 계열 선택 과목: 교육부 고시 제2015-74호 [별책23], 국가교육위원회 고시 제2024-1호 [별책24] 원문",
   "notes": [
     "초1~2 '즐거운 생활'은 국가교육위원회 고시 제2026-1호로 같은 코드에 새 문장이 정해졌지만 2028. 3. 1.부터 적용된다. 이 데이터는 현재 적용되는 문장이다.",
     "성취기준 문장은 자동 대조만 거쳤다. 학교 제출 문서에 그대로 옮길 때는 고시 원문과 대조하기를 권한다.",
     "핵심 아이디어가 이후 고시로 바뀌었는지는 대조하지 못했다.",
-    "외국어·국제 계열 선택 과목(교과군 '외국어계열전문', '국제계열전문')은 총론(국가교육위원회 고시 제2024-3호)에 따라 2015 개정 [별책23]·[별책24] 원문을 쓴다. 성취기준 해설과 핵심 아이디어는 원문에 없어 비워 두었다."
+    "외국어·국제 계열 선택 과목(교과군 '외국어 계열', '국제 계열')은 총론(국가교육위원회 고시 제2024-3호)에 따라 2015 개정 [별책23]·[별책24] 원문을 쓴다. 성취기준 해설과 핵심 아이디어는 원문에 없어 비워 두었다."
   ],
   "schoolLevels": [
     {
@@ -133,7 +458,7 @@
   ],
   "gradeGroups": [
     {
-      "id": "초1-2",
+      "id": "초등학교 1~2학년",
       "label": "초등학교 1~2학년군",
       "schoolLevel": "elementary",
       "grades": [
@@ -143,7 +468,7 @@
       "codePrefix": "2"
     },
     {
-      "id": "초3-4",
+      "id": "초등학교 3~4학년",
       "label": "초등학교 3~4학년군",
       "schoolLevel": "elementary",
       "grades": [
@@ -153,7 +478,7 @@
       "codePrefix": "4"
     },
     {
-      "id": "초5-6",
+      "id": "초등학교 5~6학년",
       "label": "초등학교 5~6학년군",
       "schoolLevel": "elementary",
       "grades": [
@@ -163,7 +488,7 @@
       "codePrefix": "6"
     },
     {
-      "id": "중1-3",
+      "id": "중학교 1~3학년",
       "label": "중학교 1~3학년군",
       "schoolLevel": "middle",
       "grades": [
@@ -174,7 +499,7 @@
       "codePrefix": "9"
     },
     {
-      "id": "고공통",
+      "id": "고등학교 공통 과목",
       "label": "고등학교 공통 과목",
       "schoolLevel": "high",
       "grades": [
@@ -183,7 +508,7 @@
       "codePrefix": "10"
     },
     {
-      "id": "고선택",
+      "id": "고등학교 선택 과목",
       "label": "고등학교 선택 과목",
       "schoolLevel": "high",
       "grades": [
@@ -221,25 +546,20 @@
     }
   ],
   "textCorrections": {
-    "description": "원문 PDF 추출 때 한 낱말 안에 들어간 띄어쓰기를 고친 곳",
-    "rules": 37,
-    "list": "packages/curriculum/scripts/spacing-fixes.json",
-    "postFixes": {
-      "description": "원천 데이터를 다시 만들 수 없어 결과 파일에 직접 적용한 바로잡기 (가운뎃점 ⋅ 하나로, 곧은 따옴표, 띄어쓰기, 쪽 아래 설명 섞임, 빠진 영역 이름, 해설 앞의 [코드] 되살리기)",
-      "script": "tools/standards_audit.py",
-      "explanationPrefixes": "tools/standards_explanation_prefixes.json"
-    }
+    "description": "고시 원문(한글 파일)의 코드 표기 오기와 빠진 글자를 고친 곳. 고친 까닭은 목록에 적었다",
+    "rules": 24,
+    "list": "tools/national-standards/sources.json"
   },
   "counts": {
     "standards": 5167,
     "uniqueCodes": 5156,
     "duplicatedCodes": 11,
-    "subjects": 323,
-    "areas": 1049,
-    "standardsWithExplanation": 2666,
+    "subjects": 327,
+    "areas": 1059,
+    "standardsWithExplanation": 2670,
     "coreIdeas": 1133,
-    "coreIdeasWithSubject": 1123,
-    "subjectsWithCoreIdeas": 255,
+    "coreIdeasWithSubject": 1128,
+    "subjectsWithCoreIdeas": 260,
     "standardsLinkedToCoreIdeas": 2138,
     "bySchoolLevel": {
       "elementary": 611,
@@ -247,19 +567,19 @@
       "high": 3842
     },
     "byGradeGroup": {
-      "초3-4": 231,
-      "초5-6": 280,
-      "초1-2": 100,
-      "중1-3": 714,
-      "고선택": 3576,
-      "고공통": 266
+      "초등학교 3~4학년": 231,
+      "초등학교 5~6학년": 280,
+      "초등학교 1~2학년": 100,
+      "중학교 1~3학년": 714,
+      "고등학교 선택 과목": 3576,
+      "고등학교 공통 과목": 266
     },
     "byCategory": {
-      "공통": 1532,
-      "선택": 59,
+      "공통": 1386,
+      "선택": 205,
       "융합선택": 655,
-      "일반선택": 809,
-      "진로선택": 2112
+      "일반선택": 593,
+      "진로선택": 2328
     }
   },
   "duplicatedCodes": [
@@ -276,7 +596,6 @@
     "[12심독02-04]"
   ],
   "unmatchedCoreIdeaSubjects": [
-    "science: 생물의 유전",
     "second-language: 생활 외국어 (중학교)"
   ]
 }

@@ -5,10 +5,11 @@
 import {
   normalizeCode, squash,
   type AreaAchievementLevels, type Curriculum, type Standard, type StandardAchievementLevels, type Subject,
+  currentGradeGroup,
 } from '@teachwright/curriculum/core';
 
 import {
-  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, checkSubjectSchoolLevel, capResponse, flag, levelLabel, schema, schoolLevelId, subjectNotFoundMessage, subjectView, text,
+  GRADE_GROUP, MAX_CANDIDATES, SCHOOL_LEVEL, SUBJECT_ID, areaKey, checkSubjectSchoolLevel, capResponse, flag, levelLabel, schema, schoolLevelId, subjectNotFoundMessage, unknownSubjectIdMessage, subjectView, text,
   unknownCodeMessage,
   type ToolDefinition,
 } from './tools.js';
@@ -30,7 +31,7 @@ type Levelled = Parameters<typeof levelsSource>[1][number];
 export function levelScope(curriculum: Curriculum, args: ToolArguments): { schoolLevel?: string; gradeGroup?: string } {
   const schoolLevel = schoolLevelId(curriculum, args.school_level);
   if (args.grade_group === undefined) return schoolLevel ? { schoolLevel } : {};
-  const gradeGroup = String(args.grade_group);
+  const gradeGroup = currentGradeGroup(String(args.grade_group));
   const group = curriculum.framework.gradeGroups.find((item) => item.id === gradeGroup);
   if (!group) {
     throw new ToolInputError(`'grade_group' 값 '${gradeGroup}'을(를) 알 수 없습니다. 쓸 수 있는 값: ${curriculum.framework.gradeGroups.map((item) => item.id).join(', ')}`);
@@ -160,7 +161,7 @@ function resolveLevelSubject(curriculum: Curriculum, args: ToolArguments): Level
   if (args.subject_id !== undefined) {
     const id = String(args.subject_id);
     const detail = curriculum.getSubject(id);
-    if (!detail) throw new ToolInputError(`subject_id '${id}'인 과목이 없습니다. list_subjects 로 과목 id를 확인해 주세요 (예: high:사회:한국사1).`);
+    if (!detail) throw new ToolInputError(unknownSubjectIdMessage(curriculum, id, 'high:사회:한국사1'));
     checkSubjectSchoolLevel(curriculum, args, detail.subject);
     return { subject: detail.subject };
   }
@@ -291,7 +292,7 @@ export const ACHIEVEMENT_LEVELS_TOOL: ToolDefinition = {
   description: [
     '성취기준별 성취수준(A~E, 초등학교와 일부 과목 A~C)의 수준별 진술문과 영역별 성취수준을 한국교육과정평가원 자료 원문 그대로 가져온다. 평가 기준·수준별 피드백을 만들 때 쓴다.',
     '2022 개정 교육과정 초등학교·중학교·고등학교(공통·선택과목, 외국어·국제 계열 포함) 모든 과목이 있음. 원 자료에 없는 성취기준 몇 개는 없으며, 없으면 없다고 답하니 성취수준을 지어내지 않는다.',
-    `성취기준 코드(code 하나 또는 codes 최대 ${MAX_LEVEL_CODES}개)로 찾거나, 과목(subject 또는 subject_id)과 영역(area)으로 찾는다. 과목 이름이 여러 학교급에 있으면(예: 과학) school_level 로 고르고, grade_group(예: 초3-4)을 주면 그 학년군 성취기준만 준다. 영역별 성취수준은 include_area_levels 를 켜면 준다.`,
+    `성취기준 코드(code 하나 또는 codes 최대 ${MAX_LEVEL_CODES}개)로 찾거나, 과목(subject 또는 subject_id)과 영역(area)으로 찾는다. 과목 이름이 여러 학교급에 있으면(예: 과학) school_level 로 고르고, grade_group(예: 초등학교 3~4학년)을 주면 그 학년군 성취기준만 준다. 영역별 성취수준은 include_area_levels 를 켜면 준다.`,
     '결과마다 학교급(schoolLevel)·학년군(gradeGroup)·수준 체계(levelScale: 초등은 A~C)를 함께 준다.',
     '답마다 achievementLevelsSource(출처, 출처 표시 문구)가 붙는다. 성취수준을 보여 줄 때 이 출처를 함께 밝힌다.',
     'Get achievement level descriptors for Korean 2022 elementary, middle and high school standards (with source attribution).',

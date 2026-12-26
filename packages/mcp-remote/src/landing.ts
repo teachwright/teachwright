@@ -250,7 +250,7 @@ ${LOGO}
 </section>
 </main>
 <footer class="wrap">
-<p>teachwright-mcp ${escapeHtml(version)} · 코드 MIT · 교육과정 데이터 CC BY 4.0 (greatsong/k-curriculum-2022) · 성취수준은 한국교육과정평가원 자료로 이용 조건이 따로 있습니다.</p>
+<p>teachwright-mcp ${escapeHtml(version)} · 코드 MIT · 교육과정 데이터 CC BY 4.0 (교육부 고시 원문, Teachwright 추출) · 성취수준은 한국교육과정평가원 자료로 이용 조건이 따로 있습니다.</p>
 <p>상태 확인(JSON): <a href="/health">/health</a> · 이 페이지는 쿠키·추적 코드·외부 파일을 쓰지 않습니다.</p>
 </footer>
 <script>${SCRIPT}</script>

@@ -630,7 +630,7 @@ def test_resolve_code_matches_hyphenated_curriculum_code() -> None:
 def test_hyphenated_code_is_stored_as_the_curriculum_code(tmp_path: Path, manifest_path: Path) -> None:
     d = tmp_path / "data"
     d.mkdir()
-    base = {"subjectId": "high:외국어계열전문:시험어 회화Ⅰ", "explanation": None, "area": None}
+    base = {"subjectId": "high:외국어 계열:시험어 회화Ⅰ", "explanation": None, "area": None}
     standards = [{**base, "id": "[12시회Ⅰ-01-01]", "code": "[12시회Ⅰ-01-01]", "statement": "첫째 성취기준"}]
     (d / "standards.json").write_text(json.dumps({"items": standards}, ensure_ascii=False), encoding="utf-8")
     (d / "subjects.json").write_text(json.dumps({"items": [{"id": base["subjectId"]}]}, ensure_ascii=False), encoding="utf-8")
@@ -647,7 +647,7 @@ def test_hyphenated_code_is_stored_as_the_curriculum_code(tmp_path: Path, manife
 
 def test_stored_foreign_intl_track_is_complete(stored: dict, reference) -> None:
     """외국어·국제 계열 59과목(성취수준 문서 10개)의 성취기준 716개가 모두 성취기준별 성취수준을 가진다."""
-    groups = ("high:외국어계열전문:", "high:국제계열전문:")
+    groups = ("high:외국어 계열:", "high:국제 계열:")
     want = {row["id"] for rows in reference.standards.values() for row in rows if row["subjectId"].startswith(groups)}
     have = {i["id"][3:] for i in stored["items"] if i["type"] == "standardLevels" and i["subjectId"].startswith(groups)}
     assert have == want and len(want) == 716

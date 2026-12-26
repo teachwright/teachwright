@@ -31,7 +31,7 @@
         "statement": { "type": "string", "minLength": 1, "description": "성취기준 문장, 고시 원문 (CASE fullStatement)" },
         "explanation": { "type": ["string", "null"], "description": "성취기준 해설, 고시 원문. 없으면 null (CASE notes)" },
         "schoolLevel": { "enum": ["elementary", "middle", "high"] },
-        "gradeGroup": { "enum": ["초1-2", "초3-4", "초5-6", "중1-3", "고공통", "고선택"], "description": "학년(군) (CASE educationLevel 로 옮길 때는 framework.gradeGroups[].grades 를 쓴다)" },
+        "gradeGroup": { "enum": ["초등학교 1~2학년", "초등학교 3~4학년", "초등학교 5~6학년", "중학교 1~3학년", "고등학교 공통 과목", "고등학교 선택 과목"], "description": "학년(군) (CASE educationLevel 로 옮길 때는 framework.gradeGroups[].grades 를 쓴다)" },
         "subjectGroup": { "type": "string", "minLength": 1, "description": "교과(군) (예: 과학, 제2외국어)" },
         "subject": { "type": "string", "minLength": 1, "description": "과목 이름" },
         "subjectId": { "type": "string", "minLength": 1, "description": "subjects.json 의 id (CASE isChildOf 연결)" },

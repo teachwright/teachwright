@@ -13,7 +13,7 @@ from import_curriculum import (build_outputs, differences, file_name, group_stan
 
 def standard(code, subject="과학", group="과학", level="middle", area="과학과 사회", explanation=None, **extra):
     return {"id": code, "type": "standard", "code": code, "statement": f"{code} 문장", "explanation": explanation,
-            "schoolLevel": level, "gradeGroup": "중1-3", "subjectGroup": group, "subject": subject,
+            "schoolLevel": level, "gradeGroup": "중학교 1~3학년", "subjectGroup": group, "subject": subject,
             "category": "공통", "area": area, **extra}
 
 
@@ -21,7 +21,7 @@ ITEMS = [
     standard("[9과01-01]", explanation="해설 문장"),
     standard("[9과02-01]", area="물질의 구성"),
     standard("[10공국1-01-01]", subject="공통국어1, 공통국어2", group="국어", level="high", area="듣기⋅말하기",
-             gradeGroup="고공통"),
+             gradeGroup="고등학교 공통 과목"),
 ]
 
 

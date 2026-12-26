@@ -1,7 +1,7 @@
 # 외국어·국제 계열 선택 과목 성취기준 (tools/foreign-intl)
 
 2022 개정 교육과정 고등학교 **외국어·국제 계열 선택 과목 59개**(영어 8, 제2외국어 40, 국제 11)의 성취기준 716개를 고시 원문에서 옮긴다.
-이 과목들은 이 저장소의 원천 데이터(greatsong/k-curriculum-2022 v3.0.1)에 없어서 따로 들여온다. 결과 `standards.json` 은
+이 과목들은 2022 개정 별책이 아니라 아래 두 별책에 있어서 따로 뽑는다(나머지 과목은 `tools/national-standards`). 결과 `standards.json` 은
 `packages/curriculum/scripts/build-kr-data.mjs` 의 `--extra` 입력(기본값)이 되어 `data/kr/2022/standards.json` 에 합쳐진다.
 
 ## 근거: 왜 2015 개정 별책인가
@@ -10,7 +10,7 @@
 
 > 【별책 1】에서 <표 6>의 고등학교 외국어⋅국제 계열 선택 과목 교육과정(＊과목 제외)은 교육부 고시 제2015-74호의 【별책 23】과 국가교육위원회 고시 제2024-1호의 【별책 24】에 따릅니다.
 
-- 총론 <표 6>의 ＊ 없는 59과목은 모두 진로 선택이다. 이 데이터의 `category` 는 `진로선택`, `gradeGroup` 은 `고선택` 이다.
+- 총론 <표 6>의 ＊ 없는 59과목은 모두 진로 선택이다. 이 데이터의 `category` 는 `진로선택`, `gradeGroup` 은 `고등학교 선택 과목` 이다.
 - ＊ 과목 16개(○○권 문화, 심화 ○○어)는 2022 개정 별책16(제2외국어과) 과목이라 이미 데이터에 있다.
 - 별책23 안의 2015 개정 '…문화' 8과목(독일어권 문화 등)은 2022 개정에서 별책16 과목으로 바뀌었으므로 들여오지 않는다(`sources.json` 의 `excludedSubjects`, 원문 성취기준 41개).
 
@@ -22,16 +22,16 @@
 | [별책24] 국제 계열 전문 교과 교육과정 | 국가교육위원회 고시 제2024-1호 (2024. 8. 16.) | 우리나라 교육과정 > 2015 개정 시기 > 초ㆍ중등학교(2024.08) > 전문 교과Ⅰ > 국제 계열 전문교과 | 10003853 | `1262047e5f485e4e1da52394f0006b2fbf0e1f2b4feeffd7e9a539c4308e464b` |
 
 - 배포처: 국가교육과정정보센터(NCIC) <https://ncic.re.kr> (교육과정 원문 > 우리나라 교육과정)
-- **이용 조건**: 고시 원문(공공저작물)이다. greatsong 데이터(CC BY 4.0)와는 별개이고, 성취수준 묶음(공공누리 제2유형으로 봄)과도 다르다. 다시 쓸 때는 고시 번호와 별책을 밝힌다. 이 출처는 `data/kr/2022/framework.json` 의 `sources`(`foreign-intl-track`)와 `notices`, 항목마다 `source.book`·`source.document` 에 적혀 있고, 교육과정 도구의 모든 답의 `notices` 에 두 고시가 붙는다.
+- **이용 조건**: 고시 원문(공공저작물)이다. 성취수준 묶음(공공누리 제2유형으로 봄)과도 다르다. 다시 쓸 때는 고시 번호와 별책을 밝힌다. 이 출처는 `data/kr/2022/framework.json` 의 `sources`(`foreign-intl-track`)와 `notices`, 항목마다 `source.book`·`source.document` 에 적혀 있고, 교육과정 도구의 모든 답의 `notices` 에 두 고시가 붙는다.
 - 받은 원문 파일(hwp)은 저장소에 넣지 않는다. 같은 파일인지는 sha256 으로 확인한다.
 
 ## 기존 데이터와 합치는 법
 
 | 항목 | 값 |
 |---|---|
-| 형식 | greatsong 행과 같은 필드(`code`, `school_level`, `grade_group`, `subject_group`, `subject`, `area`, `content`, `explanation`, `curriculum_category`, `source_book`, `source_doc`). `explanation` 은 `null`(원문에 성취기준 해설 절이 따로 없다) |
-| 교과(군) | `외국어계열전문`(별책23), `국제계열전문`(별책24). 기존 `과학계열전문`과 같은 이름 짓기 |
-| 과목 id | `high:<교과(군)>:<과목>` (예: `high:국제계열전문:국제 경제`, `high:외국어계열전문:독일어 회화Ⅰ`) |
+| 형식 | `tools/national-standards/standards.json`과 같은 필드(`code`, `school_level`, `grade_group`, `subject_group`, `subject`, `area`, `content`, `explanation`, `curriculum_category`, `source_book`, `source_doc`). `explanation` 은 `null`(원문에 성취기준 해설 절이 따로 없다) |
+| 교과(군) | `외국어 계열`(별책23), `국제 계열`(별책24). 기존 `과학 계열`과 같은 이름 짓기 |
+| 과목 id | `high:<교과(군)>:<과목>` (예: `high:국제 계열:국제 경제`, `high:외국어 계열:독일어 회화Ⅰ`) |
 | 코드 | 원문 그대로. 영어·국제는 `[12심회Ⅰ01-01]`, `[12국경01-01]`, 제2외국어는 `[12독회Ⅰ-01-01]`·`[12전독-01-01]` 처럼 하이픈이 있다(기존 `[12미적Ⅰ-01-01]` 과 같은 꼴). 기존 코드와 겹치는 것은 없다 |
 | 영역 | 원문 '(1) 듣기' 같은 문단. 영역 문단이 없는 과목(회화·독해와 작문 등)은 `null` |
 | 별책 표기 | `별책23(2015-74호)`, `별책24(2024-1호)` (스키마가 괄호 꼴을 받는다) |
@@ -59,7 +59,7 @@
 ```bash
 python -I tools/foreign-intl/convert.py --input hwpx            # 쓰고 검사 (오류가 있으면 쓰지 않는다)
 python -I tools/foreign-intl/convert.py --input hwpx --check    # 저장된 파일과 같은지만
-node packages/curriculum/scripts/build-kr-data.mjs --standards <greatsong standards.json>   # data/kr/2022 다시 만들기 (--extra 기본값이 이 폴더의 standards.json)
+node packages/curriculum/scripts/build-kr-data.mjs   # data/kr/2022 다시 만들기 (--extra 기본값이 이 폴더의 standards.json)
 python tools/import_curriculum.py                                # shared/curriculum md 다시 만들기
 ```
 

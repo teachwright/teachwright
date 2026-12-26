@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { CurriculumDataError, curriculumFromData, packFromData } from '../src/core.js';
+import { subjectSearchText } from '../src/former-names.js';
 import { loadCurriculum, loadPack, type Curriculum, type SearchOptions, type Standard } from '../src/index.js';
 import { TextIndex } from '../src/search-index.js';
 import { countOccurrences, normalizeCode, splitTerms, squash } from '../src/text.js';
@@ -32,7 +33,7 @@ function runCase(engine: Curriculum, query: string, options: SearchOptions): unk
 
 const linearTexts = pack.standards.map((standard) => ({
   code: normalizeCode(standard.code), statement: squash(standard.statement), area: squash(standard.area ?? ''),
-  subject: squash(`${standard.subject} ${standard.subjectGroup}`), explanation: squash(standard.explanation ?? ''),
+  subject: subjectSearchText(standard), explanation: squash(standard.explanation ?? ''),
 }));
 
 /** 색인 도입 전의 선형 탐색을 그대로 옮긴 참조 구현. 색인 검색과 결과가 같아야 한다. */
@@ -106,7 +107,7 @@ describe('검색 색인: 결과가 색인 도입 전과 같다', () => {
       const start = Math.floor(random() * Math.max(source.length - 1, 1));
       return source.slice(start, start + 1 + Math.floor(random() * 6));
     };
-    const filters: SearchOptions[] = [{}, {}, { schoolLevel: 'middle' }, { gradeGroup: '초5-6' }, { subject: '과학' }, { category: '진로선택', offset: 3 }];
+    const filters: SearchOptions[] = [{}, {}, { schoolLevel: 'middle' }, { gradeGroup: '초등학교 5~6학년' }, { subject: '과학' }, { category: '진로선택', offset: 3 }];
     for (let round = 0; round < 400; round += 1) {
       const words = Array.from({ length: 1 + Math.floor(random() * 3) }, piece);
       const query = words.join(random() < 0.8 ? ' ' : ', ');

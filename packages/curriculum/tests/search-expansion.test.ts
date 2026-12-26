@@ -27,11 +27,11 @@ describe('질의 계획 (planQuery)', () => {
     const plan = planQuery('초등 5학년 도형의 넓이');
     expect(plan.terms.map((term) => term.text)).toEqual(['도형의', '넓이']);
     expect(plan.terms[0]!.alternatives).toEqual(['도형']);
-    expect([...plan.gradeGroups]).toEqual(['초5-6']);
+    expect([...plan.gradeGroups]).toEqual(['초등학교 5~6학년']);
     expect([...plan.schoolLevels]).toEqual(['elementary']);
-    expect([...planQuery('중2 연립방정식').gradeGroups]).toEqual(['중1-3']);
-    expect([...planQuery('고1 통합과학').gradeGroups]).toEqual(['고공통']);
-    expect([...planQuery('고3 미적분').gradeGroups]).toEqual(['고선택']);
+    expect([...planQuery('중2 연립방정식').gradeGroups]).toEqual(['중학교 1~3학년']);
+    expect([...planQuery('고1 통합과학').gradeGroups]).toEqual(['고등학교 공통 과목']);
+    expect([...planQuery('고3 미적분').gradeGroups]).toEqual(['고등학교 선택 과목']);
   });
 
   it('학년 표시만 쓴 질의는 그대로 낱말로 찾는다', () => {
@@ -110,7 +110,7 @@ describe('확장 검색 (expand)', () => {
   it('학년 표시는 그 학년 성취기준을 앞에 둔다', () => {
     const top = curriculum.search('초5 분수', { expand: true, limit: 5 }).hits;
     expect(top.length).toBeGreaterThan(0);
-    for (const hit of top) expect(hit.standard.gradeGroup).toBe('초5-6');
+    for (const hit of top) expect(hit.standard.gradeGroup).toBe('초등학교 5~6학년');
   });
 
   it('띄어 쓴 말은 붙인 말로도 찾는다', () => {

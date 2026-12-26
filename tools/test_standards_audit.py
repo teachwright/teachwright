@@ -135,7 +135,7 @@ def test_empty_fields_detected():
     assert "필수 필드 statement 가 비었거나 문자열이 아님" in issues
     assert "explanation 가 빈 문자열(null 이어야 함)" in issues
     assert "coreIdeaIds 가 목록이 아님" in issues
-    assert "영역이 null 인데 외국어·국제 계열 별책이 아님" in issues
+    assert "영역이 null 인데 원문에 영역이 없는 과목이 아님" in issues
 
 
 def test_null_area_allowed_for_foreign_books_only_when_whole_domain():
@@ -151,8 +151,8 @@ def test_null_area_allowed_for_foreign_books_only_when_whole_domain():
 def test_code_format_detected():
     items = [
         row(code="9과01-01", id="9과01-01"),
-        row(code="[4과01-01]"),          # 학년 숫자가 학년군(중1-3 → 9)과 다름
-        row(code="[9과01-01]", gradeGroup="초3-4"),  # 학년군이 학교급과 다름
+        row(code="[4과01-01]"),          # 학년 숫자가 학년군(중학교 1~3학년 → 9)과 다름
+        row(code="[9과01-01]", gradeGroup="초등학교 3~4학년"),  # 학년군이 학교급과 다름
     ]
     issues = audit.check_codes(items)
     assert "코드 모양이 [학년 약칭 (Ⅰ·Ⅱ) (하이픈) 영역-번호] 가 아님" in issues
@@ -243,12 +243,12 @@ def test_fix_text_none_and_idempotent():
     assert audit.fix_text(once) == once
 
 
-def test_fixed_standards_does_not_mutate_and_fills_area():
+def test_fixed_standards_does_not_mutate_and_leaves_missing_area():
     broken = row(subjectId="high:제2외국어:스페인어권 문화", code="[12스문01-01]", area=None, statement="가·나")
     snapshot = copy.deepcopy(broken)
     [fixed] = audit.fixed_standards([broken])
     assert broken == snapshot
-    assert fixed["area"] == "성취기준"
+    assert fixed["area"] is None  # 원문에 영역이 없는 과목은 채우지 않는다
     assert fixed["statement"] == "가⋅나"
 
 
