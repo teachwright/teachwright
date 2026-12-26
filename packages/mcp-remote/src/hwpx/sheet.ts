@@ -36,6 +36,7 @@ const STEM_HANG = EM;
 const CHOICE_HANG = 1430;
 const CHOICE_PAD_RIGHT = 141;
 const LINE_HEIGHT = 1760;
+const CHOICE_PAD_BOTTOM = LINE_HEIGHT - EM;   // 한글이 늘린 칸은 마지막 줄 아래 줄 간격이 빠져, 여백이 없으면 다음 선지와 겹쳐 보인다
 const BOX_PAD_X = 825;
 const BOX_PAD_TOP = 990;
 const BOX_PAD_BOTTOM = 660;
@@ -302,7 +303,7 @@ class SheetWriter {
     const heights = rows.map((row) => LINE_HEIGHT * Math.max(...row.map((text) => linesNeeded(text, inner + CHOICE_HANG, inner))));
     const rowsXml = rows.map((row, r) => widths.map((width, c) => {
       const content = this.paragraph(this.examRuns(row[c] ?? ''), 'choice_cell');
-      return this.examCell(content, c, r, [width, heights[r] ?? LINE_HEIGHT], TEMPLATE.noBorder, [0, CHOICE_PAD_RIGHT, 0, 0]);
+      return this.examCell(content, c, r, [width, heights[r] ?? LINE_HEIGHT], TEMPLATE.noBorder, [0, CHOICE_PAD_RIGHT, 0, CHOICE_PAD_BOTTOM]);
     }).join(''));
     for (const row of rows) this.preview.push(clean(row.map((text) => examPlain(text).replaceAll(NBSP, ' ')).join('  ')));
     return this.anchoredTable(rowsXml, widths, heights, TEMPLATE.noBorder, 'choice_anchor');

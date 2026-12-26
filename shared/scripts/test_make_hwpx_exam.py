@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 from make_hwpx import build_hwpx, validate_package
-from make_hwpx_exam import CHOICE_HANG, LINE_HEIGHT, STEM_HANG
+from make_hwpx_exam import CHOICE_HANG, EM, LINE_HEIGHT, STEM_HANG
 
 PARA_ID = r'<hp:p id="[1-9]\d*" paraPrIDRef="(\d+)"'
 
@@ -105,6 +105,15 @@ class ChoicesTest(unittest.TestCase):
         heights = [int(h) for h in re.findall(r'<hp:cellSz width="\d+" height="(\d+)"', choices(items, "5x1")[0])]
         self.assertEqual(heights[0], 2 * LINE_HEIGHT)
         self.assertEqual(heights[3], LINE_HEIGHT)
+
+    def test_line_gap_is_kept_under_the_last_line(self):
+        # 줄 수를 적게 어림한 칸은 한글이 늘려 주지만 마지막 줄 아래 줄 간격은 빼고 늘린다. 여백으로 두지 않으면 다음 선지가 겹쳐 보인다
+        section = choices(["엽록체에서 빛에너지를 이용해 양분을 만든다.", "나"], "5x1")[0]
+        cells = re.findall(r'<hp:cellSz width="\d+" height="(\d+)"/><hp:cellMargin [^>]*bottom="(\d+)"', section)
+        self.assertEqual(len(cells), 2)
+        for height, bottom in cells:
+            self.assertEqual(int(bottom), LINE_HEIGHT - EM)
+            self.assertEqual(int(height) % LINE_HEIGHT, 0)
 
     def test_marker_added_and_glued_but_existing_marker_kept(self):
         section = choices(["가", "② 나"], "5x1")[0]
