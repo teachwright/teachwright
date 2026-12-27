@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from fill_exam import _run_fill, fill_exam
-from fill_exam_media import borderless_fill, bubble_height, image_size, wrapped_lines
+from fill_exam_media import borderless_fill, image_size, wrapped_lines
 from fill_exam_parse import _column_width, inspect_exam
 from make_hwpx_equation import _EQ_TOKEN, _token_width, equation_width
 from test_fill_exam_media import FORM, item, png
@@ -19,6 +19,7 @@ COLUMN_TAG = ('<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount=
 ONE_COLUMN = 59528 - 2 * 2834
 TWO_COLUMN = (ONE_COLUMN - 850) // 2
 SPEAKERS = [{"who": "갑", "text": "가"}, {"who": "을", "text": "나"}]
+TALK = 'rowCnt="4" colCnt="'                # 가로 대화 장면 표: 말풍선 세 줄과 인물 한 줄
 
 
 def head_one_column_form(tmp_path) -> Path:
@@ -57,7 +58,7 @@ def test_dialogue_table_fits_column_in_one_column_head(tmp_path):
     out = tmp_path / "o.hwpx"
     fill_exam(head_one_column_form(tmp_path), {"items": [item(dialogue=SPEAKERS)]}, out)
     xml, _ = package(out)
-    at = xml.index('rowCnt="2" colCnt="2"')
+    at = xml.index(TALK)
     width = int(re.search(r'<hp:sz width="(\d+)"', xml[at:]).group(1))
     assert width <= TWO_COLUMN
 
@@ -69,7 +70,7 @@ def test_picture_dialogue_and_caption_paragraphs_keep_with_next(tmp_path):
     spec = {"file": str(picture), "caption": "<그림> 설명"}
     fill_exam(FORM, {"items": [item(picture=spec, dialogue=SPEAKERS)]}, out)
     xml, header = package(out)
-    table_at = xml.rindex("<hp:p ", 0, xml.index('rowCnt="2" colCnt="2"'))
+    table_at = xml.rindex("<hp:p ", 0, xml.index(TALK))
     paragraphs = [re.search(r'<hp:p [^>]*?paraPrIDRef="(\d+)"[^>]*><hp:run [^>]*><hp:pic ', xml),
                   re.search(r'<hp:p [^>]*?paraPrIDRef="(\d+)"[^>]*><hp:run [^>]*><hp:t>&lt;그림&gt; 설명', xml),
                   re.match(r'<hp:p [^>]*?paraPrIDRef="(\d+)"', xml[table_at:])]
@@ -79,12 +80,10 @@ def test_picture_dialogue_and_caption_paragraphs_keep_with_next(tmp_path):
         assert 'keepWithNext="1"' in shape and 'keepLines="1"' in shape
 
 
-def test_equation_in_bubble_adds_height_by_width_and_fraction():
-    em, spacing = 1000, 160
+def test_equation_in_bubble_is_counted_by_its_width():
+    em = 1000
     long_math = "{{" + "+".join("x^2" for _ in range(14)) + "}}"
     assert wrapped_lines(long_math, 8000, em) > 1
-    assert bubble_height(long_math, 8000, em, spacing) > bubble_height("수수", 8000, em, spacing)
-    assert bubble_height("값 {{1/2}} 이다", 20000, em, spacing) > bubble_height("값 {{x+1}} 이다", 20000, em, spacing)
     assert wrapped_lines("{{a+b}}", 20000, em) == 1
 
 
@@ -160,7 +159,7 @@ def test_borderless_fill_added_to_header_when_form_has_none(tmp_path):
     out = tmp_path / "o.hwpx"
     fill_exam(FORM, {"items": [item(dialogue=SPEAKERS)]}, out)
     xml, header = package(out)
-    at = xml.index('rowCnt="2" colCnt="2"')
+    at = xml.index(TALK)
     number = re.search(r'borderFillIDRef="(\d+)"', xml[at:]).group(1)
     count = int(re.search(r'<hh:borderFills itemCnt="(\d+)"', header).group(1))
     assert count == len(re.findall(r"<hh:borderFill id=", header))

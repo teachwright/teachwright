@@ -41,7 +41,7 @@ MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
              PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order", "facts"},
              WRITTEN: {"type", "stem", "points", "box", "base"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
-SPEC_KEYS = {"head", "fills", "items", "key", "info", "judged", "clues", "trials"}        # key와 info는 make_exam.py가 쓴다
+SPEC_KEYS = {"head", "fills", "items", "key", "info", "level", "judged", "clues", "trials"}        # key와 info, level은 make_exam.py가 쓴다
 PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 막대·꺾은선·산점도는 "graph", 직접 그린 장치·모식도·연표·도형은 "figure", 신문·누리집·탐구 카드는 "panel", 대화 장면은 "dialogue", 칸 있는 표는 "table"로 넣어 주세요. '
                  "서답형(written)과 지문(passage)에는 넣을 수 없습니다. 서답형의 자료 글은 box에 적어 주세요")
 TABLE_KEYS = {"head", "rows", "caption", "widths", "align"}
@@ -223,7 +223,7 @@ def _check_dialogue(value: object, where: str) -> None:
         if not is_text(person.get("text")) or not str(person["text"]).strip():
             raise FillError(f"{where}: dialogue의 text에 말풍선 글을 적어 주세요")
         if "figure" in person and not (isinstance(person["figure"], str) and person["figure"].strip()):
-            raise FillError(f"{where}: dialogue의 figure는 teacher_f 같은 인물 이름이나 그림 파일 경로여야 함")
+            raise FillError(f"{where}: dialogue의 figure는 boyA_talk 같은 인물 이름이나 그림 파일 경로여야 함")
 
 
 def _check_pictures(value: object, where: str) -> None:

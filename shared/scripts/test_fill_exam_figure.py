@@ -10,7 +10,7 @@ from fill_exam_graph import MM
 from fill_exam_pairs import _digest
 from fill_hwpx import FillError
 from make_hwpx_check import validate_package
-from test_fill_exam_graph import FORM, OLD_CODE, item, section
+from test_fill_exam_graph import FORM, OLD_CODE, item, loose_places, loose_shapes, section
 from test_fill_exam_media import png
 
 pytestmark = pytest.mark.skipif(not FORM.exists(), reason="기본 원안지 양식이 없음")
@@ -36,6 +36,19 @@ def test_the_drawing_becomes_shapes_and_editable_words(tmp_path):
     assert "<hp:ellipse " in group and "<hp:polygon " in group and "○○ 용액" in group and "(가)" in xml
     assert re.search(r'<hp:sz width="(\d+)"', group)[1] == str(round(80 * MM))
     assert "#c00000" not in group.lower()          # 색은 같은 밝기의 회색으로 바뀐다
+
+
+def test_the_drawing_can_be_ungrouped_in_hangul(tmp_path):
+    xml = made(tmp_path, figure=[{"svg": CUP, "width_mm": 45}] * 2)
+    assert loose_shapes(xml) == [] and loose_places(xml) == []
+
+
+def test_a_drawing_that_fills_a_panel_keeps_its_line(tmp_path):
+    """자리를 잡는 네모가 칸만큼 넓으면 한글에서 둘째 줄로 밀려 틀이 한 줄 길어진다."""
+    xml = made(tmp_path, panel={"kind": "신문", "title": "○○ 소식", "figure": {"svg": CUP}, "lines": ["새로 지은 글이다."]})
+    group, holder = (int(re.search(rf'<hp:{tag} (?:(?!</hp:{tag}>).)*?<hp:orgSz width="(\d+)"', part, re.S)[1])
+                     for tag, part in (("container", xml), ("rect", xml.split("</hp:container>")[1])))
+    assert loose_places(xml) == [] and holder * 10 < group
 
 
 def test_an_open_line_is_not_closed_into_a_shape(tmp_path):

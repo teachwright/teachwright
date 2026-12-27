@@ -15,10 +15,9 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from fill_exam_figure import figure_parts
-from fill_exam_media import CELL_MARGIN, FALLBACK_WIDTH, MEDIA_TYPES, MM, TABLE_SIDE, wrap_layout
+from fill_exam_media import CELL_MARGIN, FALLBACK_WIDTH, MM, TABLE_SIDE, picture_path, wrap_layout
 from fill_exam_parse import _text_width, box_body
 from fill_exam_spec import _plain
 from fill_exam_text import glue_marker
@@ -172,7 +171,7 @@ def _picture_pair(media, value: list, stem, where: str) -> str:
     specs = [{"file": item} if isinstance(item, str) else dict(item) for item in value]
     template, char = media._base(stem)
     em, spacing = media._em(char), media._spacing(template)
-    paths = [media.resolve(_path(spec, where)) for spec in specs]
+    paths = [media.resolve(picture_path(spec["file"], where)) for spec in specs]
     sizes = [media._picture(path, where)[1] for path in paths]
     gap = GAP_EM * em
     cell = (media._width() - gap) // 2
@@ -186,13 +185,6 @@ def _picture_pair(media, value: list, stem, where: str) -> str:
     caption = line if any(spec.get("caption") for spec in specs) else 0
     return media._table([row], [cell, gap, media._width() - gap - cell], [tallest + caption + 2 * CELL_MARGIN],
                         template, char)
-
-
-def _path(spec: dict, where: str) -> Path:
-    path = Path(spec["file"])
-    if path.suffix.lower() not in MEDIA_TYPES:
-        raise FillError(f"{where}: picture는 PNG, JPG, GIF, BMP 파일이어야 함: {path.name}")
-    return path
 
 
 def _picture_cell(media, path, width: int, spec: dict, template, char: str, where: str) -> str:

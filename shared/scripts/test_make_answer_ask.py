@@ -34,7 +34,10 @@ def test_whole_request_comes_from_one_command(run, skill):  # noqa: F811
     assert code == 0, out
     text = answer(out)
     assert text.startswith(source.notice or source.ask.first)
-    for number, item in enumerate(source.ask.items, 1):      # 용도를 알면 묻지 않는다
+    items = list(source.ask.items)
+    if skill == "assessment-items":      # 정기시험이면 도구가 난이도를 양식 앞에 넣는다
+        items.insert(2, "난이도: 쉽게, 보통, 어렵게, 직접 정하기 가운데 하나 (아래 표 참고)")
+    for number, item in enumerate(items, 1):      # 용도를 알면 묻지 않는다
         assert f"{number}. {item.removeprefix('정기시험이면 ').replace('용도(형성평가·단원평가·정기시험), ', '')}" in text
     assert all(line in text for line in source.ask.tail)
 
@@ -105,7 +108,7 @@ def test_regular_exam_question_carries_every_notice(run):  # noqa: F811
     code, out = ask(run, "assessment-items", "--ask", "1,2,3", "--use", "정기시험", "--year", "ask", today=DECEMBER)
     assert code == 0, out
     text = answer(out)
-    parts = [source.notice, "정기시험 문항은 학교 평가 보안", source.ask.first, "1. 이번 학년도(", "4. 학교 시험지 양식", "서·논술형 비율이", "3번은 아래 예시를", "| 학교급 |"]
+    parts = [source.notice, "정기시험 문항은 학교 평가 보안", source.ask.first, "1. 이번 학년도(", "4. 난이도: ", "5. 학교 시험지 양식", "서·논술형 비율이", "3번은 아래 예시를", "| 학교급 |", "| 수준 |"]
     places = [text.index(part) for part in parts]
     assert places == sorted(places) and all(text.count(part) == 1 for part in parts)
 
@@ -144,7 +147,7 @@ def test_hwp_notice(run):  # noqa: F811
 # ── 결과 답변에 붙이는 글 ──
 
 def test_regular_exam_result_starts_with_security(run):  # noqa: F811
-    sections = {"종류": "결과", "본문": "구성", "기본값": "- 총점 100점"}
+    sections = {"종류": "결과", "본문": "구성", "기본값": "- 총점 100점\n- 난이도: 보통(어려움 20% / 보통 60% / 쉬움 20%). 질문 없이 진행해 기본값으로 정함"}
     text = answer(run("assessment-items", {**sections, "용도": "정기시험"})[1])
     assert text.index("AI가 만드는 것은") < text.index("정기시험 문항은 학교 평가 보안") < text.index("기본값으로 정한 내용")
     assert "학교 평가 보안" not in answer(run("assessment-items", {**sections, "용도": "정기시험, 보안 안내함", "책임 안내": "이미 냄"})[1])

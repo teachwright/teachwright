@@ -23,7 +23,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from fill_exam_draw import draw_svg
-from fill_exam_graph import CHAR_LIST, MIN_TEXT, SLACK, _head
+from fill_exam_graph import CHAR_LIST, MIN_TEXT, SLACK, _head, group_run
 from fill_exam_media import CELL_MARGIN, MM, TABLE_SIDE
 from fill_exam_parse import CIRCLED, _text_width
 from fill_hwpx import FillError
@@ -455,7 +455,7 @@ def load_svg(media, value: str, where: str) -> str:
         raise FillError(f"{where}: 그림 파일을 읽지 못함: {path.name} ({error.__class__.__name__})") from None
 
 
-def _group(media, one: dict, room: int, template, char: str, where: str) -> str:
+def _group(media, one: dict, room: int, template, char: str, where: str, align: str) -> str:
     writer = media.writer
     wide, tall, parts = read_svg(load_svg(media, _drawn_text(one, where), where), where)
     if not parts:
@@ -477,16 +477,9 @@ def _group(media, one: dict, room: int, template, char: str, where: str) -> str:
             media.figure_chars[key] = media.add_fill(_char(*key))
         run = f'<hp:run charPrIDRef="{media.figure_chars[key]}"><hp:t>{_xml_text(part.text)}</hp:t></hp:run>'
         pieces.append(_written(part, unit, next(writer.ids), media._paragraph(template, ALIGNS[part.anchor], run)))
-    number = next(writer.ids)
-    attributes = (f'id="{number}" zOrder="{next(writer.orders)}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" '
-                  f'dropcapstyle="None" href="" groupLevel="0" instid="{number}"')
     # 한글은 묶음의 크기를 속 도형들에 맞춘다. 투명한 네모를 맨 뒤에 깔아 viewBox 크기를 지킨다
     base = _drawn(Part("poly", ((0, 0), (wide, 0), (wide, tall), (0, tall)), True, Stroke("")), unit, writer.ids)
-    return (f'<hp:run charPrIDRef="{char}">{_head("container", attributes, (0, 0, width, height))}{base}{"".join(pieces)}'
-            f'<hp:sz width="{width}" widthRelTo="ABSOLUTE" height="{height}" heightRelTo="ABSOLUTE" protect="0"/>'
-            '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" '
-            'horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>'
-            '<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:container><hp:t/></hp:run>')
+    return group_run(writer, char, (width, height), base + "".join(pieces), align=align)
 
 
 def figure_parts(media, value: object, stem, where: str) -> list[str]:
@@ -495,7 +488,7 @@ def figure_parts(media, value: object, stem, where: str) -> list[str]:
     template, char = media._base(stem)
 
     def cell(one: dict, room: int, align: str = "CENTER") -> list[str]:
-        made = [media._paragraph(template, align, _group(media, one, room, template, char, where))]
+        made = [media._paragraph(template, align, _group(media, one, room, template, char, where, align))]
         return made + ([media._paragraph(template, "CENTER", media.writer.runs(one["caption"].strip(), char))] if one.get("caption") else [])
 
     if len(figures) == 1:

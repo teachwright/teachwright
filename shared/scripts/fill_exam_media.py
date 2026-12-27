@@ -1,14 +1,12 @@
-"""fill_exam.py의 대화 장면(dialogue)과 그림(picture) 자료. 표준 라이브러리만 쓴다.
+"""fill_exam.py의 그림(picture) 자료와, 대화 장면·표·그래프가 함께 쓰는 그림 넣기. 표준 라이브러리만 쓴다.
 
-대화 장면은 수능 사회탐구 문항처럼 인물 클립아트를 가로로 세우고 머리 위에 네모 말풍선을 얹는다.
-말풍선은 한글 글상자(글자처럼 취급하는 사각형)라서 교사가 한글에서 글을 바로 고칠 수 있다.
-인물 그림은 이 폴더의 fill_exam_figure_<이름>.png이고, 교사가 준 그림 파일 경로도 쓸 수 있다.
-
-    "dialogue": [{"who": "교사", "figure": "teacher_f", "text": "말"}, {"who": "갑", "text": "말"}]
+    "dialogue": [{"who": "교사", "figure": "teacherF_talk", "text": "말"}, {"who": "갑", "text": "말"}]
     "picture": {"file": "그림.png", "width_mm": 60, "caption": "<그림> 설명"}   # 또는 "그림.png"
     "credit": "사진: 만든 이 · CC BY-SA 4.0 · 위키미디어 공용 · https://…"   # 그림 칸에 더하는 출처. 시험지에는 찍지 않고 make_exam.py가 정답및채점기준 끝에 모은다
     "picture": [그림 둘]   # 한 줄에 나란히. 칸 있는 표 "table"과 함께 fill_exam_grid.py 상단 설명
 
+대화 장면은 fill_exam_talk.py가 만든다. figure와 file에는 그림 파일 경로 말고 그림 묶음의 이름도 적을 수 있다
+(fill_exam_people.py를 실행하면 이름이 나온다. 예: "file": "beaker").
 그림 파일은 결과 hwpx의 BinData에 압축 없이 넣고 Contents/content.hpf 목록에 올린다
 (한글 2024가 InsertPicture 뒤 저장한 꼴을 따름).
 그림의 상대 경로는 지시 JSON이 있는 폴더에서 먼저 찾고, 없으면 실행한 폴더 기준이다.
@@ -25,28 +23,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fill_exam_parse import _text_width, box_body
-from make_hwpx_equation import FRACTION_HEIGHT, equation_script, equation_width, split_equations
+from fill_exam_people import figures, is_packed, packed, read_packed
+from make_hwpx_equation import equation_script, equation_width, split_equations
 from fill_hwpx import FillError
 from make_hwpx_lint import MARKS
-from make_hwpx_shapes import PX, shape_xml
 
-HERE = Path(__file__).resolve().parent
-FIGURES = ("student_m1", "student_m2", "student_f1", "student_f2", "teacher_f", "teacher_m", "elder_m", "elder_f")
-DEFAULT_FIGURES = ("student_m1", "student_f1", "student_m2", "student_f2")     # figure를 안 적은 사람의 차례
 MAX_SPEAKERS = 4
 MM = 7200 / 25.4                        # 1mm의 HWPUNIT
-FIGURE_WIDTH = round(15 * MM)           # 인물 그림 너비 15mm
 DEFAULT_PICTURE_SHARE = 0.8             # width_mm가 없으면 단 너비의 80%까지
 TABLE_SIDE = 400                        # 대화 표를 단 너비보다 줄이는 양 (좌우 합)
 FALLBACK_WIDTH = 25000                  # 단 너비를 읽지 못했을 때의 표 너비
 CELL_MARGIN = 141
-BUBBLE_GAP = 200                        # 말풍선과 칸 안쪽 가장자리 사이 (좌우 각각)
-BUBBLE_PAD = 425                        # 말풍선 안 글과 테두리 사이 (좌우 각각, 약 1.5mm)
-BUBBLE_EXTRA = 450                      # 말풍선 위아래 여유 합
 BUBBLE_SLACK = 1.12                     # 글 폭 어림의 여유 (넘치면 한글에서 글이 잘리므로 넉넉히)
-BUBBLE_LINE = "#333333"
-ROW_MAX_LINES = 4                       # 가로 배치 말풍선이 이 줄 수를 넘으면 세로 배치
-FIGURE_RATIO = 1.1                      # 인물 그림 세로/가로 (300x330)
+PACKED_HEIGHT = 32 * MM                 # 묶음 그림에 너비를 안 적었을 때의 높이
 PICTURE_MAX_SHARE = 0.6                 # 그림 높이는 단 높이의 60%까지
 FALLBACK_HEIGHT = round(240 * MM)       # 단 높이를 읽지 못했을 때 (약 240mm)
 DEFAULT_EM = 1000
@@ -126,18 +115,19 @@ def max_picture_height(xml: str) -> int:
     return round(max(height, 1) * PICTURE_MAX_SHARE)
 
 
-def figure_path(value: str, where: str) -> Path:
-    """인물 이름(teacher_f 등)이면 도구에 든 그림, 아니면 그림 파일 경로."""
-    if value in FIGURES:
-        return HERE / f"fill_exam_figure_{value}.png"
+def picture_path(value: str, where: str) -> Path:
+    """그림 묶음의 이름(beaker 등)이면 묶음 안 그림, 아니면 그림 파일 경로."""
     path = Path(value)
-    if path.suffix.lower() not in MEDIA_TYPES:
-        raise FillError(f"{where}: figure는 {', '.join(FIGURES)} 가운데 하나이거나 그림 파일 경로여야 함 "
-                        f"(받은 값: {value})")
-    return path
+    if path.suffix.lower() in MEDIA_TYPES:
+        return path
+    if value not in figures():
+        raise FillError(f"{where}: picture는 PNG, JPG, GIF, BMP 파일이나 그림 묶음의 이름이어야 함: {path.name}")
+    return packed(value)
 
 
 def read_picture(path: Path, where: str) -> bytes:
+    if is_packed(path):
+        return read_packed(path)
     try:
         if path.stat().st_size > MAX_PICTURE_BYTES:
             raise FillError(f"{where}: 그림 파일이 20MB보다 큼: {path.name}")
@@ -308,21 +298,6 @@ def wrapped_lines(text: str, inner_width: int, em: int) -> int:
     return wrap_layout(text, inner_width, em)[0]
 
 
-def bubble_height(text: str, inner_width: int, em: int, spacing: int) -> int:
-    """말풍선 높이 어림. 한글 글상자는 글에 맞춰 늘지 않으므로 줄 수를 넉넉히 센다. 분수가 든 줄은 더 높다."""
-    lines, fractions = wrap_layout(text, inner_width, em)
-    line = em * spacing // 100
-    return lines * line + fractions * max(0, FRACTION_HEIGHT * em // 1000 - line) + BUBBLE_EXTRA
-
-
-def speakers(value: list[dict]) -> list[dict]:
-    """figure를 안 적은 사람에게 차례대로 학생 그림을 준다. 같은 그림이 겹치지 않게 고른다."""
-    used = {person.get("figure") for person in value}
-    spare = iter([name for name in (*DEFAULT_FIGURES, *FIGURES) if name not in used])
-    return [person if person.get("figure") else {**person, "figure": next(spare, DEFAULT_FIGURES[0])}
-            for person in value]
-
-
 def next_item_ids(manifest: str, count: int) -> list[str]:
     """목록의 id와도, BinData의 파일 이름(image1.png 등)과도 겹치지 않는 그림 id."""
     taken = set(MANIFEST_IDS.findall(manifest))
@@ -351,6 +326,7 @@ class Media:
         self.fill: str | None = None
         self.room: int | None = None                        # 자료 틀 안에 넣는 동안의 너비
         self.figure_chars: dict[tuple[str, int, bool], str] = {}     # 직접 그린 그림의 글자 모양 (바탕, 크기, 굵게)
+        self.talk_shapes: dict[tuple, str] = {}              # 대화 장면의 칸·글자·문단 모양 (fill_exam_talk.py)
         self.ruled: tuple[str, str] | None = None            # 표의 (글 칸, 머리 칸) 칸 모양 번호
         self.fill_ops: list[tuple[object, str]] = []        # header에 칸 모양을 더한 일과 그때 받은 번호
         self.fill_header = writer.header_xml                # 칸 모양을 더해 가며 번호를 미리 정하는 header
@@ -446,13 +422,12 @@ class Media:
     def picture(self, value: object, stem, where: str) -> list[str]:
         """그림 문단(과 설명 문단). 문단마다 따로 돌려줘 모두 다음 문단과 함께 놓이게 한다."""
         spec = {"file": value} if isinstance(value, str) else dict(value)
-        path = self.resolve(Path(spec["file"]))
-        if path.suffix.lower() not in MEDIA_TYPES:
-            raise FillError(f"{where}: picture는 PNG, JPG, GIF, BMP 파일이어야 함: {path.name}")
+        path = self.resolve(picture_path(spec["file"], where))
         template, char = self._base(stem)
         _, pixels = self._picture(path, where)
         limit = round(self._width() * DEFAULT_PICTURE_SHARE)
-        width = round(float(spec["width_mm"]) * MM) if "width_mm" in spec else min(limit, round(pixels[0] * 75))
+        natural = PACKED_HEIGHT * pixels[0] / pixels[1] if is_packed(path) else pixels[0] * 75
+        width = round(float(spec["width_mm"]) * MM) if "width_mm" in spec else min(limit, round(natural))
         width = min(width, self._width())
         if pixels[0] and width * pixels[1] / pixels[0] > self.max_height:
             width = max(1, round(self.max_height * pixels[0] / pixels[1]))
@@ -461,64 +436,8 @@ class Media:
             parts.append(self._paragraph(template, "CENTER", self.writer.runs(str(spec["caption"]), char)))
         return parts
 
-    # 대화 장면
-    def dialogue(self, people: list[dict], stem, where: str, layout: str | None = None) -> str:
-        """layout이 없으면 말이 짧을 때 가로(머리 위 말풍선), 말풍선이 ROW_MAX_LINES줄을 넘으면 세로(옆 말풍선)."""
-        template, char = self._base(stem)
-        em, spacing = self._em(char), self._spacing(template)
-        people = speakers(people)
-        row_bubble = self._width() // len(people) - 2 * (CELL_MARGIN + BUBBLE_GAP)
-        if layout is None:
-            longest = max(wrapped_lines(str(p["text"]), row_bubble - 2 * BUBBLE_PAD, em) for p in people)
-            layout = "row" if longest <= ROW_MAX_LINES else "column"
-        if layout == "row":
-            return self._row(people, template, char, (em, spacing), row_bubble, where)
-        return self._column(people, template, char, (em, spacing), where)
-
-    def _bubble(self, text: str, width: int, height: int, template, char: str) -> str:
-        inside = self._paragraph(template, "LEFT", self.writer.runs(text, char))
-        shape = {"shape": "rect", "w": width / PX, "h": height / PX, "fill": "#FFFFFF", "line": BUBBLE_LINE,
-                 "line_px": 1, "corner": 0, "pad_px": BUBBLE_PAD / PX, "z": next(self.writer.orders)}
-        bubble = f'<hp:run charPrIDRef="{char}">{shape_xml(shape, next(self.writer.ids), inside)}<hp:t/></hp:run>'
-        return self._paragraph(template, "CENTER", bubble)
-
-    def _person(self, person: dict, template, char: str, where: str) -> str:
-        path = self.resolve(figure_path(str(person["figure"]), where))
-        figure = self._paragraph(template, "CENTER", self._picture_run(path, FIGURE_WIDTH, char, where))
-        return figure + self._paragraph(template, "CENTER", self.writer.runs(str(person["who"]), char))
-
     def _table(self, rows: list[list[tuple[str, ...]]], widths: list[int], heights: list[int], template,
                char: str, align: str = "CENTER", fill: str | None = None) -> str:
         table = table_xml(next(self.writer.ids), next(self.writer.orders), fill or self._borderless(), rows, widths,
                           heights)
         return self._paragraph(template, align, f'<hp:run charPrIDRef="{char}">{table}<hp:t/></hp:run>')
-
-    @staticmethod
-    def _figure_height(em: int, spacing: int) -> int:
-        return round(FIGURE_WIDTH * FIGURE_RATIO) + em * spacing // 100 + 2 * CELL_MARGIN
-
-    def _row(self, people: list[dict], template, char: str, metrics: tuple[int, int], bubble_width: int,
-             where: str) -> str:
-        """인물을 가로로 세우고 머리 위에 말풍선을 얹는다. 말풍선 아래 끝을 맞춘다."""
-        em, spacing = metrics
-        heights = [bubble_height(str(p["text"]), bubble_width - 2 * BUBBLE_PAD, em, spacing) for p in people]
-        bubbles = [(self._bubble(str(p["text"]), bubble_width, h, template, char), "BOTTOM")
-                   for p, h in zip(people, heights)]
-        figures = [(self._person(p, template, char, where), "TOP") for p in people]
-        widths = [self._width() // len(people)] * len(people)
-        row_heights = [max(heights) + 2 * CELL_MARGIN, self._figure_height(em, spacing)]
-        return self._table([bubbles, figures], widths, row_heights, template, char)
-
-    def _column(self, people: list[dict], template, char: str, metrics: tuple[int, int], where: str) -> str:
-        """사람마다 한 줄: 왼쪽에 인물, 오른쪽에 말풍선."""
-        em, spacing = metrics
-        left = FIGURE_WIDTH + 2 * CELL_MARGIN + 2 * BUBBLE_GAP
-        right = self._width() - left
-        bubble_width = right - 2 * (CELL_MARGIN + BUBBLE_GAP)
-        rows, heights = [], []
-        for person in people:
-            height = bubble_height(str(person["text"]), bubble_width - 2 * BUBBLE_PAD, em, spacing)
-            rows.append([(self._person(person, template, char, where), "CENTER"),
-                         (self._bubble(str(person["text"]), bubble_width, height, template, char), "CENTER")])
-            heights.append(max(height + 2 * CELL_MARGIN, self._figure_height(em, spacing)))
-        return self._table(rows, [left, right], heights, template, char)

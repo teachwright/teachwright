@@ -20,7 +20,8 @@
   "clues": {"code": "도구가 알린 표시", "items": {"1": {"fact": "정답을 알게 하는 사실", "near": {"4": "4번을 읽어도 좁혀지지 않는 까닭"}}}},   # 모든 문항 쌍의 단서를 대조한 기록. 문항이 둘 이상이면 꼭 있어야 한다
   # 서답형 하나에 물음이 (1), (2)로 나뉘면 그 문항의 clues에 "parts": {"1": "까닭", "2": "까닭"}도 적는다 (fill_exam_parts.py)
   "trials": {"1": [{"시킨 것만": ["답 글", 5, "그 답이 들어가는 칸의 말", "문두의 말"], "답만": [...], "까닭만": [...], "자료만": [...], "다른 까닭": [...]}]},   # 서답형 채점표로 본보기 답을 매겨 본 기록. 부분 점수가 있는 채점 요소마다 꼭 있어야 한다 (fill_exam_trial.py)
-  "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]}   # 문항정보표 (있을 때만 만든다)
+  "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]},   # 문항정보표 (있을 때만 만든다)
+  "level": "보통"                         # 교사가 정한 난이도: "쉽게", "보통", "어렵게" 또는 비율. 정기시험이면 꼭 적는다. 문항정보표의 난이도와 견준다 (exam_level.py)
 }
 서답형 확인 안내(written_notice.py), 점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
 그림 칸에 credit(출처)이 있으면 정답및채점기준 맨 끝에 "자료 출처"로 모은다. 시험지(원안지, 학생용)에는 찍지 않는다.
@@ -39,6 +40,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if not (SCRIPT_DIR / "fill_exam.py").exists():
     sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
 
+from exam_level import check_level  # noqa: E402
 from exam_standards import base_blocks, base_notes, check_bases, drawing_notes, needs_bases, standard_notes, standards_on_paper  # noqa: E402
 from exam_verify import run_checker  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
@@ -49,7 +51,6 @@ from fill_exam_pairs import open_pairs  # noqa: E402
 from fill_exam_parse import WRITTEN  # noqa: E402
 from fill_exam_spec import PASSAGE, _validate, pictures_of  # noqa: E402
 from fill_exam_trial import open_trials  # noqa: E402
-from fill_exam_media import FIGURES, speakers  # noqa: E402
 from make_hwpx import build_hwpx  # noqa: E402
 from make_hwpx_answers import CIRCLED, check_key, explained_by_hand  # noqa: E402
 from make_hwpx_check import refuse_foreign_target, validate_package  # noqa: E402
@@ -61,8 +62,6 @@ TEACHER, STUDENT, KEY, INFO = "문제지_원안지.hwpx", "문제지_학생용.h
 METADATA = re.compile(rb"<opf:metadata.*?</opf:metadata>", re.S)
 INFO_WIDTHS = {"문항": 3, "유형": 3.5, "내용 영역": 6, "성취기준": 6, "행동 영역": 3, "난이도": 2.5, "배점": 2, "정답": 2}      # 성취기준 코드가 한 줄에 든다
 OTHER_WIDTH = 4
-FIGURE_CREDIT = ("OpenMoji 15.1.0을 흰 바탕 그림으로 바꿔 씀, CC BY-SA 4.0 · https://openmoji.org · "
-                 "https://creativecommons.org/licenses/by-sa/4.0/deed.ko")
 
 
 def _blocks(value: object, name: str) -> list[dict]:
@@ -104,8 +103,6 @@ def credit_blocks(items: list[dict]) -> list[dict]:
     """그림 출처. 표에 넣으면 긴 주소가 칸을 넘어서 문단으로, 이름과 주소가 바뀌지 않게 글자 그대로(literal) 찍는다."""
     lines = [f"{number}번 {_picture_name(one)}: {str(one['credit']).strip()}"
             for number, item in enumerate(items, 1) for one in pictures_of(item) if one.get("credit")]
-    drawn = [f"{number}번" for number, item in enumerate(items, 1) if any(one["figure"] in FIGURES for one in speakers(item.get("dialogue") or []))]
-    lines += [f"{', '.join(drawn)} 인물 그림: {FIGURE_CREDIT}"] if drawn else []
     return [{"type": "heading", "level": 2, "text": "자료 출처"},
             *({"type": "paragraph", "text": line, "align": "left", "literal": True} for line in lines)] if lines else []
 
@@ -182,6 +179,7 @@ def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[
     documents = [(KEY, key_spec(spec, source.name, source.parent, notice))]
     if spec.get("info"):
         documents.append((INFO, info_spec(spec, source.name, source.parent)))
+    notes += check_level(spec.get("level"), _blocks(spec.get("info") or [], "info"), needs_bases(spec.get("head"), []))
     notes += base_notes(asked)
     notes += list(fill_exam(form, spec, folder / TEACHER, False, source.parent).notes)
     notes += fill_exam(form, spec, folder / STUDENT, True, source.parent).notes
