@@ -26,7 +26,7 @@
 
 **첫 정식 버전입니다.** 교사용 스킬 10개, 교육과정 도구 16개, 한글(hwpx) 파일 만들기가 들어 있습니다. 앞서 낸 0.1.0과 0.1.1은 미리보기 판입니다.
 
-- **teacher-kit을 쓰시던 선생님**: 스킬 10개가 같은 이름으로 모두 들어 있습니다. [teacher-kit에서 옮겨 오기](https://teachwright.dev/install#teacher-kit)를 보세요.
+- **teacher-kit을 쓰시던 선생님**: 스킬 10개가 같은 이름으로 모두 들어 있습니다. [teacher-kit에서 옮겨 오기](https://github.com/teachwright/teachwright/blob/main/docs/guide/teacher-kit.md)를 보세요.
 - **0.1.1을 쓰시던 선생님**: [앱별 업데이트 방법](https://teachwright.dev/install)을 보세요.
 
 ### 0.1.1에서 바뀐 점

@@ -1,6 +1,6 @@
 /**
  * teacher-kit(AKAZ01/claude-teacher, 마지막 판 0.6.1)에서 옮겨 오는 안내의 자료. install-view.mjs 가 설치 페이지의 #teacher-kit 절로 그린다.
- * 같은 내용의 글은 docs/guide/install.md 11절에 있다. 근거: 2026-12-26 두 저장소를 견주고 임시 설정에서 옮겨 본 기록(docs/research/agent-compat.md).
+ * 자세한 글은 docs/guide/teacher-kit.md(영문 teacher-kit.en.md)에 있다. 근거: 2026-12-26 두 저장소를 견주고 임시 설정에서 옮겨 본 기록(docs/research/agent-compat.md).
  */
 import { REMOTE_MCP_URL } from './content.mjs';
 

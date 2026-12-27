@@ -322,7 +322,7 @@ ChatGPT 등 다른 앱은 [설치와 업데이트](install.md)를 보세요.
 
 ### 1.0.0 (2026-12-26) — 첫 정식 버전
 
-> 앞서 낸 0.1.0과 0.1.1은 미리보기 판입니다. 아래 0.6.1까지는 Teachwright로 새로 내기 전, teacher-kit의 번호입니다. teacher-kit을 쓰고 계셨다면 [teacher-kit에서 옮겨 오기](install.md#11-teacher-kit에서-옮겨-오기)를 보세요.
+> 앞서 낸 0.1.0과 0.1.1은 미리보기 판입니다. 아래 0.6.1까지는 Teachwright로 새로 내기 전, teacher-kit의 번호입니다. teacher-kit을 쓰고 계셨다면 [teacher-kit에서 옮겨 오기](teacher-kit.md)를 보세요.
 
 - **서답형이 든 시험지에 선생님 확인 안내를 늘 붙입니다.** 어느 문항을 보셔야 하는지 번호를 적어 정답 파일 맨 위와 답변에 넣습니다. 원안지와 학생용 문제지에는 넣지 않습니다. (`assessment-items`)
 - **Codex 플러그인을 설치하면 교육과정 도구가 함께 연결됩니다.**

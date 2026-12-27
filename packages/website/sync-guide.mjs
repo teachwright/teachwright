@@ -23,7 +23,7 @@ export function syncSummaries({ write = false } = {}) {
   for (const path of SUMMARY_FILES) {
     const full = join(ROOT, path);
     const text = readFileSync(full, 'utf8');
-    const next = path === 'README.md' ? replaceCallWords(replaceSummary(text)) : replaceSummary(text);
+    const next = path === 'README.md' ? replaceCallWords(replaceSummary(text)) : replaceSummary(text, path);
     if (next === text) continue;
     stale.push(path);
     if (write) writeFileSync(full, next);
