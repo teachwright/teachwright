@@ -9,7 +9,7 @@
     python make_exam.py 지시.json 결과폴더 --verify 검산.py      # 정답을 따로 계산해 견주고, 다르면 만들지 않는다 (references/verify.md)
     python make_exam.py 지시.json 결과폴더 --form 학교양식.hwpx  # 학교 시험지 양식 (머리와 꼬리는 fills로 고친다)
 
-지시 JSON은 fill_exam.py와 같고(head, fills, items. 선택형마다 verdicts가 있어야 한다), 아래를 더한다.
+지시 JSON은 fill_exam.py와 같고(head, fills, items. 선택형마다 verdicts가, 시험이면 모든 문항에 base(성취기준과 근거, exam_standards.py)가 있어야 한다), 아래를 더한다.
 {
   "key": [                                # 정답및채점기준에 넣을 글. make_hwpx.py의 blocks와 같다. 서답형이 있으면 꼭 적는다
     {"type": "heading", "level": 2, "text": "서답형 1 채점 기준"},
@@ -20,7 +20,8 @@
   "clues": {"code": "도구가 알린 표시", "items": {"1": {"fact": "정답을 알게 하는 사실", "near": {"4": "4번을 읽어도 좁혀지지 않는 까닭"}}}},   # 모든 문항 쌍의 단서를 대조한 기록. 문항이 둘 이상이면 꼭 있어야 한다
   # 서답형 하나에 물음이 (1), (2)로 나뉘면 그 문항의 clues에 "parts": {"1": "까닭", "2": "까닭"}도 적는다 (fill_exam_parts.py)
   "trials": {"1": [{"시킨 것만": ["답 글", 5, "그 답이 들어가는 칸의 말", "문두의 말"], "답만": [...], "까닭만": [...], "자료만": [...], "다른 까닭": [...]}]},   # 서답형 채점표로 본보기 답을 매겨 본 기록. 부분 점수가 있는 채점 요소마다 꼭 있어야 한다 (fill_exam_trial.py)
-  "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]}   # 문항정보표 (있을 때만 만든다)
+  "info": {"header": ["문항", "유형", "내용 영역", "성취기준", "행동 영역", "난이도", "배점", "정답"], "rows": [...]},   # 문항정보표 (있을 때만 만든다)
+  "level": "보통"                         # 교사가 정한 난이도: "쉽게", "보통", "어렵게" 또는 비율. 정기시험이면 꼭 적는다. 문항정보표의 난이도와 견준다 (exam_level.py)
 }
 서답형 확인 안내(written_notice.py), 점수표, 선택형 정답표, 선지 순서 기준, 선택형 해설("1번 정답 ③"과 선지별 까닭), 문항정보표의 선택형 정답은 items에서 만드니 적지 않는다.
 그림 칸에 credit(출처)이 있으면 정답및채점기준 맨 끝에 "자료 출처"로 모은다. 시험지(원안지, 학생용)에는 찍지 않는다.
@@ -39,7 +40,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if not (SCRIPT_DIR / "fill_exam.py").exists():
     sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
 
-from exam_standards import standard_notes  # noqa: E402
+from exam_level import check_level  # noqa: E402
+from exam_standards import base_blocks, base_notes, check_bases, drawing_notes, needs_bases, standard_notes, standards_on_paper  # noqa: E402
 from exam_verify import run_checker  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
 from fill_exam_arrange import ORDER_TITLE, answer_columns, arrange_choices, expand_blocks  # noqa: E402
@@ -58,7 +60,8 @@ from make_hwpx_text import real_newlines  # noqa: E402
 DEFAULT_FORM = SCRIPT_DIR.parent / "assets" / "exam_form.hwpx"
 TEACHER, STUDENT, KEY, INFO = "문제지_원안지.hwpx", "문제지_학생용.hwpx", "정답및채점기준.hwpx", "문항정보표.hwpx"
 METADATA = re.compile(rb"<opf:metadata.*?</opf:metadata>", re.S)
-INFO_WIDTHS = [3, 4, 6, 4, 3, 2, 2, 2]                        # 문항, 유형, 내용 영역, 성취기준, 행동 영역, 난이도, 배점, 정답
+INFO_WIDTHS = {"문항": 3, "유형": 3.5, "내용 영역": 6, "성취기준": 6, "행동 영역": 3, "난이도": 2.5, "배점": 2, "정답": 2}      # 성취기준 코드가 한 줄에 든다
+OTHER_WIDTH = 4
 
 
 def _blocks(value: object, name: str) -> list[dict]:
@@ -122,7 +125,11 @@ def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
     blocks += given
     if chosen:
         blocks += [{"type": "heading", "level": 2, "text": "선택형 해설"}, {"type": "exam_explain", "exam": exam}]
-    blocks += credit_blocks(items)
+    names, count = [], 0
+    for number, item in enumerate(items, 1):
+        count += item["type"] == WRITTEN
+        names.append(f"서답형 {count}" if item["type"] == WRITTEN else str(number))
+    blocks += base_blocks(names, items) + credit_blocks(items)
     return _document("정답 및 채점 기준", spec, blocks, folder)
 
 
@@ -131,9 +138,22 @@ def info_spec(spec: dict, exam: str, folder: Path) -> dict:
     blocks = [{"type": "table", **block} if "rows" in block else block for block in _blocks(spec["info"], "info")]
     blocks = [{**block, "rows": [[_center(cell) if isinstance(cell, str) else cell for cell in row] for row in block["rows"]]}
               if "rows" in block else block for block in blocks]
-    blocks = [{**block, "widths": INFO_WIDTHS} if len(block.get("header") or []) == len(INFO_WIDTHS) and "widths" not in block else block
-              for block in blocks]
+    blocks = [{**block, "widths": [INFO_WIDTHS.get(name, OTHER_WIDTH) for name in block["header"]]}
+              if "성취기준" in (block.get("header") or []) and "widths" not in block else block for block in blocks]
     return _document("문항정보표", spec, [_with_answers(block, exam, chosen) for block in blocks], folder)
+
+
+def _check_info_codes(spec: dict, items: list[dict]) -> None:
+    """문항정보표의 성취기준이 문항의 base와 같은가. 줄 차례는 문항 차례다."""
+    for block in _blocks(spec.get("info") or [], "info"):
+        header = block.get("header") or []
+        if "성취기준" not in header or len(block.get("rows") or []) != len(items):
+            continue
+        at = header.index("성취기준")
+        wrong = [f"{number}번째 줄({item['base']['code'].strip()})" for number, (row, item) in enumerate(zip(block["rows"], items), 1)
+                 if item["base"]["code"].strip() not in json.dumps(row[at], ensure_ascii=False)]
+        if wrong:
+            raise ValueError(f"문항정보표의 성취기준이 문항의 base와 다름: {', '.join(wrong)}")
 
 
 def _document(title: str, spec: dict, blocks: list[dict], folder: Path) -> dict:
@@ -147,11 +167,21 @@ def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[
     spec = real_newlines(json.loads(source.read_text(encoding="utf-8-sig")))
     _validate(spec)
     check_head_given(form, spec)
+    asked = [item for item in spec["items"] if item["type"] != PASSAGE]
+    notes = []
+    if shown := standards_on_paper(spec["items"]):
+        raise ValueError(f"문항 {', '.join(shown)}: 문제지에 성취기준이 들어 있습니다. 문두와 자료에서 빼고 base와 info에만 적어 주세요")
+    if needs_bases(spec.get("head"), asked):
+        check_bases(asked)
+        _check_info_codes(spec, asked)
+        notes += drawing_notes(asked, str(spec.get("head", {}).get("subject", "")))
     notice = exam_written_notice(form, spec)          # 서답형이 있으면 늘 넣는다. 지시로 빼거나 고칠 수 없다
     documents = [(KEY, key_spec(spec, source.name, source.parent, notice))]
     if spec.get("info"):
         documents.append((INFO, info_spec(spec, source.name, source.parent)))
-    notes = list(fill_exam(form, spec, folder / TEACHER, False, source.parent).notes)
+    notes += check_level(spec.get("level"), _blocks(spec.get("info") or [], "info"), needs_bases(spec.get("head"), []))
+    notes += base_notes(asked)
+    notes += list(fill_exam(form, spec, folder / TEACHER, False, source.parent).notes)
     notes += fill_exam(form, spec, folder / STUDENT, True, source.parent).notes
     for name, document in documents:
         check_key(document)

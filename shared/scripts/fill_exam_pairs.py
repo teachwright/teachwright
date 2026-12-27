@@ -19,6 +19,7 @@ from fill_exam_clues import _shown_text, _strings
 from fill_exam_graph import read_table
 from fill_exam_material import SYMBOLS, WORD_END
 from fill_exam_order import _choice_plain
+from fill_exam_panel import said_lines
 from fill_exam_parse import WRITTEN
 from fill_exam_parts import part_faults
 from fill_exam_spec import PASSAGE, printed_picture
@@ -34,7 +35,7 @@ BRIEF = 2                   # 낱말이 둘뿐인 진술("고래는 어류이다
 PER_ITEM = 2                # 문항마다 가장 가까운 둘만 묻는다. 모두 물으면 한 벌에 12쌍이 넘어 건성으로 적는다
 QUOTE = 46
 MARKS = "①②③④⑤"
-GIVEN = ("stem", "dialogue", "box")
+GIVEN = ("stem", "box")
 WORD = re.compile(r"[가-힣]+|(?:[A-Z][a-z]?[₀-₉]*)+(?![a-z])[⁰¹²³⁴-⁹]*[⁺⁻]?|\d+(?:\.\d+)?\s?(?:[A-Za-zμ]{1,3}(?:/[a-z]+)?(?![A-Za-z₀-₉])|[%℃])|\d{2,}\s?[개명배번쌍]")
 PLAIN = frozenset("다른 다르 다르게 모두 가운데 대부분 이루어져 이루어진 있다 없다 이다 한다 된다 않는다 않고 띤다 띠지 가장 매우 다시 보다 에서 들어 필요하다 결합한 나타낸 옳은 "
                   "것이다 하나 각각 서로 같은 같다 많다 적다 크다 작다 크기 종류 성질 물질 가지 번호 자료 정답 내용".split())          # 어느 문항에나 나오는 말
@@ -110,7 +111,7 @@ def _words(text: str) -> set[str]:
 
 
 def _digest(item: dict) -> str:
-    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item), *([item["graph"]] if "graph" in item else [])], ensure_ascii=False, sort_keys=True)
+    seen = json.dumps([_shown_text(item), printed_picture(item.get("picture")), _answers(item), *(item[name] for name in ("graph", "figure", "panel", "scene") if name in item)], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(seen.encode("utf-8")).hexdigest()[:CODE_SIZE].upper()
 
 
@@ -154,7 +155,7 @@ def _statements(item: dict) -> list[tuple[str, str, str]]:
 
 def _given(item: dict, questions: bool = False) -> list[str]:
     """학생이 사실로 받아들이는 글: 문두, 자료, 대화, 표의 줄. 맞는지 모르는 선지와 <보기>, 묻는 문장(questions면 넣음), 표의 머리줄, "임의의 원소 기호" 줄은 뺀다."""
-    lines = [one for key in GIVEN for text in _strings(item.get(key)) for one in re.split(r"(?<=[.?!])\s+|\n", _choice_plain(text))]
+    lines = [one for text in [*(text for key in GIVEN for text in _strings(item.get(key))), *said_lines(item)] for one in re.split(r"(?<=[.?!])\s+|\n", _choice_plain(text))]
     table = read_table(item)
     return [line for line in lines if line.strip() and "임의의" not in line and (questions or not re.search(r"(?:\?|시오\.?)\s*(?:\(.*\)|\[.*\])?\s*$", line))] + [" ".join(_choice_plain(str(cell)) for cell in row) for row in table.get("rows") or []]
 

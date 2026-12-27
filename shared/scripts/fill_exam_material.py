@@ -11,6 +11,7 @@ import re
 
 from fill_exam_graph import read_table
 from fill_exam_order import _choice_plain
+from fill_exam_panel import said_lines
 
 ENDINGS = ("은", "는", "이", "가", "의", "와", "과")       # 주어·주제·견줌·매김 조사만: "물을 준 씨는", "냉장고 안에 둔"은 대상이 아니라 목적어·자리
 KINDS = ("이온", "입자", "용액", "수용액", "물질", "원소", "원자", "분자", "기체", "액체", "고체", "금속", "화합물", "혼합물", "색")
@@ -68,7 +69,7 @@ def _cells(item: dict) -> list[tuple[str, str]]:
 
 def _lines(item: dict) -> str:
     box = item.get("box", [])
-    parts = [*(box if isinstance(box, list) else [box]), *(line.get("text", "") for line in item.get("dialogue", []) if isinstance(line, dict))]
+    parts = [*(box if isinstance(box, list) else [box]), *said_lines(item)]
     return " ".join(_choice_plain(part) for part in parts if isinstance(part, str))
 
 

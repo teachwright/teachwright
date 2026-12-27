@@ -75,6 +75,31 @@ def made(tmp_path: Path, graph: dict, **extra) -> tuple[list[SimpleNamespace], s
     return shapes(xml), xml
 
 
+def loose_shapes(xml: str) -> list[str]:
+    """한글에서 개체 풀기를 하면 멈추는 도형. 묶음 속 도형은 크기와 회전 행렬이 두 벌(도형 것, 묶음 것)이어야 풀린다."""
+    inside = re.findall(r'<hp:\w+ [^>]*groupLevel="1".*?</hp:renderingInfo>', xml, re.S)
+    assert inside
+    return [one for one in inside if re.findall(r"<hc:(\w+Matrix) ", one) != ["transMatrix", *["scaMatrix", "rotMatrix"] * 2]]
+
+
+@pytest.mark.parametrize("graph", [BAR, LINE, DOTS])
+def test_the_graph_can_be_ungrouped_in_hangul(tmp_path, graph):
+    _, xml = made(tmp_path, graph)
+    assert loose_shapes(xml) == [] and loose_places(xml) == []
+
+
+def loose_places(xml: str) -> list[str]:
+    """글 앞에 띄운 묶음(풀어도 조각이 제자리) 바로 뒤에, 높이가 같은 네모가 글자처럼 놓여 자리를 잡고 있는지 본다. 어긋난 묶음을 돌려준다."""
+    groups = re.findall(r'<hp:container (.*?)</hp:container>(<hp:rect .*?</hp:rect>)?', xml, re.S)
+    assert groups
+
+    def height(part: str) -> str:
+        return re.findall(r'<hp:sz [^>]*?height="(\d+)"', part)[-1]
+    return [group for group, holder in groups if not (
+        'textWrap="IN_FRONT_OF_TEXT"' in group and re.findall(r'treatAsChar="(\d)"', group)[-1] == "0"
+        and holder and 'treatAsChar="1"' in holder and 'style="NONE"' in holder and height(group) == height(holder))]
+
+
 def is_number(text: str | None) -> bool:
     return bool(re.fullmatch(r"-?\d+(?:\.\d+)?", text or ""))
 
@@ -448,7 +473,7 @@ def test_names_are_printed_as_written_in_small_letters(tmp_path):
     out = tmp_path / "out.hwpx"
     fill_exam(FORM, {"items": [item(graph=changed(BAR, x={"items": ["A & B", "<가>", "C"]}))]}, out)
     group = re.search(r"<hp:container .*?</hp:container>", section(out), re.S).group(0)
-    assert "A &amp; B" in group and "&lt;가&gt;" in group and 'treatAsChar="1"' in group
+    assert "A &amp; B" in group and "&lt;가&gt;" in group
     with zipfile.ZipFile(out) as archive:
         header = archive.read("Contents/header.xml").decode("utf-8")
     number = re.search(r'charPrIDRef="(\d+)"', group).group(1)
