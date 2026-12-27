@@ -3,7 +3,7 @@
  * 외부 스크립트·글꼴·추적 코드는 쓰지 않는다. 그림은 같은 사이트의 img/ 아래 파일과 이 파일 안의 SVG 뿐이다.
  */
 import {
-  AUDIENCE, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
+  AUDIENCE, EXAM_SAMPLE, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
 } from './content.mjs';
 import { callWordsHtml } from './call-view.mjs';
 import { termsSection } from './en/notes.mjs';
@@ -57,6 +57,19 @@ function skillsSection() {
 <h2>교사용 스킬 ${SKILLS.length}개</h2>
 <p class="sub">한글(hwpx) 파일로 만듭니다. 수업 PPT는 .pptx·HTML로 만듭니다. 성취기준은 교육과정 원문에서 가져와 확인합니다.</p>
 <ul class="skills">${cards}</ul>
+</section>`;
+}
+
+function examSection() {
+  const pages = EXAM_SAMPLE.images.map((image) => `<img src="img/${image.src}" width="1100" height="1440" loading="lazy" alt="${escapeHtml(image.alt)}">`).join('');
+  const facts = EXAM_SAMPLE.facts.map((fact) => `<li><b class="exam-fact">${escapeHtml(fact.title)}</b><span>${escapeHtml(fact.desc)}</span></li>`).join('');
+  return `<section id="exam" class="wrap">
+<p class="kicker">Exam</p>
+<h2>시험지 예시</h2>
+<p class="sub">${EXAM_SAMPLE.lead}</p>
+<figure class="exam"><div class="exam-pages">${pages}</div><figcaption>${EXAM_SAMPLE.caption}</figcaption></figure>
+<ul class="exam-facts">${facts}</ul>
+<p class="muted">${EXAM_SAMPLE.where}</p>
 </section>`;
 }
 
@@ -155,6 +168,7 @@ export function renderPage({ stats, templates, tools, version, lang = 'ko' }) {
 <main id="top">
 ${hero(stats, templates, tools.length)}${lang === 'en' ? `\n${termsSection()}` : ''}
 ${skillsSection()}
+${examSection()}
 ${mcpSection(tools)}
 ${dataSection(stats)}
 ${howSection()}

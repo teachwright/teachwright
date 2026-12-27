@@ -95,6 +95,27 @@ We tested the web apps with a Korean interface. When a Korean menu name comes fi
   </tr>
 </table>
 
+### Sample exam paper
+
+School exam questions are written in the style of the CSAT (수능, Korea's college entrance exam), with source materials and pictures. The paper itself keeps the look of a standard Korean school exam paper (원안지).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/exam-1.webp" width="100%" alt="Sample exam paper, page 1: under the school exam header table, questions with a lecture scene, a letter, and a guide with a bulletin board"></td>
+    <td width="50%"><img src="docs/assets/readme/exam-2.webp" width="100%" alt="Sample exam paper, page 2: questions with a discussion in front of a chalkboard, a newspaper, a table, and a dialogue between two students"></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Pages 1 and 2 of a sample 13-question Integrated Social Studies exam, exported from Hangul 2014. The questions are in Korean.</sub></p>
+
+- **13 material frames.** Materials are set in these shapes: chalkboard, electronic board, projector screen, newspaper, poster, letter, notice, report, search page, phone, bulletin board, cards and book.
+- **Scenes and 155 pictures.** Explanation, discussion and lecture scenes come with speech bubbles. The pictures include teachers, students, historical figures, lab equipment and props.
+- **Asks for the difficulty first.** Before making a school exam, it asks you to choose easy, medium, hard, or your own setting.
+- **Edit directly in Hangul.** When you edit the text, the boxes and speech bubbles grow with it.
+- **No repeats within one exam.** If the same person, scene or frame appears twice, no exam file is made and the question numbers are reported. Those questions are then changed and the exam is made again.
+
+The pictures and frames work in apps that can run scripts. We made an exam in Claude Code, then opened and edited it in Hangul 2014. Other apps and other versions of Hangul are not yet tested. The Gemini web app and exam papers made with the curriculum tools don't have them yet.
+
 ## Installation
 
 <!-- install-guide:start -->
