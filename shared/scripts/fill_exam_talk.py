@@ -49,6 +49,8 @@ PIECES = re.compile(r"[A-Za-z0-9.,%~()\[\]₀-₉]+|\s|.")
 IN_GROUP = ('id="0" zOrder="0" numberingType="NONE" textWrap="SQUARE" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" '
             'href="" groupLevel="1"')
 
+REVERSE, SQUARE = ' isReverseHV="0"', ' ratio="0"'          # 선과 네모에만 적는 속성
+
 
 @dataclass(frozen=True)
 class Figure:
@@ -328,13 +330,13 @@ class Talk:
         width, height = max(1, abs(start[0] - end[0])), max(1, abs(start[1] - end[1]))
 
         def make(x: int, y: int) -> str:
-            return (f'{_head("line", self._inside() + """ isReverseHV="0\"""", (x, y, width, height))}'
+            return (f'{_head("line", self._inside(REVERSE), (x, y, width, height))}'
                     f"{_look(Stroke(line=LINE, fill='', width=LINE_WIDTH * MM), 1)}"
                     f'<hc:startPt x="{start[0] - left}" y="{start[1] - top}"/><hc:endPt x="{end[0] - left}" y="{end[1] - top}"/></hp:line>')
         return (left, top, width, height), make
 
-    def _inside(self) -> str:
-        return f'{IN_GROUP} instid="{next(self.writer.ids)}"'
+    def _inside(self, own: str = "") -> str:
+        return f'{IN_GROUP} instid="{next(self.writer.ids)}"{own}'
 
     def _names(self, people: list[dict], top: int) -> tuple[list[tuple], int]:
         """인물 아래 이름표. (조각들, 아래 끝). 글이 도형 안에 있어 한글에서 고칠 수 있다."""
@@ -354,7 +356,7 @@ class Talk:
             words = self._para(self.writer.runs(who, self.char))
             corners = "".join(f'<hc:pt{number} x="{a}" y="{b}"/>'
                               for number, (a, b) in enumerate(((0, 0), (width, 0), (width, height), (0, height))))
-            return (f'{_head("rect", self._inside() + """ ratio="0\"""", (x, y, width, height))}'
+            return (f'{_head("rect", self._inside(SQUARE), (x, y, width, height))}'
                     f'{_look(Stroke(line=LINE, fill="#FFFFFF", width=LINE_WIDTH * MM), 1)}'
                     f'<hp:drawText lastWidth="{width}" name="" editable="0"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" '
                     'vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">'
