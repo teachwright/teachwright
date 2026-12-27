@@ -14,18 +14,21 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from math import hypot
 from pathlib import Path
 
 from fill_exam_kit import CORNER, LINE, Block, Kit, Piece, cell, flat, lowered, mm, text_width, widest_equation
 from fill_exam_media import MEDIA_TYPES, MM, wrapped_lines
 from fill_exam_parse import _text_width
 from fill_exam_people import PACK_NAME, cast, figures, is_person, pack_path, packed
+from fill_exam_repeat import talk_layout
 from fill_hwpx import FillError
 
 PAD = mm(1.7)                               # 줄 너비를 셀 때의 말풍선 안 여백
 HALF = mm(1.2)                              # 꼬리 뿌리 너비의 반
 SEAM = mm(0.35)                             # 꼬리 뿌리와 말풍선 아래 선이 만나게 좁히는 너비
 CLEAR = mm(1.6)                             # 꼬리 끝과 머리 사이
+TAIL_MOST = mm(5)                           # 꼬리 길이의 끝. 머리가 멀면 그쪽을 가리키기만 한다
 TAIL_LEAST = mm(2)
 GAP = mm(1.6)                               # 말풍선 사이
 ROW_MAX_LINES = 6                           # 가로 배치 말풍선이 이 줄 수를 넘으면 세로 배치
@@ -319,6 +322,7 @@ class Talk(Kit):
 
     def _tail(self, foot: int, tip: tuple[int, int], who: str = "") -> list[Piece]:
         """흰 세모와 두 선. 세모가 말풍선 밑의 틈을 메우고 선이 아래 끝에서 이어진다."""
+        tip = pointed((foot + HALF, 0), tip)
         x, y = tip
         white = self.polygon([(foot, 0), (x, y), (foot + 2 * HALF, 0)], "#FFFFFF", role=f"꼬리 {who}" if who else "")
         return [white, *(self.stroke((edge, 0), tip) for edge in (foot, foot + 2 * HALF))]
@@ -385,6 +389,13 @@ def _renumbered(rows: list[list[str]], head: int) -> list[list[str]]:
     return [*rows[:head], *([moved(one) for one in row] for row in rows[head:])] if head else rows
 
 
+def pointed(root: tuple[int, int], target: tuple[int, int]) -> tuple[int, int]:
+    """꼬리 끝. root에서 target 쪽으로 가되 TAIL_MOST보다 멀리 가지 않는다."""
+    across, down = target[0] - root[0], target[1] - root[1]
+    share = min(1.0, TAIL_MOST / max(1.0, hypot(across, down)))
+    return root[0] + round(across * share), root[1] + round(down * share)
+
+
 def needs_pack(where: str) -> None:
     if pack_path() is None:
         raise FillError(f"{where}: 이 스킬에는 대화 장면에 쓰는 그림 묶음 {PACK_NAME}이 없음. 자료 상자(box)에 글로 적어 주세요")
@@ -397,10 +408,11 @@ def dialogue_part(media, people: list[dict], stem, where: str, layout: str | Non
     # 가로 배치에 들 수 없게 긴 글은 너비를 고르지 않고 바로 세로로 놓는다
     whole = max(_text_width(flat(str(one["text"]), talk.em), talk.em) for one in people)
     if layout == "column" or (layout is None and whole > ROW_MAX_LINES * talk.total):
-        made = talk.column(people)
+        wide = False
     else:
         spans = talk.spans(people)
         wide = layout == "row" or talk.fits_row(people, spans)
-        made = talk.row(people, spans) if wide else talk.column(people)
+    made = talk.row(people, spans) if wide else talk.column(people)
+    media.layouts.append((where, talk_layout(len(people), not wide)))
     talk.check_height(made.height, "대화 장면")
     return made.xml

@@ -80,8 +80,7 @@ from fill_exam_pairs import open_pairs, teacher_notes
 from fill_exam_order import choice_order_notes
 from fill_exam_parse import (box_body, fill_page_numbers,
     CIRCLED, COMBO_TABLE, GRID_TABLE, ITEM_START, PARAGRAPHS, POINTS_AT_END, SHORT_TABLE, WRITTEN,
-    CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label,
-    plainest, read_exam, run_counts)
+    CharShapes, ExamForm, Frame, PassageFrame, TableBlock, bogi_body, choice_cells, inspect_exam, is_bogi_label, plainest, read_exam, run_counts)
 from fill_exam_figure import figure_parts
 from fill_exam_graph import graph_parts
 from fill_exam_grid import picture_parts, table_parts
@@ -90,8 +89,8 @@ from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
 from fill_exam_frames import _pick_frame, _reduced
 from fill_exam_reshape import reshape_table_xml
 from fill_exam_rows import fit_choice_rows
-from fill_exam_head import (count_notes, given_value_notes, head_fills, odd_value_notes, placeholder_notes, sample_notes,
-                            without_page_slots)
+from fill_exam_head import count_notes, given_value_notes, head_fills, odd_value_notes, placeholder_notes, sample_notes, without_page_slots
+from fill_exam_repeat import repeat_notes, varied
 from fill_exam_title import check_head, check_head_given, check_teacher_name, head_value_notes, named_fills, today_notes
 from make_hwpx_answers import exam_notes
 from fill_exam_scene import scene_part
@@ -106,8 +105,7 @@ from make_hwpx import MARKUP
 from make_hwpx_equation import equation_script, equation_text_warnings, equation_xml, split_equations
 from make_hwpx_text import _clean, _xml_text, real_newlines
 from fill_exam_spec import (  # noqa: F401  (시험과 다른 모듈도 여기서 가져다 씀)
-    CHOICE_KINDS, COMMON_KEYS, ITEM_KEYS, LAYOUT, PASSAGE, PICTURE_GUIDE, SPEC_KEYS, _check_item, _numbered, _plain,
-    _texts, _validate, printed_picture, verdict_notes)
+    CHOICE_KINDS, COMMON_KEYS, ITEM_KEYS, LAYOUT, PASSAGE, PICTURE_GUIDE, SPEC_KEYS, _check_item, _numbered, _plain, _texts, _validate, printed_picture, verdict_notes)
 
 HEADER_ENTRY = "Contents/header.xml"
 NBSP = "\u00a0"                     # 한글 묶음 빈칸(hp:nbSpace)으로 바꿔 쓴다
@@ -719,7 +717,9 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     notes += moved + choice_order_notes(named) + clue_notes(named) + verdict_notes(named) + rubric_notes(named, spec.get("key")) + scoring_notes(named, spec.get("key")) + teacher_notes(spec.get("clues")) + particle_notes(spec)
     manifest = form.entries.get(MANIFEST, b"").decode("utf-8", "ignore")
     writer = Writer(exam, xml, header_xml, student, manifest, base_dir)
-    body, count = _build_body(writer, named, notes)
+    drawn = varied(named)
+    body, count = _build_body(writer, drawn, notes)
+    repeats = repeat_notes(drawn, assign_numbers(exam, named), writer.media.layouts)
     if writer.keep_failed:
         notes.append(NO_KEEP_NOTE)
     fills, changed = _with_head_values(form, exam, spec, fills, [item for _, item in named])
@@ -741,7 +741,7 @@ def fill_exam(source: Path, spec: dict, target: Path, student: bool = False, bas
     form, entries = _drop_unused_pictures(form, entries)
     infos, entries = add_pictures(form.infos, entries, writer.media.pictures)
     form = replace(form, infos=infos)
-    notes = require_judged(list(dict.fromkeys(notes)), spec.get("judged"), open_pairs(named, spec.get("clues"), spec.get("key")) + open_trials(named, spec.get("trials"), spec.get("key"), spec)) if judge else notes
+    notes = require_judged(list(dict.fromkeys(notes)), spec.get("judged"), open_pairs(named, spec.get("clues"), spec.get("key")) + open_trials(named, spec.get("trials"), spec.get("key"), spec) + repeats) if judge else notes + repeats
     publish(source, form, entries, target)
     return Result(count, tuple(dict.fromkeys(notes)))
 

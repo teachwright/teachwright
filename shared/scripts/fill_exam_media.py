@@ -327,6 +327,7 @@ class Media:
         self.room: int | None = None                        # 자료 틀 안에 넣는 동안의 너비
         self.figure_chars: dict[tuple[str, int, bool], str] = {}     # 직접 그린 그림의 글자 모양 (바탕, 크기, 굵게)
         self.talk_shapes: dict[tuple, str] = {}              # 틀과 대화 장면의 칸·글자·문단 모양 (fill_exam_kit.py)
+        self.layouts: list[tuple[str, str]] = []            # (문항, 대화·장면의 짜임). 겹치는지 본다 (fill_exam_repeat.py)
         self.ruled: tuple[str, str] | None = None            # 표의 (글 칸, 머리 칸) 칸 모양 번호
         self.fill_ops: list[tuple[object, str]] = []        # header에 칸 모양을 더한 일과 그때 받은 번호
         self.fill_header = writer.header_xml                # 칸 모양을 더해 가며 번호를 미리 정하는 header

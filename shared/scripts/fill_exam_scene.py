@@ -8,16 +8,15 @@ from __future__ import annotations
 
 from fill_exam_kit import CORNER, LINE, Block, Piece, cell, mm, text_width
 from fill_exam_people import cast, figures, is_person
+from fill_exam_repeat import placed, scene_layout
 from fill_exam_sheet import Sheet
-from fill_exam_talk import CLEAR, HALF, ROW_MAX_LINES, TAIL_LEAST, Stage, Talk, figure_of, needs_pack, scene_picture
+from fill_exam_talk import CLEAR, HALF, ROW_MAX_LINES, TAIL_LEAST, Stage, Talk, figure_of, needs_pack, pointed, scene_picture
 
-SEATS = {2: ("boyA_sit", "girlB_sit"), 3: ("boyA_sit", "girlA_sit", "boyB_sit"), 4: ("boyA_sit", "girlA_sit", "boyB_sit", "girlB_sit")}
-TABLE_FOR = 3                               # 이 수의 사람이 그림을 안 적으면 한 탁자에 앉은 그림을 쓴다
 STAND_HEIGHT = mm(41)                       # 자료 틀 옆에 선 사람
 STAND_SHARE = 0.36                          # 그 사람이 쓰는 너비의 몫
 LECTURE_HEIGHT = mm(36)
 LECTURE_SHARE = 0.36
-SIDE_TAIL = mm(5)
+SIDE_TAIL = mm(3)                           # 큰 말풍선과 강연자 그림 사이
 MOUTH_DOWN = mm(7)                          # 옆 꼬리가 말풍선 위에서 내려온 자리
 PODIUM_DOWN, PODIUM_LOW = 0.58, 1.18       # 연단의 윗면과 바닥 (사람 그림 높이의 몫)
 MIC_HEIGHT = 0.3
@@ -44,6 +43,7 @@ class Scene(Talk):
         figure, wide, tall, left = self._person(person, room, STAND_HEIGHT)
         gap = mm(1.4)
         side = wide + gap
+        self.media.layouts.append((self.where, scene_layout(scene)))
         width = self.total - side
         board = self.board(scene["board"], width)
         start = width + gap if left else 0
@@ -84,6 +84,7 @@ class Scene(Talk):
         room = round(self.total * LECTURE_SHARE)
         figure, wide, tall, left = self._person(person, room, LECTURE_HEIGHT)
         side = wide + SIDE_TAIL
+        self.media.layouts.append((self.where, scene_layout(scene, left)))
         width = self.total - side
         start = SIDE_TAIL if left else 0
         head = (start + round(figure.head[0] * wide), round(figure.head[1] * tall) + round(tall * 0.14))
@@ -96,6 +97,7 @@ class Scene(Talk):
         if scene.get("podium", True):
             low = top + round(tall * PODIUM_LOW)
             pieces += self._podium(start + round(figure.head[0] * wide), top + round(tall * PODIUM_DOWN), low, tall, left)
+        tip = pointed((edge, MOUTH_DOWN + HALF), tip)
         mouth = [(edge, MOUTH_DOWN), tip, (edge, MOUTH_DOWN + 2 * HALF)]
         pieces += [self.polygon(mouth, "#FFFFFF"), self.stroke(mouth[0], tip), self.stroke(mouth[2], tip)]
         if scene.get("names"):
@@ -137,12 +139,9 @@ class Scene(Talk):
     # 토의
     def discuss(self, scene: dict) -> Block:
         """말풍선을 나란히 두고 그 아래에 사람들. 위에 자료 틀, 뒤에 스크린이나 배경을 둘 수 있다."""
-        people = scene["say"]
-        bare = not any(one.get("figure") for one in people)
-        together = scene.get("together") or ("discuss_b" if bare and len(people) == TABLE_FOR and "back" not in scene else "")
-        if bare and not together and "back" not in scene and len(people) in SEATS:
-            people = [{**one, "figure": name} for one, name in zip(people, SEATS[len(people)])]
-        people = cast(people)
+        scene = placed(scene)
+        people, together = scene["say"], scene.get("together", "")
+        self.media.layouts.append((self.where, scene_layout(scene)))
         above = self.board(scene["board"], self.total) if "board" in scene else None
         stage = Stage(str(scene.get("title", "")), above, scene.get("back", ""), together, scene.get("names", True))
         spans = self.spans(people, self.inside(stage))

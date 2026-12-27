@@ -80,19 +80,41 @@ def stand_in(name: str, on_right: bool) -> str:
     return ALIASES[name][on_right] if name in ALIASES else name
 
 
-def cast(people: list[dict]) -> list[dict]:
-    """사람마다 쓸 그림(figure)을 정한다. 안 적은 사람에게는 다른 사람과 겹치지 않는 학생 그림을 준다."""
+def person_of(name: str) -> str:
+    """같은 사람이면 같은 이름 ("학생 가 · 손들기" → "학생 가")."""
+    return figures().get(name, {}).get("name", name).split(" · ")[0]
+
+
+def chosen(people: list[dict]) -> set[str]:
+    """사람들에게 적어 둔 그림 이름."""
     half = len(people) / 2
-    sides = [place >= half for place in range(len(people))]
-    used = {stand_in(str(one["figure"]), side) for one, side in zip(people, sides) if one.get("figure")}
-    made = []
-    for one, side in zip(people, sides):
+    return {stand_in(str(one["figure"]), place >= half) for place, one in enumerate(people) if one.get("figure")}
+
+
+def _spare(on_right: bool) -> list[str]:
+    """기본 그림이 모자랄 때 쓰는 동복 입은 학생. 상대를 보는 그림만, 말하는 몸짓을 먼저."""
+    look, poses = "left" if on_right else "right", ("talk", "raise", "think", "listen")
+    found = [name for name, one in figures().items() if one["group"] == "students" and one["look"] == look and "summer" not in name]
+    return sorted((name for name in found if name.endswith(poses)), key=lambda name: poses.index(name.rpartition("_")[2]))
+
+
+def cast(people: list[dict], taken: frozenset[str] | set[str] = frozenset()) -> list[dict]:
+    """사람마다 쓸 그림(figure)을 정한다. 안 적은 사람에게는 이 문항의 다른 사람이나 다른 문항(taken)과 겹치지 않는 학생을 준다."""
+    half, used = len(people) / 2, chosen(people)
+    others, last, made = {person_of(name) for name in taken}, "", []
+    for place, one in enumerate(people):
+        side = place >= half
         if one.get("figure"):
-            made.append({**one, "figure": stand_in(str(one["figure"]), side)})
-            continue
-        choices = [stand_in(name, side) for name in DEFAULTS]
-        figure = next((name for name in choices if name not in used), choices[0])
-        used.add(figure)
+            figure = stand_in(str(one["figure"]), side)
+        else:
+            defaults = [stand_in(name, side) for name in DEFAULTS]
+            choices, here = list(dict.fromkeys([*defaults, *_spare(side)])), {person_of(name) for name in used}
+            free = [name for name in choices if name not in used and person_of(name) not in here]
+            # 안 쓴 그림, 안 나온 사람, 기본 그림 차례. 기본 그림이 모자라면 앞사람과 성별이 다른 학생부터 고른다
+            figure = min(free, default=choices[0], key=lambda name: (
+                name in taken, person_of(name) in others, name not in defaults, name not in defaults and name[:3] == last[:3], choices.index(name)))
+            used.add(figure)
+        last = figure
         made.append({**one, "figure": figure})
     return made
 
