@@ -6,10 +6,12 @@ import { describe, it } from 'node:test';
 
 import { ROOT, buildSite } from '../build.mjs';
 import {
-  GET_KINDS, GET_LEVELS, GUIDES, INSTALL_PAGE_URL, RELEASE_ASSETS, RELEASE_TAG, getText, releaseFile,
+  GET_KINDS, GET_LEVELS, GUIDES, RELEASE_ASSETS, RELEASE_TAG, getText, releaseFile,
 } from '../src/install-guide.mjs';
 import { TEACHER_KIT, TEACHER_KIT_COPY_COUNT } from '../src/teacher-kit-guide.mjs';
-import { SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary, supportMarkdown } from '../src/install-summary.mjs';
+import {
+  DOC_SECTIONS, INSTALL_DOC, SUMMARY_END, htmlToMarkdown, installSummaryMarkdown, replaceSummary, supportMarkdown,
+} from '../src/install-summary.mjs';
 import { SUPPORT_LEGEND, SUPPORT_NOTES, SUPPORT_ROWS } from '../src/support-matrix.mjs';
 import { SUMMARY_FILES, syncSummaries } from '../sync-guide.mjs';
 
@@ -144,14 +146,16 @@ describe('설치 안내: teacher-kit에서 옮겨 오기', () => {
     assert.ok(section.includes(`시험함 · ${TEACHER_KIT.code.tested}`));
   });
 
-  it('옛 것을 먼저 지우고 새 것을 설치하는 순서이고, 문서(install.md)와 명령이 같다', () => {
+  it('옛 것을 먼저 지우고 새 것을 설치하는 순서이고, 문서(teacher-kit.md, 영문판)와 명령이 같다', () => {
     const commands = TEACHER_KIT.code.steps.map((step) => step.copy.value);
     assert.deepEqual(commands, [
       'claude plugin uninstall teacher-kit@claude-teacher', 'claude plugin marketplace remove claude-teacher',
       'claude plugin marketplace add teachwright/teachwright', 'claude plugin install teachwright@teachwright',
     ]);
-    const doc = read('docs/guide/install.md').replace(/\r\n/g, '\n');
-    assert.ok(doc.includes(commands.join('\n')));
+    const blocks = (path) => [...read(path).replace(/\r\n/g, '\n').matchAll(/```\n([\s\S]*?)```/g)].map((match) => match[1]);
+    const korean = blocks('docs/guide/teacher-kit.md');
+    assert.ok(korean.includes(`${commands.join('\n')}\n`));
+    assert.deepEqual(blocks('docs/guide/teacher-kit.en.md'), korean, '영문판 명령');
   });
 
   it('그대로 쓰는 것과 라이선스가 바뀐 점을 알린다', () => {
@@ -285,19 +289,36 @@ describe('앱마다 되는 것 표: README·첫 화면·설치 페이지가 같�
 describe('설치 안내: README·문서와 같은 자료', () => {
   it('README.md 와 docs/guide/install.md 의 요약이 자료에서 만든 것과 같다', () => {
     assert.deepEqual(syncSummaries({ write: false }), []);
-    const summary = installSummaryMarkdown();
-    for (const path of SUMMARY_FILES) assert.ok(read(path).includes(summary), path);
+    for (const path of SUMMARY_FILES) assert.ok(read(path).includes(installSummaryMarkdown(path)), path);
   });
 
-  it('요약은 앱마다 사이트 설치 절로 잇고, 받는 것·업데이트·지우기를 담는다', () => {
+  it('요약은 앱마다 install.md 의 그 앱 절로 잇고(영문 README 는 영문 사이트로), 받는 것·업데이트·지우기를 담는다', () => {
     const summary = installSummaryMarkdown();
     assert.ok(summary.includes('| 쓰는 앱 | 설치 방법 |\n'), '되는지 여부는 위 표에만');
     for (const guide of GUIDES) {
-      assert.ok(summary.includes(`](${INSTALL_PAGE_URL}#${guide.id})`), guide.id);
+      const anchor = DOC_SECTIONS[guide.id];
+      assert.ok(summary.includes(`](${INSTALL_DOC}#${anchor})`), guide.id);
+      assert.ok(installSummaryMarkdown(INSTALL_DOC).includes(`](#${anchor})`), guide.id);
+      assert.ok(read('README.en.md').includes(`](https://teachwright.dev/en/install#${guide.id})`), guide.id);
       for (const item of [...guide.update, ...guide.remove]) assert.ok(summary.includes(htmlToMarkdown(item.html)), guide.id);
     }
     assert.ok(summary.includes('어떤 앱을 쓰세요?'));
     assert.doesNotMatch(summary, /<(?!br>|details>|\/details>|summary>|\/summary>|b>|\/b>|sup>|\/sup>|!--)/);
+  });
+
+  it('install.md 의 앱 절마다 필요한 것·설치 순서·설치 확인·자주 막히는 곳이 있다', () => {
+    const lines = read(INSTALL_DOC).replace(/\r\n/g, '\n').split('\n');
+    const slug = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-');
+    const level = (line) => /^(#{2,3}) /.exec(line)?.[1].length ?? 9;
+    for (const [id, anchor] of Object.entries(DOC_SECTIONS)) {
+      const start = lines.findIndex((line) => level(line) < 9 && slug(line.replace(/^#+ /, '')) === anchor);
+      assert.ok(start >= 0, `${id}: 제목 ${anchor}`);
+      const after = lines.slice(start + 1);
+      const end = after.findIndex((line) => level(line) <= level(lines[start]));
+      const section = after.slice(0, end).join('\n');
+      for (const part of ['필요한 것', '설치 순서', '자주 막히는 곳']) assert.ok(section.includes(part), `${id}: ${part}`);
+      assert.match(section, /설치 확인|잘 설치됐는지 확인/, id);
+    }
   });
 
   it('표시가 한 쌍이 아니면 고치지 않고 오류를 낸다', () => {

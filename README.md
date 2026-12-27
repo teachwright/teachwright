@@ -43,7 +43,7 @@
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
 - 상태: v1.1.0 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.1.0))
-- teacher-kit을 쓰셨다면: [teacher-kit에서 옮겨 오기](https://teachwright.dev/install#teacher-kit)
+- teacher-kit을 쓰셨다면: [teacher-kit에서 옮겨 오기](docs/guide/teacher-kit.md) · [사이트에서 보기](https://teachwright.dev/install#teacher-kit)
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
 ## 무엇을 하나
@@ -126,17 +126,17 @@ O 됨
 - **Gemini**: 먼저 호출하고 일을 시키세요. 새 대화의 입력칸에 `@`와 스킬 이름(예: `@rubric`)을 쳐서 목록에서 스킬을 고르고, 이어서 `@Teach`를 쳐서 **Teachwright**를 고른 뒤 부탁합니다. 부르지 않으면 빈 파일이 나오거나 성취기준이 틀릴 수 있습니다.
 - **Gemini 데스크톱 앱**: 지도안과 채점 기준표로 확인했습니다.
 
-**어떤 앱을 쓰세요?** 앱 이름을 누르면 [teachwright.dev 설치 안내](https://teachwright.dev/install)의 그 앱 설치 순서로 갑니다. 앱마다 **필요한 것 → 설치 순서(복사 단추) → 설치 확인 → 자주 막히는 곳**을 같은 틀로 적었습니다.
+**어떤 앱을 쓰세요?** 앱 이름을 누르면 저장소의 [설치와 업데이트](docs/guide/install.md) 문서에서 그 앱 설치 순서로 갑니다. 복사 단추가 있는 화면은 [teachwright.dev 설치 안내](https://teachwright.dev/install)에도 있습니다.
 
 | 쓰는 앱 | 설치 방법 |
 |---|---|
-| [Claude](https://teachwright.dev/install#claude-web) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기 |
-| [ChatGPT](https://teachwright.dev/install#chatgpt) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 |
-| [ChatGPT](https://teachwright.dev/install#chatgpt-desktop) · 데스크톱 앱 (Windows · macOS) | 웹에서 데이터 도구를 연결한 뒤 앱에서 쓰기 |
-| [Gemini](https://teachwright.dev/install#gemini) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 |
-| [Claude Code](https://teachwright.dev/install#claude-code) · 터미널 | 명령 두 줄로 플러그인 설치 |
-| [Codex](https://teachwright.dev/install#codex) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 |
-| [Antigravity](https://teachwright.dev/install#antigravity) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 |
+| [Claude](docs/guide/install.md#1-claudeai-웹-데스크톱-앱) · claude.ai 웹 · 데스크톱 앱 | 스킬 zip을 설정의 Skills에 올리기 · 커넥터에 데이터 도구 주소 넣기 |
+| [ChatGPT](docs/guide/install.md#9-1-chatgpt-웹-chatgptcom) · 웹 (chatgpt.com) | 설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기 |
+| [ChatGPT](docs/guide/install.md#9-2-chatgpt-데스크톱-앱) · 데스크톱 앱 (Windows · macOS) | 웹에서 데이터 도구를 연결한 뒤 앱에서 쓰기 |
+| [Gemini](docs/guide/install.md#8-gemini-웹-앱-geminigooglecom) · 웹 (gemini.google.com) | 커넥터에 주소 + 가벼운 판 스킬 zip 올리기 |
+| [Claude Code](docs/guide/install.md#2-claude-code-플러그인) · 터미널 | 명령 두 줄로 플러그인 설치 |
+| [Codex](docs/guide/install.md#3-codex-openai) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 |
+| [Antigravity](docs/guide/install.md#7-antigravity-agy-cli) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 |
 
 내려받는 파일은 [v1.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.1.0)에 있습니다.
 

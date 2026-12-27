@@ -397,3 +397,5 @@ agy -p "<질문>" --settings '{"permissions":{"allow":["mcp(teachwright_teachwri
 - teacher-kit 0.6.1과 스킬 이름 10개, 부르는 말, [교사 프로필] 블록이 같다. 옛 판에만 있는 스킬·공용 파일은 이름이 바뀐 디자인 묶음 하나뿐이다.
 - 둘을 함께 설치하면 스킬 20개(이름 10개가 두 벌)가 보인다. teacher-kit과 옛 마켓플레이스를 빼면 스킬 10개, 교육과정 도구 16개만 남는다. 이때 Teachwright는 0.1.1이었다.
 - Claude 웹에서 teacher-kit 스킬을 "교체"로 바꾸는 것은 시험 전이다.
+- 2026-12-27, Claude Code 2.1.358, 임시 설정: teacher-kit 0.6.1에 Teachwright 1.1.0을 함께 설치한 뒤 옛 플러그인과 옛 마켓플레이스를 빼니 1.1.0의 스킬 10개와 연결된 교육과정 도구만 남았다. 반대로 Teachwright를 빼고 teacher-kit을 다시 설치하니 0.6.1의 스킬 10개만 남고 도구 연결은 없었다. 없는 플러그인이나 마켓플레이스를 지우면 "not found"가 나온다.
+- 두 판의 claude.ai용 zip 10개는 파일 이름과 스킬 이름이 같고 설명의 첫머리가 다르다.

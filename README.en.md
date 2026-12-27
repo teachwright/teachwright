@@ -44,7 +44,7 @@
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
 - Status: v1.1.0 ([release notes, in Korean](https://github.com/teachwright/teachwright/releases/tag/v1.1.0))
-- If you used teacher-kit: [moving over from teacher-kit](https://teachwright.dev/en/install#teacher-kit)
+- If you used teacher-kit: [moving over from teacher-kit](docs/guide/teacher-kit.en.md) · [see it on the site](https://teachwright.dev/en/install#teacher-kit)
 - License: code MIT, curriculum data CC BY 4.0 (`NOTICE.md`)
 
 ## Korean school terms

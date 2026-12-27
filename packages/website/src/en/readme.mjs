@@ -1,8 +1,12 @@
 /** README.md 를 README.en.md 로 옮긴다. 줄마다 영어 짝을 찾고, 표는 칸마다 찾는다. 짝이 없으면 오류. */
-import { htmlToMarkdown } from '../install-summary.mjs';
+import { DOC_SECTIONS, INSTALL_DOC, htmlToMarkdown } from '../install-summary.mjs';
 import { HANGUL, translateHtml, translator } from './translate.mjs';
 
 const EN_INSTALL = 'https://teachwright.dev/en/install';
+const SITE_INSTALL = 'https://teachwright.dev/install';
+/** 저장소에 영문 설치 문서가 없어, 앱 이름 링크는 사이트의 그 앱 절로 바꾼다. */
+const toSiteLinks = (text) => Object.entries(DOC_SECTIONS).reduce(
+  (out, [id, anchor]) => out.replaceAll(`](${INSTALL_DOC}#${anchor})`, `](${SITE_INSTALL}#${id})`), text);
 const stripMarks = (html) => html.replace(/<span lang="ko">(.*?)<\/span>/g, '$1');
 
 /** 표 한 칸. 「[앱](주소) · 쓰는 곳」, 여러 줄(<br>), 시험 날짜 꼬리를 나누어 찾는다. */
@@ -31,8 +35,8 @@ export function toEnglishReadme(readme, { shared, own, notes, used = new Set() }
   const map = new Map([...shared].map(([source, english]) => [htmlToMarkdown(source), htmlToMarkdown(english)]));
   for (const [source, english] of own) map.set(source, english);
   const { find, finish, used: found } = translator(map);
-  const text = readme.replace(/\r\n/g, '\n').split('\n').map((line) => translateLine(line, find)).join('\n')
-    .replaceAll('https://teachwright.dev/install', EN_INSTALL)
+  const text = toSiteLinks(readme.replace(/\r\n/g, '\n')).split('\n').map((line) => translateLine(line, find)).join('\n')
+    .replaceAll(SITE_INSTALL, EN_INSTALL)
     .replaceAll(`badge/${encodeURIComponent('릴리스')}-`, 'badge/release-');
   finish();
   for (const source of found) used.add(source);
