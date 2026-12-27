@@ -17,6 +17,7 @@ from answer_said import SAID, item_name, named_unit, resolve_type, said_types
 from answer_said import (LEFT_TO_AI, PAGE_RANGE, READING, SENT, TODAY_SAID, TOLD, UNDECIDED, UNIT_ITEMS, _ITEM_HINT, _POLITE, _all_plain, _book_sent,
                         _has_unit, _is_plain, _parts, _unsaid)          # 막지 않고 알리는 두 검사(unsure_range, unsure_first)가 쓴다
 from answer_parts import ITEMS, SURE_TYPES, PART_HINT as _PART_HINT, WHOLE, covered, notes_of, one_exam_date, told_items, settled_parts
+from answer_rules import LEVEL_TOLD, asks_level, level_item, level_table, told_problem
 from answer_rules import ASK, RESULT, added_words, bare, cut_word, is_shortened, words
 from answer_sources import ASK_TEXT, PLAN_FORM, RATIO, SECURITY, YEAR_ASK_MONTHS, Source
 
@@ -26,7 +27,7 @@ FREE = {("unit-design", False): (1, "받은 차시가 한 학기 기준에 맞�
 # 용도 칸: 스킬 -> (쓸 수 있는 용도, 쉼표 뒤에 더하는 말). 앞의 것은 안내가 붙는 용도다
 EXAM_ITEM = ("course-plan", 4)          # 정기시험 날짜와 범위
 EXAM, PLAN, UNKNOWN, RATIO_TOLD, SECURITY_TOLD, FORM_GIVEN = "정기시험", "평가계획", "모름", "비율 말함", "보안 안내함", "양식 받음"
-USES = {"assessment-items": ((EXAM, "형성평가", "단원평가", UNKNOWN), (RATIO_TOLD, SECURITY_TOLD)), "rubric": ((PLAN, "채점기준표"), (FORM_GIVEN,))}
+USES = {"assessment-items": ((EXAM, "형성평가", "단원평가", UNKNOWN), (RATIO_TOLD, LEVEL_TOLD, SECURITY_TOLD)), "rubric": ((PLAN, "채점기준표"), (FORM_GIVEN,))}
 USE_WORDS = re.compile(r"용도\([^)]*\), ")          # 용도를 알면 1번에서 뺀다
 USE_NAME = "용도"
 IF_EXAM = f"{EXAM}이면 "
@@ -483,6 +484,10 @@ def question_block(source: Source, sections: dict[str, str], today: datetime.dat
     items = _without_form(source, items, use)
     if use == UNKNOWN and not in_result and not any(USE_NAME in item for item in [*items, *question_lines(sections)]):
         problems.append(say("use_unasked", fixed=_with_use(source, sections)))
+    asking_level = asks_level(use, told, sections.get(SAID, ""), in_result)
+    problems += told_problem(told, sections.get(SAID, "")) if not in_result else []
+    if asking_level:          # 문항 구성 다음, 학교 시험지 양식 앞
+        items.insert(len(items) - bool(items and is_shortened(items[-1], _original(source, len(source.ask.items), use))), level_item(source))
     extras = {name.strip() for name in sections.get("덧붙임", "").splitlines() if name.strip()}
     if extras - set(source.extra_names):
         return [], problems + [say("ask_extra", names=", ".join(source.extra_names) or "없음. 이 칸을 쓰지 않음")]
@@ -500,7 +505,7 @@ def question_block(source: Source, sections: dict[str, str], today: datetime.dat
     if use == PLAN and front and not items:        # 양식만 받으면 되는 때
         return front, [problem for problem in problems + unfit if problem.key != "ask_none"]
     blocks = [*front, source.ask.first + gap + numbered]
-    blocks += _under_items(source, use, told, items) + ([source.hwp_notice] if extras else [])
+    blocks += _under_items(source, use, told, items) + ([level_table(source)] if asking_level else []) + ([source.hwp_notice] if extras else [])
     return blocks + tail + standards, problems + unfit
 
 

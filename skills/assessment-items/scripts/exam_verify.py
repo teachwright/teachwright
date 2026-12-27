@@ -39,7 +39,7 @@ KEPT_ENV = ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "
 SUMMARY = "검산한 문항 {}개, 틀린 것 {}개"
 SUMMARY_LINE = re.compile(r"^검산한 문항 (\d+)개, 틀린 것 (\d+)개$", re.M)
 CONTROL = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
-SEEN = ("type", "stem", "box", "dialogue", "bogi", "table", "graph", "head", "rows", "choices", "facts")
+SEEN = ("type", "stem", "box", "dialogue", "bogi", "table", "graph", "figure", "panel", "scene", "head", "rows", "choices", "facts")
 HIDDEN = ("answer", "verdicts")
 # 문두에서 마지막에 나온 말이 묻는 쪽이다. "잘못 놓은 전류계를 고친 회로에 대한 설명으로 옳은 것"은 옳은 것을 묻는다
 # "바르게 고른"은 고르는 방법이라 보지 않는다

@@ -101,9 +101,13 @@ def equation_width(script: str, base_unit: int = EQUATION_BASE_UNIT) -> int:
     return max(round(sum(items) * WIDTH_SAFETY * base_unit / 1000), EQUATION_CHAR_WIDTH * base_unit // 1000)
 
 
-_EQ_TOKEN = re.compile(r"[A-Za-z]+|\d+(?:\.\d+)?|\S")
+_EQ_TOKEN = re.compile(r"[<>!]=|->|\+-|[A-Za-z]+|\d+(?:\.\d+)?|\S")
 EQ_WORDS = {"LEQ": 1050, "GEQ": 1050, "NEQ": 1050, "leq": 1050, "geq": 1050, "times": 1120, "cdot": 700,
-            "inf": 900, "INF": 900, "le": 1050, "ge": 1050, "pm": 1120, "therefore": 900, "because": 900}
+            "inf": 900, "INF": 900, "le": 1050, "ge": 1050, "pm": 1120, "therefore": 900, "because": 900,
+            **dict.fromkeys(("angle", "ANGLE", "triangle", "circ", "parallel", "cap", "cup", "in", "notin", "subset", "emptyset", "cdots", "sim", "equiv",
+                             "LRARROW", "rarrow", "larrow"), 1050), "ldots": 900, "prime": 300, "DEG": 825,
+            "<=": 1050, ">=": 1050, "!=": 1050, "->": 1200, "+-": 1120,
+            **dict.fromkeys(("vec", "BAR", "bar", "overline"), 0)}          # 위에 얹는 표시는 폭을 더하지 않는다 (2026-12-27 실측)
 EQ_ROMAN = {"sin", "cos", "tan", "log", "ln", "lim", "max", "min", "sum", "int", "exp", "det"}
 EQ_STYLES = {"bold", "it", "rm"}
 EQ_SPACE = {"`": 250, "~": 500}

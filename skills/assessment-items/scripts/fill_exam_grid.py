@@ -15,11 +15,12 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-from fill_exam_media import CELL_MARGIN, FALLBACK_WIDTH, MEDIA_TYPES, MM, TABLE_SIDE, wrap_layout
-from fill_exam_parse import _text_width
+from fill_exam_figure import figure_parts
+from fill_exam_media import CELL_MARGIN, FALLBACK_WIDTH, MM, TABLE_SIDE, picture_path, wrap_layout
+from fill_exam_parse import _text_width, box_body
 from fill_exam_spec import _plain
+from fill_exam_text import glue_marker
 from fill_hwpx import FillError
 from make_hwpx_lint import MARKS, wide_words
 
@@ -32,6 +33,8 @@ MAX_WIDE_NOTES = 3
 TIGHT_WORDS = 3                         # 이 낱말 수 이하의 칸 글은 한 줄로 두어야 읽기 좋다 (이름·값)
 TIGHT_RATIO = 0.9                       # 칸 안쪽의 이 비율을 넘으면 한글에서 두 줄이 될 수 있다 (실측)
 HANGUL_SPACE_EM = 0.5                   # 한글이 그리는 빈칸 폭 (글자 크기 대비)
+SCREEN_MARK = "○ ○ ○  "          # 누리집 화면 틀의 단추
+PANEL_PAD = 567                         # 자료 틀의 안 여백 2mm
 ALIGNS = {"left": "LEFT", "center": "CENTER", "right": "RIGHT"}
 FILL_COUNT = re.compile(r'(<hh:borderFills\b[^>]*?\bitemCnt=")(\d+)')
 
@@ -168,7 +171,7 @@ def _picture_pair(media, value: list, stem, where: str) -> str:
     specs = [{"file": item} if isinstance(item, str) else dict(item) for item in value]
     template, char = media._base(stem)
     em, spacing = media._em(char), media._spacing(template)
-    paths = [media.resolve(_path(spec, where)) for spec in specs]
+    paths = [media.resolve(picture_path(spec["file"], where)) for spec in specs]
     sizes = [media._picture(path, where)[1] for path in paths]
     gap = GAP_EM * em
     cell = (media._width() - gap) // 2
@@ -184,15 +187,50 @@ def _picture_pair(media, value: list, stem, where: str) -> str:
                         template, char)
 
 
-def _path(spec: dict, where: str) -> Path:
-    path = Path(spec["file"])
-    if path.suffix.lower() not in MEDIA_TYPES:
-        raise FillError(f"{where}: picture는 PNG, JPG, GIF, BMP 파일이어야 함: {path.name}")
-    return path
-
-
 def _picture_cell(media, path, width: int, spec: dict, template, char: str, where: str) -> str:
     cell = media._paragraph(template, "CENTER", media._picture_run(path, width, char, where))
     if spec.get("caption"):
         cell += media._paragraph(template, "CENTER", media.writer.runs(str(spec["caption"]), char))
     return cell
+
+
+def panel_part(writer, panel: dict, stem, where: str) -> str:
+    """자료 틀 문단. 너비와 자리는 자료 표와 같다."""
+    if writer.exam.box is None:
+        raise FillError(f"{where}: 양식에 자료 상자 틀이 없어 panel을 넣지 못함")
+    media = writer.media
+    template, char = media._base(stem)
+    em, spacing = media._em(char), media._spacing(template)
+    bold = writer.shapes.variant(char, True, False) or char
+    total = writer.column_width - em
+    line = em * spacing // 100
+
+    def paragraph(text: str, align: str, style: str) -> str:
+        return media._paragraph(template, align, writer.runs(_plain(text), style))
+
+    kind, title = panel["kind"], str(panel["title"]).strip()
+    head = paragraph(SCREEN_MARK + title, "LEFT", char) if kind == "누리집" else paragraph(title, "CENTER", bold)
+    head += paragraph(panel["side"], "RIGHT", char) if panel.get("side") else ""
+    body = paragraph(panel["headline"], "CENTER" if kind == "신문" else "LEFT", bold) if panel.get("headline") else ""
+    kept, media.room = media.room, total - 2 * PANEL_PAD
+    try:
+        body += "".join(picture_parts(media, panel["picture"], stem, where)) if "picture" in panel else ""
+        body += "".join(figure_parts(media, panel["figure"], stem, where)) if "figure" in panel else ""
+    finally:
+        media.room = kept
+    if panel.get("lines"):
+        cell = box_body(writer.exam.box.table)
+        texts = [glue_marker(_plain(text)) for text in panel["lines"]]
+        body += writer._cell(cell.paragraphs, texts, writer._main(cell.paragraphs),
+                             shapes=writer.text.box_shapes(cell.paragraphs, texts, writer._main(cell.paragraphs)))
+    plain, shaded = _ruled(media)
+    rows = [[(head, "CENTER", plain if kind == "신문" else shaded)], [(body, "CENTER", plain)]]
+    heights = [line * (2 if panel.get("side") else 1) + 2 * CELL_MARGIN, line + 2 * PANEL_PAD]
+    made = media._table(rows, [total], heights, template, char, align="RIGHT", fill=plain)
+    thin = f'<hp:cellMargin left="{CELL_MARGIN}" right="{CELL_MARGIN}"'
+    wide = f'<hp:cellMargin left="{PANEL_PAD}" right="{PANEL_PAD}"'
+    # 틀 안의 그림 표는 얇은 여백을 그대로 둔다. 머리 칸은 첫 여백, 몸 칸은 마지막 여백이다
+    before, _, rest = made.partition(thin)
+    middle, _, last = rest.rpartition(thin)
+    last = last.replace(f'top="{CELL_MARGIN}" bottom="{CELL_MARGIN}"', f'top="{PANEL_PAD // 2}" bottom="{PANEL_PAD // 2}"', 1)
+    return f"{before}{wide}{middle}{wide}{last}"

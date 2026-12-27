@@ -147,7 +147,8 @@ def _listed(texts: list[str], label: str, context: str) -> Basis | None:
             return Basis("조합", tuple((len(one), tuple(sorted(one))) for one in lists), "표지 순서")
         return None
     lists = [re.split(r"\s*[,·]\s*", text) for text in texts]
-    if any(len(name.split()) > 2 or not re.search(r"[가-힣A-Za-z]", name) for one in lists for name in one):
+    marked = all(re.search(rf"[①-⑤]\s*(?:__)?{re.escape(text)}", context) for text in texts)     # 지문 속 밑줄 친 말(일본어·한자도 있다)을 하나씩 고르는 문항
+    if not marked and any(len(name.split()) > 2 or not re.search(r"[가-힣A-Za-z]", name) for one in lists for name in one):
         return None
     places = {}
     for name in {name for one in lists for name in one}:
@@ -202,6 +203,9 @@ def _single_ion_keys(texts: list[str]) -> tuple[str, tuple] | None:
 YEAR = re.compile(r"\s*(기원전)?\s*(\d+)\s*년")          # "기원전 2333년"은 -2333: 수만 보면 기원전 108년이 앞에 온다
 
 
+ROOTED = re.compile(r"\s*(?:\d*\s*\{\{.*\}\}|\d+(?:\.\d+)?)\s*[A-Za-z°%]{0,4}[²³]?\s*")          # 근호가 든 수와 단위
+
+
 def _same_frame(choices: list, texts: list[str]) -> bool:
     return (not any(_has_math(choice) for choice in choices) and len({PLAIN_NUMBER.sub("#", text) for text in texts}) == 1
             and all(PLAIN_NUMBER.search(text) for text in texts) and not any(re.search("[/√]", text) for text in texts))
@@ -224,7 +228,8 @@ def _values(choices: list, texts: list[str]) -> Basis | None:
     if _same_frame(choices, texts):
         return Basis("값", tuple(tuple(_value(number) for number in PLAIN_NUMBER.findall(text)) for text in texts), "수만 다른 같은 꼴, 앞의 수부터")
     short = all(SHORT_NUMBER.fullmatch(text) for text in texts)
-    if short or all(re.fullmatch(r"\s*\{\{.*\}\}\s*", str(choice)) for choice in choices):
+    rooted = any("sqrt" in str(choice) for choice in choices) and all(ROOTED.fullmatch(str(choice)) for choice in choices)          # "4√3 m"를 4로 읽지 않는다
+    if short or rooted or all(re.fullmatch(r"\s*\{\{.*\}\}\s*", str(choice)) for choice in choices):
         raise Unreadable("값으로 읽지 못하는 수(수식, 단위가 다른 수)라 도구가 순서를 정할 수 없습니다. "
                          '"order_by": "값"과 "steps": [선지마다 값의 차례 1~5]를 적어 주세요')
     formula = _formula_keys(texts)
@@ -386,7 +391,9 @@ def _by_targets(item: dict, texts: list[str], context: str) -> Basis:
     if not isinstance(targets, list) or len(targets) < 2 or not all(isinstance(one, str) and one.strip() for one in targets):
         raise BasisError('order_by가 "대상"이면 "targets"에 자료에 나온 대상 이름을 자료에 나온 순서로 둘 이상 적어 주세요(예: ["파란색", "보라색"])')
     names = [one.strip() for one in targets]
-    places = {name: re.search(rf"(?<![가-힣A-Za-z]){re.escape(name)}", context) for name in names}
+    # "Ⅰ~Ⅲ"은 모두를 묶는 말이라 차례를 알려 주지 않는다. 다른 곳에도 나온 이름은 묶는 말을 빼고 찾는다
+    apart = re.sub(rf"(\S+?)\s?{RANGE}\s?(\S+)", lambda one: " " * len(one[0]) if one[1].endswith(tuple(names)) and one[2].startswith(tuple(names)) else one[0], context)
+    places = {name: re.search(rf"(?<![가-힣A-Za-z]){re.escape(name)}", apart) or re.search(rf"(?<![가-힣A-Za-z]){re.escape(name)}", context) for name in names}
     missing = [name for name, place in places.items() if not place]
     if missing:
         raise BasisError(f"targets의 {', '.join(missing)}이(가) 문두·자료·표에 없습니다. 자료에 쓴 이름 그대로 적어 주세요")
@@ -568,6 +575,8 @@ def basis_line(number: int, item: dict, basis: Basis | None = None) -> str:
         return f"{number}번: 교사가 정한 순서 그대로 ({basis.detail})"
     if basis.name in ("표 선지", "짝 선지"):
         return f"{number}번: {basis.name}, 앞 칸이 같은 것끼리 붙임"
+    if basis.name == "조합" and basis.detail == "자료에 나온 순서" and all(key[0] == 1 for key in basis.keys):
+        return f"{number}번: 자료에 나온 순서"               # 밑줄 낱말처럼 하나씩 고르는 선지
     if basis.name == "조합":
         return f"{number}번: 고르는 개수 순서, 같은 개수는 {basis.detail}"
     if basis.by_ai and basis.name in ("차례", "값"):
