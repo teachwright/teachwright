@@ -14,7 +14,7 @@ import re
 
 from answer_notes import say
 from answer_private import private_kinds
-from answer_sources import YEAR_ASK_MONTHS, Source
+from answer_sources import ASK_TEXT, YEAR_ASK_MONTHS, Source, SourceError
 
 RESULT, ASK, GUIDE, NO_SENTENCE = "결과", "질문", "안내", "문장 못 씀"          # 답변 종류
 DEFAULTS, CHECKS = "기본값으로 정한 내용", "확인 필요"
@@ -270,3 +270,50 @@ def check_answer(text: str, source: Source, today: datetime.date | None = None, 
     if source.is_record:
         return problems + _record_checks(text, lines, source, kind == RESULT if kind else bool(BYTES.search(text) or NOT_COUNTED.search(text)), saved=not kind, memo=memo)
     return problems + _document_checks(lines, kind == ASK if kind else source.ask.first in lines)
+
+
+# ── 정기시험의 난이도 질문 ── 문구와 표는 references/ask-text.md에서 읽는다.
+# 정기시험이면 교사가 난이도를 말하지 않은 한 늘 묻는다. AI가 번호로 고르게 하지 않고 도구가 넣는다 (사용자 결정 2026-12-27).
+
+EXAM_USE, LEVEL_TOLD = "정기시험", "난이도 말함"
+LEVEL, DEFAULT_LEVEL, TABLE_HEADING = "난이도: 쉽게, 보통", "난이도: 보통(", "## 난이도 표"
+# 시험 전체의 난이도를 말한 것만 센다. "쉬운 개념 확인 문제도", "쉽게 설명해 줘"는 난이도를 말한 것이 아니다
+LEVEL_SAID = re.compile(
+    r"(?:쉽게|어렵게|평이하게|까다롭게)(?!\s*(?:설명|풀이|풀어|알려|이해|말해|써))|(?:어렵|쉽)지\s*않게|(?:쉬운|어려운|보통)\s*(?:시험|수준|편)(?:으로|로|이면)"
+    r"|(?:쉬운|어려운|까다로운)\s*(?:문제|문항)\S{0,2}\s*(?:위주|중심|많이)|(?:어려운|쉬운)\s*(?:문제|문항)으?로|킬러\s*문|고난도"
+    r"|난이도[^.,\n]{0,12}?(?:쉽|쉬|보통|중간(?!고사)|어려|어렵|높|낮|(?<!\S)[상중하](?=\s|으로|로|$)|\d+\s*(?:%|퍼|[:：/대]))"
+    r"|평균\s*(?:점수\S?\s*)?\d{2}\s*점|\d\s*등급\S{0,2}\s*(?:가를|가르|구분|변별|컷|나눌)|변별|(?:어려움|보통|쉬움)\s*\d|(?<!\S)상\s*\d+\D{0,6}중\s*\d")
+
+
+def level_said(said: str) -> bool:
+    return bool(LEVEL_SAID.search(said))
+
+
+def asks_level(use: str, told: frozenset[str], said: str, in_result: bool = False) -> bool:
+    """난이도를 물을까. 요청에 난이도가 있으면 "난이도 말함"을 적지 않아도 묻지 않는다."""
+    return use == EXAM_USE and not in_result and LEVEL_TOLD not in told and not level_said(said)
+
+
+def told_problem(told: frozenset[str], said: str) -> list[str]:
+    """요청에 난이도가 없는데 말했다고 적은 것. 그대로 두면 꼭 물어야 할 질문이 빠진다."""
+    return [say("level_unsaid")] if LEVEL_TOLD in told and said.strip() and not level_said(said) else []
+
+
+def level_item(source: Source) -> str:
+    return source.quoted(ASK_TEXT, LEVEL)
+
+
+def level_table(source: Source) -> str:
+    """질문 목록 아래에 붙이는 표와 그 아래 설명."""
+    found = re.search(rf"^{TABLE_HEADING}[^\n]*\n+((?:\|[^\n]*\n)+)\n([^\n]+)", source.read(ASK_TEXT), re.M)
+    if not found:
+        raise SourceError("ask-text.md에서 난이도 표를 찾지 못함")
+    return f"{found[1].strip()}\n\n{found[2].strip()}"
+
+
+def default_problem(source: Source, use: str, told: frozenset[str], said: str, defaults: str, later: bool) -> list[str]:
+    """묻지 않고 바로 만든 정기시험 결과에 난이도를 보통으로 정했다는 줄이 있는가."""
+    if later or not asks_level(use, told, said):
+        return []
+    line = source.quoted(ASK_TEXT, DEFAULT_LEVEL)
+    return [] if line in re.sub(r"\s+", " ", defaults) else [say("level_default", line=line)]

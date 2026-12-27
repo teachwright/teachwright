@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from fill_exam_graph import read_table, titled
 from fill_exam_judge import ask
+from fill_exam_panel import said_lines
 from fill_exam_parse import CIRCLED, _text_width
 from make_hwpx_lint import MARKS
 
@@ -152,7 +153,7 @@ def _context(item: dict) -> str:
     table = read_table(item)
     box = item.get("box", [])
     parts = [item.get("stem", ""), *(box if isinstance(box, list) else [box]),
-             *(line.get("text", "") for line in item.get("dialogue", []) if isinstance(line, dict)),
+             *said_lines(item),
              *table.get("head", []), *(cell for row in table.get("rows", []) for cell in row),
              *([titled(item["graph"]["y"])] if item.get("graph") else [])]
     return " ".join(_choice_plain(part) for part in parts)

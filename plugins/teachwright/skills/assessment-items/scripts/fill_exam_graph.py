@@ -47,6 +47,8 @@ AUTO_STEPS = 5                          # 도구가 눈금을 정할 때 바라�
 FROM_ZERO = Decimal("0.7")              # 가장 작은 값이 가장 큰 값의 70%를 넘으면 0부터 그리지 않는다 (막대는 늘 0부터)
 MIN_WIDTH_MM, MAX_WIDTH_MM = 40, 180
 
+HOLDER = "묶음 그림이 놓일 빈자리"      # 자리를 잡는 투명 네모에 적는 설명
+HOLDER_WIDTH = round(MM)
 EM = 800                                # 그래프 글자 8pt
 SLACK = 1.15                            # 글 폭 어림의 여유. 글상자보다 긴 글은 한글에서 잘린다
 MIN_TEXT = round(5.1 * MM)               # 이보다 좁은 글상자는 한글이 글을 옆으로 밀어 자른다 (한글 2024 실측 약 5mm)
@@ -580,11 +582,13 @@ def _moved(tag: str, x: int = 0, y: int = 0) -> str:
 
 
 def _head(tag: str, attributes: str, frame: tuple[int, int, int, int]) -> str:
+    """도형의 머리. 묶음 속 도형은 크기·회전 행렬을 두 벌(도형 것, 묶음 것) 적는다. 한 벌이면 한글이 개체 풀기에서 오류로 멈춘다."""
     x, y, width, height = frame
+    turns = (_moved("scaMatrix") + _moved("rotMatrix")) * (2 if 'groupLevel="1"' in attributes else 1)
     return (f'<hp:{tag} {attributes}><hp:offset x="{x}" y="{y}"/><hp:orgSz width="{width}" height="{height}"/>'
             f'<hp:curSz width="{width}" height="{height}"/><hp:flip horizontal="0" vertical="0"/>'
             f'<hp:rotationInfo angle="0" centerX="{width // 2}" centerY="{height // 2}" rotateimage="1"/>'
-            f'<hp:renderingInfo>{_moved("transMatrix", x, y)}{_moved("scaMatrix")}{_moved("rotMatrix")}</hp:renderingInfo>')
+            f'<hp:renderingInfo>{_moved("transMatrix", x, y)}{turns}</hp:renderingInfo>')
 
 
 def _line_shape(mark: Mark) -> str:
@@ -632,6 +636,33 @@ def _small_char(header_xml: str, base: str) -> tuple[str, str]:
     return number, CHAR_LIST.sub(lambda m: f"{m[1]}{int(m[2]) + 1}", header_xml, count=1)
 
 
+def group_run(writer, char: str, size: tuple[int, int], pieces: str, at: tuple[int, int] = (0, 0), align: str = "CENTER",
+              held: int | None = None) -> str:
+    """도형 묶음 하나가 든 글 조각. align은 이 조각이 놓일 문단의 맞춤, at은 문단에서 묶음까지의 (가로, 세로), held는 잡아 둘 높이(안 적으면 묶음 높이)다.
+
+    묶음을 글자처럼 놓으면 한글에서 풀 때 조각이 줄지어 흩어진다. 그래서 묶음은 글 앞에 띄우고, 뒤의 글이 올라오지 않게
+    높이가 같은 투명한 네모를 글자처럼 넣어 자리를 잡아 둔다. 둘은 한 문단에 있어 글과 함께 움직인다. 네모가 넓으면
+    칸을 꽉 채우는 그림에서 둘째 줄로 밀려 자리가 한 줄 길어지므로 좁게 둔다.
+    """
+    room = held or size[1]
+
+    def body(kind: str, wrap: str, size: tuple[int, int], inline: int, own: str = "", at: tuple[int, int] = (0, 0)) -> tuple[str, str]:
+        (width, height), number = size, next(writer.ids)
+        attributes = (f'id="{number}" zOrder="{next(writer.orders)}" numberingType="{"PICTURE" if kind == "container" else "NONE"}" textWrap="{wrap}" '
+                      f'textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="{number}"{own}')
+        place = (f'<hp:sz width="{width}" widthRelTo="ABSOLUTE" height="{height}" heightRelTo="ABSOLUTE" protect="0"/>'
+                 f'<hp:pos treatAsChar="{inline}" affectLSpacing="0" flowWithText="1" allowOverlap="{1 - inline}" holdAnchorAndSO="0" vertRelTo="PARA" '
+                 f'horzRelTo="PARA" vertAlign="TOP" horzAlign="{"LEFT" if inline else align}" vertOffset="{at[1]}" horzOffset="{at[0]}"/>'
+                 '<hp:outMargin left="0" right="0" top="0" bottom="0"/>')
+        return _head(kind, attributes, (0, 0, width, height)), place
+
+    group, floating = body("container", "IN_FRONT_OF_TEXT", size, 0, at=at)
+    blank, inline = body("rect", "TOP_AND_BOTTOM", (HOLDER_WIDTH, room), 1, ' ratio="0"')
+    bare = Mark("rect", (0, 0, HOLDER_WIDTH, room), "틀")
+    return (f'<hp:run charPrIDRef="{char}">{group}{pieces}{floating}</hp:container>'
+            f'{blank}{_line_shape(bare)}{_corners(bare, HOLDER_WIDTH, room)}{inline}<hp:shapeComment>{HOLDER}</hp:shapeComment></hp:rect><hp:t/></hp:run>')
+
+
 def graph_parts(media, graph: dict, stem, where: str, notes: list[str]) -> list[str]:
     """그래프 문단(과 설명 문단). media는 fill_exam_media.Media다."""
     writer = media.writer
@@ -642,15 +673,8 @@ def graph_parts(media, graph: dict, stem, where: str, notes: list[str]) -> list[
     for mark in drawing.marks:
         paragraph = media._paragraph(template, mark.align, f'<hp:run charPrIDRef="{small}"><hp:t>{_xml_text(mark.text)}</hp:t></hp:run>') if mark.text else ""
         pieces.append(_piece(mark, next(writer.ids), paragraph))
-    number = next(writer.ids)
-    attributes = (f'id="{number}" zOrder="{next(writer.orders)}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" '
-                  f'dropcapstyle="None" href="" groupLevel="0" instid="{number}"')
-    group = (f'{_head("container", attributes, (0, 0, drawing.width, drawing.height))}{"".join(pieces)}'
-             f'<hp:sz width="{drawing.width}" widthRelTo="ABSOLUTE" height="{drawing.height}" heightRelTo="ABSOLUTE" protect="0"/>'
-             '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" '
-             'horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>'
-             '<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:container>')
-    parts = [media._paragraph(template, "CENTER", f'<hp:run charPrIDRef="{char}">{group}<hp:t/></hp:run>')]
+    group = group_run(writer, char, (drawing.width, drawing.height), "".join(pieces))
+    parts = [media._paragraph(template, "CENTER", group)]
     if graph.get("caption"):
         parts.append(media._paragraph(template, "CENTER", writer.runs(graph["caption"].strip(), char)))
     notes += [*_hidden(graph, drawing, where), *_uneven_dates(graph, where)]

@@ -10,7 +10,8 @@ from answer_draft import REASON_MIN, Draft, Fact, FileFacts, body_problems, bull
 from answer_files import MARK, Place
 from answer_notes import say
 from answer_questions import ASK_YEAR, ASKS_IN_RESULT, FORM_GIVEN, PLAN, front_notices, question_block, use_of, year_problem
-from answer_rules import CHECKS, DEFAULTS, RESULT
+from answer_rules import CHECKS, DEFAULTS, RESULT, default_problem
+from answer_said import SAID
 from answer_reading import slide_count
 from answer_sources import Source
 
@@ -352,7 +353,7 @@ def document_result(source: Source, draft: Draft) -> tuple[list[str], list[str],
     problems += own_preview(source.skill, body, draft) + own_order_basis(source.skill, body, draft) + fact_problems(body, draft.facts)
     problems += year_problem(source, draft.sections, draft.today, RESULT)
     use, told, unfit_use = use_of(source, draft.sections)
-    problems += unfit_use
+    problems += unfit_use + default_problem(source, use, told, draft.sections.get(SAID, ""), draft.get("기본값"), draft.later)
     asked = []
     if source.skill in ASKS_IN_RESULT and (draft.get("질문") or draft.get("학년도") == ASK_YEAR):
         asked, wrong = question_block(source, draft.sections, draft.today, in_result=True)

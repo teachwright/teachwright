@@ -21,6 +21,7 @@ import re
 from fill_exam_parse import CIRCLED, COMBO_TABLE, SHORT_TABLE, _text_width
 from fill_exam_spec import _plain
 from fill_hwpx import FillError
+from make_hwpx_equation import equation_width
 
 UNIT = 1000                              # 10pt 글자 하나 (HWPUNIT)
 STEP = 100                               # 폭은 100 단위로 맞춰 같은 폭이 한 모양을 쓰게 한다
@@ -48,6 +49,14 @@ DEFAULT_LIMITS = (2.6, 5.9)
 
 # ---------------------------------------------------------------- 선지 배치
 
+MATH_ROOM = 0.6                          # 수식 폭의 어림은 넉넉해서 이만큼은 봐준다 (글자 수)
+
+
+def _math_width(text: str) -> float:
+    """수식이 든 선지의 폭(글자 수). 수식은 실제 너비로 센다."""
+    return (sum(equation_width(one) for one in re.findall(r"\{\{(.*?)\}\}(?!\})", text)) + _text_width(re.sub(r"\{\{.*?\}\}(?!\})", "", text), UNIT)) / UNIT
+
+
 def auto_layout(item: dict) -> str | None:
     """layout이 없는 선택형 문항의 선지 배치("1x5", "2x3", "5x1"). 고를 수 없으면 None.
 
@@ -57,6 +66,9 @@ def auto_layout(item: dict) -> str | None:
     choices = [re.sub(rf"^\s*[{CIRCLED}]\s*", "", _plain(text)) for text in item["choices"]]
     longest = max(_text_width(re.sub(r"\{\{.*?\}\}", "수", text), UNIT) for text in choices) / UNIT
     one_row, two_rows = AUTO_LIMITS.get(len(choices), DEFAULT_LIMITS)
+    # 수식은 글자 하나로 세되, 실제 폭이 칸을 넘으면 넓은 배치로 간다 ("12√3 m"의 단위가 다음 줄로 넘어갔다)
+    real = max((_math_width(text) for text in choices if "{{" in text), default=0.0)
+    longest = max(longest, one_row + 0.1 if real > one_row + MATH_ROOM else 0, two_rows + 0.1 if real > two_rows + MATH_ROOM else 0)
     if longest <= one_row and "bogi" not in item:
         return "1x5"
     return "2x3" if longest <= two_rows else "5x1"
