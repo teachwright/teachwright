@@ -6,12 +6,15 @@
 
 from __future__ import annotations
 
+from typing import Iterable
+
 from fill_exam_panel import KINDS, panels_of
 from fill_exam_people import cast, chosen, figures, is_person, pack_path
 from fill_exam_spec import pictures_of
 
 SEATS = {2: ("boyA_sit", "girlB_sit"), 3: ("boyA_sit", "girlA_sit", "boyB_sit"), 4: ("boyA_sit", "girlA_sit", "boyB_sit", "girlB_sit")}
-AT_TABLE = {3: ("discuss_b", "discuss_a")}      # 이 수의 사람이 그림을 안 적으면 한 탁자에 앉은 그림을 쓴다
+AT_TABLE = {3: "discuss_b"}                     # 이 수의 사람이 그림을 안 적으면 한 탁자에 앉은 그림을 쓴다
+TABLES = {"discuss_a", "discuss_b"}             # 둘은 짜임이 같아 시험지 한 벌에 하나만 쓴다
 COUNTS = {1: "한", 2: "두", 3: "세", 4: "네"}
 MARK = "[겹침]"
 INSTEAD = "그림이 꼭 필요하지 않은 문항이면 자료 상자(box)에 글로 적어 주세요"
@@ -23,8 +26,8 @@ def placed(scene: dict, taken: frozenset[str] | set[str] = frozenset()) -> dict:
     if scene.get("together"):
         return scene
     if "back" not in scene and not any(one.get("figure") for one in people):
-        together = next((name for name in AT_TABLE.get(len(people), ()) if name not in taken), "")
-        if together:
+        together = AT_TABLE.get(len(people), "")
+        if together and not taken & TABLES:
             return {**scene, "together": together}
         seats = SEATS.get(len(people), ())
         if seats and not taken & set(seats):
@@ -33,7 +36,7 @@ def placed(scene: dict, taken: frozenset[str] | set[str] = frozenset()) -> dict:
 
 
 def _people_shown(item: dict) -> set[str]:
-    """문항에 적힌 인물 그림과 장면 그림의 이름."""
+    """문항에 적힌 인물 그림과 장면 그림의 이름. 같은 사람이 여러 번 말해도 한 번으로 센다."""
     scene = item.get("scene") or {}
     names = chosen(item.get("dialogue") or []) | {str(scene[key]) for key in ("together", "back") if scene.get(key)}
     if not scene.get("together"):
@@ -61,8 +64,9 @@ def varied(named: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
     return made
 
 
-def talk_layout(count: int, column: bool = False) -> str:
-    return f"{COUNTS.get(count, count)} 사람의 대화({'위아래로' if column else '나란히'})"
+def talk_layout(people: list[dict], column: bool = False) -> str:
+    """대화의 짜임. 나란히 놓은 대화는 아무것도 얹지 않은 토의와 똑같이 그려진다."""
+    return f"{COUNTS[len(people)]} 사람의 대화(위아래로)" if column else scene_layout({"kind": "토의", "say": people})
 
 
 def scene_layout(scene: dict, left: bool = True) -> str:
@@ -76,20 +80,20 @@ def scene_layout(scene: dict, left: bool = True) -> str:
     around = [board, "제목 있는 스크린" if scene.get("title") else "", str(scene.get("back", "")),
               "한 탁자" if scene.get("together") else "책상" if seated else ""]
     around = [one for one in around if one]
-    return f"{COUNTS[len(scene['say'])]} 사람의 토의({', '.join(around)})" if around else talk_layout(len(scene["say"]))
+    return f"{COUNTS[len(scene['say'])]} 사람의 토의({', '.join(around)})" if around else f"{COUNTS[len(scene['say'])]} 사람의 대화(나란히)"
 
 
-def _repeated(uses: list[tuple[str, set[str]]]) -> dict[str, list[str]]:
-    """두 문항 이상이 쓴 이름 → 그 문항들."""
+def _repeated(uses: list[tuple[str, Iterable[str]]]) -> dict[str, list[str]]:
+    """두 번 이상 쓴 이름 → 쓴 문항들. 한 문항이 두 번 썼으면 그 문항 하나만 적는다."""
     names = dict.fromkeys(name for _, used in uses for name in sorted(used))
-    found = {name: [at for at, used in uses if name in used] for name in names}
-    return {name: places for name, places in found.items() if len(places) > 1}
+    found = {name: [at for at, used in uses for one in used if one == name] for name in names}
+    return {name: list(dict.fromkeys(places)) for name, places in found.items() if len(places) > 1}
 
 
 def repeat_notes(named: list[tuple[str, dict]], numbers: dict[int, object], layouts: list[tuple[str, str]]) -> list[str]:
     """겹친 인물 그림, 출제 틀, 장면마다 한 줄. named는 varied가 돌려준 것, layouts는 그리면서 적은 (문항, 짜임)이다."""
     asked = [(f"{numbers[at]}번", where, item) for at, (where, item) in enumerate(named) if at in numbers]
-    kinds = [(at, {str(panel["kind"]) for panel in panels_of(item)}) for at, _, item in asked]
+    kinds = [(at, [str(panel["kind"]) for panel in panels_of(item)]) for at, _, item in asked]
     unused = [kind for kind in KINDS if not any(kind in used for _, used in kinds)]
     lines = []
     for name, places in _repeated([(at, _people_shown(item)) for at, _, item in asked]).items():
@@ -99,7 +103,7 @@ def repeat_notes(named: list[tuple[str, dict]], numbers: dict[int, object], layo
     for kind, places in _repeated(kinds).items():
         lines.append(f"{MARK} {', '.join(places)}: 같은 출제 틀 {kind}을(를) 씁니다. 한 문항만 남기고 다른 틀로 바꿔 주세요"
                      f"(아직 안 쓴 틀: {', '.join(unused) or '없음'}). {INSTEAD}")
-    for layout, places in _repeated([(at, {told for place, told in layouts if place == where}) for at, where, _ in asked]).items():
+    for layout, places in _repeated([(at, [told for place, told in layouts if place == where]) for at, where, _ in asked]).items():
         lines.append(f"{MARK} {', '.join(places)}: 같은 장면 짜임 '{layout}'을 씁니다. 사람 수, dialogue_layout(row, column), "
-                     f"scene의 title·board·back·together를 바꿔 다르게 보이게 해 주세요. {INSTEAD}")
+                     f"scene의 title·board·back을 바꾸거나 together를 빼서 다르게 보이게 해 주세요. {INSTEAD}")
     return lines

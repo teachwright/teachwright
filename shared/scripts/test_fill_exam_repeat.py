@@ -40,7 +40,7 @@ def test_a_given_picture_is_kept_and_not_handed_out_again():
 def test_three_people_at_a_table_change_pictures():
     three = {"kind": "토의", "say": [{"who": who, "text": "글"} for who in "갑을병"]}
     first, second, third = (one["scene"] for _, one in varied(named(*(item(scene=three) for _ in range(3)))))
-    assert [first["together"], second["together"]] == ["discuss_b", "discuss_a"] and "together" not in third
+    assert first["together"] == "discuss_b" and "together" not in second and "together" not in third
 
 
 def test_the_same_figure_frame_and_scene_are_told_with_their_numbers(tmp_path):
@@ -54,6 +54,24 @@ def test_the_same_figure_frame_and_scene_are_told_with_their_numbers(tmp_path):
     other = {**TALK, "say": [{**TALK["say"][0], "figure": "speakerA_talk"}]}
     assert ["1번, 2번: 같은 장면" in one for one in repeats(tmp_path, item(scene=TALK), item(scene=other))] == [True]
     assert not repeats(tmp_path, item(scene=TALK), item(scene={**other, "podium": False}))
+
+
+def test_a_second_talk_of_three_is_drawn_another_way(tmp_path):
+    three = {"kind": "토의", "say": [{"who": who, "text": "글"} for who in "갑을병"]}
+    assert not repeats(tmp_path, item(scene=three), item(scene=three))
+    assert "한 탁자" in "".join(repeats(tmp_path, *(item(scene={**three, "together": name}) for name in ("discuss_a", "discuss_b"))))
+
+
+def test_a_seated_talk_is_the_same_as_a_seated_scene(tmp_path):
+    seated = [{**TWO[0], "figure": "boyB_sit"}, {**TWO[1], "figure": "girlA_sit"}]
+    assert "책상" in "".join(repeats(tmp_path, item(dialogue=seated), item(scene={"kind": "토의", "say": TWO})))
+    assert not repeats(tmp_path, item(dialogue=seated), item(dialogue=TWO))
+
+
+def test_one_item_does_not_use_a_frame_twice(tmp_path):
+    board = {"kind": "칠판", "lines": ["글"]}
+    teacher = {"kind": "설명", "board": board, "say": [{"who": "교사", "figure": "teacherL_explain", "text": "글"}]}
+    assert "1번: 같은 출제 틀 칠판" in "".join(repeats(tmp_path, item(panel=board, scene=teacher)))
 
 
 def test_two_talks_need_another_layout(tmp_path):
@@ -79,6 +97,8 @@ def test_the_paper_is_not_made_while_something_repeats(tmp_path):
 
 def test_a_tail_points_but_never_runs_long():
     assert pointed((0, 0), (300, 400)) == (300, 400)
+    x, y = pointed((0, 0), (-9000, 700))
+    assert y * 2 >= -x - 2 and x < 0
     x, y = pointed((0, 0), (30000, 40000))
     assert abs((x * x + y * y) ** 0.5 - TAIL_MOST) < 2 and abs(x / y - 0.75) < 0.01
 

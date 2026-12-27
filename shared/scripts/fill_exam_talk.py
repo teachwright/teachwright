@@ -392,6 +392,8 @@ def _renumbered(rows: list[list[str]], head: int) -> list[list[str]]:
 def pointed(root: tuple[int, int], target: tuple[int, int]) -> tuple[int, int]:
     """꼬리 끝. root에서 target 쪽으로 가되 TAIL_MOST보다 멀리 가지 않는다."""
     across, down = target[0] - root[0], target[1] - root[1]
+    if 0 < down < abs(across) / 2:                       # 머리가 옆으로 멀어도 꼬리가 납작해지지 않게 한다
+        across = 2 * down if across > 0 else -2 * down
     share = min(1.0, TAIL_MOST / max(1.0, hypot(across, down)))
     return root[0] + round(across * share), root[1] + round(down * share)
 
@@ -413,6 +415,6 @@ def dialogue_part(media, people: list[dict], stem, where: str, layout: str | Non
         spans = talk.spans(people)
         wide = layout == "row" or talk.fits_row(people, spans)
     made = talk.row(people, spans) if wide else talk.column(people)
-    media.layouts.append((where, talk_layout(len(people), not wide)))
+    media.layouts.append((where, talk_layout(people, not wide)))
     talk.check_height(made.height, "대화 장면")
     return made.xml
