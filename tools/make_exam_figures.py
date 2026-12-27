@@ -6,7 +6,7 @@
 묶음은 zip 형식이고 확장자만 .pack이다(claude.ai는 스킬 안의 .zip을 받지 않는다). 같은 입력이면 같은 바이트가 나온다.
 
 그림마다 바깥 여백을 자르고, 반투명한 가장자리를 없애고(인쇄가 거칠어지지 않게), 세로 560화소 안으로 줄인다.
-index.json에는 크기, 한글 이름, 인물이 보는 쪽(look), 머리 자리(head: 가로 가운데와 머리 끝, 0~1)를 적는다.
+index.json에는 크기, 한글 이름, 인물이 보는 쪽(look), 머리 자리(head: 가로 가운데와 머리 끝, 0~1)를 적는다. 여럿이 앉은 장면은 heads에 사람마다 적는다.
 """
 
 from __future__ import annotations
@@ -21,9 +21,11 @@ from PIL import Image, ImageDraw
 from make_worksheet_packs import write_pack
 
 TARGET = Path(__file__).resolve().parents[1] / "skills" / "assessment-items" / "assets" / "exam-figures.pack"
-GROUPS = ("students", "teachers", "people", "kings_old", "kings_joseon", "folk", "props", "lab")
+GROUPS = ("students", "teachers", "people", "kings_old", "kings_joseon", "folk", "props", "lab", "scenes")
 THINGS = ("props", "lab")
-LONG_SIDE = 560
+SCENES = "scenes"               # 배경과 여럿이 앉은 장면. 단 너비를 채우므로 크게 둔다
+LONG_SIDE, SCENE_SIDE = 560, 1000
+BACK_FADE = 0.75                # 배경은 앞의 인물보다 옅게
 OPAQUE = 110                    # 이 값보다 진한 화소만 남긴다
 HEAD_SHARE = 0.2                # 이 너비를 넘는 첫 줄이 머리다 (든 손은 이보다 좁다)
 CORNER_PX, LINE_PX, LINE_GRAY = 160, 9, 51
@@ -34,21 +36,42 @@ boy_left boyA_summer_listen boyB_listen boyB_raise boyB_sit boyB_summer_talk boy
 girl_left girlA_summer_listen girlB_listen girlB_raise girlB_sit girlB_summer_talk girlC_talk girlD_listen
 hostB_listen speakerA_talk teacherA_explain teacherA_talk teacherB_talk teacherD_explain
 teacherE_explain teacherE_listen teacherE_talk teacherH_explain teacherH_listen teacherH_talk
-teacherJ_explain teacherJ_listen teacherJ_talk citizenB_talk citizenC_talk guideA_talk researcherB_talk
+teacherJ_explain teacherJ_listen teacherJ_talk teacherL_explain speakerC_talk citizenB_talk citizenC_talk guideA_talk researcherB_talk
 goguryeo_official_stand goguryeo_official_talk farmerA_left
 """.split())
 FRONT = frozenset("girl_front hostA_talk teacherC_explain teacherC_talk teacherD_talk reporterB_talk".split())
 
 
-def clean(path: Path) -> Image.Image:
+def clean(path: Path, side: int = LONG_SIDE) -> Image.Image:
     image = Image.open(path).convert("RGBA")
     image = image.crop(image.getchannel("A").getbbox())
-    scale = min(1.0, LONG_SIDE / max(image.size))
+    scale = min(1.0, side / max(image.size))
     image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.LANCZOS)
     paper = Image.new("RGBA", image.size, (255, 255, 255, 255))
     gray = Image.alpha_composite(paper, image).convert("L").point(lambda v: 255 if v > 247 else v // 8 * 8)
     shown = image.getchannel("A").point(lambda v: 255 if v > OPAQUE else 0)
     return Image.merge("LA", (gray, shown)).crop(shown.getbbox())
+
+
+def backdrop(path: Path) -> Image.Image:
+    """배경은 흰 종이에 옅게 얹어 속이 비치지 않는 그림으로 만든다. 맨 뒤에 놓는다."""
+    image = Image.open(path).convert("RGBA")
+    image = image.crop(image.getchannel("A").getbbox())
+    image = image.resize((SCENE_SIDE, round(image.height * SCENE_SIDE / image.width)), Image.LANCZOS)
+    paper = Image.new("RGBA", image.size, (255, 255, 255, 255))
+    gray = Image.alpha_composite(paper, image).convert("L").point(lambda v: round(255 - (255 - v) * BACK_FADE) // 8 * 8 + 7)
+    return gray
+
+
+def heads_of(image: Image.Image) -> list[list[float]]:
+    """한 줄로 앉은 세 사람의 머리 자리. 그림을 셋으로 나누어 저마다 찾는다."""
+    third, made = image.width / 3, []
+    for place in range(3):
+        part = image.crop((round(place * third), 0, round((place + 1) * third), image.height))
+        x, y = head_of(part.crop(part.getchannel("A").getbbox()))
+        left, top, right, low = part.getchannel("A").getbbox()
+        made.append([round((place * third + left + x * (right - left)) / image.width, 3), round((top + y * (low - top)) / image.height, 3)])
+    return made
 
 
 def head_of(image: Image.Image) -> list[float]:
@@ -118,9 +141,12 @@ def members_of(folder: Path, listing: dict) -> dict[str, bytes]:
             key = path.stem
             if key in index or key not in names:
                 raise ValueError(f"이름이 겹치거나 한글 이름이 없는 그림: {group}/{key}")
-            image = clean(path)
+            together = key.startswith("discuss")
+            image = clean(path, SCENE_SIDE if together else LONG_SIDE) if group != SCENES or together else backdrop(path)
             entry = {"group": group, "name": names[key], "size": list(image.size)}
-            if group not in THINGS:
+            if together:
+                entry = {**entry, "heads": heads_of(image)}
+            elif group not in (*THINGS, SCENES):
                 look = "left" if key in LEFT else "front" if key in FRONT else "right"
                 entry = {**entry, "look": look, "head": head_of(image)}
             index[key] = entry

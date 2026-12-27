@@ -152,8 +152,9 @@ SEEN_SUBJECT = re.compile(r"과학|물리|화학|생명|지구|기술|미술|지
 
 def drawing_notes(items: list[dict], subject: str) -> list[str]:
     """그림을 읽는 과목의 시험에 그림이나 그래프가 하나도 없으면 알린다. 막지는 않는다."""
-    if len(items) < 3 or not SEEN_SUBJECT.search(subject) or any(key in item for item in items for key in DRAWN) or any(
-            isinstance(item.get("panel"), dict) and any(key in item["panel"] for key in DRAWN) for item in items):
+    scenes = [item["scene"] for item in items if isinstance(item.get("scene"), dict)]
+    boards = [one for one in (*(item.get("panel") for item in items), *(scene.get("board") for scene in scenes)) if isinstance(one, dict)]
+    if len(items) < 3 or not SEEN_SUBJECT.search(subject) or any(key in one for one in (*items, *boards) for key in DRAWN):
         return []
     return [f"{subject} 시험인데 그림이나 그래프로 묻는 문항이 하나도 없습니다. 실험 장치, 모형, 그래프, 지도처럼 그림으로 물어야 할 내용이 있는지 보고, "
             "있으면 표나 글로 바꿔 쓴 자료를 figure나 graph로 다시 내세요. 풀이에 쓰이지 않는 그림을 꾸밈으로 넣지는 않습니다"]

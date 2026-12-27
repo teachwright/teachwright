@@ -49,8 +49,8 @@
 - 선택지가 틀보다 적으면(4지·3지선다) 5개짜리 선지 틀의 남는 칸을 지워 쓴다. layout은 줄인 뒤의 행x칸이다. 5지 틀의 이름(2x3, 5x1, 1x5)도 줄인 배치(2x2, 4x1, 1x4)로 받는다 (fill_exam_reshape.py).
 - 빈칸은 ___(밑줄 문자 3개 이상)로 쓰면 실선 빈칸(밑줄 친 전각 빈칸)이 된다.
 - 글에는 **굵게**, __밑줄__, {{2/3}}(한글 수식)을 쓸 수 있다. \\n은 같은 문단의 줄바꿈이다.
-- dialogue(대화 장면: 인물 그림 위 말풍선, fill_exam_talk.py)와 picture(그림 파일)를 어느 선택지 유형에나 더할 수 있다.
-  그림의 상대 경로는 지시 JSON이 있는 폴더에서 먼저 찾고 없으면 실행한 폴더에서 찾는다. 쓰는 법은 fill_exam_media.py 상단 설명. 순서는 문제 → picture → graph → box → table → dialogue → bogi → 선택지다.
+- dialogue(대화 장면: 인물 그림 위 말풍선, fill_exam_talk.py), panel(칠판·신문·휴대폰 같은 틀)과 scene(틀 앞의 교사, 토의, 강연. 둘 다 fill_exam_panel.py), picture(그림 파일)를 어느 선택지 유형에나 더할 수 있다.
+  그림의 상대 경로는 지시 JSON이 있는 폴더에서 먼저 찾고 없으면 실행한 폴더에서 찾는다. 쓰는 법은 fill_exam_media.py 상단 설명. 순서는 문제 → picture → graph → box → table → dialogue → scene → bogi → 선택지다.
   table(칸 있는 표)과 picture 목록(그림 두 장 나란히)은 fill_exam_grid.py, graph(막대·꺾은선·산점도 그래프)는 fill_exam_graph.py 상단 설명.
 - 틀이 없는 유형이나 선택지 수가 틀보다 많거나 줄일 수 없는 문항은 한 번에 모아 오류로 알린다.
 - 문제가 하나라도 있으면 파일을 만들지 않는다.
@@ -84,7 +84,7 @@ from fill_exam_parse import (box_body, fill_page_numbers,
     plainest, read_exam, run_counts)
 from fill_exam_figure import figure_parts
 from fill_exam_graph import graph_parts
-from fill_exam_grid import panel_part, picture_parts, table_parts
+from fill_exam_grid import picture_parts, table_parts
 from fill_exam_numbers import assign_numbers, exam_written_notice
 from fill_exam_media import MANIFEST, Media, add_pictures, split_blanks
 from fill_exam_frames import _pick_frame, _reduced
@@ -94,6 +94,8 @@ from fill_exam_head import (count_notes, given_value_notes, head_fills, odd_valu
                             without_page_slots)
 from fill_exam_title import check_head, check_head_given, check_teacher_name, head_value_notes, named_fills, today_notes
 from make_hwpx_answers import exam_notes
+from fill_exam_scene import scene_part
+from fill_exam_sheet import drawn_panel
 from fill_exam_talk import dialogue_part
 from fill_exam_text import TextShapes, glue_marker
 from make_hwpx_save import BLANK_PNG, PREVIEW_IMAGE, file_error_message, input_error
@@ -397,13 +399,15 @@ class Writer:
         if "figure" in item:
             parts += figure_parts(self.media, item["figure"], frame.stem, where)
         if "panel" in item:
-            parts.append(panel_part(self, item["panel"], frame.stem, where))
+            parts.append(drawn_panel(self, item["panel"], frame.stem, where, notes))
         if "box" in item:
             parts.append(self._data_box(item["box"], where))
         if "table" in item:
             parts += table_parts(self.media, item["table"], frame.stem, where, notes)
         if "dialogue" in item:
-            parts.append(dialogue_part(self.media, item["dialogue"], frame.stem, where, item.get("dialogue_layout")))
+            parts.append(dialogue_part(self.media, item["dialogue"], frame.stem, where, item.get("dialogue_layout"), notes))
+        if "scene" in item:
+            parts.append(scene_part(self.media, item["scene"], frame.stem, where, notes))
         if "bogi" in item:
             parts.append(self.bogi(item["bogi"], notes, where))
         parts += self.choices(frame, item)

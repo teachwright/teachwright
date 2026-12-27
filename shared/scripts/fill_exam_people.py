@@ -23,7 +23,7 @@ PACK_PLACES = (HERE.parent / "assets" / PACK_NAME,                              
                HERE.parents[1] / "skills" / "assessment-items" / "assets" / PACK_NAME)    # 저장소
 GROUPS = {"students": "학생", "teachers": "교사·사회자·강연자", "people": "기자·해설자·연구원·시민",
           "kings_old": "삼국~고려 인물", "kings_joseon": "조선·대한제국 인물", "folk": "농민·선비·승려·여성",
-          "props": "소품", "lab": "실험 기구"}
+          "props": "소품", "lab": "실험 기구", "scenes": "배경과 여럿이 앉은 장면"}
 LOOKS = {"left": "왼쪽을 봄", "right": "오른쪽을 봄", "front": "앞을 봄"}
 # 예전 이름과 이름을 안 적은 사람의 그림. (왼쪽 자리에 설 때, 오른쪽 자리에 설 때): 서로 마주 보게 고른다
 ALIASES = {"student_m1": ("boy_right", "boyD_talk"), "student_f1": ("girl_right", "girlC_talk"),

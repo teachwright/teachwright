@@ -38,7 +38,7 @@ def groups_of(xml: str) -> list[str]:
 
 def test_the_pack_holds_every_listed_picture():
     index = figures()
-    assert len(index) == 148 and {one["group"] for one in index.values()} == set(GROUPS)
+    assert len(index) == 155 and {one["group"] for one in index.values()} == set(GROUPS)
     with zipfile.ZipFile(pack_path()) as archive:
         assert archive.testzip() is None
         assert {f"{name}.png" for name in index} <= set(archive.namelist())
@@ -48,7 +48,7 @@ def test_the_pack_holds_every_listed_picture():
 
 def test_people_know_where_the_head_is_and_things_do_not():
     for name, one in figures().items():
-        assert is_person(name) == (one["group"] not in ("props", "lab")), name
+        assert is_person(name) == (one["group"] not in ("props", "lab", "scenes")), name
         if is_person(name):
             assert one["look"] in ("left", "right", "front") and 0.2 < one["head"][0] < 0.8 and 0 <= one["head"][1] < 0.2, name
 
@@ -101,11 +101,12 @@ def test_short_dialogue_puts_growing_bubbles_above_one_group(tmp_path):
     assert all(infos[entry].compress_type == zipfile.ZIP_STORED for entry in listed.values())
 
 
-def test_bubble_text_is_justified(tmp_path):
+def test_bubble_text_keeps_even_word_spaces(tmp_path):
+    """좁은 말풍선에서 양쪽 정렬을 하면 낱말 사이가 줄마다 다르게 벌어진다. 줄 간격은 양식의 문두와 같다."""
     xml, header, *_ = made(tmp_path, item(dialogue=SHORT))
     number = re.search(r'<hp:p [^>]*paraPrIDRef="(\d+)"[^>]*><hp:run [^>]*><hp:t>전국에', xml).group(1)
     shape = re.search(rf'<hh:paraPr id="{number}".*?</hh:paraPr>', header, re.S).group(0)
-    assert 'horizontal="JUSTIFY"' in shape and 'keepWithNext="0"' in shape and 'value="135"' in shape
+    assert 'horizontal="LEFT"' in shape and 'keepWithNext="0"' in shape and 'value="160"' in shape
 
 
 def test_the_group_floats_and_every_piece_can_be_ungrouped(tmp_path):
@@ -224,7 +225,8 @@ def test_an_equation_wider_than_the_bubble_goes_to_the_side_layout(tmp_path):
 
 def test_a_very_long_text_is_laid_out_quickly(tmp_path):
     start = time.perf_counter()
-    made(tmp_path, item(dialogue=[{"who": one, "text": "가나다라 마바사 " * 220} for one in "갑을"]))
+    with pytest.raises(FillError, match="한 단보다 길어"):
+        made(tmp_path, item(dialogue=[{"who": one, "text": "가나다라 마바사 " * 220} for one in "갑을"]))
     assert time.perf_counter() - start < 5
 
 

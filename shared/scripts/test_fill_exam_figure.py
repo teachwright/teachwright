@@ -91,7 +91,7 @@ def test_a_panel_holds_photo_and_words_but_not_the_credit(tmp_path, kind):
     assert "작가 모름" not in xml
 
 
-@pytest.mark.parametrize("panel", [{"kind": "포스터", "title": "가", "lines": ["글"]}, {"kind": "신문", "lines": ["글"]}, {"kind": "신문", "title": "가"},
+@pytest.mark.parametrize("panel", [{"kind": "벽보", "title": "가", "lines": ["글"]}, {"kind": "신문", "lines": ["글"]}, {"kind": "신문", "title": "가"},
                                    {"kind": "신문", "title": "가", "lines": []}, {"kind": "신문", "title": "가", "lines": ["글"], "footer": "나"}])
 def test_a_panel_without_a_name_or_content_is_refused(tmp_path, panel):
     with pytest.raises(FillError, match="panel"):

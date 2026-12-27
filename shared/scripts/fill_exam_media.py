@@ -326,7 +326,7 @@ class Media:
         self.fill: str | None = None
         self.room: int | None = None                        # 자료 틀 안에 넣는 동안의 너비
         self.figure_chars: dict[tuple[str, int, bool], str] = {}     # 직접 그린 그림의 글자 모양 (바탕, 크기, 굵게)
-        self.talk_shapes: dict[tuple, str] = {}              # 대화 장면의 칸·글자·문단 모양 (fill_exam_talk.py)
+        self.talk_shapes: dict[tuple, str] = {}              # 틀과 대화 장면의 칸·글자·문단 모양 (fill_exam_kit.py)
         self.ruled: tuple[str, str] | None = None            # 표의 (글 칸, 머리 칸) 칸 모양 번호
         self.fill_ops: list[tuple[object, str]] = []        # header에 칸 모양을 더한 일과 그때 받은 번호
         self.fill_header = writer.header_xml                # 칸 모양을 더해 가며 번호를 미리 정하는 header
@@ -402,16 +402,20 @@ class Media:
     def _picture(self, path: Path, where: str) -> tuple[Picture, tuple[int, int]]:
         key = path.resolve() if path.exists() else path
         if key not in self.loaded:
-            data = read_picture(path, where)
-            image_size(data, where)
-            mine = "".join(f'<opf:item id="{p.item_id}" href="{p.entry}"/>' for p in self.pictures)
-            item_id = next_item_ids(self.manifest + mine, 1)[0]
-            suffix = ".jpg" if path.suffix.lower() == ".jpeg" else path.suffix.lower()
-            picture = Picture(item_id, f"BinData/{item_id}{suffix}", MEDIA_TYPES[path.suffix.lower()], data)
-            self.pictures.append(picture)
-            self.loaded[key] = picture
+            self.keep_picture(key, read_picture(path, where), where)
         picture = self.loaded[key]
         return picture, image_size(picture.data, where)
+
+    def keep_picture(self, key: Path, data: bytes, where: str) -> Picture:
+        """그림 자료를 key라는 이름으로 파일에 넣을 목록에 올린다. 도구가 그 자리에서 만든 그림도 받는다."""
+        image_size(data, where)
+        mine = "".join(f'<opf:item id="{p.item_id}" href="{p.entry}"/>' for p in self.pictures)
+        item_id = next_item_ids(self.manifest + mine, 1)[0]
+        kind = key.suffix.lower()
+        picture = Picture(item_id, f"BinData/{item_id}{'.jpg' if kind == '.jpeg' else kind}", MEDIA_TYPES[kind], data)
+        self.pictures.append(picture)
+        self.loaded[key] = picture
+        return picture
 
     def _picture_run(self, path: Path, width: int, char: str, where: str) -> str:
         picture, pixels = self._picture(path, where)

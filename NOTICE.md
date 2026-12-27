@@ -19,7 +19,7 @@ Teachwright의 코드와 문서는 MIT 라이선스(`LICENSE`)를 따릅니다. 
 | 위치 | 구성 요소 | 조건 | 고지 파일 |
 |---|---|---|---|
 | `shared/scripts/make_hwpx_skeleton.hwpx` | python-hwpx Skeleton | Apache-2.0 | `shared/scripts/make_hwpx_LICENSE.txt`, `make_hwpx_NOTICE.txt` |
-| `skills/assessment-items/assets/exam-figures.pack` | 시험지 그림 148장(인물, 소품, 실험 기구) | MIT | 이 파일 "저작자 본인 제작" |
+| `skills/assessment-items/assets/exam-figures.pack` | 시험지 그림 155장(인물, 소품, 실험 기구, 배경과 장면) | MIT | 이 파일 "저작자 본인 제작" |
 | `packages/slides/fonts/` | 한글 글꼴 16종 (Pretendard, SUIT, IBM Plex 등) | SIL Open Font License 1.1 | `packages/slides/THIRD-PARTY-NOTICES.md`, 각 폴더 `LICENSE.txt` |
 | `packages/slides/engine/` | Teachpod 0.1.1 슬라이드 엔진 (같은 저작자) | MIT | `packages/slides/THIRD-PARTY-NOTICES.md` |
 | `packages/slides/engine/themes.js`, `packages/slides/engine/families/*.js` | 슬라이드 디자인 파일(기본 테마 10종, 디자인 묶음 98종·색 갈래 980종) | MIT | 이 파일 "저작자 본인 제작" |
