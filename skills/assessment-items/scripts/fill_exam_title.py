@@ -83,12 +83,15 @@ def _split_exam_name(values: dict) -> dict:
 
 
 def _count_texts(items: list[dict]) -> tuple[str, str]:
-    """(유의사항의 문항 수와 점수, 소제목)."""
+    """(유의사항의 문항 수와 점수, 소제목). 두 종류가 있으면 점수를 나누고 총점을 따로 적는다. "서답형 1문항(20점)"은 총점이 서답형 점수로 읽힌다."""
     items = [item for item in items if item["type"] != PASSAGE]
     written = sum(item["type"] == WRITTEN for item in items)
-    parts = [f"{name} {count}문항" for name, count in (("선택형", len(items) - written), ("서답형", written)) if count]
-    total = round(sum(float(item.get("points", 0)) for item in items), 1)
-    score = f"({total:g}점)" if all("points" in item for item in items) else ""
+    scored = all("points" in item for item in items)
+    kinds = [(name, [float(item.get("points", 0)) for item in items if (item["type"] == WRITTEN) == is_written])
+             for name, is_written in (("선택형", False), ("서답형", True))]
+    parts = [f"{name} {len(points)}문항" + (f"({round(sum(points), 1):g}점)" if scored else "") for name, points in kinds if points]
+    total = round(sum(sum(points) for _, points in kinds), 1)
+    score = f", 총점 {total:g}점" if scored and len(parts) > 1 else ""
     first, count = ("선택형", len(items) - written) if len(items) > written else ("서답형", written)
     return ", ".join(parts) + score, f"{first}({count}문항)"
 

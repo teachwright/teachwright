@@ -39,7 +39,9 @@ from answer_stop import StopError, stop_answer
 TOLD_FILE_MODULE = "answer_told_file"          # rubric 문서(references/rubric-request-details.md)가 언급해 빌드가 수행평가 묶음에만 넣는다 (answer_build.RECORD_MODULE과 같은 방식)
 
 BEGIN, END = "===== 완성본 시작 =====", "===== 완성본 끝 ====="
-GIVE = "RESULT: PASS 아래 두 줄 사이의 글을 한 글자도 바꾸지 않고 그대로 최종 답변으로 낸다. 앞뒤에 다른 말을 붙이지 않는다."
+GIVE = "RESULT: PASS 아래 두 줄 사이의 글을 한 글자도 바꾸지 않고 그대로 최종 답변으로 낸다. 앞뒤에 다른 말을 붙이지 않고, 학생부 문장만 뽑아 내지 않는다. 맨 위 안내, 글자 수, 표, 맨 끝 줄까지 모두 낸다."
+NOT_YET = "아직 선생님께 낼 글이 아님. 문장만 따로 내지 않고 PASS가 나올 때까지 고쳐 돌림. 한 곳을 고치기 어려우면 그 문장만 초안대로 되돌려 다시 돌림."
+SEND = "이제 할 일: 위 두 줄 사이를 처음부터 끝까지 그대로 옮겨 답한다. 안내, 글자 수, 바꾼 곳 표, 확인할 점이 빠지거나 문장만 내면 선생님이 무엇을 확인할지 알 수 없다. 뺀 말은 기재할 수 없는 말이고 표와 확인할 점에서 선생님께 알렸으므로 초안의 말로 되돌리지 않는다. 짧게 답하라는 규칙보다 이 순서가 먼저다. 답의 첫 줄: "
 ASK_OPTIONS = {"year": "학년도", "use": "용도", "extra": "덧붙임", "if_any": "있으면", "standards": "성취기준 후보", "later": "책임 안내", "said": "요청", "said_note": "요청 풀이"}
 ASK_HOW = ("옵션과 칸: --ask는 질문(학생부는 자료 요청), --year는 학년도, --use는 용도, --extra는 덧붙임, --if-any는 있으면, --standards는 성취기준 후보, --later는 책임 안내, --said는 요청, --said-note는 요청 풀이 칸입니다. "
            '줄인 글은 --ask "1: 줄인 글" "2,3"처럼 적습니다.')
@@ -97,14 +99,14 @@ def _parser() -> Parser:
     return parser
 
 
-def _fix(problems: list[str], places: list[str], soft: list[str] | None = None) -> str:
+def _fix(problems: list[str], places: list[str], soft: list[str] | None = None, revising: bool = False) -> str:
     problems, whole = [problem for problem in problems if not str(problem).startswith(WHOLE)], [problem for problem in problems if str(problem).startswith(WHOLE)]
     lines = [f"RESULT: FIX ({len(problems)}) 완성본을 내지 않았습니다. 아래를 고친 뒤 같은 명령을 다시 돌리세요.",
-             *(f"- {problem}" for problem in problems), *whole, *(ALERT + str(note) for note in soft or [])]
+             *(f"- {problem}" for problem in problems), *whole, *(ALERT + str(note) for note in soft or []), *([NOT_YET] if revising else [])]
     return hide_private("\n".join(lines + (["", "파일에서 찾은 자리:", *places] if places else [])))
 
 
-HINTS = ("said_told_hint", "word_same", *(f"flow_{name}" for name in ("joined", "choppy", "comma", "stock", "endings", "closing", "praise", "short")))
+HINTS = ("said_told_hint", "word_same", *(f"flow_{name}" for name in ("joined", "choppy", "comma", "stock", "endings", "closing", "repeat", "praise", "short")))
 
 
 def _hints(soft: list) -> list:
@@ -114,7 +116,7 @@ def _hints(soft: list) -> list:
 
 def _pass(answer: str, alerts: list[str] | None = None) -> str:
     """완성본. 알림은 완성본 밖에 둔다."""
-    return "\n".join([GIVE, *(hide_private(ALERT + alert) for alert in alerts or []), BEGIN, answer, END])
+    return "\n".join([GIVE, *(hide_private(ALERT + alert) for alert in alerts or []), BEGIN, answer, END, SEND + next(line for line in answer.splitlines() if line.strip())])
 
 
 def _check_options(args: argparse.Namespace) -> None:
@@ -181,7 +183,7 @@ def _build(args: argparse.Namespace) -> tuple[int, str]:
     soft = soft_notes(source, draft)
     if problems:
         how = f"\n{ASK_HOW}" if any("--ask" in problem for problem in problems) else ""
-        return 1, _fix(problems, [place.line() for place in places] if shown else [], _hints(soft)) + how
+        return 1, _fix(problems, [place.line() for place in places] if shown else [], _hints(soft), bool(args.old)) + how
     return 0, _pass(answer, [*alerts, *_hints(soft)])
 
 

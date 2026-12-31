@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from answer_evidence import STUDENT_NAME, Entry, letters
 from answer_left_out import _kinds
@@ -14,7 +14,8 @@ from answer_memo_lines import TAIL, _is_banned, is_hidden
 from answer_askback import Question, link_question
 from answer_new_words import lacks_thought, must_be_asked, new_facts, renamed_deeds, unsure_words
 from answer_notes import say
-from record_check import _JUDGEMENT, OTHER_PURPOSES, PURPOSE
+from record_check import _JUDGEMENT, MIND, OTHER_PURPOSES, PURPOSE
+from record_closing import closing_sentence, is_behavior, without_outlook
 from record_context import peer_doubts
 from record_lint import AWKWARD_WORDS, sentence_spans
 
@@ -53,6 +54,9 @@ NOT_DONE = re.compile(r"^[가-힣]{0,3}\s?(?:지(?:는|도|를)?\s?(?:않|못)|(
 ENDS_UNDONE = re.compile(r"(?:지(?:는|도|를)?\s?(?:않|못)[가-힣]*|(?<![가-힣])[안못]\s?함|적이?\s?없음|그만둠|포기함)$")
 RESTRAINT = re.compile(r"이라\s|라서\s|아서\s|어서\s|[고며]\s|대신|때문|까\s?봐")          # "친구들 것이라 손대지 않음"은 까닭이 있어 삼간 일이다
 VIEW_END = re.compile(r"(?:돋보임|드러남|엿보임|인상적임|[을를]\s(?:잘\s)?보임|[가-힣]는\s학생임)$")
+
+
+VALUES = re.compile(r"(?:중요하게|소중하게|소중히|귀하게)\s?(?:여[기긴김겨]|생각)")          # 마음가짐을 말하는 꼴. 활동 이름은 넣지 않는다
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,50 @@ def _is_others(before: str) -> bool:
     told = list(TEACHER_DID.finditer(before))
     mine = bool(told) and bool(re.search(r"학생[은이]\s", before[:told[-1].start()]))          # "학생은 내가 빼 둔 나사를 받아 놓음"은 학생의 일이다
     return bool(told) and not mine and not STUDENT_TURN.search(before[told[-1].end():]) or bool(OTHER_DID.search(before))
+
+
+# 맺음에 흔히 쓰는 말. 새 사람, 곳, 물건, 한 일이 아니다
+CLOSING_WORDS = re.compile(r"곁|찬찬|상황|주변|주위|둘레|실천|보조|손수|오래|시작|벌인|벌여|매듭|작은|귀하|여기|여긴|자리|지키|지켜|움직|행동|몸|고운|고와|곱|마음|공부|연습|학습|배움|일상|생활|교실|학교|부지런|알뜰|살뜰|야무|듬직|조용|한결|늘\\s|나가|나아|옮기|옮겨|해내|스스|기꺼|힘껏|정성|애쓰|눈에|띄|말보다|일까지|끝까지|끝을|빈|제\\s|몫|온전|바르|어디|어느|어떤|누구|무엇|언제")
+_WHERE_NEW = re.compile(r"(?:에서|마다)(?:도|는|만|든|든지)?$")
+CLOSING_NEW = 2          # 흔한 말을 빼고도 처음 나온 낱말이 이만큼이면 읽어 낸 말이 아니라 새 사실이다
+
+
+def _in_closing(word: Reading, entries: list[Entry], skill: str) -> bool:
+    return len(word.proofs) > 1 and any(entry.label == word.label and is_behavior(entry.label, skill) and word.phrase in closing_sentence(entry.text) for entry in entries)
+
+
+def _closing_words(word: Reading, evidence: str, given: dict[str, str]) -> list[str]:
+    """맺음에 쓴 말 가운데 메모와 초안에 없고 흔한 말도 아닌 것."""
+    return [new for new in unsure_words(word.phrase, f"{word.label}\n{evidence}") if not CLOSING_WORDS.match(new) and _clue_of(new, given) in (None, NONE)]
+
+
+def closing_problems(readings: Readings, entries: list[Entry], evidence: dict[str, str], reworded: str = "", skill: str = "") -> list[str]:
+    """맺음에 섞은 새 사실. 성품을 읽은 말은 받지만 처음 나온 곳이나 한 일("대회에서 이름을 떨친")은 근거 둘을 대도 막는다."""
+    problems = []
+    for word in readings.words:
+        new = _closing_words(word, evidence[word.label], _reworded(reworded)) if _in_closing(word, entries, skill) else []
+        if len(new) >= CLOSING_NEW or any(map(_WHERE_NEW.search, new)):
+            problems.append(say("word_closing", label=word.label, words=", ".join(new)))
+    return problems
+
+
+def closing_doubts(readings: Readings, entries: list[Entry], evidence: dict[str, str], reworded: str = "", skill: str = "") -> list[str]:
+    """맺음에 남은 처음 나온 낱말 하나. 막지 않고 선생님에게 보인다."""
+    found = [(word, _closing_words(word, evidence[word.label], _reworded(reworded))) for word in readings.words if _in_closing(word, entries, skill)]
+    return [f'맺음 문장의 "{", ".join(new)}"은(는) 초안이나 메모에 없던 말입니다. 실제와 다르면 빼 주세요.' for word, new in found if new]
+
+
+def without_closing(readings: Readings, entries: list[Entry], skill: str = "") -> Readings:
+    """행발의 맺음에 쓴 말을 뺀 것. 여러 장면을 묶어 새로 읽은 말이라 메모의 낱말과 하나씩 이을 수 없다. 근거 둘과 크기는 그대로 본다."""
+    ends = {entry.label: closing_sentence(entry.text) for entry in entries if is_behavior(entry.label, skill)}
+    return Readings(tuple(word for word in readings.words if len(word.proofs) < 2 or word.phrase not in ends.get(word.label, "")))
+
+
+def whole_closing(readings: Readings, entries: list[Entry], skill: str = "") -> Readings:
+    """맺음의 한 토막에 근거를 둘 넘게 댔으면 맺음 문장 전체를 읽어 낸 말로 본다. 나머지 토막을 새 사실로 돌려보내지 않고, 선생님에게도 문장째 보인다."""
+    ends = {entry.label: without_outlook(entry.text)[len(entry.text) - len(closing_sentence(entry.text)):].strip(" .") for entry in entries if is_behavior(entry.label, skill) and closing_sentence(entry.text)}
+    words = [replace(word, phrase=ends[word.label]) if len(word.proofs) > 1 and word.phrase in ends.get(word.label, "") else word for word in readings.words]
+    return Readings(tuple({(word.label, word.phrase): word for word in words}.values()))
 
 
 def split_proofs(text: str, evidence: str) -> tuple[str, ...]:
@@ -193,13 +241,17 @@ def without(text: str, phrases: list[str]) -> str:
     return text
 
 
-def allowed(result: dict, entry: Entry, phrases: list[str]) -> dict:
+def allowed(result: dict, entry: Entry, phrases: list[str], skill: str = "") -> dict:
     """근거를 댄 교사의 말에 든 평가어, 뜻을 말하는 꼴("~하려는"), 우리말을 뺀 새 점검 결과. 수와 활동 이름은 그대로 막는다."""
     if not phrases:
         return result
     inside, outside = " ".join(phrases), without(entry.text, phrases)
+    closing = " ".join(phrase for phrase in phrases if is_behavior(entry.label, skill) and phrase in closing_sentence(entry.text))
+    minds = {spot[0] for shape in (MIND, VALUES, _JUDGEMENT) for spot in shape.finditer(closing)}
 
     def is_word(found: str) -> bool:
+        if found not in outside and found in minds:          # "작은 것도 귀하게 여기는": 장면들을 묶어 읽은 맺음
+            return True
         return found in inside and found not in outside and bool(_JUDGEMENT.fullmatch(found) or OTHER_PURPOSES.search(found) or PURPOSE.search(found))
 
     lint = [issue for issue in result["lint"] if not (issue["code"] == "style" and re.fullmatch(AWKWARD_WORDS, issue["word"].strip()) and issue["word"].strip() in inside and issue["word"].strip() not in outside)]

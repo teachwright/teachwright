@@ -28,7 +28,8 @@ KEY_HEAD = ["문항", "배점", "정답"]
 NUMBER = r"\d+(?:\.\d+)?"
 COUNTS = rf"(?:선택형 (\d+)문항)?(?:, | · )?(?:서답형 (\d+)문항)?"
 COUNT_LINES = (re.compile(rf"문항배점\s?:\s?{COUNTS}\(({NUMBER})점\)(?:\s-\s|$)"),          # fill_exam_title._count_texts
-               re.compile(rf"^{COUNTS} \(총 ({NUMBER})점\)$"))                                 # make_exam_plain._summary
+               re.compile(rf"^{COUNTS} \(총 ({NUMBER})점\)$"),                                 # make_exam_plain._summary
+               re.compile(rf"(?:문항배점\s?:\s?|^)선택형 (\d+)문항\({NUMBER}점\)(?:, | · )서답형 (\d+)문항\({NUMBER}점\)(?:, | · )총점 ({NUMBER})점(?:\s-\s|$)"))          # 두 종류가 함께 있을 때 (위 둘 모두)
 START = re.compile(r"^(?:서답형 ?(\d+)\.|\[서답형 (\d+)\]|(\d+)\.)\s+(\S.*)")
 WRITTEN_START = re.compile(r"^(?:\[\s*(서답형|서술형|논술형)\s*(\d{1,3})\s*\]|(서답형|서술형|논술형)\s*(\d{1,3})\s*\.)\s*\S")
 WRITTEN_COUNT = re.compile(r"(?:서답형|서술형|논술형)\s*\(?\s*([1-9]\d?)\s*(?:문항|문제)")          # "서답형 2문항(100점)", "서답형(1문항)"
