@@ -90,7 +90,7 @@ describe('이름만 같고 뜻이 다른 자리로 보내지 않는다', () => {
     expect(refusal(RUBRIC_DOCUMENT, { tasks: [{ ...TASK, areas: [{ name: '탐구', elements: [{ ...AREAS[0]?.elements[0], title: '설계' }] }] }] })).toMatch(/elements 1번째의 title: .*name에/);
     expect(refusal(EXAM_DOCUMENT, { ...EXAM, points: 100 })).toMatch(/points: 총점은 .*빼세요/);
     expect(refusal(EXAM_DOCUMENT, { ...EXAM, items: [{ ...CHOICE, number: 1 }] })).toMatch(/number: .*빼세요/);
-    expect(refusal(LESSON_DOCUMENT, { ...LESSON, teacher: '교사 이름' })).toContain('teacher: 교사 이름을 넣을 자리는 없습니다');
+    expect(refusal(LESSON_DOCUMENT, { ...LESSON, teacher: '교사 이름' })).toContain('teacher: 교사 이름은 선생님이 말한 때만 instructor');
     expect(refusal(LESSON_DOCUMENT, { ...LESSON, unit: '식물과 에너지' })).toMatch(/unit: .*topic에/);
     expect(refusal(LESSON_DOCUMENT, { ...LESSON, standards: ['[9과12-01] …'] })).toMatch(/standards: rows에 .*성취기준/);
   });

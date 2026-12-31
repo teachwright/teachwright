@@ -221,7 +221,7 @@ TRUTH = {1: lambda item: {"ㄱ": True, "ㄴ": False, "ㄷ": True}}
     ("적절하지 않은 것만을 고른 것은?", 2, 3),
     ("잘못 놓은 전류계를 고친 회로에 대한 설명으로 옳은 것만을 고른 것은?", 3, 2),
     ("해당하는 것만을 고른 것은?", 3, 2),
-    ("물에 녹지 않는 것만을 고른 것은?", 3, 2),
+    ("물에 녹는 물질인 것만을 고른 것은?", 3, 2),
     ("옳지 않은 것만을 <보기>에서 있는 대로 바르게 고른 것은?", 2, 3),
     ("틀린 것을 모두 옳게 고른 것은?", 2, 3),
     ("적절하지 못한 것만을 알맞게 묶은 것은?", 2, 3),
@@ -245,7 +245,21 @@ def test_an_unclear_side_is_not_guessed(tmp_path, capsys):
         code, said = compare(tmp_path, capsys, [{**item, "answer": answer}], TRUTH)
         assert code == 1 and "묻는 쪽" in said
     only = {**item, "choices": ["ㄱ", "ㄴ", "ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"], "answer": 2}
-    assert compare(tmp_path, capsys, [only], TRUTH)[0] == 0
+    # 한쪽 선지만 있어도 받지 않는다. 바른 선지를 빠뜨린 문항일 수 있다 (Codex 검토, 2026-12-30)
+    assert compare(tmp_path, capsys, [only], TRUTH)[0] == 1
+    assert compare(tmp_path, capsys, [{**only, "asks": "틀림"}], TRUTH)[0] == 0
+    assert compare(tmp_path, capsys, [{**only, "asks": "맞음"}], TRUTH)[0] == 1
+
+
+@pytest.mark.parametrize("text", ["4의 역수", "5의 배수", "4의", "지하 5층", "3 g 감소", "5 kg 줄어듦", "손실 5원", "4 m의 절반", "4 m의 두 배", "3분의 일"])
+def test_words_that_change_the_number_are_not_read_as_the_number(text):
+    with pytest.raises(ValueError, match="수 하나로"):
+        exam_verify.num(text)
+
+
+@pytest.mark.parametrize("text, value", [("감소량 3 g", 3), ("3개의", 3), ("시속 30 km의", 30), ("의자 4개", 4), ("지하수 5 L", 5), ("손실률 5%", 5), ("3개의 사과", 3)])
+def test_numbers_with_a_plain_ending_are_still_read(text, value):
+    assert exam_verify.num(text) == value
 
 
 @pytest.mark.parametrize("told", [True, False])
@@ -433,3 +447,14 @@ def test_the_example_catches_changed_material(tmp_path, capsys, at, change):
     change(items[at])
     code, _ = make(tmp_path, EXAMPLE.read_text(encoding="utf-8"), exam(items=items, key=None))
     assert code == 1 and f"{at + 1}번 틀림" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text", ["6 나누기 둘", "5에서 하나를 뺀 값", "3 곱하기 셋", "2 더하기 하나", "7과 둘"])
+def test_sums_in_words_are_not_read_as_the_first_number(text):
+    with pytest.raises(ValueError):
+        exam_verify.num(text)
+
+
+@pytest.mark.parametrize("text, value", [("사과 6개", 6), ("30명이 참여", 30), ("열량 20 kcal", 20)])
+def test_plain_amounts_are_still_read(text, value):
+    assert exam_verify.num(text) == value

@@ -6,7 +6,7 @@
 import { Curriculum } from './curriculum.js';
 import { packFromData, type DescribeLocation, type PackData } from './pack-data.js';
 
-export { Curriculum, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS } from './curriculum.js';
+export { Curriculum, editionOf, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS } from './curriculum.js';
 export { ACHIEVEMENT_LEVELS_FILE } from './achievement-levels.js';
 export { TEACHING_ASSESSMENT_FILE } from './teaching-assessment.js';
 export { ALIGNMENT_KINDS, MAX_ALIGNMENT_CODES, MAX_ALIGNMENT_TEXT_CHARS, checkAlignment } from './alignment.js';
@@ -24,7 +24,7 @@ export { FORMER_GRADE_GROUPS, GRADE_GROUPS, currentGradeGroup } from './former-n
 export { CurriculumDataError, CurriculumInputError } from './errors.js';
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
 export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';
-export type { ExpandableSearchOptions } from './curriculum.js';
+export type { CurriculumEdition, ExpandableSearchOptions } from './curriculum.js';
 export { normalizeCode, normalizeText, romanHyphenFreeCode, splitTerms, squash } from './text.js';
 export type * from './types.js';
 

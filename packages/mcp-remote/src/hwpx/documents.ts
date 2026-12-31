@@ -111,6 +111,7 @@ const RUBRIC_TASK_SCHEMA = {
     title: text('표 위 제목. 번호까지 그대로 씁니다 (예: "1. 생활 속 명제 발표하기")'),
     standards: { ...texts(`성취기준 한 줄씩 ("[10공수2-02-04] 명제와 조건의 뜻을 …"). ${STANDARD_RULE} 성취기준 사이에 "~"만 쓴 줄을 두면 가운데 정렬`), maxItems: RUBRIC_LIMITS.standards },
     methods: { ...texts(`■로 칠할 평가 방법: ${METHODS.join(', ')} 가운데에서. "기타(관찰)"처럼 괄호를 붙일 수 있음`), maxItems: RUBRIC_LIMITS.methods },
+    timing: text('평가 시기 (예: "5월 3주"). 선생님이 말한 때만. 주면 평가 방법 아래에 행이 생긴다'),
     areas: {
       type: 'array',
       minItems: 1,
@@ -215,6 +216,9 @@ const LESSON_SCHEMA: HwpxDocument['inputSchema'] = {
     mark: text('제목 앞 상자 글 (선택, 기본 Ⅰ)'),
     topic: text('대주제 (단원)'),
     period: text('차시 (지금 차시/전체 차시, 예: "1/○"). 전체 차시를 모르면 ○'),
+    target: text('대상 (예: "2학년 3반(25명)"). 선생님이 말한 때만. 주면 행이 생긴다'),
+    date: text('수업 일시 (예: "2026. 5. 12.(화) 3교시"). 선생님이 말한 때만. 주면 행이 생긴다'),
+    instructor: text('수업자. 선생님이 말한 때만. 주면 행이 생긴다'),
     subtopic: text('소주제 (예: "01 명제와 조건"). 교과서 쪽수는 선생님이 준 때만'),
     time: text('수업 시간. 선생님이 말하지 않았으면 초 "40분", 중 "45분", 고 "50분"'),
     goals: { ...texts('학습 목표 (번호는 자동)'), maxItems: LESSON_LIMITS.goals },

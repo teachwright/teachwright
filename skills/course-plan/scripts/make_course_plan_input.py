@@ -174,7 +174,13 @@ def read_info(spec: dict) -> dict:
         raise CoursePlanError("초등 계획서에는 학점이 없음: 'info.credits'를 빼 주세요")
     if level == "고" and credits is None:
         raise CoursePlanError("고등학교 계획서에는 'info.credits'(학점)가 있어야 함")
+    weekly, assumed = info.get("weekly_hours"), False
+    if weekly is None and level == "고":
+        weekly, assumed = credits, True                       # 한 학기 1학점은 주당 1시간
+    if weekly is None:
+        raise CoursePlanError("'info.weekly_hours'(한 반 기준 주당 시수)가 없음: 예정 시간과 누계를 셀 수 없으니 선생님께 한 번 여쭈어 주세요")
     return {
+        "weekly_assumed": assumed,
         "year": read_number(info.get("year"), "info.year", 2000, 2100, integer=True),
         "semester": read_number(info.get("semester"), "info.semester", 1, 2, integer=True),
         "level": level, "course_type": _course_type(info, level),
@@ -183,7 +189,7 @@ def read_info(spec: dict) -> dict:
         "subject": read_text(info.get("subject"), "info.subject", required=True, limit=40),
         "classes": read_text(info.get("classes"), "info.classes", limit=60),
         "credits": None if credits is None else read_number(credits, "info.credits", 1, 12, integer=True),
-        "weekly_hours": read_number(info.get("weekly_hours"), "info.weekly_hours", 1, 35, integer=True),
+        "weekly_hours": read_number(weekly, "info.weekly_hours", 1, 35, integer=True),
         "teachers": _teachers(info.get("teachers")),
         "curriculum": read_text(info.get("curriculum"), "info.curriculum", limit=40),
     }

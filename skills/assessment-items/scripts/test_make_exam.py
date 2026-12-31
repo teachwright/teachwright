@@ -266,7 +266,7 @@ def test_blanks_of_written_items_are_not_choices(tmp_path, key):
 
 
 def test_written_only_exam_can_have_an_info_table(tmp_path):
-    spec = exam(items=[{**WRITTEN, "points": 100}], info={**INFO, "rows": INFO["rows"][1:]})
+    spec = exam(items=[{**WRITTEN, "points": 100}], info={**INFO, "rows": [["100" if cell == "40" else cell for cell in row] for row in INFO["rows"][1:]]})
     assert make_exam.main([write(tmp_path, spec), str(tmp_path / "가")]) == 0
 
 
@@ -278,14 +278,14 @@ def test_written_before_choice_says_how_to_fix(tmp_path, capsys):
 @pytest.mark.parametrize("head, title", [({"exam": "1학기말고사"}, "1학기 기말고사"), ({"exam": "2학기 중간고사"}, "2학기 중간고사"),
                                          ({"exam": "2026학년도 ○학기 중간고사"}, "○학기 중간고사"), ({"exam": "학기말 시험"}, "○학기 학기말 시험")])
 def test_term_written_in_the_exam_name_is_used(tmp_path, head, title):
-    assert make_exam.main([write(tmp_path, exam(head={**HEAD, **head})), str(tmp_path / "가")]) == 0
+    assert make_exam.main([write(tmp_path, exam(head={**HEAD, **head}, no_info="필요 없다고 함")), str(tmp_path / "가")]) == 0
     assert f"2026학년도 {title}" in words(tmp_path / "가" / make_exam.STUDENT)
 
 
 @pytest.mark.parametrize("head, message", [({}, "school, exam, grade, subject"), ({**HEAD, "school": ""}, "빠진 값: school"),
                                            ({**HEAD, "term": 2, "exam": "1학기 중간고사"}, "하나로 맞춰")])
 def test_head_must_have_the_basic_values(tmp_path, capsys, head, message):
-    assert make_exam.main([write(tmp_path, exam(head=head)), str(tmp_path / "가")]) == 1
+    assert make_exam.main([write(tmp_path, exam(head=head, no_info="필요 없다고 함")), str(tmp_path / "가")]) == 1
     assert message in capsys.readouterr().out
 
 
@@ -358,7 +358,7 @@ def pictured(tmp_path, *pictures):
 def test_picture_credits_end_the_key_and_stay_off_the_papers(tmp_path, capsys):
     out = tmp_path / "결과"
     item = pictured(tmp_path, {"file": "가.png", "caption": "(가)", "credit": CREDIT}, {"file": "나.png", "credit": "사진: 국가유산청 · 공공누리 제1유형 · 국가유산포털"})
-    info = {**INFO, "rows": [INFO["rows"][0], ["2", *INFO["rows"][0][1:]], INFO["rows"][1]]}
+    info = {**INFO, "rows": [["30" if cell == "60" else cell for cell in row] for row in (INFO["rows"][0], ["2", *INFO["rows"][0][1:]])] + [INFO["rows"][1]]}
     assert make_exam.main([write(tmp_path, exam(items=[ITEM | {"points": 30}, item | {"points": 30, "stem": "그림에 맞는 것은?"}, WRITTEN], info=info)), str(out)]) == 0, capsys.readouterr().out
     key = words(out / make_exam.KEY)
     assert key.count("자료 출처") == 1 and key.index("자료 출처") > key.index("선택형 해설") > key.index("예시 답안")

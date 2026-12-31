@@ -12,7 +12,7 @@ sys.path.insert(0, str(HERE.parents[2] / "shared" / "scripts"))
 sys.path.insert(0, str(HERE))
 from test_make_course_plan import A, B, C, D, ELEMENTARY, HIGH, PEN, changed, make  # noqa: E402
 
-from make_course_plan import CoursePlanError  # noqa: E402
+from make_course_plan import CoursePlanError, build  # noqa: E402
 from make_course_plan_check import plan_warnings  # noqa: E402
 from make_course_plan_form import DEFAULT_FORM  # noqa: E402
 from test_make_course_plan import TEACHING_FORM  # noqa: E402
@@ -45,8 +45,43 @@ def cell_with(xml: str, text: str) -> str:
 
 def test_first_semester_also_uses_the_five_column_default_form(tmp_path):
     body, warnings, _ = make(tmp_path, HIGH)
-    assert "2026학년도 1학기 <통합사회1>" in body and "시수/누계" in body and "수업 방법 및" not in body
-    assert any("수업 방법·주안점 칸이 없어 progress의 methods, focus는 넣지 않음" in w for w in warnings)
+    assert "2026학년도 1학기 <통합사회1>" in body and "시수/누계" in body
+    assert "수업 방법 및 수업·평가 연계의 주안점" in body and "관점 살펴보기" in body
+    assert not any("수업 방법·주안점" in w for w in warnings)
+
+
+def without_teaching(spec: dict) -> dict:
+    return changed(spec, "progress", [{**row, "methods": "", "focus": ""} for row in spec["progress"]])
+
+
+def progress_of(xml: str) -> str:
+    return next(t for t in re.findall(r"<hp:tbl .*?</hp:tbl>", xml, re.S) if "시수/누계" in t)
+
+
+def grid(table: str) -> list[list[tuple[int, int]]]:
+    """행마다 (열 번호, 너비)."""
+    return [[(int(re.search(r'colAddr="(\d+)"', tc).group(1)), int(re.search(r'<hp:cellSz width="(\d+)"', tc).group(1)))
+             for tc in re.findall(r"<hp:tc .*?</hp:tc>", row, re.S)] for row in re.findall(r"<hp:tr>.*?</hp:tr>", table, re.S)]
+
+
+def test_the_teaching_column_appears_only_when_given(tmp_path):
+    tables = {}
+    for name, spec in (("with", HIGH), ("without", without_teaching(HIGH))):
+        out = tmp_path / f"{name}.hwpx"
+        build(spec, out)
+        with zipfile.ZipFile(out) as archive:
+            tables[name] = progress_of(archive.read("Contents/section0.xml").decode("utf-8"))
+    for name, columns in (("with", 6), ("without", 5)):
+        rows = grid(tables[name])
+        assert f'colCnt="{columns}"' in tables[name] and {tuple(c for c, _ in row) for row in rows} == {tuple(range(columns))}
+        assert {sum(width for _, width in row) for row in rows} == {int(re.search(r'<hp:sz width="(\d+)"', tables[name]).group(1))}
+    assert "수업 방법" not in tables["without"]
+
+
+def test_a_school_form_without_the_column_keeps_its_shape_and_tells(tmp_path):
+    body, warnings, _ = make(tmp_path, HIGH, form=DEFAULT_FORM)
+    assert "수업 방법 및" not in body
+    assert any("학교 양식의 진도표에 수업 방법·주안점 칸이 없어" in w for w in warnings)
 
 
 def test_a_given_form_with_a_teaching_column_is_filled(tmp_path):
@@ -66,10 +101,10 @@ def test_a_form_of_another_shape_is_a_clear_error(tmp_path):
 
 def test_second_semester_uses_the_five_column_form(tmp_path):
     body, warnings, _ = make(tmp_path, SECOND)
-    assert "2026학년도 2학기 <통합사회1>" in body and "시수/누계" in body and "수업 방법 및" not in body
+    assert "2026학년도 2학기 <통합사회1>" in body and "시수/누계" in body and "수업 방법 및" in body
     assert "8.17.~8.28.\n8/8" in body                         # 시기 | 시수/누계 (2주 묶음)
     assert "9.14.~9.25.\n(1)\n7/23" in body                   # 추석 연휴 하루 공제
-    assert any("수업 방법·주안점 칸이 없어 progress의 methods, focus는 넣지 않음" in w for w in warnings)
+    assert not any("수업 방법·주안점" in w for w in warnings)
 
 
 def test_long_periods_break_after_the_tilde(tmp_path):
@@ -515,3 +550,28 @@ def test_scale_is_every_reachable_total_and_later_areas_have_one_top_line(tmp_pa
         return re.search(r'<hh:topBorder type="(\w+)"', fill).group(1)
 
     assert top("가영역0") == "DOUBLE_SLIM" and top("가영역1") == top("가영역2") == "SOLID"
+
+
+def renamed_form(tmp_path, old: str, new: str):
+    """기본 양식으로 만든 6칸 파일에서 칸 이름만 바꾼 학교 양식."""
+    made, school = tmp_path / "made.hwpx", tmp_path / "school.hwpx"
+    build(HIGH, made)
+    with zipfile.ZipFile(made) as source, zipfile.ZipFile(school, "w") as target:
+        for info in source.infolist():
+            data = source.read(info.filename)
+            target.writestr(info, data.replace(old.encode(), new.encode()) if info.filename.endswith("section0.xml") else data)
+    return school
+
+
+def test_a_school_form_with_another_name_for_the_column_is_filled(tmp_path):
+    out = tmp_path / "out.hwpx"
+    warnings = build(HIGH, out, renamed_form(tmp_path, "수업 방법 및 수업·평가 연계의 주안점", "교수·학습 방법"))
+    with zipfile.ZipFile(out) as archive:
+        table = progress_of(archive.read("Contents/section0.xml").decode("utf-8"))
+    assert {len(row) for row in grid(table)} == {6} and "관점 살펴보기" in table
+    assert not any("칸이 없어" in w for w in warnings)
+
+
+def test_an_unknown_column_stops_instead_of_moving_the_notes(tmp_path):
+    with pytest.raises(ValueError, match="어느 값으로 채울지 알 수 없음"):
+        build(HIGH, tmp_path / "out.hwpx", renamed_form(tmp_path, "수업 방법 및 수업·평가 연계의 주안점", "준비물"))

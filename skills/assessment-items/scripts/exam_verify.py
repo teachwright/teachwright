@@ -26,6 +26,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if not (SCRIPT_DIR / "fill_exam.py").exists():
     sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
 
+from fill_exam_asks import WRONG, ask_problem, asked_side  # noqa: E402
 from fill_exam_checks import LABEL_SET, STATEMENT, _parts, is_statement_set  # noqa: E402
 from fill_exam_order import _choice_plain  # noqa: E402
 from fill_exam_parse import CIRCLED, WRITTEN  # noqa: E402
@@ -41,17 +42,13 @@ SUMMARY_LINE = re.compile(r"^검산한 문항 (\d+)개, 틀린 것 (\d+)개$", r
 CONTROL = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
 SEEN = ("type", "stem", "box", "dialogue", "bogi", "table", "graph", "figure", "panel", "scene", "head", "rows", "choices", "facts")
 HIDDEN = ("answer", "verdicts")
-# 문두에서 마지막에 나온 말이 묻는 쪽이다. "잘못 놓은 전류계를 고친 회로에 대한 설명으로 옳은 것"은 옳은 것을 묻는다
-# "바르게 고른"은 고르는 방법이라 보지 않는다
-ASKS_WRONG = re.compile(r"(?:옳|맞|적절하|알맞|바르|타당하)지\s*(?:않|못)|틀린|잘못|거짓|(?:사실|것)이\s*아닌|옳다고\s*[가-힣]+\s*수\s*없")
-ASKS_RIGHT = re.compile(r"옳은|맞는|적절한|알맞은|바른|타당한|옳게\s*(?:말|설명|해석|추론)")
-UNCLEAR = re.compile(r"해당하지\s*않")          # 보기의 맞음이 "해당함"인지 "해당하지 않음"인지 알 수 없다
-ASIDE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
 # 수 하나와 단위만 읽는다. 모르는 꼴은 짐작하지 않고 거절한다
 SIZE = r"(?:\d+\s+\d+/\d+|\d+/\d+|(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
 UNIT = (r"(?:mmHg|pp[mb]|[kM]?eV|cc|ha|dL|[kM]?Ω|[㎀-㏟]|[mcknμµMG]?m|[mk]?g|t|[mk]?L|m?s|min|h|[mk]?A|[mk]?V|[kM]?Wh?|N|k?J|k?cal|[hk]?Pa|atm|[kM]?Hz|K|C|F|m?mol|M|dB|cd|lx|won)(?:[²³]|⁻[¹²³])?(?![A-Za-z²³⁻¹])")
 NUMBER = re.compile(rf"(?P<lead>[가-힣\s]*)(?P<sign>[-+]?)\s*(?:\{{\{{\s*(?P<inner>[-+]?)(?P<formula>{SIZE})\s*\}}\}}|(?P<plain>{SIZE}))(?P<tail>(?:\s*(?:{UNIT}|[가-힣]++|%p|[%‰℃℉°′″/·.()]))*)\s*")
-MINUS_WORD = re.compile(r"영하|기원전|마이너스|음수|루트|제곱근|로그|빼기|절댓값")
+MINUS_WORD = re.compile(r"영하|지하(?=\s|$)|기원전|손실(?![률율])|적자|마이너스|음수|루트|제곱근|로그|빼기|절댓값")
+OTHER_VALUE = re.compile(r"^\s*의(?![가-힣])|분의|의\s*(?:절반|반(?![가-힣])|역수|배수|약수|[가-힣]*\s*배(?![가-힣]))|감소|줄어|하락|손실(?![률율])|적자|"
+                         r"더하|더한|빼[고면기]|[뺀뺄]|곱하|곱한|나누|나눈|나눠|(?:하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열)(?=[을를은이의과와]|\s|$)")          # "6 나누기 둘"은 6이 아니다. "4의 역수"는 4가 아니고, "3 g 감소"는 3인지 -3인지 알 수 없다
 SCALED = re.compile(r"^\s*[십백천만억조]|수[십백천만]|이상|이하|초과|미만|제곱(?!미터|센티|킬로|밀리)")          # "5만 명"은 5가 아니다
 
 
@@ -149,7 +146,7 @@ def run_checker(checker: Path, source: Path) -> str:
 
 def num(value: object) -> Fraction:
     """글이나 수에 든 수 하나를 분수로. "1,200원", "{{2/3}}", "시속 30 km", "-3 ℃"를 읽는다.
-    식, 거듭제곱, "5만", "영하 5", 모르는 단위는 틀린 수로 읽지 않게 ValueError로 거절한다. 그때는 함수에서 직접 읽는다."""
+    식, 거듭제곱, "5만", "영하 5", "4의 역수", "3 g 감소", 모르는 단위는 틀린 수로 읽지 않게 ValueError로 거절한다. 그때는 함수에서 직접 읽는다."""
     if isinstance(value, bool) or not isinstance(value, (str, int, float, Fraction)):
         raise ValueError(f"수로 읽을 수 없음: {value!r}")
     try:
@@ -157,7 +154,7 @@ def num(value: object) -> Fraction:
             return Fraction(str(value))
         text = re.sub(r"\s+over\s+", "/", re.sub("[\u2212\u2013\uff0d]", "-", " ".join(value.split())))
         found = NUMBER.fullmatch(text)
-        if not found or MINUS_WORD.search(found["lead"]) or SCALED.search(found["tail"]) or found["sign"] and found["inner"]:
+        if not found or MINUS_WORD.search(found["lead"]) or SCALED.search(found["tail"]) or OTHER_VALUE.search(found["tail"]) or found["sign"] and found["inner"]:
             raise ValueError
         whole, _, part = (found["formula"] or found["plain"]).replace(",", "").rpartition(" ")
         size = Fraction(part) + (Fraction(whole.strip()) if whole.strip() else 0)
@@ -266,9 +263,9 @@ def _differences(item: dict, truth: dict) -> list[str]:
     if _is_statements(item):
         sides = [{label for label, value in truth.items() if value == side} for side in (True, False)]
         found = [[at for at, choice in enumerate(item["choices"], 1) if set(_parts(choice)) == side] for side in sides]
-        if UNCLEAR.search(str(item["stem"])) and all(found):
-            return [*wrong, '문두가 묻는 쪽을 알 수 없음. "옳은 것"이나 "옳지 않은 것"으로 묻게 문두를 고쳐 주세요']
-        asked = _asks_wrong(str(item["stem"])) if not UNCLEAR.search(str(item["stem"])) else not found[0]
+        if problem := ask_problem(item["stem"], item.get("asks")):
+            return [*wrong, problem]
+        asked = asked_side(item["stem"], item.get("asks")) == WRONG
         right, why = found[asked], f"문두가 묻는 것은 {', '.join(sorted(sides[asked])) or '없음'}"
     else:
         right = [label for label, value in truth.items() if value]
@@ -278,13 +275,6 @@ def _differences(item: dict, truth: dict) -> list[str]:
     elif right[0] != item.get("answer"):
         wrong.append(f"계산한 정답은 {right[0]}번인데 answer는 {item.get('answer')}번임")
     return wrong
-
-
-def _asks_wrong(stem: str) -> bool:
-    """<보기>에서 틀린 것을 묻는 문두인가."""
-    stem = ASIDE.sub(" ", stem)          # "(단, …)"에 나온 말은 묻는 말이 아니다
-    last = [max((one.start() for one in asks.finditer(stem)), default=-1) for asks in (ASKS_WRONG, ASKS_RIGHT)]
-    return last[0] > last[1]
 
 
 def _said(value: bool, label: object) -> str:

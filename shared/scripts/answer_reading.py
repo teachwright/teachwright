@@ -22,6 +22,9 @@ INLINE = frozenset("a abbr b bdi bdo cite code data dfn em font i ins kbd label 
 SHOWN_ATTRIBUTES = ("placeholder", "value")     # 입력 칸에 보이는 글
 _CELLS = ("td", "th")
 
+ROW_NAME = 12                                    # 이보다 긴 첫 칸은 줄 이름이 아니라 내용이다
+CHECK_WORD = re.compile(r"확인 ?필요")
+
 
 class FileError(Exception):
     """파일을 읽지 못함."""
@@ -78,20 +81,57 @@ def _lines(text: str) -> list[str]:
     return [line for line in (re.sub(r"\s+", " ", part).strip() for part in text.split("\n")) if line]
 
 
+def _cell_text(cell: ElementTree.Element) -> str:
+    return " ".join(line for p in cell.iter() if _local(p.tag) == "p" for line in _lines(_own_text(p)))
+
+
+def _column(cell: ElementTree.Element, order: int) -> int:
+    """칸의 열 번호. 위에서 내려온 합친 칸이 있으면 줄 안의 차례와 다르다."""
+    found = next((int(node.get("colAddr", order)) for node in cell if _local(node.tag) == "cellAddr"), order)
+    return found
+
+
+def _width(cell: ElementTree.Element) -> int:
+    """가로로 합친 칸 수."""
+    return next((int(node.get("colSpan", 1)) for node in cell if _local(node.tag) == "cellSpan"), 1)
+
+
 def _xml_units(root: ElementTree.Element) -> list[tuple[str, str]]:
-    """(이름표, 글) 목록. 표 칸이면 같은 줄 왼쪽 칸의 글이 이름표다."""
+    """(이름표, 글) 목록. 표 칸이면 같은 줄 왼쪽 칸의 글이 이름표다. 머리행이 있는 표는 첫 칸의 글과 열 이름이 이름표다."""
     units = []
+
+    def headed(table: ElementTree.Element) -> bool:
+        """머리행이 있는 표를 읽고 참. 열 이름이 없으면 왼쪽 칸이 이름표인 표다."""
+        rows = [[tc for tc in row if _local(tc.tag) == "tc"] for row in table if _local(row.tag) == "tr"]
+        if len(rows) < 2 or len(rows[0]) < 2 or not all(tc.get("header") == "1" for tc in rows[0]):
+            return False
+        names = {_column(tc, n) + more: _cell_text(tc) for n, tc in enumerate(rows[0]) for more in range(_width(tc))}
+        first = ""
+        for tc in rows[0]:
+            walk(tc, "")
+        for row in rows[1:]:
+            for n, tc in enumerate(row):
+                column = _column(tc, n)
+                if column == 0:
+                    first = _cell_text(tc)
+                    walk(tc, names.get(0, ""))
+                else:
+                    near = first if len(first) <= ROW_NAME and not CHECK_WORD.search(first) else ""
+                    walk(tc, " ".join(filter(None, (near, names.get(column, "")))))
+        return True
 
     def walk(node: ElementTree.Element, label: str) -> None:
         left = ""
         for child in node:
             name = _local(child.tag)
+            if name == "tbl" and headed(child):
+                continue
             if name == "p":
                 units.extend((label, line) for line in _lines(_own_text(child)))
                 walk(child, label)
             elif name == "tc":
                 walk(child, left)
-                left = " ".join(line for p in child.iter() if _local(p.tag) == "p" for line in _lines(_own_text(p)))
+                left = _cell_text(child)
             else:
                 walk(child, label)
 

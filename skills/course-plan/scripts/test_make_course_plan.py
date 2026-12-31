@@ -618,3 +618,59 @@ def test_first_and_second_graders_are_not_assessed_in_march():
     spec = changed(changed(ELEMENTARY, "info.grade", 1), "evaluation.items.0.timing", "3월 4주")
     assert any("1학년 3월 평가" in w for w in warnings_of(spec))
     assert not any("3월 평가" in w for w in warnings_of(changed(ELEMENTARY, "evaluation.items.0.timing", "3월 4주")))
+
+
+def test_unread_codes_and_blank_standards_are_told():
+    """대괄호 없는 코드가 조용히 빠졌고, 평가의 성취기준 칸이 비어도 말이 없었다 (2026-12-30 스킬 점검)."""
+    plan = copy.deepcopy(HIGH)
+    plan["progress"][0]["standards"] = ["10통사1-01-01"]
+    plan["evaluation"]["kinds"][1]["standards"] = []
+    said = "\n".join(plan_warnings(read_plan(plan)))
+    assert "읽지 못한 코드: 10통사1-01-01" in said and "성취기준 칸이 빈 평가: 탐구 보고서" in said
+    said = "\n".join(plan_warnings(read_plan(copy.deepcopy(HIGH))))
+    assert "읽지 못한 코드" not in said and "칸이 빈 평가" not in said
+
+
+def test_codes_with_a_bracketed_subject_are_compared():
+    plan = copy.deepcopy(HIGH)
+    plan["progress"][0]["standards"] = ["[9사(일사)01-01]"]
+    plan["evaluation"]["kinds"][1]["standards"] = ["[9사(일사)01-02]"]
+    said = "\n".join(plan_warnings(read_plan(plan)))
+    assert "[9사(일사)01-01]" in said and "[9사(일사)01-02]" in said and "읽지 못한 코드" not in said
+
+
+# ---------------------------------------------------------------- 없는 코드, 주당 시수
+
+def test_codes_missing_from_the_curriculum_are_told():
+    from course_plan_codes import real_codes, unknown_code_warnings
+    info = {"curriculum": "2022 개정"}
+    assert len(real_codes()) > 3000 and "10통사1-01-01" in real_codes()
+    assert unknown_code_warnings(info, {"10통사1-01-01", "9사(일사)01-01"}) == []
+    [told] = unknown_code_warnings(info, {"10통사1-01-01", "10통사1-09-99"})
+    assert "10통사1-09-99" in told and "10통사1-01-01" not in told
+
+
+def test_codes_that_cannot_be_checked_are_told(tmp_path):
+    from course_plan_codes import unknown_code_warnings
+    assert "2015 개정" in unknown_code_warnings({"curriculum": "2015 개정"}, {"10통사01-01"})[0]
+    assert "읽지 못함" in unknown_code_warnings({"curriculum": ""}, {"10통사1-01-01"}, (tmp_path / "없음",))[0]
+
+
+def test_missing_weekly_hours_follow_the_credits_only_in_high_school():
+    high = {**HIGH, "info": {k: v for k, v in HIGH["info"].items() if k != "weekly_hours"}}
+    plan = read_plan(high)
+    assert plan["info"]["weekly_hours"] == HIGH["info"]["credits"]
+    assert any("학점과 같은" in w for w in plan_warnings(plan))
+    assert not any("학점과 같은" in w for w in plan_warnings(read_plan(HIGH)))
+    lower = {**ELEMENTARY, "info": {k: v for k, v in ELEMENTARY["info"].items() if k != "weekly_hours"}}
+    with pytest.raises(CoursePlanError, match="한 번 여쭈어"):
+        read_plan(lower)
+
+
+def test_every_listed_code_is_read_and_a_wrong_roman_code_is_told():
+    from course_plan_codes import real_codes
+    from make_course_plan_check import CODE, code_key, standard_warnings
+    assert all(CODE.fullmatch(f"[{code}]") and code_key(code) for code in real_codes())
+    plan = read_plan(changed(HIGH, "progress", [{**HIGH["progress"][0], "standards": ["[12영Ⅰ-99-99]", "[12미적Ⅰ-01-01]"]}]))
+    [told] = [w for w in standard_warnings(plan) if "성취기준에 없는 코드" in w and "12영Ⅰ-99-99" in w]
+    assert "12미적Ⅰ-01-01" not in told

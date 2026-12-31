@@ -12,7 +12,7 @@ import pytest
 from fill_exam import fill_exam
 from fill_exam_checks import letter_case_notes
 from fill_exam_clues import _shown_text
-from fill_exam_graph import MM, check_graph, draw, read_table, text_room
+from fill_exam_graph import _flat_bars, MM, check_graph, draw, read_table, text_room
 from fill_exam_key import basis_of
 from fill_exam_pairs import _digest
 from fill_exam_reason import direction_notes
@@ -486,3 +486,11 @@ def test_the_name_and_values_of_the_graph_count_as_material():
     one = item(graph=BAR, order_by="대상", targets=["1반", "읽은 책 수"], choices=["1반이 더 많다.", "읽은 책 수가 같다.", "1반이 더 적다."], answer=1)
     assert basis_of(one)
     assert "24" in _shown_text(item(graph=BAR))
+
+
+@pytest.mark.parametrize("values, told", [([1, 100000], "가 1"), ([-1, 100000], "가 -1"), ([0, 100000], ""), ([0.1, 0.2], ""), ([-5, 5], ""), ([1, 100], "")])
+def test_a_bar_too_low_to_see_is_told(values, told):
+    """값 1과 0의 파일이 똑같았는데 아무 말도 하지 않았다 (Codex 검토, 2026-12-30)."""
+    graph = {"kind": "막대", "x": {"name": "반", "items": ["가", "나"]}, "y": {"name": "수", "unit": ""}, "series": [{"values": values}]}
+    notes = _flat_bars(graph, "문항 1")
+    assert (told in notes[0]) if told else notes == []

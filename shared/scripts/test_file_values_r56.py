@@ -193,3 +193,13 @@ def test_answer_document_knows_the_order_title_without_importing_file_values():
     import answer_document
     import answer_file_values
     assert answer_file_values.ORDER_PREVIEW_TITLE.startswith(answer_document.ORDER_PREVIEW_MARK)
+
+
+def test_a_merged_heading_names_every_column_under_it():
+    from xml.etree import ElementTree
+    from answer_reading import _xml_units
+    cell = lambda col, text, span=1, head=0: (f'<tc header="{head}"><subList><p><run><t>{text}</t></run></p></subList>'          # noqa: E731
+                                              f'<cellAddr colAddr="{col}" rowAddr="0"/><cellSpan colSpan="{span}" rowSpan="1"/></tc>')
+    table = (f'<sec><tbl><tr>{cell(0, "과목", head=1)}{cell(1, "평가 시기", 2, 1)}</tr>'
+             f'<tr>{cell(0, "수학")}{cell(1, "3월")}{cell(2, "[확인 필요]")}</tr></tbl></sec>')
+    assert ("수학 평가 시기", "[확인 필요]") in _xml_units(ElementTree.fromstring(table))

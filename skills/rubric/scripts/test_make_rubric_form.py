@@ -289,3 +289,31 @@ def test_stage_names_and_scores_do_not_mix(tmp_path):
     mixed = {**STAGE_TASK, "areas": [{"name": "가", "elements": [{"name": "나", "levels": [["다", "잘함"], ["라", 2]]}]}]}
     with pytest.raises(FormError, match="단계 이름과 점수를 섞"):
         build(mixed, tmp_path / "x.hwpx")
+
+
+def test_absent_score_above_the_lowest_and_missing_scale_scores_are_told(tmp_path):
+    """미참여 12점이 만점 10점보다 높고, 줄 수 있는 6점이 척도에 없어도 말이 없었다 (Codex, 2026-12-30)."""
+    task = {"title": "발표", "areas": [{"name": "내용", "elements": [{"name": "근거", "levels": [["충분", 10], ["일부", 6], ["없음", 4]]}]}]}
+    said = "\n".join(build({**task, "base": [["미참여 학생", "12점"]], "scale": [10, 4]}, tmp_path / "x.hwpx"))
+    assert "12점(가장 낮은 합 4점)" in said and "척도에 없는 점수가 있음: 6." in said
+    said = "\n".join(build({**task, "base": [["미참여 학생", "3점"]], "scale": ["10~4"]}, tmp_path / "y.hwpx"))
+    assert "미참여" not in said and "없는 점수" not in said
+
+
+def test_the_timing_row_appears_only_when_given(tmp_path):
+    base = {"title": "1. 발표하기", "standards": ["[10공수2-02-04] 명제"], "methods": ["구술·발표"],
+            "areas": [{"name": "발표", "elements": [{"name": "설명", "levels": [["정확히 설명함", 10], ["일부 설명함", 5]]}]}]}
+    rows = {}
+    for name, spec in (("없음", base), ("있음", {**base, "timing": "5월 3주"}), ("빈칸", {**base, "timing": " "})):
+        out = tmp_path / f"{name}.hwpx"
+        build(spec, out)
+        with zipfile.ZipFile(out) as archive:
+            xml = archive.read("Contents/section0.xml").decode("utf-8")
+        found = re.findall(r"<hp:tr>.*?</hp:tr>", xml, re.S)
+        assert f'rowCnt="{len(found)}"' in xml
+        assert [int(re.search(r'rowAddr="(\d+)"', row).group(1)) for row in found] == list(range(len(found)))
+        rows[name] = len(found), "평가 시기" in xml, "5월 3주" in xml
+    assert rows["있음"] == (rows["없음"][0] + 1, True, True)
+    assert rows["빈칸"] == rows["없음"] and rows["없음"][1:] == (False, False)
+    with pytest.raises(FormError, match="timing"):
+        build({**base, "timing": 5}, tmp_path / "x.hwpx")

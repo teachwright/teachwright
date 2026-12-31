@@ -12,10 +12,11 @@ from collections import Counter
 from datetime import date
 
 from make_course_plan_input import term_of
+from course_plan_codes import unknown_code_warnings
 from make_course_plan_check_elementary import AI_WORDS, MONTH, elementary_warnings
 from school_calendar import holiday_warnings, span_warnings
 
-CODE_TEXT = r"[0-9]{1,2}[가-힣A-Za-z0-9]+[0-9]{0,2}-[0-9]{2}(?:-[0-9]{2})?"   # 10통사1-01-01, 6국02-01 (tools/test_standard_quotes.py와 같은 꼴)
+CODE_TEXT = r"[0-9]{1,2}[가-힣A-Za-z0-9Ⅰ-Ⅻ]+(?:\([가-힣]+\))?[0-9]{0,2}-[0-9]{2}(?:-[0-9]{2})?"   # 10통사1-01-01, 6국02-01, 9사(일사)01-01 (tools/test_standard_quotes.py와 같은 꼴)
 CODE = re.compile(rf"\[({CODE_TEXT})\]")
 RANGE = re.compile(rf"\[({CODE_TEXT})\]\s*[~∼]\s*\[({CODE_TEXT})\]")
 CODE_PARTS = re.compile(r"^(.+?)([0-9]{2})-([0-9]{2})(?:-([0-9]{2}))?$")
@@ -26,7 +27,7 @@ HIGH_SESSIONS = 16             # 고교 1학점 = 16회
 SEMESTER_WEEKS = 17            # 중·초 기준 시수는 연간 34주(학기 17주) 기준
 BASE_TOLERANCE = 1.0           # 기본점수 '8(32%)'의 % 차이 허용 (반올림)
 SCORE_TOLERANCE = 1e-6         # 소수 배점 합 비교 허용 오차 (1.1 + 2.2 ≠ 3.3 문제)
-ESTIMATED_WARNING = ("학사일정을 어림으로 넣음(calendar.estimated): 진도표의 기간·예정 시간·누계에 형광펜을 칠하고 첫 칸에 메모를 닮. "
+ESTIMATED_WARNING = ("학사일정을 어림으로 넣음(calendar.estimated): 진도표의 기간·예정 시간·누계에 형광펜을 칠하고 첫 칸에 메모를 붙임. "
                      "학교 학사일정을 받아 바꾸세요")
 
 
@@ -98,10 +99,17 @@ def standard_warnings(plan: dict) -> list[str]:
     taught = {c for lines in taught_lines for c in expand(lines, known)}
     assessed = {c for lines in assessed_lines for c in expand(lines, known)}
     warnings = []
+    lines = " ".join(line for group in taught_lines + assessed_lines for line in group)
+    if bare := list(dict.fromkeys(re.findall(rf"(?<![\[0-9가-힣A-Za-z]){CODE_TEXT}(?!\])", lines))):
+        warnings.append(f"대괄호가 없어 성취기준으로 읽지 못한 코드: {', '.join(bare[:MAX_SHOWN])}. [코드]처럼 적기")
+    if blank := [kind["name"] for kind in plan["evaluation"].get("kinds", []) if not kind["standards"] and kind.get("name")]:
+        warnings.append(f"성취기준 칸이 빈 평가: {', '.join(blank)}")
     if missing := _ordered(taught - assessed):
         warnings.append(f"진도표에서 가르치지만 평가 계획에 없는 성취기준 {len(missing)}개: {_shown(missing)}")
     if extra := _ordered(assessed - taught):
         warnings.append(f"평가에 있지만 진도표에 없는 성취기준 {len(extra)}개: {_shown(extra)}")
+    warnings += unknown_code_warnings(plan["info"], set(CODE.findall(lines + " " + " ".join(
+        standard["code"] for unit in (plan["evaluation"].get("achievement_levels") or {}).get("units", []) for standard in unit["standards"]))))
     return warnings + level_warnings(plan["evaluation"].get("achievement_levels"), taught, known)
 
 
@@ -114,8 +122,9 @@ def level_warnings(levels: dict | None, taught: set[str], known: set[str]) -> li
     warnings = []
     if missing := _ordered(taught - listed):
         warnings.append(f"성취수준(Ⅺ)에 없는 성취기준 {len(missing)}개: {_shown(missing)}")
+    names = {name for standard in standards for name in standard["levels"]}          # 한 곳에라도 있는 수준은 모두 있어야 한다
     empty = [standard["code"].strip("[]") for standard in standards
-             if not standard["levels"] or any(not text for text in standard["levels"].values())]
+             if not standard["levels"] or any(not standard["levels"].get(name) for name in names)]
     if empty:
         warnings.append(f"성취수준 진술이 빈 성취기준 {len(empty)}개: {_shown(empty)} (빈 칸은 그대로 둠)")
     return warnings
@@ -272,6 +281,8 @@ def hours_warnings(info: dict, total: int) -> list[str]:
         standard, basis = info["weekly_hours"] * SEMESTER_WEEKS, f"주당 {info['weekly_hours']}시간 × {SEMESTER_WEEKS}주"
     warnings = [f"예정 시간은 한 반 기준 '주당 시수 × 수업일 ÷ 5'로 셈: 누계 {total}시간 "
                 f"(기준 {basis} = {standard}시간)"]
+    if info.get("weekly_assumed"):
+        warnings.append(f"주당 시수를 받지 못해 학점과 같은 {info['weekly_hours']}시간으로 셈: 다르면 info.weekly_hours에 적기")
     if total < standard:
         warnings.append(f"예정 시간 누계 {total}시간이 기준 수업량 {standard}시간보다 {standard - total}시간 적음")
     if info["level"] == "고" and info["credits"] != info["weekly_hours"]:

@@ -79,6 +79,14 @@ interface IndexedSubject {
  * 2022 개정 별책 과목(영어Ⅰ [12영Ⅰ-01-01], 미적분Ⅰ 등)은 넣지 않는다: [12영Ⅰ01-01] 은 2015 개정 영어Ⅰ 의 다른 성취기준 코드다.
  */
 const BORROWED_BOOK = /\(\d{4}-\d+호\)$/;
+/** 2022 개정이 2015 개정 고시(제2015-74호)의 문장을 그대로 쓰는 과목(외국어 계열 등). 2022가 새로 정한 성취기준보다 뒤에 보여 준다. */
+const FROM_2015_BOOK = /\(2015-\d+호\)$/;
+
+export type CurriculumEdition = '2022' | '2015';
+/** 성취기준이나 과목의 문장이 어느 개정 고시에서 온 것인지. */
+export const editionOf = (item: { source?: { book?: string | null | undefined } | undefined }): CurriculumEdition => (
+  FROM_2015_BOOK.test(item.source?.book ?? '') ? '2015' : '2022'
+);
 
 function subjectNameVariants(name: string): string[] {
   const parts = name.split(', ').flatMap((part) => {
@@ -405,6 +413,10 @@ export class Curriculum {
     const limit = Math.min(Math.max(Math.trunc(options.limit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
     const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
     const subjectIds = options.subject ? new Set(this.findSubjects(options.subject, options).map((subject) => subject.id)) : null;
+    // "과학", "사회"처럼 넓은 이름이 교과(군) 이름이기도 하면 그 교과의 과목을 모두 본다 (통합과학, 물리학 등).
+    if (options.expand && options.subject && subjectIds) {
+      for (const subject of this.listSubjects({ subjectGroup: options.subject })) subjectIds.add(subject.id);
+    }
     const groupKeys = options.subjectGroup ? subjectGroupKeys(options.subjectGroup) : null;
     const wholeQuery = squash(query);
     const codeQuery = normalizeCode(query);
@@ -437,7 +449,8 @@ export class Curriculum {
     }
 
     // 확장 검색은 모든 낱말이 든 것을 앞에 두고, 모자란 만큼 일부만 든 것을 뒤에 이어 준다 (순서 규칙이 맞춘 낱말 수 먼저라 같은 정렬로 된다).
-    const pool = Curriculum.order(complete.length > 0 && !plan ? complete : passing, size, matchedTerms, finalScore);
+    const ordered = Curriculum.order(complete.length > 0 && !plan ? complete : passing, size, matchedTerms, finalScore);
+    const pool = plan ? this.newerFirst(ordered, matchedTerms) : ordered;
     return {
       query: asked,
       matchMode: complete.length > 0 ? 'all' : 'any',
@@ -449,6 +462,14 @@ export class Curriculum {
         matchedIn: decodeFields(fieldOrder[position]!),
       })),
     };
+  }
+
+  /** 맞춘 낱말 수가 같으면 2022 문장을 2015 고시에서 온 문장보다 앞에 둔다. 그 안의 차례는 그대로다. */
+  private newerFirst(ordered: Int32Array, matchedTerms: ArrayLike<number>): Int32Array {
+    const older = (position: number): number => (editionOf(this.standards[position]!.standard) === '2015' ? 1 : 0);
+    if (!ordered.some((position) => older(position) === 1)) return ordered;
+    const ranked = [...ordered].map((position) => ({ position, terms: matchedTerms[position]!, older: older(position) }));
+    return Int32Array.from(ranked.sort((a, b) => b.terms - a.terms || a.older - b.older).map((item) => item.position));
   }
 
   /** 질의에서 읽어 낸 학년(군)·학교급에 맞는 성취기준에 더하는 점수. */

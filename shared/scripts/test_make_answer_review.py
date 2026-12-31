@@ -314,7 +314,7 @@ def test_18_given_names_are_not_shown(run):  # noqa: F811
 @pytest.mark.parametrize("told", ["- 수상 실적: 수학경시대회 은상은 뺐습니다", "- 수상 실적: 행특에 쓸 수 없습니다", "- 수상 실적: 교내 대회와 교외 대회는 행특에 쓰지 않습니다"])
 def test_18_award_name_is_not_shown_anywhere_in_the_item(run, told):  # noqa: F811
     """바152 (r57)부터 뺀 내용의 수상 줄은 도구가 정한 말로 바꿔 적어 상 이름이 답변에 남지 않는다. 예전에는 상 이름을 막고 고쳐 쓰게 했다."""
-    sections = record(문장=f"[학생A, 행특]\n{S2}", **{"근거 표": rows(("1", B)), "뺀 내용": told})
+    sections = record(문장=f"[학생A, 행특]\n{S2}", **{"근거 표": rows(("1", B)), "뺀 내용": told, "쓰지 않은 메모": "- 일차함수 그래프 발표에서 기울기와 절편의 뜻을 표로 정리해 설명함: 다른 장면"})
     code, out = run("behavior-record", sections, memo=MEMO)
     assert code == 0 and "은상" not in answer(out) and "수상 실적: 행특에 쓸 수 없는 내용입니다." in answer(out), out
 

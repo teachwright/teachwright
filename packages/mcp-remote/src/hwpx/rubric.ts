@@ -33,7 +33,7 @@ const LINESEG_RE = /<hp:linesegarray>.*?<\/hp:linesegarray>/s;
 type Level = [string, number | string];
 interface Element { name: string; levels: Level[]; feedback: string | null }
 interface Area { name: string; elements: Element[] }
-export interface RubricTask { title: string; standards: string[]; methods: unknown[]; areas: Area[]; stages: boolean; base: [string, string][]; notes: string[]; scale: unknown }
+export interface RubricTask { title: string; standards: string[]; methods: unknown[]; timing: string; areas: Area[]; stages: boolean; base: [string, string][]; notes: string[]; scale: unknown }
 type Get = (col: number, row: number) => string;
 
 const total = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
@@ -151,6 +151,8 @@ function checkTask(task: unknown, where: string): RubricTask {
     if (pyStr(method).length > RUBRIC_LIMITS.methodChars) throw new FormError(`${where}: 평가 방법은 ${RUBRIC_LIMITS.methodChars}자까지 (예: "기타(관찰)")`);
     if (!METHODS.includes(methodName(method))) throw new FormError(`${where}: 평가 방법 '${pyStr(method)}'는 양식에 없음. 쓸 수 있는 것: ${METHODS.join(', ')}`);
   }
+  const timing = task.timing;
+  if (timing !== undefined && timing !== null && typeof timing !== 'string') throw new FormError(`${where}: 'timing'(평가 시기)은 글이어야 함`);
   const standards = or(task.standards, []);
   if (!Array.isArray(standards) || !standards.every((line) => typeof line === 'string')) throw new FormError(`${where}: 'standards'는 글 목록이어야 함`);
   checkCount(standards, RUBRIC_LIMITS.standards, `${where} 성취기준 줄`);
@@ -164,7 +166,7 @@ function checkTask(task: unknown, where: string): RubricTask {
   if (Array.isArray(notes)) checkCount(notes, RUBRIC_LIMITS.notes, `${where} 유의사항 줄`);
   const areas = checkAreas(task.areas, where);
   return {
-    title: needText(task.title, `${where} 제목`), standards: standards as string[], methods,
+    title: needText(task.title, `${where} 제목`), standards: standards as string[], methods, timing: strip(timing ?? ''),
     areas, stages: usesStages(areas, where), base: (base as unknown[][]).map((row) => [pyStr(row[0]), pyStr(row[1])]),
     notes: notes === undefined || notes === null ? [...DEFAULT_NOTES] : notes as string[], scale: task.scale,
   };
@@ -263,8 +265,14 @@ function headRows(at: Get, task: RubricTask): [string[], number[]] {
     cell(at(0, 0), 0, stdH, texts(at(0, 0), ['성취기준'])) + cell(stdTc, 0, stdH, texts(stdTc, lines, styles)),
     cell(at(0, 1), 1, MIN_ROW, texts(at(0, 1), ['평가 방법'])) + cell(at(2, 1), 1, MIN_ROW, texts(at(2, 1), [methodsLine(task.methods)])),
   ];
+  const heights = [stdH, MIN_ROW];
+  if (task.timing) {
+    const h = rowHeight(task.timing, widthOf(at(2, 1)));
+    heights.push(h);
+    rows.push(cell(at(0, 1), 2, h, texts(at(0, 1), ['평가 시기'])) + cell(at(2, 1), 2, h, texts(at(2, 1), [task.timing])));
+  }
   const headerH = Number(group(/height="(\d+)"/, group(/<hp:cellSz [^>]*>/, at(2, 2)), 1));
-  return [rows, [stdH, MIN_ROW, headerH]];
+  return [rows, [...heights, headerH]];
 }
 
 const maxScore = (element: Element): number => Math.max(...element.levels.map(([, s]) => Number(s)));
@@ -355,9 +363,9 @@ function table(baseTable: string, task: RubricTask, tableId: number): string {
   const [head, headH] = headRows(at, task);
   const baseHeader = Array.from(baseTable.matchAll(/<hp:tr>(.*?)<\/hp:tr>/gs), (found) => found[1] ?? '')[2] ?? '';
   const header = task.stages ? replaceEvery(baseHeader, '채점 기준 및 배점', '채점 기준') : baseHeader;
-  const [body, bodyH] = bodyRows(at, task, 3);
-  const [tail, tailH] = tailRows(at, task, 3 + body.length);
-  const rows = [head[0] ?? '', head[1] ?? '', subAll(header, ADDR_RE, (_, start) => `${start}2`), ...body, ...tail];
+  const [body, bodyH] = bodyRows(at, task, headH.length);
+  const [tail, tailH] = tailRows(at, task, headH.length + body.length);
+  const rows = [...head, subAll(header, ADDR_RE, (_, start) => `${start}${head.length}`), ...body, ...tail];
   const heights = [...headH, ...bodyH, ...tailH];
   let opening = group(/^<hp:tbl [^>]*>/, baseTable);
   opening = subAll(opening, /rowCnt="\d+"/, () => `rowCnt="${rows.length}"`);

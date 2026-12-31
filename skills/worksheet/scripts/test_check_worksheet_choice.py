@@ -230,3 +230,16 @@ def test_matching_answer_text_turns_the_explanation_guess_into_a_note(explain):
     assert check.answer_problems(concept(item))
     stated = concept({**item, "answer_text": "엽록체"})
     assert not check.answer_problems(stated) and len(check.answer_notes(stated)) == 1 and "④" in check.answer_notes(stated)[0]
+
+
+def test_two_options_with_the_right_answer_are_refused():
+    """9시 20분이 ①과 ②에 모두 있었다 (Codex, 2026-12-30)."""
+    item = {"kind": "선택형", "text": "9시 12분에서 8분 뒤는?", "options": ["9시 20분", "9시  20분", "9시 21분"], "answer": 1}
+    assert any("둘 이상" in line for line in check.answer_problems(concept(item)))
+    assert not check.answer_problems(concept({**item, "options": ["9시 20분", "9시 22분", "9시 21분"]}))
+
+
+def test_set_braces_make_options_different():
+    item = {"kind": "선택형", "text": "1과 2를 원소로 갖는 집합의 표기는?", "options": ["{1, 2}", "1, 2", "(1, 2)"], "answer": 1}
+    assert not check.answer_problems(concept(item))
+    assert check.answer_problems(concept({**item, "options": ["{{x=1}}", "x=1", "x=2"]}))

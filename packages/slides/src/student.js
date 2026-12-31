@@ -1,4 +1,4 @@
-/* 학생용 사본: 교사 전용 칸(메모, 예상 답, 정답·풀이, 자료 읽기 답, 요청 정보, 성취기준 해설)을 뺀다.
+/* 학생용 사본: 교사 전용 칸(메모, 예상 답, 정답·풀이, 카드 뒷면, 자료 읽기 답, 요청 정보, 성취기준 해설)을 뺀다.
    Teachpod server/export.js 의 studentCopy 를 옮겼다. sec(목표 시간)와 order 장면(스스로 점검할 정답 순서)은 그대로 둔다. */
 import { loadEngine } from "./engine.js";
 
@@ -26,6 +26,7 @@ export function studentCopy(deck) {
       if (c.type === "quiz") { c.answer = -1; c.explain = ""; }
       if (c.type === "source" && Array.isArray(c.questions)) c.questions = c.questions.map((x) => ({ ...x, a: "" }));
       if (c.type === "solve") c.answer = "";
+      if (c.type === "cards" && Array.isArray(c.cards)) c.cards = c.cards.map((x) => { if (!x || typeof x !== "object") return x; const { back, ...front } = x; return front; });   /* 뒷면에 답을 적은 카드가 있다 */
       if (c.type === "sentence") { delete c.lit; delete c.ko; }
       if (c.type === "free" && Array.isArray(c.blocks)) {
         c.blocks = c.blocks.map((b) => (b && b.kind === "quiz" ? { ...b, answer: -1, explain: "" }

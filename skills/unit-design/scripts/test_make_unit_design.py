@@ -434,3 +434,53 @@ def test_learner_state_given_by_the_teacher_is_written_as_is(tmp_path):
     body, _ = make(tmp_path, spec)
     assert "중학교 조선 단원 학습함" in body and "제도는 한 번 만들면 그대로라고 여김" in body
     assert "[학습자 실태 입력 필요]" not in body
+
+
+def _changed(path, value):
+    unit = copy.deepcopy(UNIT)
+    spot = unit
+    for key in path[:-1]:
+        spot = spot[key]
+    spot[path[-1]] = value
+    return alignment_warnings(unit)
+
+
+@pytest.mark.parametrize("path, value, told", [
+    (("stage2", "evidence", 1, "periods"), "2차시 끝", "읽지 못해 단원 밖"),
+    (("stage3", 1, "assessment"), "관찰", "2차시 평가가 2단계 배치(형성)와 3단계 흐름표(없음)"),
+    (("stage3", 1, "periods"), "1~2", "두 번 나온 차시 [1]"),
+])
+def test_places_that_do_not_agree_are_reported(path, value, told):
+    """2026-12-30 스킬 점검."""
+    assert any(told in line for line in _changed(path, value))
+
+
+def test_a_middle_dot_joins_two_periods():
+    assert _changed(("stage2", "evidence", 2, "periods"), "3·4") == []
+
+
+def test_reversed_rows_are_reported():
+    assert any("차례" in line for line in _changed(("stage3",), list(reversed(UNIT["stage3"]))))
+
+
+def test_a_period_without_assessment_is_not_marked_for_checking(tmp_path):
+    unit = copy.deepcopy(UNIT)
+    unit["stage3"][1]["assessment"] = ""
+    build(unit, tmp_path / "u.hwpx")
+    build(UNIT, tmp_path / "v.hwpx")
+    assert texts(section(tmp_path / "u.hwpx")).count("[확인 필요]") == texts(section(tmp_path / "v.hwpx")).count("[확인 필요]")
+
+
+@pytest.mark.parametrize("words, clean", [("형성. 수행평가 없음", True), ("형성(수행 평가 미실시)", True), ("형성, 수행", False)])
+def test_an_assessment_that_is_not_done_does_not_count(words, clean):
+    assert (_changed(("stage3", 1, "assessment"), words) == []) is clean
+
+
+def test_a_blank_in_a_headed_table_is_named_by_its_column(tmp_path):
+    """"형성: [확인 필요]"처럼 옆 칸의 글이 이름이 되어 어느 칸인지 알 수 없었다 (2026-12-30)."""
+    from answer_files import find_places
+    spec = copy.deepcopy(UNIT)
+    spec["stage3"][0]["assessment"] = "[확인 필요]"
+    build(spec, tmp_path / "단원.hwpx")
+    texts = [place.text for place in find_places([tmp_path / "단원.hwpx"])]
+    assert "1 평가: [확인 필요]" in texts

@@ -99,7 +99,7 @@ python scripts/make_answer.py --skill assessment-items --said "시험 문제 내
 
 ## 6. 파일 만들기
 
-한글(hwpx) 파일을 만든다. 단원평가·정기시험은 4개(문제지 원안지, 문제지 학생용, 정답및채점기준, 문항정보표), 형성평가는 문항정보표를 뺀 3개다 (교사가 원하면 4개).
+한글(hwpx) 파일을 만든다. 단원평가·정기시험은 4개(문제지 원안지, 문제지 학생용, 정답및채점기준, 문항정보표), 형성평가는 문항정보표를 뺀 3개다(교사가 원하면 4개).
 
 **네 파일은 지시 파일 하나로 한 번에 만든다.** 파일별 내용과 칸 너비는 `references/exam-file-making.md`의 "파일별 만드는 법 표"를 따른다.
 
@@ -109,7 +109,7 @@ python scripts/make_answer.py --skill assessment-items --said "시험 문제 내
 
 ### 기본 문제지: 원안지 채우기
 
-`references/exam-file-making.md`대로 `지시.json`에 `head`(머리), `items`(문항과 `verdicts`), `key`(서답형 채점 기준), 필요하면 `info`(문항정보표)를 적는다.
+`references/exam-file-making.md`대로 `지시.json`에 `head`(머리), `items`(문항과 `verdicts`), `key`(서답형 채점기준), `info`(문항정보표. 정기시험 필수)를 적는다.
 
 ```
 python scripts/make_exam.py 지시.json 결과폴더 --check
