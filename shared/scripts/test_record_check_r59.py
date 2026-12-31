@@ -83,6 +83,7 @@ def test_other_words_of_the_memo_do_not_open_the_purpose_check(extra):
     ("산불의 원인은 건조한 날씨라고 발표함.", "산불이 건조한 날씨 때문에 난다고 발표함."),
     ("입자가 커서 거름종이를 못 지나간다고 설명함.", "입자가 크기 때문에 거름종이를 지나가지 못한다고 설명함."),
     ("삼각형을 작도함.", "두 변의 길이가 같도록 삼각형을 작도함."),
+    ("남은 우유 개수를 적어 못 마신 사람이 가져가게 함.", "남은 우유 개수를 적어 두고 못 마신 사람이 가져가도록 챙김."),
     ("물이 안 넘치게 조금씩 부음.", "물이 넘치지 않도록 조금씩 부음."),
     ("한 달 넘게 매일 화분에 물을 줌.", "한 달이 넘도록 매일 화분에 물을 줌."),
     ("친구들과 교실 청소를 함.", "친구들과 함께 교실을 깨끗하게 함."),
@@ -144,3 +145,9 @@ def test_what_a_student_values_needs_the_memo(words):
     draft = "양쪽 의견을 칠판에 정리하고 투표로 정함. " + words
     assert unsupported_words(draft, MEETING)
     assert unsupported_words(draft, MEETING + " 의견과 절차를 소중하고 중요하게 여긴다고 말함.") == []
+
+
+@pytest.mark.parametrize("memo", ["남은 우유를 상자에 넣어 둠.", "남은 우유를 친구가 가져감.", "남은 우유를 챙겨 가게 함."])
+def test_letting_needs_the_same_verb_in_the_memo(memo):
+    """메모에 같은 동사의 "~게 함"이 없으면 "~도록"은 지어낸 목적이다."""
+    assert "가져가도록" in unsupported_words("남은 우유를 친구들이 가져가도록 둠.", memo)

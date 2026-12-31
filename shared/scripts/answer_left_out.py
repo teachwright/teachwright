@@ -11,7 +11,9 @@ from answer_pages import student_level
 
 ITEM_NAMES = {"subject-record": "세특", "activity-record": "창체 특기사항", "behavior-record": "행특"}
 ANYWHERE = "학생부 어느 항목에도 쓸 수 없어 넣지 않았습니다."
+OTHERS_NAME = "다른 학생의 사정"
 # (이름, 알아보는 말, 까닭). {item}은 스킬의 항목 이름. 수상·대회는 아래 _award_kind가 따로 본다
+COLLEGE_EVENT = "대학이 연 강좌나 행사"          # "대학 강좌 수강"은 대학 이름이 아니다 (2026-12-30 새 학생 2, 14)
 KINDS = (
     ("학교폭력 조치사항", r"학교\s?폭력", "{item} 문장에 넣지 않았습니다. 기재요령의 정해진 형식으로 '학교폭력 조치상황 관리'에 직접 입력하세요."),
     ("공인어학시험", r"공인\s?어학|어학\s?시험|TOEIC|토익|TOEFL|토플|TEPS|텝스|HSK|JLPT|JPT|DELF|한자\s?(?:능력|시험)", ANYWHERE),
@@ -25,13 +27,17 @@ KINDS = (
     ("특정 대학명과 지원 목표", r"(?:대학|의대)[^:\n]{0,15}(?:지원|목표|희망|합격)|(?:지원|목표|희망)[^:\n]{0,10}(?:대학|의대)",
      "구체적인 대학명은 학생부 어느 항목에도 쓸 수 없고, 지원 목표는 활동에서 관찰한 사실이 아니어서 넣지 않았습니다."),
     ("특정 대학명", r"대학|의대|합격", "구체적인 대학명은 학생부 어느 항목에도 쓸 수 없고, 그 대학이나 학과에 지원하려는 목표도 문장에 쓰지 않습니다."),
+    (COLLEGE_EVENT, r"대학[가-힣]*\s?(?:[가-힣]+\s)?(?:강좌|강의|체험|캠프|특강|행사)", "학교교육계획에 따라 학교에서 한 활동인지 확인되지 않아 뺐습니다."),
     ("봉사활동", r"(?<!해외 )(?<!해외)봉사", "{item}에 쓰지 않는 내용이라 뺐습니다. 실적은 학교의 봉사활동 처리 절차에 따라 따로 입력해 주세요."),
     ("학생의 다짐", r"다짐|각오", "각오나 다짐은 교사가 관찰한 사실이 아니어서 뺐습니다."),
-    ("이전의 부족을 짐작하게 하는 표현", r"부족|부정적|잘못|실수|이전\s?상태|고치기\s?전", "부정적 서술로 읽힐 수 있어 빼고, 학생이 한 행동만 썼습니다."),
+    ("특정 기관명, 상호명, 강사명", r"^[^:：\n]*?(?:상호|기관명|기관\s?이름|업체|회사\s?(?:명|이름)|강사\s?(?:명|이름)|상표)", "구체적인 이름은 학생부에 쓸 수 없어 넣지 않았습니다."),
+    (OTHERS_NAME, r"다른\s?(?:학생|친구|모둠원)|친구(?:의|들의)?\s?(?:사정|건강|부족|실수|잘못|일)", "다른 학생이 드러날 수 있어 뺐습니다."),
+    ("이전의 부족을 짐작하게 하는 표현", r"부족|부정적|해가\s?[되될]|잘못|실수|이전\s?상태|고치기\s?전", "부정적 서술로 읽힐 수 있어 빼고, 학생이 한 행동만 썼습니다."),
 )
 # 수상·등수. 상 이름 뒤에 조사가 붙은 꼴("장려상을 받은 일")도 본다. "대상"은 "입력 대상과"와 가를 수 없어 "대상 수상", "대상을 받"만 본다
 AWARD = re.compile(r"수상|상장|입상|우승|메달|(?<![가-힣])(?:금|은|동|장려|최우수|우수)상(?=[^가-힣]|[을를은이의도과]|$)|"
                    r"(?<![가-힣])대상\s?(?:수상|을\s?받)|상을\s?받|(?<!\d)\d{1,2}\s?[위등](?![가-힣])")
+KIND_SHAPE = re.compile(r"[가-힣\s]{0,16}(?:명|이름|정보|사정|활동|내용|표현|형편|상태)")          # 값이 아니라 종류를 적은 말
 AWARD_REASON = "{item}에 쓸 수 없는 내용입니다."
 SCHOOL_AWARD = " 교내 수상은 '수상경력' 항목에만 입력합니다."          # 초등학교 학생부에는 수상경력 항목이 없다 (record-guide 9장)
 
@@ -89,7 +95,18 @@ def _kinds(line: str) -> list[tuple[str, str]]:
     found += [award] if award and not any(name == "교외상" for _, name, _ in found) else []
     if any(name == "특정 대학명과 지원 목표" for _, name, _ in found):
         found = [kind for kind in found if kind[1] != "특정 대학명"]
+    if any(name == COLLEGE_EVENT for _, name, _ in found) and not re.search(r"대학교?명|대학교?\s?이름", line):
+        found = [kind for kind in found if kind[1] != "특정 대학명"]
+    if any(name == OTHERS_NAME for _, name, _ in found):          # "다른 학생의 부족"은 이 학생의 부족이 아니다
+        found = [kind for kind in found if not kind[1].startswith("이전의 부족")]
     return [(name, reason) for _, name, reason in sorted(found)]
+
+
+def _unknown_kinds(line: str) -> list[str]:
+    """아는 종류와 나란히 적은 모르는 종류의 이름("작품명, 대학명"의 작품명). 버리면 뺀 사실이 알려지지 않는다. 까닭(쌍점 뒤)과 괄호 안의 값은 보지 않는다."""
+    named = re.sub(r"\([^()]*\)", "", re.split(r"[:：]", line)[0])
+    pieces = [piece.strip() for piece in re.split(r",|\s및\s", named)]
+    return [piece for piece in pieces if len(pieces) > 1 and KIND_SHAPE.fullmatch(piece) and not _kinds(piece)]
 
 
 def fixed_left_out(items: list[str], skill: str, memo: str) -> list[str]:
@@ -107,4 +124,5 @@ def fixed_left_out(items: list[str], skill: str, memo: str) -> list[str]:
         for name, reason in kinds:
             text = f"{name}: {reason.format(item=item)}" + (award_tail if name == "수상 실적" else "")
             lines += [] if text in lines else [text]
+        lines += [piece for piece in _unknown_kinds(line) if piece not in lines]
     return lines

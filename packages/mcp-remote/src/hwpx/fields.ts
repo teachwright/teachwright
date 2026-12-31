@@ -128,7 +128,7 @@ export const RUBRIC_HINTS: Hints = {
 export const LESSON_HINTS: Hints = {
   unit: '모르는 이름입니다. 단원은 topic에 넣으세요',
   standards: 'rows에 {"label": "성취기준", "text": "[코드] 문장"}으로 넣으세요',
-  teacher: '교사 이름을 넣을 자리는 없습니다. 교사 준비물이면 prep 안의 teacher에, 교사 활동이면 steps 안의 teacher에 넣으세요',
+  teacher: '교사 이름은 선생님이 말한 때만 instructor(수업자)에 넣으세요. 교사 준비물이면 prep 안의 teacher에, 교사 활동이면 steps 안의 teacher에 넣으세요',
 };
 export const EXAM_HINTS: Hints = {
   points: '총점은 문항 배점을 더해 저절로 나옵니다. 이 칸은 빼세요',

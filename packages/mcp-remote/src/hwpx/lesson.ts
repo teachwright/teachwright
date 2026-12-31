@@ -8,6 +8,7 @@
 import FORM_JSON from './forms/lesson.json' with { type: 'json' };
 import { clean } from './build.js';
 import { equationXml, splitEquations } from './equation.js';
+import { equationScript } from './sheet.js';
 import {
   FormError, HEADER, PREVIEW, SECTION, checkCount, checkSize, escapeXml, findAll, get, group, indexOf, isRecord, or, packForm, pyStr,
   replaceOnce, stringsIn, strip, subAll, subFirst, textUnits, type FormPackage,
@@ -16,7 +17,8 @@ import {
 const FORM = FORM_JSON as FormPackage;
 const TABLE_RE = /<hp:tbl .*?<\/hp:tbl>/s;
 const CELL_RE = /<hp:tc .*?<\/hp:tc>/s;
-const GOAL_NUMBER = /^\s*\d+[.)]\s*/;
+const GOAL_NUMBER = /^\s*\d+[.)](?!\d)\s*/; // "3.1 운동", "2.5배"의 숫자는 번호가 아니다
+const OPTIONAL_ROWS = [['target', '대상'], ['date', '일시'], ['instructor', '수업자']] as const; // 값을 줄 때만 생기는 행
 const COLUMNS = [3800, 6000, 14400, 10600, 9700, 3694];
 const INTEGRATED_COLUMNS = [3800, 4400, 23000, 3694, 8300, 5000];
 type Layout = 'split' | 'integrated';
@@ -109,7 +111,7 @@ class Writer {
     const pieces: string[] = [];
     for (const [piece, isEquation] of splitEquations(value)) {
       if (isEquation) {
-        pieces.push(`<hp:run charPrIDRef="${char}">${equationXml(this.nextId, clean(piece))}<hp:t/></hp:run>`);
+        pieces.push(`<hp:run charPrIDRef="${char}">${equationXml(this.nextId, equationScript(clean(piece)))}<hp:t/></hp:run>`);
         this.nextId += 1;
       } else if (clean(piece)) {
         pieces.push(`<hp:run charPrIDRef="${char}"><hp:t>${escapeXml(clean(piece))}</hp:t></hp:run>`);
@@ -306,6 +308,10 @@ function infoTable(writer: Writer, table: string, spec: LessonSpec): string {
       + s2 + cell(s3, 6, row, sizeOf(s3)[0], h, writer.paragraphs(right, LABEL_PARA, INFO_CHAR)));
     heights.push(h);
   });
+  for (const [key, name] of OPTIONAL_ROWS) {
+    const value = textOf(spec.raw, key);
+    if (strip(value) !== '') textRow(at(0, 2), bodyOf(at(0, 0)).replace('대주제', name), value, writer.wordWrap(INFO_PARA), INFO_CHAR);
+  }
   textRow(at(0, 2), bodyOf(at(0, 2)), (goals.length ? goals : ['']).join('\n'), writer.wordWrap(GOAL_PARA), GOAL_CHAR);
   for (const extra of spec.rows) {
     const labelBody = writer.paragraphs(label(pyText(extra.label)), LABEL_PARA, LABEL_CHAR);

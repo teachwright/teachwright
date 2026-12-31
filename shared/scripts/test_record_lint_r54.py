@@ -3,6 +3,8 @@
 도구가 "고침"을 어색한 말로만 막고 "한자어 동사 + 함"으로 바꾸라 해서, AI가 "잘못된 곳을 찾아 수정함"으로 바꾸어 통과했다.
 공통 규칙 3장 "고친 일": 풀이·계산·답의 잘못을 고친 일은 '수정함', '보완함'으로 바꿔도 틀렸었다는 뜻이 남는다.
 글·설계·발표 자료를 의견에 따라 다듬은 일은 '수정함'으로 쓸 수 있다."""
+import pytest
+
 from record_lint import lint
 
 
@@ -105,3 +107,18 @@ def test_lesson_content_is_not_blocked_r55():
     for text in ("공황 장애 진단을 받은 뒤에도 꾸준히 출석함.", "사교육으로 익힌 풀이를 발표함.", "수학 대회에서 메달을 받음.",
                  "학습이 부진하였으나 꾸준히 복습함.", "발표를 두려워했으나 끝까지 마침.", "태도가 개선됨."):
         assert lint(text), text
+
+
+@pytest.mark.parametrize("text", ["사진을 찍어 재는 방법으로 바꾼 뒤 흔들림이 줄었다고 전함.", "어느 쪽을 쓸지 막혔다고 말한 뒤 군청 자료를 씀."])
+def test_words_copied_from_the_memo_are_told_with_a_better_form(text):
+    assert any("그대로 옮겨" in issue["message"] for issue in lint(text))
+
+
+@pytest.mark.parametrize("text", ["흔들림이 줄어든 점을 설명함.", "안내문의 내용을 학급에 전함.", "평균을 냈다고 답함."])
+def test_plain_record_endings_are_not_told(text):
+    assert not any("그대로 옮겨" in issue["message"] for issue in lint(text))
+
+
+@pytest.mark.parametrize("text", ["안내 방송을 맡아 운동장 대신 강당에 모인다고 전함.", "안내 방송에서 행사가 끝났다고 전함."])
+def test_an_announcement_by_the_student_is_not_a_copied_memo(text):
+    assert not any("그대로 옮겨" in issue["message"] for issue in lint(text))

@@ -98,3 +98,82 @@ def test_three_views_stand_in_third_angle_places():
     at = {part.text: part.points[0] for part in parts if part.kind == "text"}
     assert at["평면도"][0] == at["정면도"][0] < at["우측면도"][0]
     assert at["평면도"][1] < at["정면도"][1] == at["우측면도"][1]
+
+
+CORNER = {"kind": "도형", "points": {"A": [0, 0], "B": [0, 1], "C": [1, 1]}, "lines": ["AB", "BC"]}
+
+
+@pytest.mark.parametrize("lengths, wrong", [
+    ({"AB": "1 m", "BC": "1 cm"}, ["선분 BC"]),
+    ({"AB": "1 m", "BC": "100 cm"}, []),
+    ({"AB": "10 mm", "BC": "1 cm"}, []),
+    ({"AB": "1 km", "BC": "1000 m"}, []),
+    ({"AB": "3 cm", "BC": "3 cm"}, []),
+    ({"AB": "3", "BC": "3 cm"}, []),                      # 단위가 하나뿐이면 안 적은 것도 같은 단위로 본다
+    ({"AB": "0"}, ["선분 AB"]),
+    ({"AB": "0", "BC": "2"}, ["선분 AB"]),
+    ({"AB": "x", "BC": "2"}, []),
+])
+def test_units_and_zero_are_compared_with_the_drawing(lengths, wrong):
+    """단위를 떼고 견주어 1 m와 1 cm를 같은 길이로 그리고, 길이 0은 읽지 못한 글로 보고 지나갔다."""
+    assert shape_problems({**CORNER, "lengths": lengths}) == wrong
+
+
+@pytest.mark.parametrize("f, start, end, count", [
+    ("1/x", -1, 6, 2), ("1/x", 1, 6, 1), ("1/(x-1/3)", -1, 2, 2), ("1/x**2", -1, 6, 2),
+    ("1000*x", -1, 1, 1), ("1/(x**2+1)", -3, 3, 1), ("x**3", -5, 5, 1)])
+def test_a_curve_is_cut_only_where_it_breaks(f, start, end, count):
+    """이웃한 두 점이 점근선 양쪽에 있으면 곧은 선으로 이어 그렸다 (Codex 검토, 2026-12-30)."""
+    runs = curve_runs({"f": f, "from": start, "to": end}, -200, 200)
+    assert len(runs) == count and all(-200.001 <= y <= 200.001 for run in runs for _, y in run)
+    if count == 2:
+        assert max(y for _, y in runs[0]) - min(y for _, y in runs[0]) > 190          # 가지가 그림 끝까지 간다
+
+
+@pytest.mark.parametrize("f, start, end, high, count", [
+    ("1/x", -1, 6, 10000, 2), ("abs(x)/x", -1, 6, 100, 2), ("tan(x)", 0, 3, 10000, 2), ("1/(x-0.01)**2", -1, 6, 10000, 2),
+    ("sin(8*x)", -1, 1, 1, 1), ("cos(x)", -3, 3, 1, 1), ("2", -1, 1, 5, 1), ("abs(x-0.001)", -1, 1, 1, 1), ("1000*x", -1, 1, 1, 1)])
+def test_breaks_are_found_however_tall_the_drawing_is(f, start, end, high, count):
+    assert len(curve_runs({"f": f, "from": start, "to": end}, -high, high)) == count
+
+
+def test_a_branch_reaches_the_edge_when_the_end_is_the_asymptote():
+    for start, end in ((0, 1), (-1, 0)):
+        run = curve_runs({"f": "abs(1/x)", "from": start, "to": end}, 0, 1000)
+        assert len(run) == 1 and max(y for _, y in run[0]) == pytest.approx(1000)
+
+
+def test_a_smooth_curve_is_not_measured_too_often(monkeypatch):
+    calls = []
+    monkeypatch.setattr("fill_exam_draw.value_of", lambda *given: calls.append(1) or value_of(*given))
+    curve_runs({"f": "sin(8*x)", "from": -1, "to": 1}, -1, 1)
+    assert len(calls) < 2500          # 끊긴 곳을 칸마다 끝까지 찾으면 5,843번이다
+
+
+@pytest.mark.parametrize("spot", [0, 0.1, 1 / 3, -0.77])
+def test_a_step_has_no_upright_line(spot):
+    """끊긴 자리로 다가가다 건너편 높이까지 재어 세로선이 찍혔다 (Codex 3차 검토)."""
+    runs = curve_runs({"f": f"abs(x-({spot}))/(x-({spot}))", "from": -1, "to": 1}, -1, 1)
+    assert [{round(y, 6) for _, y in run} for run in runs] == [{-1.0}, {1.0}]
+    assert runs[0][-1][0] == pytest.approx(spot, abs=1e-6) and runs[1][0][0] == pytest.approx(spot, abs=1e-6)
+
+
+@pytest.mark.parametrize("f, start, end, high", [("1/(x-1)**2-2", 0, 500, 3), ("1/(x-1)**2", 0.9, 60, 200), ("1/(x-59.9)**2", 0, 60, 200)])
+def test_an_asymptote_in_the_first_or_last_step_is_found(f, start, end, high):
+    runs = curve_runs({"f": f, "from": start, "to": end}, 0, high)
+    assert len(runs) == 2 and all(max(y for _, y in run) == pytest.approx(high) for run in runs)
+
+
+@pytest.mark.parametrize("shape, pieces", [("1/(x-({p}))", 2), ("1/(x-({p}))**2", 2), ("-1/(x-({p}))**2", 2), ("1/(x-({p}))**2-2", 2), ("abs(x-({p}))/(x-({p}))", 2),
+                                           ("abs(x-({p}))", 1), ("(x-({p}))**2", 1), ("1/((x-({p}))**2+1)", 1), ("sin(x-({p}))", 1),
+                                           ("1/sqrt(abs(x-({p})))-7", 2), ("7-1/sqrt(abs(x-({p})))", 2), ("exp(-(x-({p}))**2)", 1),
+                                           ("x+1/(x-({p}))**2", 2), ("-30*x+1/(x-({p}))**2", 2), ("30*x-1/(x-({p}))**2", 2), ("x**2-30*x", 1), ("abs(x-({p}))**(1/8)", 1), ("-log(abs(x-({p})))", 2)])
+@pytest.mark.parametrize("start, end", [(-120, 120), (-3, 3), (0, 7), (-1, 60)])
+def test_breaks_are_found_wherever_they_fall(shape, pieces, start, end):
+    """끊긴 자리가 칸의 어디에 놓여도 같아야 한다. 자리 하나만 보고 고치다 다른 자리를 놓쳤다 (Codex 5차 검토)."""
+    for part in (0.004, 0.021, 0.2, 0.3337, 0.5, 0.5004, 0.77, 0.9979):
+        spot = round(start + (end - start) * part, 4)
+        runs = curve_runs({"f": shape.format(p=spot), "from": start, "to": end}, -20000, 20000)
+        assert len(runs) == pieces, (spot, len(runs))
+        if pieces == 2:
+            assert runs[0][-1][0] <= spot + 1e-6 and runs[1][0][0] >= spot - 1e-6, spot

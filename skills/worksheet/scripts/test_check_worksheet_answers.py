@@ -151,3 +151,14 @@ def test_label_that_is_part_of_the_answer_is_a_hint_not_a_block(tmp_path):
                                                    {"label": "기체", "lines": ["잎은 [[이산화 탄소]]를 받아들인다."]}]}]}
     assert len(label_hints(doc)) == 1 and "'빛에너지'" in label_hints(doc)[0]
     assert student_gate(doc, False, tmp_path / "a.hwpx") == [f"확인 필요: {label_hints(doc)[0]}"]
+
+
+def test_steps_the_student_reads_are_checked_but_the_teacher_time_is_not():
+    """실습 지시문이 보기로 여겨져 빈칸 답이 그대로 나갔고, 교사용 시간 15분이 답과 같다고 막혔다 (Codex, 2026-12-30)."""
+    doc = activity_doc()
+    doc["activities"][0]["parts"].append({"kind": "steps", "items": ["광합성은 양분을 만드는 과정이다. 짝에게 설명하세요."]})
+    assert any("광합성" in leak for leak in check.answer_leaks(doc))
+    timed = activity_doc()
+    timed["activities"][0]["time"] = "15분"
+    timed["questions"] = [{"kind": "단답형", "text": "9시 12분부터 9시 27분까지 걸린 시간은?", "answer": "15분"}]
+    assert check.answer_leaks(timed) == []

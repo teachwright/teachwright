@@ -12,12 +12,12 @@ from __future__ import annotations
 import re
 
 from fill_exam_judge import ask
+from fill_exam_asks import ask_problem, asked_side
 from fill_exam_parse import CIRCLED, WRITTEN
 from fill_hwpx import FillError, is_text
 
 STATEMENT = re.compile(r"\s*(맞음|틀림)\s*[:：]\s*(.*\S)\s*", re.S)
 CONSONANTS = re.compile(r"\s*[①-⑤]?\s*[ㄱ-ㅎ](?:\s*[,·]\s*[ㄱ-ㅎ])*\s*")
-NEGATIVE = re.compile(r"옳지 않|틀린|잘못|(?:적절|알맞|바르)[가-힣]*\s?않")
 VARIABLE_KEYS = {"change": "바꾸는 것", "keep": "같게 하는 것", "measure": "재는 것"}
 SAME = re.compile(r"(?:같게|일정하게|똑같이)\s*(?:해야|할|하는|유지)|통제\s*변인")
 DIFFERENT = re.compile(r"다르게\s*(?:해야|할|하는)|조작\s*변인")
@@ -84,11 +84,13 @@ def check_statements(item: dict, choices: list[str], where: str) -> None:
     found = {name: STATEMENT.fullmatch(str(text)) for name, text in verdicts.items()}
     if not all(found.values()):
         raise FillError(f'{where}: verdicts의 {", ".join(name for name, one in found.items() if not one)}에 "맞음: 까닭"이나 "틀림: 까닭"을 적어 주세요')
-    picks = [{name for name, one in found.items() if one[1] == kind} for kind in (("틀림", "맞음") if NEGATIVE.search(str(item.get("stem", ""))) else ("맞음",))]
-    sets = [set(_parts(choice)) for choice in choices]
-    rights = [number for pick in picks for number, one in enumerate(sets, 1) if one == pick]
+    if problem := ask_problem(item.get("stem", ""), item.get("asks")):
+        raise FillError(f"{where}: {problem}")
+    side = asked_side(item.get("stem", ""), item.get("asks"))
+    picked = {name for name, one in found.items() if one[1] == side}
+    rights = [number for number, choice in enumerate(choices, 1) if set(_parts(choice)) == picked]
     if not rights:
-        raise FillError(f"{where}: verdicts대로면 {_object(', '.join(sorted(picks[0])) or '아무것도 아닌 것')} 고른 선지가 없음. 문항을 다시 풀고 선지 조합을 고쳐 주세요")
+        raise FillError(f"{where}: verdicts대로면 {_object(', '.join(sorted(picked)) or '아무것도 아닌 것')} 고른 선지가 없음. 문항을 다시 풀고 선지 조합을 고쳐 주세요")
     if item["answer"] not in rights:
         raise FillError(f"{where}: verdicts대로면 정답은 {rights[0]}번인데 answer는 {item['answer']}번임. 진술을 하나씩 다시 풀어 주세요")
 

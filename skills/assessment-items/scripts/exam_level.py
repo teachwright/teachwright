@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import re
 
+from exam_info import cell_at, words
+
 NAMES = ("어려움", "보통", "쉬움")
 LEVELS = {"쉽게": (10, 50, 40), "보통": (20, 60, 20), "어렵게": (30, 55, 15)}
 SAME = {"어려움": "어려움", "상": "어려움", "보통": "보통", "중": "보통", "쉬움": "쉬움", "하": "쉬움"}      # 학교 양식의 말
@@ -28,26 +30,22 @@ def shares_of(level: object) -> tuple[float, ...]:
                      '교사가 말로 답했으면 비율로 바꾸고 "말"에 그 답을 옮겨 적습니다')
 
 
-def _words(cell: object) -> str:
-    text = cell if isinstance(cell, str) else str(cell.get("text", "")) if isinstance(cell, dict) else str(cell)
-    return re.sub(r"[*_~\s]", "", text)
-
-
 def _found(blocks: list[dict]) -> list[str] | None:
     """문항정보표의 난이도들. 난이도 칸이 있는 표가 없으면 None. 번호가 없는 줄(합계)은 세지 않는다."""
     levels, seen = [], False
     for block in blocks:
-        header = [_words(name) for name in block.get("header") or []]
+        header = [words(name) for name in block.get("header") or []]
         if COLUMN not in header or "문항" not in header:
             continue
         seen, at, number = True, header.index(COLUMN), header.index("문항")
-        for row in block.get("rows") or []:
-            name = _words(row[number])
+        for line, row in enumerate(block.get("rows") or [], 1):
+            name = words(cell_at(row, number, "문항", line))
             if not re.search(r"\d", name):
                 continue
-            if _words(row[at]) not in SAME:
-                raise ValueError(f"문항정보표 {name}번의 난이도 칸({json.dumps(row[at], ensure_ascii=False)})을 읽지 못함. 어려움/보통/쉬움(또는 상/중/하)으로 적어 주세요")
-            levels.append(SAME[_words(row[at])])
+            told = cell_at(row, at, COLUMN, line)
+            if words(told) not in SAME:
+                raise ValueError(f"문항정보표 {name}번의 난이도 칸({json.dumps(told, ensure_ascii=False)})을 읽지 못함. 어려움/보통/쉬움(또는 상/중/하)으로 적어 주세요")
+            levels.append(SAME[words(told)])
     return levels if seen else None
 
 

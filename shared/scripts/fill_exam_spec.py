@@ -11,6 +11,7 @@ from fill_exam_checks import (all_that_apply_notes, check_key_statements, check_
                               letter_case_notes, reading_notes, shape_notes)
 from fill_exam_figure import check_figure
 from fill_exam_graph import check_graph
+from fill_exam_asks import SIDES
 from fill_exam_judge import ask, check_judged
 from fill_exam_key import BasisError, basis_of, order_problem
 from fill_exam_parse import CIRCLED, COMBO_TABLE, GRID_TABLE, PARAGRAPHS, SHORT_TABLE, WRITTEN
@@ -22,7 +23,7 @@ from make_hwpx_text import _clean
 PASSAGE = "passage"
 CHOICE_KINDS = (SHORT_TABLE, COMBO_TABLE, PARAGRAPHS)
 COMMON_KEYS = {"type", "stem", "points", "box", "bogi", "layout", "dialogue", "dialogue_layout", "picture", "graph", "figure", "panel", "scene", "table", "base"}
-CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key", "facts"}
+CHOICE_KEYS = COMMON_KEYS | {"choices", "answer", "verdicts", "keep_order", "order", "order_by", "targets", "steps", "variables", "key", "facts", "asks"}
 VERDICT = re.compile(r"\s*(정답|오답)\s*(?:[:：]\s*(.*\S))?\s*", re.S)
 # 덜 말했다는 까닭이면 그 선지는 맞는 말이다 (Codex 호환 시험 7차: "아이오딘 용액을 떨어뜨린다"를 "처리 과정이 생략되어 오답"이라 함)
 WEAK_REASON = re.compile(r"불완전|생략|충분하지 않|(?:설명|내용|근거|정보)[이가]?\s*부족|모두 (?:설명|말)하지|(?:맞|옳|필요하|사실이|가능하)(?:기는 하)?지만|항상 그[렇런]")
@@ -41,7 +42,7 @@ MAX_SPEAKERS = 4
 ITEM_KEYS = {SHORT_TABLE: CHOICE_KEYS, COMBO_TABLE: CHOICE_KEYS,
              PARAGRAPHS: CHOICE_KEYS, GRID_TABLE: COMMON_KEYS | {"head", "rows", "answer", "verdicts", "keep_order", "facts"},
              WRITTEN: {"type", "stem", "points", "box", "base"}, PASSAGE: {"type", "count", "lead", "paragraphs"}}
-SPEC_KEYS = {"head", "fills", "items", "key", "info", "level", "judged", "clues", "trials"}        # key와 info, level은 make_exam.py가 쓴다
+SPEC_KEYS = {"head", "fills", "items", "key", "info", "no_info", "level", "judged", "clues", "trials"}        # key와 info, level은 make_exam.py가 쓴다
 PICTURE_GUIDE = ('그림은 "picture": {"file": "그림.png"}로 넣고(두 장은 목록), 막대·꺾은선·산점도는 "graph", 직접 그린 장치·모식도·연표·도형은 "figure", 신문·칠판·편지·휴대폰 같은 틀은 "panel", 대화 장면은 "dialogue", 칠판 앞 설명·토의·강연은 "scene", 칸 있는 표는 "table"로 넣어 주세요. '
                  "서답형(written)과 지문(passage)에는 넣을 수 없습니다. 서답형의 자료 글은 box에 적어 주세요")
 TABLE_KEYS = {"head", "rows", "caption", "widths", "align"}
@@ -170,6 +171,8 @@ def _check_order_by(item: dict, where: str) -> None:
 
 def _check_facts(item: dict, where: str) -> None:
     """facts는 자료를 만든 수를 적어 두는 칸이다. 문제지에 찍히지 않고 검산(make_exam.py --verify)만 읽는다."""
+    if "asks" in item and item["asks"] not in SIDES:
+        raise FillError(f'{where}: asks는 고르는 쪽을 "맞음"이나 "틀림"으로 적음 (<보기> 조합 문항의 문두만으로 알 수 없을 때만)')
     facts = item.get("facts")
     if "facts" in item and (not isinstance(facts, dict) or not facts):
         raise FillError(f'{where}: facts는 {{"이름": 값}} 꼴이어야 함. 적을 것이 없으면 지워 주세요')

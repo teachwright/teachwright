@@ -42,9 +42,20 @@ export function withoutRomanHyphen(normalized: string): string {
   return normalized.replace(/(?<=[ivx])-(?=\d)/g, '');
 }
 
+/** "광합성.", "광합성/호흡", "광합성(명반응)"의 문장부호에서 나눈다. 코드("9사(일사)01-01")와 "3.1"은 그대로 둔다. */
+function withoutPunctuation(term: string): string[] {
+  if (/^\[?\d{1,2}[가-힣]+(?:\(|\d)/.test(term)) {
+    const code = term.match(/^\[?\d{1,2}[가-힣]+(?:\([가-힣]+\))?\d*(?:-\d+)*\]?/)?.[0] ?? term;
+    const rest = term.slice(code.length);
+    return /^[/()!?;:"'“”‘’.]/.test(rest) ? [code, ...withoutPunctuation(rest).filter((part) => squash(part).replace(/[/()!?;:"'“”‘’.]/g, '') !== '')] : [term];
+  }
+  const parts = term.split(/[/()!?;:"'“”‘’]+|\.(?!\d)/).filter((part) => part !== '');
+  return parts.length > 0 ? parts : [term];
+}
+
 /** 검색어를 낱말로 나눈다. 비교는 띄어쓰기를 없앤 꼴로 한다. */
 export function splitTerms(query: string): string[] {
-  const terms = normalizeText(query).split(/[\s,]+/).map(squash).filter((term) => term !== '');
+  const terms = normalizeText(query).split(/[\s,]+/).flatMap(withoutPunctuation).map(squash).filter((term) => term !== '');
   return [...new Set(terms)];
 }
 

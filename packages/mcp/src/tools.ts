@@ -1,5 +1,5 @@
 import {
-  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, looksLikeOtherEditionCode, normalizeCode, squash,
+  DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, MAX_SEARCH_TERMS, editionOf, looksLikeOtherEditionCode, normalizeCode, squash,
   type CoreIdea, type Curriculum, type SearchFilters, type Standard, type StandardAchievementLevels, type Subject,
   FORMER_GRADE_GROUPS, GRADE_GROUPS, currentGradeGroup,
 } from '@teachwright/curriculum/core';
@@ -118,11 +118,17 @@ export const levelLabel = (curriculum: Curriculum, id: string): string => (
   curriculum.framework.schoolLevels.find((level) => level.id === id)?.label ?? id
 );
 
+/** 어느 개정의 문장인지. 2015 고시의 문장도 2022 개정 교육과정에서 쓰는 것이라 그 사정을 함께 적는다. */
+const editionLabel = (item: Standard | Subject): string => (
+  editionOf(item) === '2015' ? '2015 개정 고시의 문장 (2022 개정 교육과정에서 그대로 쓰는 과목)' : '2022 개정'
+);
+
 function standardView(curriculum: Curriculum, standard: Standard, withExplanation: boolean): Record<string, unknown> {
   return {
     id: standard.id,
     code: standard.code,
     statement: standard.statement,
+    curriculumEdition: editionLabel(standard),
     ...(withExplanation ? { explanation: standard.explanation } : { hasExplanation: standard.explanation !== null }),
     schoolLevel: levelLabel(curriculum, standard.schoolLevel),
     gradeGroup: standard.gradeGroup,
@@ -140,6 +146,7 @@ export function subjectView(curriculum: Curriculum, subject: Subject): Record<st
   return {
     id: subject.id,
     name: subject.name,
+    curriculumEdition: editionLabel(subject),
     schoolLevel: levelLabel(curriculum, subject.schoolLevel),
     subjectGroup: subject.subjectGroup,
     gradeGroups: subject.gradeGroups,
@@ -296,14 +303,14 @@ export const BASE_TOOLS: ToolDefinition[] = [
     description: [
       '2022 개정 교육과정(초·중·고)의 성취기준을 낱말로 찾는다. 성취기준을 인용하거나 수업·평가를 설계하기 전에 반드시 이 도구로 실제 문장과 코드를 확인한다.',
       '낱말이 성취기준 문장, 영역, 과목, 해설, 코드에 들어 있는지 보고 점수순으로 돌려준다. 여러 낱말은 띄어 쓴다 (모두 든 것 우선).',
-      '결과마다 코드, 고시 원문 문장, 학교급, 학년(군), 과목, 영역이 있고, 답 전체에 출처(고시 번호, 데이터 출처)가 붙는다.',
+      '결과마다 어느 개정의 문장인지(curriculumEdition), 코드, 고시 원문 문장, 학교급, 학년(군), 과목, 영역이 있고, 답 전체에 출처(고시 번호, 데이터 출처)가 붙는다.',
       'Search achievement standards of the Korean 2022 national curriculum by keyword.',
     ].join('\n'),
     inputSchema: schema({
       query: text(`찾을 낱말 (예: "광합성", "분수 덧셈", "기후 변화"). 낱말은 ${MAX_SEARCH_TERMS}개까지`),
       school_level: SCHOOL_LEVEL,
       grade_group: GRADE_GROUP,
-      subject: text('과목 이름 또는 그 일부 (예: 과학, 공통수학1)'),
+      subject: text('과목 이름 또는 그 일부 (예: 공통수학1). "과학", "사회"처럼 교과 이름을 넣으면 그 교과의 과목(통합과학1, 물리학 등)을 모두 찾는다'),
       subject_group: SUBJECT_GROUP,
       category: CATEGORY,
       include_explanation: flag('성취기준 해설도 함께 받을지', false),

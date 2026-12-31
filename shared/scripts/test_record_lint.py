@@ -64,7 +64,8 @@ class NegativeAndStyleTest(unittest.TestCase):
                 self.assertNotIn("negative", codes(sentence))
 
     def test_style_and_middle_dot(self):
-        self.assertIn("style", codes("맡은 몫을 해냄."))
+        self.assertNotIn("style", codes("맡은 몫을 해냄."))
+        self.assertIn("style", codes("결과를 끝까지 따짐."))
         self.assertIn("style", codes("실험·관찰 결과를 정리함."))
         self.assertNotIn("format", codes("실험·관찰 결과를 정리함."))
 

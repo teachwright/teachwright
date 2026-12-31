@@ -61,10 +61,10 @@ class DesignError(ValueError):
 # ---------------------------------------------------------------- 입력 읽기
 
 def periods_of(label) -> set[int]:
-    """'3', '3~4', '5, 6' → 차시 번호 집합. 숫자가 아니면(정기시험 등) 빈 집합.
+    """'3', '3~4', '5, 6', '5·6' → 차시 번호 집합. 숫자가 아니면(정기시험 등) 빈 집합.
     차시 번호가 MAX_PERIOD를 넘으면 오류다(큰 범위로 메모리를 다 쓰지 않게)."""
     found: set[int] = set()
-    for part in re.split(r"[,，]", _text(label)):
+    for part in re.split(r"[,，·ㆍ・]", _text(label)):
         match = PERIOD.match(part)
         if match:
             first, last = int(match.group(1)), int(match.group(2) or match.group(1))
@@ -139,14 +139,17 @@ def _period_warnings(spec: dict) -> list[str]:
     unreadable = [_text(row.get("periods")) for row in spec["stage3"] if not periods_of(row.get("periods"))]
     if unreadable:
         return [f"차시를 숫자로 읽을 수 없음: {', '.join(unreadable)} (예: 3, 3~4, 3차시)"]
-    covered = set().union(*(periods_of(row.get("periods")) for row in spec["stage3"]))
+    order = [number for row in spec["stage3"] for number in sorted(periods_of(row.get("periods")))]
+    covered = set(order)
+    placed = [f"차시 흐름표에 두 번 나온 차시 {again}"] if (again := sorted({number for number in order if order.count(number) > 1})) else []
+    placed += ["차시 흐름표의 차례가 뒤바뀜"] if order != sorted(order) else []
     expected = set(range(1, total + 1))
     if covered == expected:
-        return []
+        return placed
     missing, extra = sorted(expected - covered), sorted(covered - expected)
     detail = ", ".join(part for part in (f"빠진 차시 {missing}" if missing else "",
                                           f"넘친 차시 {extra}" if extra else "") if part)
-    return [f"차시 수 {total}과 차시 흐름표가 맞지 않음 ({detail})"]
+    return placed + [f"차시 수 {total}과 차시 흐름표가 맞지 않음 ({detail})"]
 
 
 def _timing_warnings(evidence: list[dict], taught: dict[str, set[int]]) -> list[str]:
@@ -155,6 +158,8 @@ def _timing_warnings(evidence: list[dict], taught: dict[str, set[int]]) -> list[
         when, kind = periods_of(item.get("periods")), _kind(item.get("kind"))
         if kind not in KINDS:
             warnings.append(f"평가 종류 '{_text(item.get('kind'))}'는 진단·형성·수행·지필 가운데 하나로 써야 함")
+        if not when and re.search(r"\d\s*차시|^\s*\d", _text(item.get("periods"))):
+            warnings.append(f"평가 차시 '{_text(item.get('periods'))}'를 읽지 못해 단원 밖 평가로 놓임 (예: 3, 3~4, 5·6). 때는 method나 focus에 적기")
         if kind == "수행" and not when:
             warnings.append(f"수행 평가 '{_text(item.get('method'))}'에 수업 차시가 없음 (수업 시간 안에서 하도록 차시를 적기)")
         if kind == "진단" or not when:
@@ -165,13 +170,36 @@ def _timing_warnings(evidence: list[dict], taught: dict[str, set[int]]) -> list[
     return warnings
 
 
+NOT_DONE = re.compile(r"[가-힣]*(?:\s*평가)?\s*(?:없음|미실시|안\s*함|하지\s*않음)")          # "수행평가 없음"은 수행평가가 아니다
+
+
+def _stage_warnings(spec: dict, evidence: list[dict]) -> list[str]:
+    """2단계 평가 배치와 3단계 흐름표의 평가 종류가 차시마다 같은가."""
+    planned, flowed = {}, {}
+    for item in evidence:
+        for number in periods_of(item.get("periods")):
+            planned.setdefault(number, set()).add(_kind(item.get("kind")))
+    for row in spec["stage3"]:
+        for number in periods_of(row.get("periods")):
+            flowed.setdefault(number, set()).update(kind for kind in KINDS if kind in NOT_DONE.sub("", _text(row.get("assessment"))))
+    rows = [periods_of(row.get("periods")) for row in spec["stage3"]]
+    warnings = []
+    for numbers in rows:          # 묶은 차시(3~4)는 한 줄로 견준다
+        plan = {kind for number in numbers for kind in planned.get(number, set()) if kind in KINDS}
+        flow = {kind for number in numbers for kind in flowed.get(number, set())}
+        if plan != flow:
+            label = "~".join(map(str, dict.fromkeys((min(numbers), max(numbers))))) if numbers else ""
+            warnings.append(f"{label}차시 평가가 2단계 배치({'·'.join(sorted(plan)) or '없음'})와 3단계 흐름표({'·'.join(sorted(flow)) or '없음'})에서 다름")
+    return list(dict.fromkeys(warnings))
+
+
 def _evidence_warnings(spec: dict, standards: list[str], taught: dict[str, set[int]]) -> list[str]:
     evidence = spec["stage2"].get("evidence") or []
     assessed = {code for item in evidence for code in _codes(item.get("standards"))}
     warnings = [f"성취기준 {code}: 평가 증거가 없음 (2단계 평가 배치에 넣기)" for code in standards if code not in assessed]
     if not any(_kind(item.get("kind")) == "수행" for item in evidence):
         warnings.append("2단계에 수행 평가(GRASPS 수행과제)가 없음")
-    return warnings + _timing_warnings(evidence, taught) + _range_warnings(spec, evidence)
+    return warnings + _timing_warnings(evidence, taught) + _range_warnings(spec, evidence) + _stage_warnings(spec, evidence)
 
 
 def _unit_total(spec: dict) -> int | None:

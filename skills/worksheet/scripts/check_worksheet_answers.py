@@ -42,7 +42,9 @@ MIN_NUMBER_ANSWER = 3    # 정리한 뒤 세 글자 이상인 숫자 답만 본�
 MAX_NUMBER_ANSWER = 40
 MAX_PLACES = 3
 # 보기(선택지)는 답 후보를 늘어놓는 자리라 답 낱말이 있어도 드러난 것으로 보지 않는다. 숫자 답은 문항 글(식)도 뺀다
-CHOICE_PATH = re.compile(r"\.options\[\d+\]$|\.items\[\d+\]$")
+CHOICE_PATH = re.compile(r"\.options\[\d+\]$|\.보기 items\[\d+\]$")          # 실습 단계와 자기 점검의 items는 학생이 읽는 글이라 본다
+# 활동의 예상 시간은 교사용에만 나온다
+TEACHER_PATH = re.compile(r"^activities\[\d+\]\.time$")
 QUESTION_TEXT = re.compile(r"^questions\[\d+\]\.text$|\.question\.text$")
 HWPX_TEXT_TAGS = ("}t", "}script")
 
@@ -67,7 +69,10 @@ def _strings(value, path: str = ""):
         for key, item in value.items():
             if key in TEACHER_KEYS or key in SKIP_KEYS or key.startswith("_"):
                 continue
-            yield from _strings(item, f"{path}.{key}" if path else key)
+            name = "보기 items" if key == "items" and value.get("kind") == "choices" else key
+            place = f"{path}.{name}" if path else name
+            if not TEACHER_PATH.search(place):
+                yield from _strings(item, place)
 
 
 def _count(answer: str, text: str) -> int:

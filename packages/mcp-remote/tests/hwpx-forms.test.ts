@@ -76,7 +76,7 @@ describe('수업지도안: 파이썬 make_lesson_form.py 와 같은 결과', () 
 
   it('수식이 한글 수식 개체로 들어가고 특수 문자는 바뀐다', () => {
     const section = lessonTexts(parseLesson(json('hwpx-lesson-split')))[SECTION] ?? '';
-    expect(section).toContain('<hp:script>x^2-1=0</hp:script>');
+    expect(section).toContain('<hp:script>x^{2}-1=0</hp:script>');
     expect(section).toContain('&amp; 진리집합 &lt;예시&gt;');
   });
 

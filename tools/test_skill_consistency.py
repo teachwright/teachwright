@@ -195,7 +195,9 @@ class FullEvalRoundFourTest(unittest.TestCase):
 
     def test_behavior_record_closes_with_a_trait(self):
         # 행특 18: 마지막 문장이 "회장의 역할을 수행함"으로 끝나 특성이 드러나지 않았다
-        self.assertTrue(has_rule(skill_full("behavior-record"), "마지막 문장은 특성으로 맺는다", "`회장의 역할을 수행함`"))
+        # 2026-12-30: 앞 장면을 묶은 교사의 종합 의견이나 장면으로 맺는다 (사용자 결정으로 "메모에 적은 평가만"을 바꿈)
+        # 2026-12-31: 행동에서 이어지는 기대와 전망으로도 맺는다 (사용자 결정)
+        self.assertTrue(has_rule(skill_full("behavior-record"), "마지막 문장은 어떤 학생인지 맺는다", "종합 의견이나", "성장의 기대와 전망", "`회장의 역할을 수행함`"))
 
     def test_the_finished_work_has_its_own_place(self):
         # 쓰지 말라고만 하면 AI가 맨 위에 쓴다. 적을 자리를 정해 준다
@@ -313,7 +315,7 @@ class OpeningRulesTest(unittest.TestCase):
     스크립트 실패 규칙을 놓쳤다. 이 규칙들은 SKILL.md 맨 앞(frontmatter 뒤 OPENING_LINES 줄 안)에 둔다."""
 
     RECORD_RULES = {"지어내지 않음": ("메모에 없는 내용", "지어내지 않는다", "한 단어도 보태지 않는다"),
-                    "평가어는 근거가 있을 때만": ("평가어", "~을 드러냄", "근거 문장이 있을 때만"),
+                    "교사의 말은 한 일에서 읽히는 것만": ("교사의 말", "한 일에서 바로 읽히는 것만", "근거와 함께"),
                     "책임 안내 맨 위": ("첫 응답 맨 위", "책임 안내 문구", "그대로 쓴다"),
                     "바이트는 스크립트로": ("반드시 `scripts/neis_bytes.py`로 센다", "직접 세지 않는다", "실행 방법")}
     FAILURE_LINE = ("실행되지 않거나 실패하면", "다른 방법으로 파일을 만들지 않는다", "`references/script-failure.md`")

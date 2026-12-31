@@ -7,12 +7,21 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 
 from answer_notes import say
+from answer_reading_word import allowed, saved_words
+from answer_evidence import Entry
 from neis_bytes import check
 from record_check import copied_student_text, unsupported_words
+from record_closing import allow_outlook, is_behavior
+from record_context import without_changes
+from record_joint import joint_numbers
 from record_lint import lint
+
+# 고친 답변(answer_revise.py)에서 그대로 둔 교사의 말투는 막지 않는다. REVISED는 answer_rules에 있다
+SURE = ("prohibited", "negative", "inner", "wish", "superlative", "foreign")
 
 HEADER = re.compile(r"^\*\*(?P<label>학생\s?[A-Z]+\d*[^*\n]*)\*\* \(\d+자 / \d+바이트(?:, 한도 \d+자 / (?P<limit>\d+)바이트)?\)(?: `\[확인 필요\]`)?\s*$")
 STOP = re.compile(r"^(?:-{3,}\s*$|\*\*|\||[-*] |> |\d+\. )")
@@ -36,21 +45,26 @@ def saved_entries(text: str) -> list[tuple[str, str, int | None]]:
     return found
 
 
-def _memo_problems(label: str, sentence: str, memo: str) -> list[str]:
-    words = unsupported_words(sentence, memo)
+def _memo_problems(label: str, sentence: str, memo: str, text: str, skill: str) -> list[str]:
+    told = saved_words(text, label, sentence, memo)
+    result = allowed({"lint": [], "unsupported": unsupported_words(sentence, memo)}, Entry(label, False, sentence), told)
+    words = (allow_outlook(result, sentence) if is_behavior(label, skill) else result)["unsupported"]
     copied = copied_student_text(sentence, memo)
     return ([say("unsupported", label=label, words=", ".join(f"'{word}'" for word in words))] if words else []) + \
            ([say("copied", label=label, words=", ".join(f"'{word}'" for word in copied["blocked"]))] if copied["blocked"] else [])
 
 
-def saved_problems(text: str, memo: str | None = None) -> list[str]:
+def saved_problems(text: str, memo: str | None = None, skill: str = "") -> list[str]:
     """저장한 답변의 문장에서 찾은 문제. memo가 있으면 메모 대조도 한다."""
-    problems = []
+    problems, is_revised = [], bool(importlib.import_module("answer_rules").REVISED.search(text))
     for label, sentence, limit in saved_entries(text):
         sentence = re.sub(r"`\s*(\[[^\[\]\n]{0,20}확인 필요\])\s*`", r"\1", sentence)          # 답변에 실린 `[확인 필요]`는 문장의 부호가 아니다
+        joint = {number for block in joint_numbers(sentence) for number in block} if is_revised else set()          # 고치지 않고 알리기만 한 문장
+        result = {"lint": without_changes(sentence, lint(sentence), sure=True), "unsupported": []}
+        issues = (allow_outlook(result, sentence) if is_behavior(label, skill) else result)["lint"]          # 행발은 전망으로 맺을 수 있다
         problems += [say("saved_lint", label=label, sentence=issue["sentence"], word=issue["word"].strip(), kind=issue["label"], message=issue["message"])
-                     for issue in lint(sentence)]
-        problems += _memo_problems(label, sentence, memo) if memo is not None else []
+                     for issue in issues if not is_revised or issue["code"] in SURE and issue["sentence"] not in joint]
+        problems += _memo_problems(label, sentence, memo, text, skill) if memo is not None else []
         size = check(sentence, None, limit)
         problems += [say("over_limit", label=label, bytes=-size["remaining_bytes"])] if size["ok"] is False else []
     return problems

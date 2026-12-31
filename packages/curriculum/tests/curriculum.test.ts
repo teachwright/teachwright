@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
-  Curriculum, CurriculumDataError, CurriculumInputError, curriculumFromData, listCountries, listVersions, loadCurriculum, loadPack,
+  Curriculum, CurriculumDataError, CurriculumInputError, curriculumFromData, listCountries, listVersions, editionOf, loadCurriculum, loadPack,
   normalizeCode, romanHyphenFreeCode, splitTerms, squash,
 } from '../src/index.js';
 
@@ -25,6 +25,15 @@ describe('글자 정규화', () => {
     expect(squash('듣기⋅말하기')).toBe(squash('듣기·말하기'));
     expect(squash('지속 가능')).toBe('지속가능');
     expect(splitTerms('  기후   변화, 기후 ')).toEqual(['기후', '변화']);
+  });
+
+  it('문장부호가 붙은 낱말도 나눈다', () => {
+    expect(splitTerms('광합성.')).toEqual(['광합성']);
+    expect(splitTerms('광합성/호흡')).toEqual(['광합성', '호흡']);
+    expect(splitTerms('광합성(명반응)?')).toEqual(['광합성', '명반응']);
+    expect(splitTerms('9사(일사)01-01 3.1 운동')).toEqual(['9사(일사)01-01', '3.1', '운동']);
+    expect(splitTerms('[9사(일사)01-01]/사회화')).toEqual(['[9사(일사)01-01]', '사회화']);
+    expect(splitTerms('[9사(일사)01-01].')).toEqual(['[9사(일사)01-01]']);
   });
 });
 
@@ -367,5 +376,24 @@ describe('성취수준 (선택 묶음)', () => {
     expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 1, items: [orphan] } })).toThrow(/가리키는 성취기준이 없습니다/);
     expect(() => curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 1, items: [{ id: 'x', type: 'y' }] } })).toThrow(/종류/);
     expect(curriculumFromData({ ...data, achievementLevels: { ...head, license, count: 0, items: [] } }).hasAchievementLevels()).toBe(true);
+  });
+});
+
+describe('개정 표시와 넓은 과목 이름 (도구가 쓰는 확장 검색)', () => {
+  const engine = loadCurriculum();
+
+  it('과학처럼 교과 이름을 넣으면 그 교과의 고등학교 과목까지 찾는다', () => {
+    const subjects = new Set(engine.search('에너지', { subject: '과학', expand: true, limit: 50 }).hits.map((hit) => hit.standard.subjectGroup));
+    expect([...subjects]).toEqual(['과학']);
+    const high = engine.search('에너지', { subject: '과학', schoolLevel: 'high', expand: true, limit: 50 });
+    expect(high.hits.map((hit) => hit.standard.subject)).toContain('물리학');
+    expect(high.total).toBeGreaterThan(engine.search('에너지', { subject: '과학', schoolLevel: 'high' }).total);
+  });
+
+  it('맞춘 낱말 수가 같으면 2022 문장을 2015 고시의 문장보다 먼저 보여 준다', () => {
+    const { hits } = engine.search('독일어', { expand: true, limit: 50 });
+    const all = hits.map((hit) => editionOf(hit.standard));
+    expect(all).toEqual([...all].sort((a, b) => b.localeCompare(a)));
+    expect(engine.listSubjects({}).some((subject) => editionOf(subject) === '2015')).toBe(true);
   });
 });

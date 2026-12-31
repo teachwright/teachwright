@@ -11,6 +11,7 @@
   "methods": ["구술·발표"],                                  # ■로 칠할 평가 방법. 양식의 7가지
                                                             #  (서술·논술, 구술·발표, 토의·토론, 프로젝트, 실험·실습,
                                                             #  포트폴리오, 기타) 가운데에서. "기타(관찰)"처럼 쓰면 기타 칸에 괄호가 붙음
+  "timing": "5월 3주",                                       # 평가 시기. 교사가 말했을 때만. 주면 평가 방법 아래에 행이 생기고 없으면 행이 없음
   "areas": [                                                # 평가 영역(만점은 요소 만점의 합)
     {"name": "생활 속 명제 발표",
      "elements": [                                          # 평가 요소(만점은 수준 점수의 가장 큰 값)
@@ -209,12 +210,16 @@ def _check_task(task, where: str) -> dict:
     notes = task.get("notes")
     if notes is not None and (not isinstance(notes, list) or not all(isinstance(n, str) for n in notes)):
         raise FormError(f"{where}: 'notes'는 글 목록이어야 함")
+    timing = task.get("timing")
+    if timing is not None and not isinstance(timing, str):
+        raise FormError(f"{where}: 'timing'(평가 시기)은 글이어야 함")
     areas = _check_areas(task.get("areas"), where)
-    return {"title": _need_text(task.get("title"), f"{where} 제목"), "standards": standards, "methods": methods,
+    return {"title": _need_text(task.get("title"), f"{where} 제목"), "standards": standards, "methods": methods, "timing": (timing or "").strip(),
             "areas": areas, "stages": _uses_stages(areas, where), "base": [(str(t), str(s)) for t, s in base],
             "notes": list(DEFAULT_NOTES) if notes is None else notes, "scale": task.get("scale")}
 
 
+ABSENT = re.compile("미참여|미제출|불참|참여하지")
 SCALE_SUMS = 400       # 합의 가짓수가 이보다 많으면 칸에 다 적을 수 없다고 알린다 (소수 점수가 뒤섞인 경우)
 SCALE_PER_LINE = 4     # 척도 칸이 넘칠 때 한 줄에 적는 점수의 최대 개수
 
@@ -253,6 +258,21 @@ def _impossible(task: dict) -> list[str]:
     return [number for number in dict.fromkeys(_fmt(float(number)) for number in numbers) if number not in possible]
 
 
+def _left_out(task: dict) -> list[str]:
+    """나올 수 있는데 학교가 준 척도에 없는 점수. 척도에 구간("9~6")이 있으면 보지 않는다."""
+    if task["scale"] is None or task["stages"] or any(not re.fullmatch(r"\s*[0-9.]+\s*점?\s*", value) for value in _scale(task)):
+        return []
+    given = {_fmt(float(re.search(r"[0-9]+(?:\.[0-9]+)?", value)[0])) for value in _scale(task)}
+    return [score for score in map(_fmt, _sums(task)) if score not in given]
+
+
+def _too_high_base(task: dict) -> list[str]:
+    """가장 낮은 합보다 높은 미참여·미제출 점수. 참여한 학생보다 높은 점수를 받게 된다."""
+    low = sum(min(score for _, score in element["levels"]) for area in task["areas"] for element in area["elements"])
+    found = [(text, re.match(r"\s*([0-9]+(?:\.[0-9]+)?)", score)) for text, score in task["base"] if ABSENT.search(text)]
+    return [f"{number[1]}점(가장 낮은 합 {_fmt(low)}점)" for _, number in found if number and float(number[1]) > low]
+
+
 def _scale_lines(task: dict, width: int, height: int) -> list[str]:
     """척도 칸의 줄. 한 줄에 하나씩 적고, 칸 높이를 넘치면 칸 너비에 들어가는 만큼 한 줄에 여러 점수를 적는다."""
     lines = values = _scale(task)
@@ -279,11 +299,15 @@ def _notices(tasks: list[dict]) -> list[str]:
         if task["stages"]:
             continue
         lines.append(f"'{task['title']}' 만점: {_fmt(_top(task))}점. 선생님이 만점을 말하지 않았으면 이 만점이 맞는지 답변에서 묻는다")
+        if high := _too_high_base(task):
+            lines.append(f"'{task['title']}' 미참여·미제출 점수가 참여한 학생의 가장 낮은 합보다 높음: {', '.join(high)}. 어느 값이 맞는지 답변에서 묻는다")
         try:
-            wrong = _impossible(task)
+            wrong, left = _impossible(task), _left_out(task)
         except FormError:          # 학교가 척도를 주었으면 합을 다 세지 못해도 파일은 만든다
             lines.append(f"'{task['title']}' 나올 수 있는 합이 너무 많아, 주신 평가 척도에 나올 수 없는 점수가 있는지 확인하지 못함. 답변에서 알린다")
             continue
+        if left:
+            lines.append(f"'{task['title']}' 나올 수 있는데 평가 척도에 없는 점수가 있음: {', '.join(left)}. 학교가 정한 척도면 그대로 두고 답변에서 알린다")
         if wrong:
             lines.append(f"'{task['title']}' 평가 척도에 요소 점수를 더해 나올 수 없는 점수가 있음: {', '.join(wrong)}. "
                          "학교가 정한 척도면 그대로 두고 답변에서 알리고, 아니면 'scale'을 빼고 다시 만든다")
@@ -298,7 +322,7 @@ def _methods_line(methods: list[str]) -> str:
 
 
 def _head_rows(get, task: dict) -> tuple[list[str], list[int]]:
-    """성취기준, 평가 방법, 머리행."""
+    """성취기준, 평가 방법, (주었으면) 평가 시기 행과 머리행의 높이."""
     std_tc = get((2, 0))
     templates = PARA_RE.findall(std_tc)
     lines = task["standards"] or ["[확인 필요]"]
@@ -307,8 +331,13 @@ def _head_rows(get, task: dict) -> tuple[list[str], list[int]]:
     rows = [_cell(get((0, 0)), 0, std_h, _texts(get((0, 0)), ["성취기준"])) + _cell(std_tc, 0, std_h, _texts(std_tc, lines, styles)),
             _cell(get((0, 1)), 1, MIN_ROW, _texts(get((0, 1)), ["평가 방법"]))
             + _cell(get((2, 1)), 1, MIN_ROW, _texts(get((2, 1)), [_methods_line(task["methods"])]))]
+    heights = [std_h, MIN_ROW]
+    if task["timing"]:
+        heights.append(_row_height(task["timing"], _width(get((2, 1)))))
+        rows.append(_cell(get((0, 1)), 2, heights[2], _texts(get((0, 1)), ["평가 시기"]))
+                    + _cell(get((2, 1)), 2, heights[2], _texts(get((2, 1)), [task["timing"]])))
     header_h = int(re.search(r'height="(\d+)"', re.search(r"<hp:cellSz [^>]*>", get((2, 2))).group(0)).group(1))
-    return rows, [std_h, MIN_ROW, header_h]
+    return rows, [*heights, header_h]
 
 
 def _points(elements: list[dict], stages: bool, width: int) -> list[str]:
@@ -403,9 +432,9 @@ def _table(base_table: str, task: dict, table_id: int) -> str:
     header = re.findall(r"<hp:tr>(.*?)</hp:tr>", base_table, re.S)[2]
     if task["stages"]:
         header = header.replace("채점 기준 및 배점", "채점 기준")
-    body, body_h = _body_rows(get, task, 3)
-    tail, tail_h = _tail_rows(get, task, 3 + len(body))
-    rows = [head[0], head[1], ADDR_RE.sub(r"\g<1>2", header), *body, *tail]
+    body, body_h = _body_rows(get, task, len(head_h))
+    tail, tail_h = _tail_rows(get, task, len(head_h) + len(body))
+    rows = [*head, ADDR_RE.sub(rf"\g<1>{len(head)}", header), *body, *tail]
     heights = head_h + body_h + tail_h
     opening = re.match(r"<hp:tbl [^>]*>", base_table).group(0)
     opening = re.sub(r'rowCnt="\d+"', f'rowCnt="{len(rows)}"', opening)

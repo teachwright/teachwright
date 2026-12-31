@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from answer_files import Place
 from answer_notes import say
-from answer_rules import ASK, CHECKS, DEFAULTS, GUIDE, NO_SENTENCE, PROCESS, RENAMED, RESULT, heading_of, open_fence
+from answer_rules import ASK, CHECKS, DEFAULTS, GUIDE, NO_SENTENCE, PROCESS, RENAMED, RESULT, REVISE, heading_of, open_fence
 from answer_sources import Source
 
 SECTION = re.compile(r"^==\s*(.+?)\s*==\s*$")
@@ -26,13 +26,14 @@ DOCUMENT_SECTIONS = {
     GUIDE: ("본문", "확인 필요", "받은 파일", *SAID_SECTIONS),
 }
 RECORD_SECTIONS = {
-    RESULT: ("받은 자료", "문장", "기본값", "근거 표", "뺀 내용", "못 쓴 학생", "더 알릴 것", "확인 필요", "바꾼 이름", "판단", "장기결석 안내"),
+    RESULT: ("받은 자료", "문장", "교사의 말", "바꿔 쓴 말", "되묻기 답", "기본값", "근거 표", "뼈대", "뺀 내용", "쓰지 않은 메모", "못 쓴 학생", "더 알릴 것", "확인 필요", "바꾼 이름", "판단", "장기결석 안내"),
+    REVISE: ("요청", "문장", "교사의 말", "바꿔 쓴 말", "되묻기 답", "바꾼 곳", "뺀 내용", "쓰지 않은 메모", "확인 필요", "바꾼 이름", "판단"),
     NO_SENTENCE: ("받은 자료", "본문", "확인 필요", "바꾼 이름", "장기결석 안내"),
     ASK: ("자료 요청", "질문"),
     GUIDE: ("본문", "확인 필요"),
 }
 DOCUMENT_NEEDS = {RESULT: ("본문",), ASK: (), GUIDE: ("본문",)}
-RECORD_NEEDS = {RESULT: ("받은 자료", "문장", "근거 표", "확인 필요"), NO_SENTENCE: ("받은 자료", "본문"), ASK: (), GUIDE: ("본문",)}
+RECORD_NEEDS = {RESULT: ("받은 자료", "문장", "근거 표", "확인 필요"), REVISE: ("요청", "문장"), NO_SENTENCE: ("받은 자료", "본문"), ASK: (), GUIDE: ("본문",)}
 
 
 class DraftError(Exception):
@@ -66,6 +67,7 @@ class Draft:
     names: tuple[str, ...] = ()
     places: tuple[Place, ...] = ()
     memo: str | None = None
+    old: str | None = None                     # 교사가 이미 쓴 초안 (고침)
     limit: int | None = None
     limit_bytes: int | None = None
     no_limit: bool = False
@@ -127,6 +129,8 @@ def list_items(body: str, title: str) -> tuple[list[str], list[str]]:
     for line in filter(str.strip, body.splitlines()):
         if ITEM.match(line):
             items.append(ITEM.sub("", line).strip())
+        elif line.strip(" .") == "없음":          # "넣을 것이 없으면 없음이라고 적음"이라는 안내대로 적은 것
+            items.append("없음")
         elif items and line.startswith((" ", "\t")):
             items[-1] += "\n  " + line.strip()
         else:

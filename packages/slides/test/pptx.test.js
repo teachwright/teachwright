@@ -10,6 +10,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { studentCopy } from "../src/student.js";
 import { buildPptx, subjectDesign, designPalette } from "../src/pptx.js";
 import { crc32, writeZip, parseColor, paletteOf, parseMarkup, sniffSize, fitFs, contrast } from "../src/pptx-xml.js";
 import { TYPES } from "../src/validate.js";
@@ -335,4 +336,28 @@ test("명령줄: pptx 명령과 render --format pptx, 잘못 쓰면 끝 코드 2
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("PPTX: 음수가 든 그래프는 0을 기준으로 한 축에 놓이고, 성취기준 대괄호는 한 겹이다", () => {
+  const deck = load("lesson-basic.json");
+  const line = { type: "chart", title: "기온", chartType: "line", unit: "℃", data: [{ label: "월", value: -8 }, { label: "화", value: -2 }, { label: "수", value: 4 }] };
+  const goals = { type: "goals", title: "목표", standard: { code: "[9수01-03]", text: "정수를 안다." }, items: ["읽는다."] };
+  const { files, text } = openPptx(buildPptx({ ...deck, slides: [line, { ...line, chartType: "bar" }, goals] }, { baseDir: EX }).buffer);
+  const xml = slideNames(files).map(text);
+  const dots = [...xml[0].matchAll(/<a:off x="\d+" y="(\d+)"\/><a:ext [^>]*\/><\/a:xfrm><a:prstGeom prst="ellipse"/g)].map((m) => +m[1]);
+  assert.equal(dots.length, 3);
+  assert.ok(Math.abs((dots[0] - dots[1]) - (dots[1] - dots[2])) < 20, "6도씩 오른 간격이 같다: " + dots);
+  assert.ok(dots[0] > dots[1]);
+  assert.ok(xml.join("").includes("[9수01-03]") && !xml.join("").includes("[[9수01-03]"));
+});
+
+test("학생용에는 카드 뒷면이 없고 교사용에는 있다 (PPTX, HTML)", () => {
+  const deck = load("lesson-basic.json");
+  const cards = { type: "cards", title: "확인", cards: [{ h: "월요일", t: "기온은?", back: "영하 팔 도이다" }, { h: "화요일", t: "기온은?" }] };
+  const body = (student) => { const { files, text } = openPptx(buildPptx({ ...deck, slides: [cards] }, { baseDir: EX, student }).buffer); return [...files.keys()].filter((n) => n.endsWith(".xml")).map(text).join(""); };
+  assert.ok(body(false).includes("영하 팔 도이다"));
+  assert.ok(!body(true).includes("영하 팔 도이다"));
+  assert.ok(body(true).includes("월요일"));
+  assert.ok(!JSON.stringify(studentCopy({ ...deck, slides: [cards] })).includes("영하 팔 도"));
+  assert.equal(cards.cards[0].back, "영하 팔 도이다", "원래 덱은 그대로다");
 });

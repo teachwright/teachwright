@@ -40,11 +40,13 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if not (SCRIPT_DIR / "fill_exam.py").exists():
     sys.path.insert(0, str(SCRIPT_DIR.parents[2] / "shared" / "scripts"))
 
+from exam_info import check_codes, check_points, unread_answer_head  # noqa: E402
 from exam_level import check_level  # noqa: E402
 from exam_standards import base_blocks, base_notes, check_bases, drawing_notes, needs_bases, standard_notes, standards_on_paper  # noqa: E402
 from exam_verify import run_checker  # noqa: E402
 from fill_exam import check_head_given, fill_exam  # noqa: E402
 from fill_exam_arrange import ORDER_TITLE, answer_columns, arrange_choices, expand_blocks  # noqa: E402
+from fill_exam_figure import drawn_words  # noqa: E402
 from fill_exam_judge import ask, require_judged, settle  # noqa: E402
 from fill_exam_numbers import exam_written_notice  # noqa: E402
 from fill_exam_pairs import open_pairs  # noqa: E402
@@ -75,10 +77,11 @@ def _with_answers(block: dict, exam: str, chosen: bool) -> dict:
     """문항 번호와 정답 칸이 있는 표는 선택형 정답을 items에서 채운다. 칸 이름을 알아보지 못한 채 손으로 적은 정답을 내지 않는다."""
     if not chosen or "rows" not in block:
         return block
-    if answer_columns(block.get("header")):
+    unread = unread_answer_head(block.get("header"))
+    if answer_columns(block.get("header")) and not unread:
         return {**block, "exam": exam}
-    if any(mark in json.dumps(block["rows"], ensure_ascii=False) for mark in CIRCLED):
-        raise ValueError('info의 정답 칸을 찾지 못함. header의 칸 이름을 "문항"과 "정답"으로 적어 주세요')
+    if unread or any(mark in json.dumps(block["rows"], ensure_ascii=False) for mark in CIRCLED):
+        raise ValueError(f'info의 정답 칸을 찾지 못했거나 채우지 못하는 정답 칸이 있음{f" ({unread})" if unread else ""}. header의 칸 이름을 "문항"과 "정답"으로 적어 주세요. 정답은 도구가 채웁니다')
     return block
 
 
@@ -107,6 +110,23 @@ def credit_blocks(items: list[dict]) -> list[dict]:
             *({"type": "paragraph", "text": line, "align": "left", "literal": True} for line in lines)] if lines else []
 
 
+def _refuse_empty_key(blocks: list[dict]) -> None:
+    """제목만 있고 답이나 기준이 없는 서답형. 그대로 내면 채점할 근거가 없다."""
+    def is_heading(block: dict) -> bool:
+        return block.get("type") == "heading"
+
+    def printed(block: dict) -> bool:
+        """종이에 글이나 그림이 찍히는가. 빈 문단과 칸이 모두 빈 표는 없는 것과 같다."""
+        if "rows" in block:
+            return any(str(cell.get("text", "") if isinstance(cell, dict) else cell).strip() for row in block["rows"] or [] for cell in row)
+        return bool(str(block["text"]).strip()) if "text" in block else True
+    blocks = [block for block in blocks if is_heading(block) or printed(block)]
+    empty = [str(block.get("text", "")) for block, after in zip(blocks, [*blocks[1:], {"type": "heading", "level": 1}])
+             if is_heading(block) and is_heading(after) and int(after.get("level") or 1) <= int(block.get("level") or 1)]
+    if empty or not any(not is_heading(block) for block in blocks):
+        raise ValueError(f"key에 제목만 있고 내용이 없음: {', '.join(empty) or '전체'}. 그 아래에 예시 답안과 채점 기준을 적어 주세요")
+
+
 def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
     """정답및채점기준 명세: 서답형 확인 안내(notice) → 점수표 → 선택형 정답표 → key에 적은 글(서답형 채점 기준 등) → 선택형 해설 → 그림 출처."""
     items = [item for item in spec["items"] if item["type"] != PASSAGE]
@@ -115,6 +135,8 @@ def key_spec(spec: dict, exam: str, folder: Path, notice: str = "") -> dict:
     given = _blocks(spec.get("key") or [], "key")
     if written and not given:
         raise ValueError(f"서답형 {len(written)}문항의 채점 기준과 예시 답안이 없음. key에 make_hwpx.py의 blocks처럼 적어 주세요")
+    if written:
+        _refuse_empty_key(given)
     by_hand = explained_by_hand({"blocks": given}, set(range(1, len(chosen) + 1)))
     if by_hand:
         raise ValueError(f"key에 선택형 {', '.join(map(str, by_hand))}번의 해설이 있음. 선택형 해설은 verdicts에서 만드니 지우고, 덧붙일 까닭은 verdicts에 적어 주세요")
@@ -143,23 +165,37 @@ def info_spec(spec: dict, exam: str, folder: Path) -> dict:
     return _document("문항정보표", spec, [_with_answers(block, exam, chosen) for block in blocks], folder)
 
 
-def _check_info_codes(spec: dict, items: list[dict]) -> None:
-    """문항정보표의 성취기준이 문항의 base와 같은가. 줄 차례는 문항 차례다."""
-    for block in _blocks(spec.get("info") or [], "info"):
-        header = block.get("header") or []
-        if "성취기준" not in header or len(block.get("rows") or []) != len(items):
-            continue
-        at = header.index("성취기준")
-        wrong = [f"{number}번째 줄({item['base']['code'].strip()})" for number, (row, item) in enumerate(zip(block["rows"], items), 1)
-                 if item["base"]["code"].strip() not in json.dumps(row[at], ensure_ascii=False)]
-        if wrong:
-            raise ValueError(f"문항정보표의 성취기준이 문항의 base와 다름: {', '.join(wrong)}")
-
-
 def _document(title: str, spec: dict, blocks: list[dict], folder: Path) -> dict:
     head = spec.get("head") if isinstance(spec.get("head"), dict) else {}
     name = " ".join(str(head[key]) for key in ("subject", "exam") if head.get(key))
     return expand_blocks({"page": "sheet", "page_numbers": "center", "title": title, "doc_title": f"{name} {title}".strip(), "blocks": blocks}, folder)
+
+
+CLASS_TEST = re.compile(r"퀴즈|쪽지|연습|확인\s?문제")          # 수업에서 보는 짧은 시험. 정기시험이 아니다
+NOT_WANTED = re.compile(r"필요\s?(?:는\s?|가\s?)?(?:없|하지\s?않)|불필요|빼|생략|제외|없이|없어도|말고|만들지|안\s?만들|안\s?(?:내|해)도")
+STILL_WANTED = re.compile(r"(?:빼|빼먹|빠뜨리|생략하|제외하)지\s?(?:말|않|마)")
+
+
+def _info_notes(spec: dict) -> list[str]:
+    """문항정보표(info)가 없을 때: 정기시험은 막고, 단원평가는 알리고, 형성평가는 그대로 둔다.
+    정기시험도 교사가 필요 없다고 했으면 그 말을 no_info에 적어 만든다."""
+    said = spec.get("no_info")
+    if said is not None and (not isinstance(said, str) or not said.strip()):
+        raise ValueError("'no_info'에는 문항정보표가 필요 없다고 한 선생님의 말을 글로 적어 주세요")
+    if said and (not NOT_WANTED.search(said) or STILL_WANTED.search(said)):
+        raise ValueError(f"'no_info'의 말({said.strip()})이 문항정보표가 필요 없다는 뜻인지 알 수 없습니다. "
+                         "필요하면 info를 적고, 필요 없다고 했으면 그 말을 그대로 옮겨 주세요")
+    if spec.get("info"):
+        if said:
+            raise ValueError("'info'와 'no_info'를 함께 적을 수 없습니다. 문항정보표를 만들면 'no_info'를 빼 주세요")
+        return []
+    exam = str((spec.get("head") or {}).get("exam", "")).strip()
+    if not exam or CLASS_TEST.search(exam) or not needs_bases(spec.get("head"), []):
+        return ["문항정보표를 만들지 않음: 단원평가는 info를 적으면 네 파일로 냄"] if "단원" in exam and not said else []
+    if said:
+        return [f"문항정보표 없이 만듦: 선생님이 필요 없다고 함(\"{said.strip()}\")"]
+    raise ValueError("정기시험인데 문항정보표(info)가 없습니다. info를 적어 주세요. "
+                     "선생님이 필요 없다고 했을 때만 그 말을 'no_info'에 적으면 문항정보표 없이 만듭니다")
 
 
 def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[str], str]:
@@ -169,12 +205,16 @@ def make_files(source: Path, form: Path, folder: Path) -> tuple[list[str], list[
     check_head_given(form, spec)
     asked = [item for item in spec["items"] if item["type"] != PASSAGE]
     notes = []
-    if shown := standards_on_paper(spec["items"]):
+    if shown := standards_on_paper(spec["items"], lambda item: drawn_words(item, source.parent)):
         raise ValueError(f"문항 {', '.join(shown)}: 문제지에 성취기준이 들어 있습니다. 문두와 자료에서 빼고 base와 info에만 적어 주세요")
     if needs_bases(spec.get("head"), asked):
         check_bases(asked)
-        _check_info_codes(spec, asked)
+        written = [at for at, item in enumerate(asked) if item["type"] == WRITTEN]
+        check_codes(_blocks(spec.get("info") or [], "info"), [item["base"]["code"].strip() for item in asked], written)
         notes += drawing_notes(asked, str(spec.get("head", {}).get("subject", "")))
+    check_points(_blocks(spec.get("info") or [], "info"), [float(item["points"]) if "points" in item else None for item in asked],
+                 [at for at, item in enumerate(asked) if item["type"] == WRITTEN])
+    notes += _info_notes(spec)
     notice = exam_written_notice(form, spec)          # 서답형이 있으면 늘 넣는다. 지시로 빼거나 고칠 수 없다
     documents = [(KEY, key_spec(spec, source.name, source.parent, notice))]
     if spec.get("info"):

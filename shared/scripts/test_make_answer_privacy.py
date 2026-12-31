@@ -57,8 +57,14 @@ def test_name_after_the_comma_is_blocked(run, label, ok):  # noqa: F811
 
 # ── 근거 구절 ──
 
+def side(memo):
+    """근거 구절만 보는 시험이라, 쓰지 않은 메모 줄은 모두 까닭을 적어 둔다."""
+    phrases = [phrase for phrase in ("줄넘기를 오래 연습함", "질문을 적어 발표함", "학생A가 만든 질문으로 시작함", "학생B의 발표를 듣고") if phrase in memo]
+    return "\n".join(f"- {phrase}: 다른 장면" for phrase in phrases)
+
+
 def one(run, memo, part, text):  # noqa: F811
-    return run("subject-record", record(문장=f"[학생A]\n{text}", **{"근거 표": HEAD + f"| 1 | 교사 메모({part}) | 교사 관찰 |"}), memo=memo)
+    return run("subject-record", record(문장=f"[학생A]\n{text}", **{"근거 표": HEAD + f"| 1 | 교사 메모({part}) | 교사 관찰 |", "쓰지 않은 메모": side(memo)}), memo=memo)
 
 
 def test_phrase_without_any_word_of_the_sentence_is_blocked(run):  # noqa: F811

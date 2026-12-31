@@ -322,3 +322,54 @@ def test_long_info_table_moves_below_the_title_and_can_split(tmp_path):
     assert "</hp:p>" in long_xml[long_xml.index(title) + len(title):long_xml.index(info)]
     assert 'treatAsChar="1"' in tables(short_xml)[1].split("<hp:tr>")[0]
     assert short_xml.index(tables(short_xml)[0]) + len(tables(short_xml)[0]) == short_xml.index(tables(short_xml)[1])
+
+
+def _words(xml: str) -> str:
+    return "\n".join(re.findall(r"<hp:t>([^<]*)</hp:t>", xml))
+
+
+def test_numbers_that_start_a_goal_are_kept(tmp_path):
+    """"3.1 운동"이 "1 운동"으로 찍혔다 (2026-12-30 스킬 점검)."""
+    xml, _ = build_xml(tmp_path, {**SPEC, "goals": ["3.1 운동의 전개를 설명할 수 있다.", "2. 2.5배 확대한 도형을 그릴 수 있다."]})
+    assert "1. 3.1 운동" in _words(xml) and "2. 2.5배" in _words(xml)
+
+
+def test_formulas_become_real_fractions_and_powers(tmp_path):
+    steps = [{"name": "전개", "steps": [{"teacher": "{{x^2+1}} {{2/3}}", "time": "50'"}]}]
+    xml, _ = build_xml(tmp_path, {**SPEC, "stages": steps})
+    assert "x^{2}+1" in xml and "{2} over {3}" in xml
+
+
+def test_lists_are_joined_not_printed_as_code(tmp_path):
+    steps = [{"name": "전개", "steps": [{"teacher": ["◉ 발문", "○ 확인"], "time": "50'"}]}]
+    xml, _ = build_xml(tmp_path, {**SPEC, "prep": {"teacher": ["PPT", "활동지"]}, "stages": steps,
+                                  "rows": [{"label": "내용 요소", "text": ["입자 운동", "상태 변화"]}]})
+    assert "PPT, 활동지" in _words(xml) and "['" not in _words(xml) and "◉ 발문" in _words(xml)
+
+
+@pytest.mark.parametrize("change, told", [
+    ({}, ""), ({"time": "45분"}, "합이 50분"), ({"goal": ["목표"]}, "모르는 칸 이름"), ({"goals": []}, "학습 목표"), ({"period": "12/8"}, "전체 차시보다 큼"),
+    ({"stages": [{"name": "전개", "steps": [{"teacher": "◉ 발문", "assess": "관찰", "time": "50'"}]}]}, "assess"),
+])
+def test_what_does_not_fit_is_told_after_making(tmp_path, capsys, change, told):
+    source = tmp_path / "in.json"
+    source.write_text(json.dumps({**SPEC, **change}, ensure_ascii=False), encoding="utf-8")
+    assert main([str(source), str(tmp_path / "out.hwpx")]) == 0
+    said = capsys.readouterr().out
+    assert ("점검:" in said and told in said) if told else "점검:" not in said
+
+
+def test_target_date_and_instructor_rows_appear_only_when_given(tmp_path):
+    base = {"title": "안", "topic": "명제", "goals": ["말할 수 있다."], "stages": [{"name": "도입", "steps": [{"content": "가", "time": "5'"}]}]}
+    seen = {}
+    for name, extra in (("없음", {}), ("있음", {"target": "2학년 3반", "date": "5. 12.(화)", "instructor": "OOO"}), ("하나", {"date": "5. 12.(화)"})):
+        out = tmp_path / f"{name}.hwpx"
+        make_lesson_form.build({**base, **extra}, out)
+        with zipfile.ZipFile(out) as archive:
+            xml = archive.read("Contents/section0.xml").decode("utf-8")
+        table = next(t for t in re.findall(r"<hp:tbl .*?</hp:tbl>", xml, re.S) if "명제" in t)
+        found = re.findall(r"<hp:tr>.*?</hp:tr>", table, re.S)
+        assert f'rowCnt="{len(found)}"' in table
+        seen[name] = len(found), [word for word in ("대상", "일시", "수업자") if f"<hp:t>{word}</hp:t>" in table]
+    assert seen["없음"][1] == [] and seen["하나"] == (seen["없음"][0] + 1, ["일시"])
+    assert seen["있음"] == (seen["없음"][0] + 3, ["대상", "일시", "수업자"])

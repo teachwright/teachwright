@@ -87,7 +87,10 @@ SHARED_SUBDIR = {"references": "", "scripts": "scripts"}
 _RECORD_ONLY = ("references/record-guide.md", "references/record-check-scripts.md", "scripts/neis_bytes.py",
                 "scripts/record_lint.py", "scripts/record_memo.py", "scripts/record_overlap.py", "scripts/privacy_map.py",
                 "scripts/record_check.py", "scripts/answer_record.py", "scripts/answer_record_build.py", "scripts/answer_saved.py",
-                "scripts/answer_left_out.py")  # 학생부 세 스킬만 쓴다
+                "scripts/answer_left_out.py", "scripts/answer_memo_lines.py", "scripts/answer_scene.py", "scripts/answer_revise.py",
+                "scripts/answer_revise_facts.py", "scripts/answer_reading_word.py", "scripts/answer_new_words.py", "scripts/answer_askback.py",
+                "scripts/record_context.py", "scripts/record_about.py", "scripts/record_joint.py",
+                "scripts/record_closing.py", "scripts/answer_flow.py")  # 학생부 세 스킬만 쓴다
 _EXAM_FORM_ONLY = ("scripts/fill_exam.py", "scripts/fill_exam_parse.py", "scripts/fill_exam_spec.py")  # 시험지 양식 채우기: 문항 스킬만
 _RUBRIC_ONLY = ("scripts/answer_told_file.py",)  # 요청의 평가 영역 수·총점과 만든 채점기준표 견주기 (r51 바130): 수행평가만 쓴다
 _NO_FILE_VALUES = ("scripts/answer_file_values.py",)  # 만든 hwpx에서 값 읽기 (r56): 학습지·학생부는 읽지 않고, 수업 PPT는 파일 200개 상한이라 answer_reading.slide_count로 센다

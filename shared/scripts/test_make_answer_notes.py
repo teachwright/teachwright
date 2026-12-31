@@ -11,10 +11,14 @@ from pathlib import Path
 
 import pytest
 
+import answer_scene
 import make_answer
 from answer_notes import NOTES
 from answer_rules import CHECKS, DEFAULTS, STOP_AGAIN, STOP_FIRST
 from answer_sources import load_source
+from test_answer_reading_word import WORD_CASES, WORD_CONTENT
+from test_answer_flow import FLOW_CASES, FLOW_CONTENT
+from test_answer_revise import REVISE_CASES, REVISE_CONTENT
 from test_file_values_r56 import EXAM_BODY, ORDER, OWN_ORDER_BODY, OWN_PREVIEW_BODY, exam_answer, exam_files
 from test_make_answer import MEMO, SENTENCE, TABLE, answer, record, with_said, with_use
 
@@ -95,6 +99,8 @@ def stop(kind, where="대화 글"):
 
 FIRST, SECOND = "교사 메모(기울기와 절편의 뜻을 표로 정리해 설명함)", "교사 메모(자료의 단위를 하나씩 확인함)"
 WORK = "토론 자료를 표로 정리함"
+SHIFT_FIRST, SHIFT_LAST = "토론 자료를 표로 정리함", "도형의 성질을 그림으로 설명함"
+SHIFT_TEXT, SHIFT_MEMO = f"{SHIFT_FIRST}. {SHIFT_LAST}.", f"{SHIFT_FIRST}, {SHIFT_LAST}"
 ASK_SOURCE = "- 2번째 문장의 근거 자료를 알려 주세요."
 TWO = f"[학생A, 수학]\n{WORK}.\n[학생A, 수학 심화]\n도형의 성질을 그림으로 설명함."
 TWO_MEMO = f"학생A: {WORK}. 심화 시간에 도형의 성질을 그림으로 설명함."
@@ -123,7 +129,26 @@ RECORD_TEXT = f"{SUBJECT.notice}\n\n**학생A** (10자 / 30바이트)\n\n자료�
 CREDIT = "2: 단원 차시 수와 이 교과의 한 학기 차시 기준 (예: 물리학은 4학점이라 한 학기 {}차시입니다)"
 
 # 알림 이름 -> (틀린 글, 알림이 시킨 대로 고친 글)
+SIDE = "\n학생A: 줄넘기를 오래 연습하고 기록함"
+SCENE = "| 칸 | 메모 구절 | 누가 | 쓴 곳 |\n|---|---|---|---|\n| 한 일 | 기울기와 절편의 뜻을 표로 정리해 설명함 | 학생 | 1 |"
+ASKED, ASKED_LEFT = "\n학생A: \"단위도 볼래?\" 했더니 고개를 끄덕임", "- 단위도 볼래?\" 했더니 고개를 끄덕임: 다른 장면"
+STUCK_LINE = "\n학생A: 줄이 자꾸 엉켜서 새 줄을 가져옴"
+def scene(memo, rows, text, checks="- 없음"):
+    """메모 한 줄을 더해 그 줄로 문장과 뼈대, 근거 표를 채운 답변."""
+    table = "| 칸 | 메모 구절 | 누가 | 쓴 곳 |\n|---|---|---|---|\n" + rows
+    said = [line.partition(": ")[2] for line in memo.splitlines()]
+    evidence = "\n".join(f"| {number} | 교사 메모({said[number - 1]}) | 교사 관찰 |" for number in range(1, text.count(".") + 1))
+    return rec(memo, 문장=f"[학생A, 국어 세특]\n{text}", 근거_표=HEAD + evidence, 뼈대=table, 확인_필요=checks)
+
+
+CUT = "시간이 모자라서 설명 카드를 한 장으로 줄임"
+CUT_ROW = f"| 판단 | {CUT} | 학생 | 1 |"
+UNSURE = "설명 카드를 만듦\n학생A: 카드 그림을 찾은 건 누군지 모르겠음"
+CARD_ROW = "| 한 일 | 설명 카드를 만듦 | 학생 | 1 |"
 CASES = {
+    **REVISE_CASES,
+    **FLOW_CASES,
+    **WORD_CASES,
     "section_twice": ("== 종류 ==\n안내\n== 본문 ==\n가\n== 본문 ==\n나", "== 종류 ==\n안내\n== 본문 ==\n가\n나"),
     "outside_section": ("안내입니다\n== 종류 ==\n안내\n== 본문 ==\n가", "== 종류 ==\n안내\n== 본문 ==\n가"),
     "kind": (doc(종류="조회", 본문="가"), doc(종류="안내", 본문="가")),
@@ -264,6 +289,35 @@ CASES = {
                      rec(근거_표=TABLE.replace("교사 메모(자료", "활동지(자료"), 받은_자료="교사 메모, 학생 결과물")),
     "absence_skill": (behavior(장기결석_안내="넣음"), behavior()),
     "absence_switch": (rec(장기결석_안내="없음"), rec(장기결석_안내="넣음")),
+    "memo_missed": (rec(MEMO + SIDE), rec(MEMO + SIDE, 쓰지_않은_메모="- 줄넘기를 오래 연습하고 기록함: 다른 장면")),
+    "memo_missed_shape": (rec(MEMO + SIDE, 쓰지_않은_메모="- 줄넘기를 오래 연습하고 기록함: 부족해 보여 뺌"), rec(MEMO + SIDE, 쓰지_않은_메모="- 줄넘기를 오래 연습하고 기록함: 다른 장면")),
+    "memo_missed_kind": (rec(MEMO + SIDE.replace("줄넘기를 오래 연습하고 기록함", "학원에서 줄넘기를 오래 연습하고 기록함"), 쓰지_않은_메모="- 학원에서 줄넘기를 오래 연습하고 기록함: 학교 밖 활동"),
+                         rec(MEMO + SIDE.replace("줄넘기를 오래 연습하고 기록함", "학원에서 줄넘기를 오래 연습하고 기록함"), 뺀_내용="- 학교 밖에서 한 활동", 쓰지_않은_메모="- 학원에서 줄넘기를 오래 연습하고 기록함: 학교 밖 활동")),
+    "scene_missing": (rec(), rec(뼈대=SCENE)),
+    "scene_unread": (rec(뼈대=SCENE + "\n[학생C]\n| 결과 | 없음 | | |"), rec(뼈대=SCENE)),
+    "scene_empty": (rec(뼈대="| 결과 | 없음 | | |"), rec(뼈대=SCENE)),
+    "scene_shape": (rec(뼈대=SCENE + "\n| 느낌 | 없음 | | |"), rec(뼈대=SCENE)),
+    "scene_not_memo": (rec(뼈대=SCENE + "\n| 결과 | 자신감이 붙음 | 학생 | 1 |"), rec(뼈대=SCENE)),
+    "scene_who": (rec(뼈대=SCENE.replace("| 학생 |", "| 이 학생 |")), rec(뼈대=SCENE)),
+    "scene_teacher_said": (rec(MEMO + ASKED, 뼈대=SCENE + "\n| 한 일 | 단위도 볼래? | 학생 | 2 |", 쓰지_않은_메모=ASKED_LEFT), rec(MEMO + ASKED, 뼈대=SCENE, 쓰지_않은_메모=ASKED_LEFT)),
+    "scene_kind": (rec(뼈대=SCENE.replace("| 1 |", "| 뺌: 부족한 모습 |")), rec(뼈대=SCENE)),
+    "scene_unknown": (scene("학생A: 친구와 이야기하다 설명 카드를 만듦", "| 한 일 | 설명 카드를 만듦 | 모름 | 1 |", "설명 카드를 만듦."), scene("학생A: 친구와 이야기하다 설명 카드를 만듦", "| 한 일 | 설명 카드를 만듦 | 학생 | 1 |", "설명 카드를 만듦.")),
+    "scene_place": (rec(뼈대=SCENE.replace("| 1 |", "| 9 |")), rec(뼈대=SCENE)),
+    "scene_unused": (rec(뼈대=SCENE.replace("| 1 |", "| 2 |")), rec(뼈대=SCENE)),
+    "scene_teacher": (rec(뼈대=SCENE.replace("| 학생 |", "| 교사 |")), rec(뼈대=SCENE)),
+    "scene_group": (scene("학생A: 모둠이 설명 카드를 만듦", "| 한 일 | 모둠이 설명 카드를 만듦 | 모둠 | 1 |", "설명 카드를 만듦."), scene("학생A: 모둠이 설명 카드를 만듦", "| 한 일 | 모둠이 설명 카드를 만듦 | 모둠 | 1 |", "모둠에서 설명 카드를 만듦.")),
+    "scene_reason": (scene(f"학생A: {CUT}", CUT_ROW, "설명 카드를 시간에 맞추어 한 장으로 줄임."), scene(f"학생A: {CUT}", CUT_ROW, "시간이 모자라자 설명 카드를 한 장으로 줄임.")),
+    "scene_known_unknown": (scene(f"학생A: {UNSURE}", CARD_ROW + "\n| 한 일 | 카드 그림을 찾은 건 | 모름 | 물음 1, 문장 1 |", "설명 카드를 만듦.", "- 그림은 누가 찾았나요?"), scene(f"학생A: {UNSURE}", CARD_ROW, "설명 카드를 만듦.")),
+    "scene_not_unknown": (scene("학생A: 설명 카드를 만듦\n학생A: 순서를 표로 정리함", CARD_ROW + "\n| 한 일 | 순서를 표로 정리함 | 모름 | 물음 1, 문장 1 |", "설명 카드를 만듦.", "- 순서는 누가 정리했나요?"),
+                          scene("학생A: 설명 카드를 만듦\n학생A: 순서를 표로 정리함", CARD_ROW + "\n| 한 일 | 순서를 표로 정리함 | 학생 | 1 |", "설명 카드를 만들고 순서를 표로 정리함.")),
+    "scene_unclear": (scene(f"학생A: {UNSURE}", CARD_ROW, "카드 그림을 찾아 설명 카드를 만듦."), scene(f"학생A: {UNSURE}", CARD_ROW, "설명 카드를 만듦.")),
+    "scene_stock": (scene("학생A: 설명 카드를 만듦\n학생A: 순서를 표로 정리함", CARD_ROW, "교사의 안내에 따라 설명 카드를 만듦. 교사의 안내에 따라 순서를 표로 정리함."), scene("학생A: 설명 카드를 만듦\n학생A: 순서를 표로 정리함", CARD_ROW, "설명 카드를 만듦. 순서를 표로 정리함.")),
+    "scene_hidden": (rec(MEMO + STUCK_LINE, 뼈대=SCENE, 뺀_내용="- 이어지지 않는 일"), rec(MEMO + STUCK_LINE, 뼈대=SCENE, 쓰지_않은_메모="- 줄이 자꾸 엉켜서 새 줄을 가져옴: 다른 장면")),
+    "scene_blank": (rec(뼈대=SCENE + "\n| 결과 | 없음 | | 모르겠음 |"), rec(뼈대=SCENE + "\n| 결과 | 없음 | | |")),
+    "scene_ask_place": (rec(뼈대=SCENE + "\n| 결과 | 없음 | | 물음 3, 문장 1 |"), rec(뼈대=SCENE + "\n| 결과 | 없음 | | 물음 1, 문장 1 |")),
+    "scene_vague": (rec(뼈대=SCENE, 확인_필요="- 이 밖에 다른 장면이 있나요?"), rec(뼈대=SCENE, 확인_필요="- 없음")),
+    "scene_loose": (rec(뼈대=SCENE, 확인_필요="- 표는 몇 칸이었나요?"), rec(뼈대=SCENE + "\n| 결과 | 없음 | | 물음 1, 문장 1 |", 확인_필요="- 표는 몇 칸이었나요?")),
+    "two_questions": (rec(확인_필요="- 다시 쟀나요? 결과는 어떻게 달랐나요?"), rec(확인_필요="- 다시 잰 결과는 처음과 어떻게 달랐나요?")),
     "too_many_checks": (rec(확인_필요="- 가\n- 나\n- 다\n- 라"), rec(확인_필요="- 가, 나\n- 다\n- 라")),
     "page_form": (rec(MEMO.replace("학생A: ", "학생A: 고1 수학. ", 1), 더_알릴_것="- 근거: 고등학교판 95쪽"), rec(MEMO.replace("학생A: ", "학생A: 고1 수학. ", 1), 더_알릴_것="- 근거: [고 p.95]")),
     "page_level": (rec(MEMO.replace("학생A: ", "학생A: 고1 수학. ", 1), 더_알릴_것="- 근거: [고 p.95], [중 p.88]"), rec(MEMO.replace("학생A: ", "학생A: 고1 수학. ", 1), 더_알릴_것="- 근거: [고 p.95]. 고1이라 중학교판 쪽수는 달지 않았습니다.")),
@@ -307,7 +361,9 @@ CASES = {
                  rec(APART_MEMO, 문장=APART, 근거_표=rows(("학생A", "1", f"교사 메모({WORK})"), ("학생B", "1", "교사 메모(도형의 성질을 그림으로 설명함)"), ("학생C", "1", "교사 메모(질문을 적어 모둠에 나눔)"), head=HEAD_APART))),
     "row_mixed": (rec(f"학생A는 {WORK}. 학생B는 도형의 성질을 그림으로 설명함.", 문장=f"[학생A]\n{WORK}.", 근거_표=rows(("1", "교사 메모(도형의 성질을 그림으로 설명함)"))),
                   rec(f"학생A는 {WORK}.\n학생B는 도형의 성질을 그림으로 설명함.", 문장=f"[학생A]\n{WORK}.", 근거_표=rows(("1", f"교사 메모({WORK})")))),
-    "row_apart": (rec(근거_표=rows(("1", FIRST), ("2", "교사 메모(체육 시간에 줄넘기를 오래 함)")), memo=MEMO + "\n학생A: 체육 시간에 줄넘기를 오래 함"), rec(memo=MEMO + "\n학생A: 체육 시간에 줄넘기를 오래 함")),
+    "row_shifted": (rec(f"학생A: {SHIFT_MEMO}", 문장=f"[학생A, 국어 세특]\n{SHIFT_TEXT}", 근거_표=rows(("1", f"교사 메모({SHIFT_LAST})"), ("2", f"교사 메모({SHIFT_FIRST})"))),
+                    rec(f"학생A: {SHIFT_MEMO}", 문장=f"[학생A, 국어 세특]\n{SHIFT_TEXT}", 근거_표=rows(("1", f"교사 메모({SHIFT_FIRST})"), ("2", f"교사 메모({SHIFT_LAST})")))),
+    "row_apart": (rec(근거_표=rows(("1", FIRST), ("2", "교사 메모(체육 시간에 줄넘기를 오래 함)")), memo=MEMO + "\n학생A: 체육 시간에 줄넘기를 오래 함"), rec(memo=MEMO + "\n학생A: 체육 시간에 줄넘기를 오래 함", 쓰지_않은_메모="- 체육 시간에 줄넘기를 오래 함: 다른 장면")),
     "entry_name": (rec(문장=f"[학생A, 홍길동]\n{SENTENCE}"), rec(문장=f"[학생A, 수학 세특]\n{SENTENCE}")),
     "kind_alone": (doc(**GUIDE, options=("--kind", "안내")), doc(**GUIDE)),
     "row_reference": (rec(근거_표=rows(("1", "2번 장면을 묶은 특성"), ("2", "1번 장면을 묶은 특성"))), rec(근거_표=rows(("1", FIRST), ("2", "1번 장면을 묶은 특성")))),
@@ -349,6 +405,9 @@ CASES = {
 # 알림 이름 -> (고친 완성본에 남아야 할 글, 있으면 안 되는 글). 저장된 답변 검사는 고친 답변을 본다
 TABLED, ONLY_WORK = (SENTENCE, "표로 정리해 설명함"), (f"{WORK}.", f"교사 메모({WORK})")
 CONTENT = {
+    **REVISE_CONTENT,
+    **FLOW_CONTENT,
+    **WORD_CONTENT,
     "section_twice": (("가\n나",), ()), "outside_section": (("가",), ("안내입니다",)), "kind": (("가",), ("조회",)),
     "unknown_section": (("2022 개정",), ("메모",)), "notice_words": ((RUBRIC.ask.first,), ("AI가 만드는 것은", "일정도")),
     "empty_section": (("2022 개정",), ()), "list_shape": (("- 분량 2쪽",), ()), "fence": (("```\n미리보기\n```",), ()), "clue_left": (("남은 단서가 없습니다",), ("약한 단서",)),
@@ -394,11 +453,16 @@ CONTENT = {
     "standard_code": (("[12물리01-01]",), ("01-99",)), "memo_missing": (TABLED, ()), "entry_shape": (TABLED, ("홍길동",)),
     "entry_empty": ((*TABLED, "학생B: 메모에 장면이 없음"), ("**학생B**",)), "entry_twice": ((f"{WORK}.", "도형의 성질을 그림으로 설명함.", "학생A, 수학 심화"), ()),
     "over_limit": ((SENTENCE,), ()), "lint": ((f"{WORK}.",), ("배움",)), "lint_judged": (("교내 병원 놀이의 대본을 작성함.",), ("그대로 둡니다",)),
-    "unsupported": ((f"{WORK}.",), ("책임감",)), "copied": (("토론에서 마을을 주제로 발표함.", SUBJECT.student_work), ("바꿀 수 있다",)),
+    "unsupported": ((f"{WORK}.",), ("책임감",)),
+    "copied": (("토론에서 마을을 주제로 발표함.", SUBJECT.student_work), ("바꿀 수 있다",)),
     "copied_near": ((NEAR, SUBJECT.student_work), ()), "judged_reason": (("교내 병원 놀이의 대본을 작성함.",), ("그대로 둡니다",)),
     "judged_unused": (TABLED, ("간호사",)), "names_shape": (TABLED, ("민준",)), "names_missing": ((*TABLED, "학생A로 적었습니다"), ("민준",)),
     "names_left": ((*TABLED, "학생A가 맡은 역할"), ("민준",)), "materials": (TABLED, ("관찰 기록",)), "student_work": ((*TABLED, SUBJECT.student_work), ()),
-    "absence_skill": (ONLY_WORK, ("장기결석",)), "absence_switch": ((*TABLED, SUBJECT.absence), ()), "too_many_checks": (("1. 가, 나\n2. 다\n3. 라",), ()),
+    "absence_skill": (ONLY_WORK, ("장기결석",)), "absence_switch": ((*TABLED, SUBJECT.absence), ()), "memo_missed": (("메모의 \"줄넘기를 오래 연습하고 기록함\": 중심 장면과",), ()), "memo_missed_shape": (("중심 장면과",), ()), "memo_missed_kind": (("학교 밖에서 한 활동",), ("줄넘기",)),
+    **{key: (TABLED, ("뼈대",)) for key in ("scene_missing", "scene_unread", "scene_empty", "scene_shape", "scene_not_memo", "scene_who", "scene_teacher_said", "scene_kind",
+                                            "scene_place", "scene_unused", "scene_teacher", "scene_hidden", "scene_blank", "scene_ask_place", "scene_vague", "scene_loose")},
+    **{key: (("설명 카드를",), ("뼈대", "누군지")) for key in ("scene_unknown", "scene_group", "scene_reason", "scene_known_unknown", "scene_not_unknown", "scene_unclear", "scene_stock")},
+    "two_questions": (("다시 잰 결과는",), ()), "too_many_checks": (("1. 가, 나\n2. 다\n3. 라",), ()),
     "page_form": (("[고 p.95]", "대조했습니다"), ("95쪽",)), "page_level": (("[고 p.95]", "달지 않았습니다"), ("중 p.88",)),
     "page_mixed": (("[고 p.95]",), ("중 p.88",)), "page_unknown": (("[고 p.95]", "record-guide.md"), ("999",)),
     "competency_unknown": (("창의적 사고력, 비판적 사고력은 도구가", "subject-competencies.md"), ("사회적 탐구 역량",)),
@@ -414,7 +478,7 @@ CONTENT = {
     "row_missing": (("| 학생A, 수학 1 |", "| 학생A, 수학 심화 1 |"), ()), "row_student": (("| 학생C | 자료 정리 |",), ()),
     "row_no_source": (("| 2 | (자료 없음) | [확인 필요] |",), ()), "row_no_source_ask": (("2번째 문장의 근거 자료",), ()), "row_no_part": ((SECOND,), ("| 교사 메모 |",)), "row_bracket": ((SECOND,), (SECOND + ")",)),
     "row_short": (("하나씩 확인함",), ("메모(함)",)), "row_not_in_memo": (TABLED, ("우승",)), "row_cut": (("하나씩 확인함",), ()), "told_again": (("지원 목표를 적은",), ("의대",)), "odd_word": (("더 구체적으로",), ("구체해",)), "row_other_student": (ONLY_WORK, ("도형",)),
-    "row_mixed": (ONLY_WORK, ("도형",)), "row_many": ((WORK, "도형의 성질"), ()), "row_apart": (TABLED, ("줄넘기",)), "entry_name": (TABLED, ("홍길동",)), "kind_alone": (("2022 개정",), ()),
+    "row_mixed": (ONLY_WORK, ("도형",)), "row_many": ((WORK, "도형의 성질"), ()), "row_shifted": ((SHIFT_TEXT,), ()), "row_apart": ((*TABLED, "중심 장면과"), ()), "entry_name": (TABLED, ("홍길동",)), "kind_alone": (("2022 개정",), ()),
     "row_reference": (("1번 장면을 묶은 특성", FIRST), ("2번 장면",)), "pseudonym_record": (("학생A의 역할",), ("민준",)),
     "pseudonym_document": (("학생A의 풀이",), ("홍길동", "3반")), "checks_missing": (("시행일은 `[확인 필요]`입니다.", "- [확인 필요] 시행일"), ()),
     "answer_empty": (("내용",), ()), "answer_private": (("문의",), ("1234",)), "notice_place": (("표입니다.",), ()), "notice_text": ((RUBRIC.notice,), ()),
@@ -450,6 +514,7 @@ def play(tmp_path, capsys):
         args = [write("답변.txt", draft)] if draft else []
         args += ["--skill", case["skill"], "--today", case.get("today", "2026-05-12"), *options]
         args += ["--memo", write("메모.txt", case["memo"])] if case.get("memo") else []
+        args += ["--old", write("초안.txt", case["old"])] if case.get("old") else []
         args += ["--check", write("저장.md", case["check"])] if "check" in case else []
         files = [write(name, text) for name, text in case.get("files", {}).items()]
         code = make_answer.main([*args, *(["--files", *files] if files else [])])
@@ -470,7 +535,8 @@ def test_every_note_is_used():
 
 
 @pytest.mark.parametrize("key", list(CASES))
-def test_note_is_told_and_following_it_passes(key, play):
+def test_note_is_told_and_following_it_passes(key, play, monkeypatch):
+    monkeypatch.setattr(answer_scene, "REQUIRED", key == "scene_missing")
     wrong, right = CASES[key]
     code, out, lines = play(wrong)
     assert code == 1, out
