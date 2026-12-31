@@ -132,7 +132,7 @@ AI가 따르는 내부 절차다. 원본 덱은 그대로 두고 복제한 사�
 4. **만들기**: `node scripts/slides/bin/teachwright-slides.js render deck.json -o 수업.html --design classroom`.
    - 디자인은 아래 "디자인 고르기"대로 정한다. 교사가 말한 이름은 `--design "칠판"`처럼 그대로 줘도 된다.
    - 파일은 글꼴이 들어가 보통 3~9MB다. 교사가 작은 파일을 원하면 `--fonts none`을 붙인다(그 PC의 글꼴로 보인다).
-5. **학생용**: 교사가 학생에게 나눠 줄 파일을 원하면 같은 덱으로 `render deck.json -o 학생용.html --student`를 한 번 더 실행한다. 교사 메모, 정답, 예상 답이 빠진다.
+5. **학생용**: 교사가 학생에게 나눠 줄 파일을 원하면 같은 덱으로 `render deck.json -o 학생용.html --student`를 한 번 더 실행한다. 교사 메모, 정답, 예상 답, 카드 뒷면이 빠진다.
 
 넘겨줄 때 "크롬이나 엣지로 여세요. 방향키·스페이스로 넘기고 `N`으로 교사 메모를 봅니다."라고 안내한다.
 
@@ -148,7 +148,7 @@ node scripts/slides/bin/teachwright-slides.js pptx deck.json -o 수업.pptx --su
 - 들어가는 것: 장면마다 고칠 수 있는 글 상자·도형·표·그림, 발표자 노트(`notes`, 확인 문제는 `[정답]` 줄이 붙는다), 정답·예상 답·풀이 단계의 클릭 등장. 글꼴은 맑은 고딕이다.
 - 그림은 png·jpg로 준비한다. 움직이는 그림(`image.sim`)은 PPTX에서 움직이지 않으니, 움직임이 꼭 필요하면 HTML도 함께 만든다.
 - "알림"이 나오면 읽고 고칠 수 있으면 고친다(없는 그림 파일, 움직이지 않는 그림 등).
-- 학생용: `pptx deck.json -o 학생용.pptx --student`(노트·정답·예상 답이 빠진다).
+- 학생용: `pptx deck.json -o 학생용.pptx --student`(노트·정답·예상 답·카드 뒷면이 빠진다).
 - 글 크기는 어림으로 맞춘다. Windows와 PowerPoint가 있으면 `scripts/render_slides.ps1`로, LibreOffice가 있으면 `soffice --headless --convert-to pdf 수업.pptx`로 그림을 내보내 넘침이 없는지 본다. 둘 다 없으면 그림으로 확인하지 못했다고 답변에 한 줄 적고, 교사에게 열어서 넘치는 장이 없는지 봐 달라고 한다.
 
 넘겨줄 때 "PowerPoint와 한쇼에서 열립니다. 정답은 클릭하면 나옵니다."라고 안내한다.

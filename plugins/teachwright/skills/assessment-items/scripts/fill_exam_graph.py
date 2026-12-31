@@ -677,7 +677,7 @@ def graph_parts(media, graph: dict, stem, where: str, notes: list[str]) -> list[
     parts = [media._paragraph(template, "CENTER", group)]
     if graph.get("caption"):
         parts.append(media._paragraph(template, "CENTER", writer.runs(graph["caption"].strip(), char)))
-    notes += [*_hidden(graph, drawing, where), *_uneven_dates(graph, where)]
+    notes += [*_hidden(graph, drawing, where), *_flat_bars(graph, where), *_uneven_dates(graph, where)]
     return parts
 
 
@@ -685,6 +685,19 @@ def _ends(mark: Mark) -> tuple[int, int, int, int]:
     """선의 두 끝. 점이면 네모 자리의 두 모서리."""
     x, y, width, height = mark.frame
     return (x, y + height, x + width, y) if mark.rising else (x, y, x + width, y + height)
+
+
+def _flat_bars(graph: dict, where: str) -> list[str]:
+    """0이 아닌데 높이가 없어 0과 똑같이 그려진 막대."""
+    if graph["kind"] != BARS:
+        return []
+    scale = _scale(graph, "y")
+    flat = [f"{item} {_shown(value)}" for one in graph["series"] for item, value in zip(graph["x"]["items"], one["values"])
+            if value and abs(scale.share(value) - scale.share(0)) * PLOT_HEIGHT < THIN_LINE]
+    if not flat:
+        return []
+    shown = ", ".join(flat[:MAX_TOLD]) + (f" 밖에 {len(flat) - MAX_TOLD}곳" if len(flat) > MAX_TOLD else "")
+    return [f"{where}: 막대가 너무 낮아 0과 구별되지 않습니다: {shown}. 이 값을 읽어야 풀리는 문항이면 table로 넣거나 값을 자료에 적어 주세요"]
 
 
 def _hidden(graph: dict, drawing: Drawing, where: str) -> list[str]:

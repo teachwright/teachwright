@@ -15,6 +15,7 @@
   "mark": "Ⅰ",                                  # 제목 앞 상자 글 (선택, 기본 Ⅰ)
   "topic": "Ⅱ. 집합과 명제", "period": "1/○",      # 대주제, 차시(전체 차시를 모르면 ○)
   "subtopic": "01 명제와 조건", "time": "50분",   # 소주제(교과서 쪽수는 교사가 준 때만), 시간(초 40·중 45·고 50분)
+  "target": "2학년 3반(25명)", "date": "2026. 5. 12.(화) 3교시", "instructor": "OOO",  # 대상, 일시, 수업자. 교사가 말한 것만. 준 것만 행이 생김
   "goals": ["…를 설명할 수 있다.", "…를 구할 수 있다."], # 학습 목표 (번호는 자동)
   "rows": [{"label": "성취기준", "text": "[10공수2-02-04] …"}],   # 학습 목표 아래에 더할 행 (선택)
   "style": "전체 → 짝 → 개인",                       # 수업 형태
@@ -57,7 +58,7 @@ for folder in (SCRIPTS, SCRIPTS.parents[2] / "shared" / "scripts"):      # 스�
         sys.path.insert(0, str(folder))
         break
 from make_hwpx_check import validate_package  # noqa: E402
-from make_hwpx_equation import equation_xml, split_equations  # noqa: E402
+from make_hwpx_equation import equation_script, equation_text_warnings, equation_xml, split_equations  # noqa: E402
 from make_hwpx_save import file_error_message, hwpx_check, input_error, save_atomically, write_zip  # noqa: E402
 from make_hwpx_text import _clean, real_newlines  # noqa: E402
 
@@ -65,7 +66,7 @@ FORM = SCRIPTS.parent / "assets" / "lesson_plan_form.hwpx"
 SECTION, HEADER = "Contents/section0.xml", "Contents/header.xml"
 TABLE_RE = re.compile(r"<hp:tbl .*?</hp:tbl>", re.S)
 CELL_RE = re.compile(r"<hp:tc .*?</hp:tc>", re.S)
-GOAL_NUMBER = re.compile(r"^\s*\d+[.)]\s*")
+GOAL_NUMBER = re.compile(r"^\s*\d+[.)](?!\d)\s*")          # "3.1 운동", "2.5배"의 숫자는 번호가 아니다
 # 활동표 열 너비 (HWPUNIT, 합 48194 = 양식 표 너비): 단계, 학습내용, 교사, 학생, 자료 및 유의점, 시간
 COLUMNS = (3800, 6000, 14400, 10600, 9700, 3694)
 # 통합형 열 너비 (합 48194): 단계, 학습 형태, 교수·학습 활동, 시간, 자료 및 유의점, 평가
@@ -146,7 +147,7 @@ class Writer:
         pieces = []
         for piece, is_equation in split_equations(text):
             if is_equation:
-                pieces.append(f'<hp:run charPrIDRef="{char}">{equation_xml(next(self.ids), _clean(piece))}<hp:t/></hp:run>')
+                pieces.append(f'<hp:run charPrIDRef="{char}">{equation_xml(next(self.ids), equation_script(_clean(piece)))}<hp:t/></hp:run>')
             elif _clean(piece):     # XML에 넣을 수 없는 제어 문자는 지운다 (한글이 파일을 열지 못함)
                 pieces.append(f'<hp:run charPrIDRef="{char}"><hp:t>{escape(_clean(piece))}</hp:t></hp:run>')
         return "".join(pieces) or f'<hp:run charPrIDRef="{char}"/>'
@@ -207,10 +208,19 @@ def _resize(table: str, rows: list[str], heights: list[int], inline: bool = Fals
 
 # ---------------------------------------------------------------- 입력 검사
 
+LIST_MARKS = {"instructor": ", ", "teacher": ", ", "student": ", "}          # 준비물. 활동 칸은 줄로 잇는다
+OPTIONAL_ROWS = (("target", "대상"), ("date", "일시"), ("instructor", "수업자"))          # 값을 줄 때만 생기는 행
+TOP_KEYS = frozenset({"target", "date", "instructor", "title", "mark", "topic", "period", "subtopic", "time", "goals", "rows", "style", "prep", "layout", "stages", "evaluation", "evaluation_levels"})
+STEP_KEYS = frozenset({"content", "teacher", "student", "materials", "time", "group", "activity", "assess"})
+MINUTES = re.compile(r"\s*(\d+)\s*(?:분|['′’])?\s*")
+
+
 def _text(spec: dict, key: str) -> str:
     value = spec.get(key, "")
     if value is None:
         return ""
+    if isinstance(value, list) and all(isinstance(one, (str, int, float)) for one in value):
+        return LIST_MARKS.get(key, "\n").join(map(str, value))          # 목록을 그대로 찍으면 대괄호와 따옴표가 보인다
     if not isinstance(value, (str, int, float)) or isinstance(value, bool):
         raise FormError(f"'{key}'는 글이어야 함 (받은 값: {value!r})")
     return str(value)
@@ -317,14 +327,17 @@ def _info_table(writer: Writer, table: str, spec: dict) -> str:
         rows.append(source[0] + _cell(source[1], 1, row, _size(source[1])[0], h, writer.paragraphs(left, writer.word_wrap(INFO_PARA), INFO_CHAR), col_span=4)
                     + source[2] + _cell(source[3], 6, row, _size(source[3])[0], h, writer.paragraphs(right, LABEL_PARA, INFO_CHAR)))
         heights.append(h)
+    for key, name in OPTIONAL_ROWS:
+        if (value := _text(spec, key)).strip():
+            text_row(cells[(0, 2)], _body_of(cells[(0, 0)]).replace("대주제", name), value, writer.word_wrap(INFO_PARA), INFO_CHAR)
     text_row(cells[(0, 2)], _body_of(cells[(0, 2)]), "\n".join(goals), writer.word_wrap(GOAL_PARA), GOAL_CHAR)
     for extra in spec["rows"]:
         text_row(cells[(0, 2)], writer.paragraphs(_label(str(extra["label"])), LABEL_PARA, LABEL_CHAR),
-                 str(extra.get("text", "") or ""), writer.word_wrap(GOAL_PARA), GOAL_CHAR)
+                 _text(extra, "text"), writer.word_wrap(GOAL_PARA), GOAL_CHAR)
     text_row(cells[(0, 3)], _body_of(cells[(0, 3)]), _text(spec, "style"), writer.word_wrap(INFO_PARA), INFO_CHAR)
     prep_row = len(rows)
     for offset, (key, source_row) in enumerate((("teacher", 4), ("student", 5))):
-        text = str(spec["prep"].get(key, "") or "")
+        text = _text(spec["prep"], key)
         h = max(1571, _lines(text, _size(cells[(2, source_row)])[0]) * 1600 + PAD)
         row_xml = ""
         if offset == 0:
@@ -360,7 +373,7 @@ def _activity_head(cells: dict, layout: str) -> tuple[list[str], list[int]]:
 def _step_texts(step: dict) -> dict[str, str]:
     """활동 한 행의 글. 통합형 칸(activity)을 주지 않으면 교사 글 다음 줄에 학생 글을 잇는다."""
     keys = ("content", "teacher", "student", "materials", "time", *INTEGRATED_KEYS)
-    texts = {key: str(step.get(key, "") or "") for key in keys}
+    texts = {key: _text({"칸": step.get(key)}, "칸") for key in keys}
     if not texts["activity"].strip():
         texts["activity"] = "\n".join(text for text in (texts["teacher"], texts["student"]) if text.strip())
     return {**texts, "activity": _with_content_line(texts["content"], texts["activity"])}
@@ -506,6 +519,30 @@ def build(spec: dict, out_path: Path, form: Path = FORM) -> None:
                     hwpx_check(FormError, "만든 hwpx 검사 실패:", (), validate_package))
 
 
+def _minutes(text: str) -> int | None:
+    found = MINUTES.fullmatch(text)
+    return int(found[1]) if found else None
+
+
+def plan_notes(spec: dict) -> list[str]:
+    """만들기는 하되 교사가 고치거나 확인할 곳: 모르는 칸 이름, 사라지는 칸, 시간 합, 빈칸."""
+    steps = [step for stage in spec["stages"] for step in stage["steps"]]
+    notes = [f"모르는 칸 이름이라 문서에 넣지 않음: {', '.join(sorted(extra))}" for extra in
+             (set(spec) - TOP_KEYS, {key for step in steps for key in step} - STEP_KEYS) if extra]
+    if spec.get("layout", LAYOUTS[0]) == "split" and (lost := sorted({key for step in steps for key in INTEGRATED_KEYS if step.get(key)})):
+        notes.append(f"분리형 활동표에는 자리가 없어 넣지 않은 칸: {', '.join(lost)}. 평가는 자료 칸에 '★ 평가: 활동지'처럼 적음")
+    whole, parts = _minutes(_text(spec, "time")), [_minutes(_text(step, "time")) for step in steps]
+    if whole and None not in parts and sum(parts) != whole:
+        notes.append(f"활동 시간의 합이 {sum(parts)}분으로 차시 시간 {whole}분과 다름")
+    names = {"title": "제목", "period": "차시", "time": "시간", "goals": "학습 목표"}
+    if empty := [name for key, name in names.items() if not spec.get(key)]:
+        notes.append(f"빈칸으로 둔 것: {', '.join(empty)}. 값을 넣거나 [확인 필요]로 적음")
+    order = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", _text(spec, "period"))
+    if order and int(order[1]) > int(order[2]):
+        notes.append(f"차시 {order[0].strip()}가 전체 차시보다 큼")
+    return notes + equation_text_warnings(spec)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     for stream in (sys.stdout, sys.stderr):      # 윈도 기본 출력(cp949)이면 도구가 한글 알림을 읽지 못한다
@@ -515,7 +552,9 @@ def main(argv: list[str] | None = None) -> int:
         print("사용법: python make_lesson_form.py 입력.json 출력.hwpx")
         return 2
     try:
-        build(real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig"))), Path(args[1]))
+        spec = real_newlines(json.loads(Path(args[0]).read_text(encoding="utf-8-sig")))
+        build(spec, Path(args[1]))
+        notes = plan_notes(spec)
     except (FormError, ValueError) as error:      # JSON·글자 인코딩 오류도 ValueError
         print(input_error(error))
         return 1
@@ -523,6 +562,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"만들지 못함: {file_error_message(error)}")
         return 1
     print(f"완료: {args[1]}. 한글에서 열어 쪽이 넘어가는 자리를 확인해 주세요")
+    for note in notes:
+        print(f"점검: {note}")
     return 0
 
 

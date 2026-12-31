@@ -16,7 +16,7 @@ from answer_notes import say
 from answer_private import private_kinds
 from answer_sources import ASK_TEXT, YEAR_ASK_MONTHS, Source, SourceError
 
-RESULT, ASK, GUIDE, NO_SENTENCE = "결과", "질문", "안내", "문장 못 씀"          # 답변 종류
+RESULT, ASK, GUIDE, NO_SENTENCE, REVISE = "결과", "질문", "안내", "문장 못 씀", "고침"          # 답변 종류
 DEFAULTS, CHECKS = "기본값으로 정한 내용", "확인 필요"
 RENAMED = {"제가 정한 기본값": DEFAULTS, "정한 기본값": DEFAULTS, "기본값": DEFAULTS, "가정한 내용": DEFAULTS,
            "확인할 것": CHECKS, "확인할 점": CHECKS, "확인이 필요한 것": CHECKS, "확인해 주세요": CHECKS, "확인 필요 목록": CHECKS}
@@ -191,6 +191,9 @@ def _document_checks(lines: list[str], asks_only: bool) -> list[str]:
     return problems + ([say("checks_last")] if end < len(lines) else [])
 
 
+REVISED = re.compile(r"^고치기 전 [\d,]+자|^고칠 곳이 없습니다\. 초안을 그대로 두었습니다\.|^지금 있는 사실로는 고칠 곳이 없습니다\.", re.M)          # 고친 답변에만 있는 줄 (answer_revise.py)
+
+
 def _record_checks(text: str, lines: list[str], source: Source, has_sentences: bool, saved: bool = False, memo: str | None = None) -> list[str]:
     """학생부 답변: 마지막 한 줄, 확인 필요 3개 이내, 이름 표기, 학생 글 안내, 수상 표기. saved는 저장한 답변을 --check로 볼 때다 (문장도 다시 본다)."""
     problems = []
@@ -203,14 +206,14 @@ def _record_checks(text: str, lines: list[str], source: Source, has_sentences: b
         items = [line for line in lines[place[0]:place[1]] if NUMBERED.match(line)]
         problems += [say("too_many_checks", count=len(items))] if len(items) > MAX_RECORD_CHECKS else []
         problems += [say("others_pass")] if has_sentences and "그 외 통과" not in text else []
-    elif has_sentences:
+    elif has_sentences and not REVISED.search(text):          # 고친 답변은 물을 것이 없으면 이 칸을 두지 않는다
         problems.append(say("record_checks"))
     if source.ask.first not in text and source.student_work and STUDENT_WORK.search(text) and source.student_work not in text:
         problems.append(say("student_text"))
     if source.skill == "behavior-record" and _award_detail(lines):
         problems.append(say("award_item"))
     saved_module = "answer_saved"          # 학생부 세 스킬에만 들어 있어 쓸 때만 부른다
-    return problems + (importlib.import_module(saved_module).saved_problems(text, memo) if saved and has_sentences else [])
+    return problems + (importlib.import_module(saved_module).saved_problems(text, memo, source.skill) if saved and has_sentences else [])
 
 
 def _award_detail(lines: list[str]) -> bool:
@@ -268,7 +271,7 @@ def check_answer(text: str, source: Source, today: datetime.date | None = None, 
     problems += _pseudonym_problems(text.splitlines(), source.is_record) + _heading_problems(lines)
     problems += _question_problems(lines, source, today) if kind in ("", ASK, RESULT) else []
     if source.is_record:
-        return problems + _record_checks(text, lines, source, kind == RESULT if kind else bool(BYTES.search(text) or NOT_COUNTED.search(text)), saved=not kind, memo=memo)
+        return problems + _record_checks(text, lines, source, kind in (RESULT, REVISE) if kind else bool(BYTES.search(text) or NOT_COUNTED.search(text)), saved=not kind, memo=memo)
     return problems + _document_checks(lines, kind == ASK if kind else source.ask.first in lines)
 
 

@@ -53,13 +53,18 @@ JUDGEMENT_STEMS = (
 # 다른 낱말의 조각은 평가어가 아니다: "부원만으로", "뛰어넘는", "입장 순서", "형태도", "제주도" (독립 검토 A9·B3)
 _STEM_SHAPES = {"원만": "(?<![가-힣])원만", "뛰어": "뛰어(?![넘다가오놀])", "입장": r"입장(?!\s?(?:순서|권|식|료)|하)", "태도": "(?<![형상생실])태도", "돋보": "돋보(?!기)", "주도": "(?<!제)주도"}
 _JUDGEMENT = re.compile("|".join(_STEM_SHAPES.get(stem, stem) for stem in sorted(JUDGEMENT_STEMS, key=len, reverse=True)))
+# 행특 세부 63줄이 교사의 평가를 이렇게 바꾸어 쓰라고 한다: 조용함 → 차분함 (2026-12-30 새 학생 68)
+REWORDED = {"차분": re.compile(r"조용(?!한\s(?!학생|성격|편|태도|아이|모습|목소리))|말(?:은|이|수(?:가|는)?)\s?적")}
 _NOT_PROOF = re.compile(r"제주도|[형상생실]태도|확인\s?내|의식주")
 # 활동 낱말과 탐구 용어 (바151 r57 세특 17): 문장에 있으면 메모에 같은 뜻의 말이 있어야 한다. 평가어·숫자만 보아 "조작 변인과 통제 변인을
 # 구분하여 정리하는", "실험 설계를 발표"가 지나갔다. 메모를 바꿔 쓴 말("만들었어" → 제작)은 근거 말로 받는다. 낱말 -> 메모의 근거 말
 MEMO_FACT_WORDS = {
     r"설계(?:를|을|하|함|했|한|안|도)": r"설계|계획|짰|짜서|짜고|(?<![가-힣])짠\s|짜는|세워|세웠|세움|구상|고안",          # "실험 설계의 변인 통제표"는 꾸미는 말이라 두지 않는다
     r"보고서": r"보고서|리포트",
-    r"조사(?:를|을|하|함|했|한|하여)": r"조사|찾아|찾았|알아보|알아봤|검색",
+    # 근거 있는 일 뒤에 덧붙이기 쉬운 활동 (Codex 코드 리뷰: "표로 정리하고 학급 앞에서 발표함")
+    r"발표(?:하|함|했|한|를)": r"발표|설명|소개|말함|말했|이야기|얘기|보여|공유|나눔", r"토론(?:하|함|했|한|을|에서)": r"토론|토의|회의|찬성|반대|의논|이야기|얘기",
+    r"제안(?:하|함|했|한)": r"제안|자고|건의|의견|하자|꺼[냄냈]|되지\s?않|어때|말함|말했|볼까|[냄냈낸]",
+    r"조사(?:를|을|하|함|했|한|하여)": r"조사|찾아|찾았|찾음|찾은|알아보|알아봤|알아봄|검색|뒤지|뒤져|뒤짐|뒤진",
     r"제작": r"제작|만들|만듦|만든|만드|그렸|그려|그림|그리",
     r"면담|인터뷰": r"면담|인터뷰",
     r"설문": r"설문",
@@ -78,13 +83,13 @@ MEMO_FACT_WORDS = {
     r"종속\s?변인": r"종속", r"독립\s?변인": r"독립",
     r"가설": r"가설", r"대조군|대조\s?실험": r"대조", r"실험군": r"실험군",
     # 메모에 없는 목적·동기와 과정 (바155 r58 창체 19 r9: "알아보기 위해", "조사를 준비함", "조사표로 정리한 결과")
-    r"관심을\s?(?:갖|가지|가져|두|기울)|흥미를\s?(?:갖|가지|가져|느)": r"관심|흥미|좋아",
+    r"관심을\s?(?:갖|가지|가져|두|기울)|흥미를\s?(?:갖|가지|가져|느)": r"관심|흥미|좋아|궁금|호기심",
     r"궁금(?:하|해|증)|호기심": r"궁금|호기심|알고\s?싶|왜",
     # 속마음, 기간·습관, 결과 (2026-12-22 독립 검토 A6·A7). 메모에 비슷한 말이 있으면 쓴다
     r"(?:소중|중요|필요|가치)(?:함|성)?[을를]\s?(?:알|인식|깨닫|깨달|느끼|느껴|이해)": r"소중|중요|필요|가치",
     r"(?:관심|흥미|의욕|열의|애착)[을를이가]\s?(?:보이|보임|보여|보인|많|높|드러)": r"관심|흥미|의욕|열의|애착|좋아|재미|즐|질문|물어|물었|궁금",
     r"좋아하|좋아함|즐기|즐김|즐겨|아끼는|아끼며": r"좋아|즐|아끼|재미|재밌|신나", r"싶은\s?마음": r"싶", r"책임을\s?다": r"책임|끝까지|빠짐없|빠지지",
-    r"꾸준": r"꾸준|월부터|하루도|처음|이제|매주|매일|매번|매달|늘\s|항상|계속|지속|빠짐없|빠지지|마다|내내|끝까지|동안",
+    r"꾸준": r"꾸준|빠진\s?적\s?없|월부터|하루도|처음|이제|매주|매일|매번|매달|늘\s|항상|계속|지속|빠짐없|빠지지|마다|내내|끝까지|동안",
     r"매주|매일|매번|수업마다": r"매주|매일|매번|마다|매\s|늘\s|항상|하루도|주\s?\d", r"빠짐없이": r"빠짐없|빠지지|모두|다\s|매주|매일|마다",
     r"한\s?학기\s?동안|한\s?해\s?동안|1년\s?(?:간|동안)": r"학기|[1일]\s?년|한\s?해|내내",
     r"기여(?:하|함|한|했)": r"기여|도움|도와|도왔|돕|덕분", r"칭찬을?\s?(?:받|들)": r"칭찬", r"습득": r"습득|익히|익혔|익혀|배우|배움|배운|배웠|배워|익힘|익힌|외웠|외워",
@@ -101,9 +106,9 @@ MEMO_FACT_WORDS = {
     r"신경(?:을)?\s?(?:쓰|써|씀)|염두에\s?(?:두|둔|둠)": r"신경|염두", r"기꺼이|진심으로": r"기꺼이|진심|먼저\s?(?:나서|하겠)",
     r"준비": r"준비|챙기|챙겨|챙겼|마련",          # "조사표를 만들어 조사를 준비함"의 준비는 메모에 없는 과정이다 (main, 바155)
     # "두 가지로 나누어 정리함", "한 줄로 정리함", "독후감으로 정리함". "기록·작성"은 근거가 아니다: 메모 맨 앞의 요청("창체 기록 써 줘")에 든다
-    r"정리": r"정리|정돈|요약|간추|분류|모아|모았|묶어|나누|나눴|나눔|구분|한\s?줄|독후감|감상문|소감문|보고서|적었",
-    r"분석": r"분석|따져|비교",
-    r"검토|점검": r"검토|점검|살펴|확인|검산|찾아|고쳤|고쳐",          # "검산하며 풀이를 점검함" (메모: 검산하면서 잘못된 곳을 찾아 고쳤어)
+    r"정리": r"정리|정돈|요약|간추|분류|모아|모았|묶어|나누|나눴|나눔|구분|한\s?줄|(?<![가-힣])표로|독후감|감상문|소감문|보고서|적었",
+    r"분석": r"분석|따져|따지|따짐|따진|비교",
+    r"검토|점검": r"검토|점검|살펴|살피|살핌|살핀|훑|따져|따지|따짐|따진|확인|검산|찾아|고쳤|고쳐",          # "검산하며 풀이를 점검함" (메모: 검산하면서 잘못된 곳을 찾아 고쳤어)
 }
 # 마음을 가리키는 이름씨에 "갖다·느끼다"가 붙은 말. 그 이름씨가 메모에 있어야 쓴다 (바163). "뜻을 모아"는 한 일이다
 MIND = re.compile(r"(마음|의지|신념|소신|믿음|자부심|자긍심|보람|애착|애정|사명감|의식|열망|열의|의욕|즐거움|기쁨|뿌듯함)(?:을|를|이|가)?\s?(?:갖|가지|가진|가짐|가져|지니|지닌|지님|품|담아|담은|느끼|느낀|느낌|느껴|다지|다짐|드러내|드러냄|담긴)")
@@ -223,7 +228,7 @@ def unsupported_words(draft: str, memo: str) -> list[str]:
     memo_plain = _squeeze(_NOT_PROOF.sub(" ", memo))
     told = memo if has_result(memo) else split_criterion(memo)[1]          # 평가 기준에만 있는 말은 한 일의 근거가 아니다
     draft = unicodedata.normalize("NFC", draft)
-    found = [m.group() for m in _JUDGEMENT.finditer(draft) if m.group() not in memo_plain]
+    found = [m.group() for m in _JUDGEMENT.finditer(draft) if m.group() not in memo_plain and not (m.group() in REWORDED and REWORDED[m.group()].search(memo))]
     found += [m.group() for word, proof in MEMO_FACT_WORDS.items() for m in [re.search(word, _described_removed(draft, memo) if word == "정리" else draft)]
               if m and not re.search(proof, told) and not re.search(word, told)]          # 메모에 없는 활동·탐구 용어 (바151), 과정 낱말 (바155)
     found += [m.group() for m in MIND.finditer(_QUOTED.sub(" ", draft)) if m.group(1) not in _NOT_PROOF.sub(" ", memo)]
@@ -271,6 +276,12 @@ def _told_aims(memo: str) -> tuple[str, ...]:
     return tuple(one[:last.end()] for one in lines for last in [*PURPOSE_PROOF.finditer(one)][-1:])
 
 
+def _is_letting(word: str, memo: str) -> bool:
+    """메모의 "가져가게 함"을 옮긴 "가져가도록". "~게 하다"와 "~도록 하다"는 같은 말이라 새로 지어낸 목적이 아니다."""
+    verb = re.fullmatch(r"([가-힣]{2,})도록", word)
+    return bool(verb and re.search(rf"(?<![가-힣]){verb[1]}게\s?(?:함|하[고며여였는]|한|해|했)", memo))
+
+
 def _unsupported_purposes(draft: str, memo: str) -> list[str]:
     """메모에 없는 목적 ("식물을 알아보기 위해"). 목적의 낱말이 메모에 있으면("조사하기 위한 조사표", "변인을 통제하기 위한 변인 통제표")
     메모를 옮긴 말이다 (바155 r58 창체 19 r9). 다른 말꼴("~도록", "~할 수 있게", "~려고")은 메모에 같은 일의 목적이 있을 때만 쓴다 (바156, 독립 검토 A4)."""
@@ -278,7 +289,7 @@ def _unsupported_purposes(draft: str, memo: str) -> list[str]:
     others = [(m.group().strip(), m.end()) for m in OTHER_PURPOSES.finditer(plain)
               if not (m.group().endswith("위한") and re.split(r"[을를]\s", m.group())[0] in memo)]          # 메모의 "장애인 안내 지도"를 옮긴 "장애인을 위한"
     others += [(m.group(), m.end()) for m in PURPOSE.finditer(plain) if not (len(m.group(1)) > 1 and m.group(1) in memo)]
-    return [word for word, end in others if not same_aim(" ".join(re.split(r"[.!?]", plain[:end])[-1].split()[-AIM_WORDS:]), aims)]
+    return [word for word, end in others if word not in memo and not _is_letting(word, memo) and not same_aim(" ".join(re.split(r"[.!?]", plain[:end])[-1].split()[-AIM_WORDS:]), aims)]
 
 
 def student_thoughts(memo: str, unsure: bool = False) -> list[str]:

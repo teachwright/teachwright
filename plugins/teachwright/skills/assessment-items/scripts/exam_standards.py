@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 CODE = re.compile(r"\[(\d+[^\]\d\s][^\]\s]*?)-?(\d{2}-\d{2,})\]")          # 과목 이름에 수가 든 [10통과2-01-03]도 읽는다
@@ -25,7 +26,7 @@ DATA = HERE.parent.parent / "references" / "curriculum" / "2022"
 if not DATA.is_dir():                     # 저장소에서는 묶기 전 원본을 읽는다
     DATA = HERE.parents[3] / "shared" / "curriculum" / "2022"
 BASE_KEYS = {"code", "text", "does", "source", "gap"}
-NOT_PRINTED = {"base", "verdicts", "key", "facts", "judged"}
+NOT_PRINTED = {"base", "verdicts", "key", "facts", "judged", "asks"}
 SMALL_TEST = re.compile(r"(?:형성|단원|쪽지)\s*(?:평가|시험)")
 UNKNOWN, NO_SOURCE = "[확인 필요]", "받은 자료 없음"
 PAGE = re.compile(r"\d+\s*(?:[~∼-]\s*\d+\s*)?(?:쪽|면|번 슬라이드)|쪽 없음")
@@ -91,11 +92,20 @@ def _base_problem(base: object, where: str, folder: Path) -> str:
     return ""
 
 
-def standards_on_paper(items: list[dict]) -> list[str]:
-    """문제지에 찍히는 글에 성취기준 코드나 문장이 든 문항. 성취기준은 정답및채점기준과 문항정보표에만 둔다."""
+def _without_credit(value: object) -> object:
+    """그림의 출처(credit)를 뺀 것. 출처는 정답및채점기준에만 찍힌다."""
+    if isinstance(value, dict):
+        return {key: _without_credit(one) for key, one in value.items() if key != "credit"}
+    return [_without_credit(one) for one in value] if isinstance(value, list) else value
+
+
+def standards_on_paper(items: list[dict], drawn: Callable[[dict], list[str]] = lambda item: []) -> list[str]:
+    """문제지에 찍히는 글에 성취기준 코드나 문장이 든 문항. 성취기준은 정답및채점기준과 문항정보표에만 둔다.
+    drawn은 파일로 준 그림 속의 글을 읽는 일이다."""
     found = []
     for number, item in enumerate(items, 1):
-        printed = json.dumps({key: value for key, value in item.items() if key not in NOT_PRINTED}, ensure_ascii=False)
+        shown = {key: _without_credit(value) for key, value in item.items() if key not in NOT_PRINTED}
+        printed = json.dumps([shown, drawn(item)], ensure_ascii=False)
         text = str((item.get("base") or {}).get("text", "")) if isinstance(item.get("base"), dict) else ""
         if CODE.search(printed) or (text and text != UNKNOWN and _same(text) in _same(printed)):
             found.append(str(number))

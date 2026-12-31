@@ -74,6 +74,7 @@ def _parser() -> Parser:
     parser.add_argument("--skill", choices=SKILLS, help="스킬 이름")
     parser.add_argument("--files", nargs="+", default=[], metavar="파일", help="교사에게 주는 완성 파일")
     parser.add_argument("--memo", help="학생부: 교사가 준 메모를 저장한 파일")
+    parser.add_argument("--old", metavar="초안", help="학생부: 고쳐 달라고 받은 초안을 그대로 저장한 파일 (종류 고침)")
     parser.add_argument("--ask", nargs="+", metavar="번호", help='첫 질문: 교사가 말하지 않은 항목의 번호 ("1: 줄인 글" "2,3"). 학생부는 "자료"')
     parser.add_argument("--said", metavar="요청", help="문서 스킬의 첫 질문에 꼭 씀: 교사의 요청 문장 그대로")
     parser.add_argument("--said-note", nargs="+", action="extend", metavar="까닭", help='요청 문장을 잘못 읽어 막혔을 때: "쪽수: 교과서 쪽수를 말함"')
@@ -103,9 +104,12 @@ def _fix(problems: list[str], places: list[str], soft: list[str] | None = None) 
     return hide_private("\n".join(lines + (["", "파일에서 찾은 자리:", *places] if places else [])))
 
 
+HINTS = ("said_told_hint", "word_same", *(f"flow_{name}" for name in ("joined", "choppy", "comma", "stock", "endings", "closing", "praise", "short")))
+
+
 def _hints(soft: list) -> list:
-    """FIX에도 내는 막지 않는 알림: 여러 항목 번호에서 교사가 이미 말한 것 같은 항목 (B1). 다른 알림은 PASS에만 낸다."""
-    return [note for note in soft if getattr(note, "key", "") == "said_told_hint"]
+    """FIX에도 내는 막지 않는 알림: 여러 항목 번호에서 교사가 이미 말한 것 같은 항목 (B1), 여러 학생의 겹친 맺음, 읽기 어려운 문장. 다른 알림은 PASS에만 낸다."""
+    return [note for note in soft if getattr(note, "key", "") in HINTS]
 
 
 def _pass(answer: str, alerts: list[str] | None = None) -> str:
@@ -123,7 +127,7 @@ def _check_options(args: argparse.Namespace) -> None:
     if alone and args.ask is None and not (args.check and [name for name in ASK_OPTIONS if getattr(args, name) is not None] == ["later"]):
         raise DraftError(say("ask_only", option="--" + alone.replace("_", "-")))
     memo_ok = args.check and modes == ["--check"]          # 학생부 저장 답변은 메모와 대조할 수 있다 (r55). 문서 스킬의 --memo는 아래에서 막는다
-    if modes and (args.draft or (args.memo and not memo_ok) or args.files or limited or len(modes) > 1):
+    if modes and (args.draft or args.old or (args.memo and not memo_ok) or args.files or limited or len(modes) > 1):
         raise DraftError(say("alone", option=modes[0]))
     if args.where and not args.stop:
         raise DraftError(say("where_alone"))
@@ -136,7 +140,7 @@ def _check_options(args: argparse.Namespace) -> None:
         raise DraftError(say("stop_skill"))
     if is_record and args.files:
         raise DraftError(say("record_files"))
-    if not is_record and (args.memo or limited):
+    if not is_record and (args.memo or args.old or limited):
         raise DraftError(say("document_memo"))
 
 
@@ -167,6 +171,7 @@ def _build(args: argparse.Namespace) -> tuple[int, str]:
     draft = Draft(sections=sections, own_name=Path(args.draft).name,
                   names=tuple(Path(name).name for name in args.files), places=tuple(places),
                   memo=read_text_file(Path(args.memo), "메모 파일") if args.memo else None, today=today,
+                  old=read_text_file(Path(args.old), "초안 파일") if args.old else None,
                   limit=args.limit, limit_bytes=args.limit_bytes, no_limit=args.no_limit, facts=facts, preview=preview,
                   checks=file_checks(source.skill, [Path(name) for name in args.files]))
     answer, problems, shown = build_answer(source, draft)

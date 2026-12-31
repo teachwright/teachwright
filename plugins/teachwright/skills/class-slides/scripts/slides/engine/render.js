@@ -585,7 +585,10 @@
     var data = arr(s.data).filter(function (d) { return d && d.label != null; });
     var vals = data.map(function (d) { return +d.value || 0; });
     var tg = data.map(function (d) { return +d.target || 0; });
-    var max = Math.max.apply(null, vals.concat(tg).concat([1]));
+    var low = Math.min.apply(null, vals.concat(tg).concat([0]));   /* 음수가 있으면 0을 가운데 두고 한 축으로 그린다 */
+    var max = Math.max.apply(null, vals.concat(tg).concat([low < 0 ? 0 : 1]));
+    var span = max - low;
+    var pos = function (v) { return ((v - low) / span * 100).toFixed(1); };
     var unit = esc(s.unit || "");
     var type = s.chartType || "bar";
     var fmtN = function (v) { return (+v).toLocaleString("ko-KR"); };
@@ -599,17 +602,17 @@
         return '<li><i class="s' + (i % 6) + '"></i>' + c.t("span", "data." + i + ".label", d.label) + " · " + fmtN(vals[i]) + unit + "</li>";
       }).join("") + "</ul>";
     } else if (type === "line") {
-      var W = 900, H = 420, n = Math.max(1, data.length - 1);
-      var pts = vals.map(function (v, i) { return [40 + i * (W - 80) / n, H - 40 - v / max * (H - 90)]; });
+      var W = 900, H = 420, floor = H - (low < 0 ? 70 : 40), n = Math.max(1, data.length - 1);
+      var pts = vals.map(function (v, i) { return [40 + i * (W - 80) / n, floor - (v - low) / span * (floor - 50)]; });
       inner = '<svg class="line-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(s.title || "") + '">' +
-        '<line x1="40" y1="' + (H - 40) + '" x2="' + (W - 40) + '" y2="' + (H - 40) + '" class="axis"/>' +
+        '<line x1="40" y1="' + (floor + low / span * (floor - 50)) + '" x2="' + (W - 40) + '" y2="' + (floor + low / span * (floor - 50)) + '" class="axis"/>' +
         '<polyline points="' + pts.map(function (p) { return p.join(","); }).join(" ") + '" class="ln" pathLength="1"/>' +
         pts.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" class="dot" style="--i:' + i + ';--n:' + data.length + '"/><text x="' + p[0] + '" y="' + (p[1] - 22) + '" class="val" style="--i:' + i + ';--n:' + data.length + '">' + fmtN(vals[i]) + "</text>" +
           '<text x="' + p[0] + '" y="' + (H - 8) + '" class="lab">' + esc(data[i].label) + "</text>"; }).join("") + "</svg>";
     } else {
       inner = '<div class="bars">' + data.map(function (d, i) {
-        return '<div ' + c.f("bar-row" + (d.hl ? " hl" : "")) + '><span class="bl">' + c.t("span", "data." + i + ".label", d.label) + '</span><span class="bt"><i style="--w:' + (vals[i] / max * 100).toFixed(1) + '%"></i>' +
-          (tg[i] ? '<em class="tgt" style="left:' + (tg[i] / max * 100).toFixed(1) + '%" title="목표"></em>' : "") + '</span><b class="bv">' + fmtN(vals[i]) + unit + "</b></div>";
+        return '<div ' + c.f("bar-row" + (d.hl ? " hl" : "")) + '><span class="bl">' + c.t("span", "data." + i + ".label", d.label) + '</span><span class="bt"><i style="--w:' + (Math.abs(vals[i]) / span * 100).toFixed(1) + "%" + (low < 0 ? ";margin-left:" + pos(Math.min(vals[i], 0)) + "%" : "") + '"></i>' +
+          (tg[i] ? '<em class="tgt" style="left:' + pos(tg[i]) + '%" title="목표"></em>' : "") + '</span><b class="bv">' + fmtN(vals[i]) + unit + "</b></div>";
       }).join("") + "</div>";
     }
     return eyebrow(c, s, deck) + title(c, s) + '<div class="chart-wrap"><div class="chart t-' + esc(type) + '">' + inner + "</div>" +

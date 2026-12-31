@@ -357,13 +357,13 @@ class Sheet(Kit):
             pair = parts[at:at + 2]
             each = (inner - gap * (len(pair) - 1)) // len(pair)
             notes = [self._note(head, text, each) for head, text in pair]
-            tall, pin = max(one.height for one in notes) + ROOM, self._pin(each - 2 * CELL_PAD)
-            rows = [[cell(2 * col, 0, each, pin.height, pin.xml, self._fill("LRT"), "TOP", pad=(CELL_PAD, CELL_PAD, 0, 0)) for col in range(len(pair))],
+            tall, pins = max(one.height for one in notes) + ROOM, [self._pin(each - 2 * CELL_PAD) for _ in pair]
+            rows = [[cell(2 * col, 0, each, pin.height, pin.xml, self._fill("LRT"), "TOP", pad=(CELL_PAD, CELL_PAD, 0, 0)) for col, pin in enumerate(pins)],
                     [cell(2 * col, 1, each, tall, one.xml, self._fill("LRB"), pad=(CELL_PAD, CELL_PAD, 0, PIN_ROOM)) for col, one in enumerate(notes)]]
             if len(pair) == 2:
-                rows = [[row[0], self.plain(1, number, gap, high), row[1]] for number, (row, high) in enumerate(zip(rows, (pin.height, tall)))]
+                rows = [[row[0], self.plain(1, number, gap, high), row[1]] for number, (row, high) in enumerate(zip(rows, (pins[0].height, tall)))]
             blocks += [*([self.space(ROOM)] if blocks else []),
-                       self.stacked(rows, 2 * len(pair) - 1, each * len(pair) + gap * (len(pair) - 1), pin.height + tall)]
+                       self.stacked(rows, 2 * len(pair) - 1, each * len(pair) + gap * (len(pair) - 1), pins[0].height + tall)]
         board = self.stack([Row(joined(blocks), "LRTB", "#E9E9E9", (mm(1), mm(1), ROOM, ROOM))], self.total - 2 * edge)
         return self.stack([Row(board, "LRTB", FRAME, (edge, edge, edge, edge))], self.total, align)
 

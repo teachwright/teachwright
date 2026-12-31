@@ -25,7 +25,7 @@ from make_hwpx_save import hwpx_check, save_atomically, write_zip
 from course_form_eval import achievement_part, direction_part, info_paragraph, kinds_part, list_part, title_paragraph
 from course_form_levels import levels_part
 from course_form_marks import MARK_RE, apply_marks, count_marks
-from course_form_progress import has_teaching_column, progress_table
+from course_form_progress import has_teaching, has_teaching_column, progress_table
 from course_form_tasks import tasks_part
 from course_form_xml import LINESEG_RE, body_height, cell_map, plain, table_shape, tables_in, top_paragraphs
 
@@ -83,14 +83,17 @@ def _header(paragraphs: list[str], info: dict) -> list[str]:
     return out
 
 
-def _progress(paragraphs: list[str], plan: dict, warnings: list[str]) -> list[str]:
+def _progress(paragraphs: list[str], plan: dict, warnings: list[str], own_form: bool) -> list[str]:
+    """진도표. 수업 방법·주안점을 주면 기본 양식에는 칸을 더하고, 학교 양식(own_form)은 양식의 칸을 바꾸지 않고 알린다."""
     first = paragraphs[0]
     tables = [first[a:b] for a, b in tables_in(first) if table_shape(first[a:b])[0] >= 3]
     if not tables:
         raise FormError("양식에서 진도표를 찾지 못함")
-    if not has_teaching_column(tables[0]) and any(row["methods"] or row["focus"] for row in plan["progress"]):
-        warnings.append("양식 진도표에 수업 방법·주안점 칸이 없어 progress의 methods, focus는 넣지 않음")
-    return [first.replace(tables[0], progress_table(tables[0], plan), 1)] + paragraphs[1:]
+    missing = has_teaching(plan) and not has_teaching_column(tables[0])
+    if missing and own_form:
+        warnings.append("학교 양식의 진도표에 수업 방법·주안점 칸이 없어 progress의 methods, focus는 넣지 않음: "
+                        "칸이 필요하면 학교 양식에 칸을 더하거나 기본 양식으로 만들기")
+    return [first.replace(tables[0], progress_table(tables[0], plan, missing and not own_form), 1)] + paragraphs[1:]
 
 
 def _note_template(first_part: list[str]) -> str:
@@ -101,7 +104,8 @@ def _note_template(first_part: list[str]) -> str:
     return first_part[-1]
 
 
-def fill_parts(paragraphs: list[str], plan: dict, warnings: list[str], page: int = 0) -> list[str]:
+def fill_parts(paragraphs: list[str], plan: dict, warnings: list[str], page: int = 0,
+               own_form: bool = False) -> list[str]:
     """절마다 채운다. page는 쪽 본문 높이(Ⅵ 과제 표를 쪽에 맞춰 배치할 때 씀, 0이면 맞추지 않음)."""
     head, parts = _parts(paragraphs)
     info, evaluation = plan["info"], plan["evaluation"]
@@ -109,7 +113,7 @@ def fill_parts(paragraphs: list[str], plan: dict, warnings: list[str], page: int
     out = _header(head, info)
     for mark, part in parts:
         if mark == "Ⅰ":
-            part = _progress(part, plan, warnings)
+            part = _progress(part, plan, warnings, own_form)
         elif mark in LIST_PARTS:
             key, title = LIST_PARTS[mark]
             part = list_part(part, evaluation[key], f"{title}(evaluation.{key})", warnings, rule_tables=key == "absence")
@@ -160,13 +164,13 @@ def _trim_tail(paragraphs: list[str]) -> list[str]:
 
 
 def fill_section(section: str, plan: dict, warnings: list[str],
-                 header: str = "") -> tuple[str, tuple[int, int]]:
+                 header: str = "", own_form: bool = False) -> tuple[str, tuple[int, int]]:
     """양식 구역 XML 전체를 채운 새 XML과 (형광펜 수, 메모 수). 줄 배치는 한글이 다시 잡게 뺀다.
     학교 환경에 따라 바꿀 곳의 표식은 마지막에 형광펜과 메모로 바꾼다(course_form_marks.py)."""
     section = MARK_RE.sub("", section)                  # 양식 글에 섞인 표식 글자(사용자 영역 문자)는 뺀다
     spans = top_paragraphs(section)
     paragraphs = [section[start:end] for start, end in spans]
-    filled = _trim_tail(fill_parts(paragraphs, plan, warnings, body_height(section)))
+    filled = _trim_tail(fill_parts(paragraphs, plan, warnings, body_height(section), own_form))
     body = LINESEG_RE.sub("", "".join(filled))
     counts = count_marks(body)
     filled_section = section[:spans[0][0]] + apply_marks(body, header) + section[spans[-1][1]:]
@@ -187,6 +191,7 @@ def _hpf_title(content: bytes, title: str) -> bytes:
 
 def build_form(plan: dict, out_path: Path, form: Path | None = None) -> tuple[tuple[int, int], list[str]]:
     """양식(form, 없으면 기본 양식)에 채워 저장한다. ((형광펜 수, 메모 수), 경고)를 돌려준다."""
+    own_form = bool(form)
     form = Path(form) if form else DEFAULT_FORM
     warnings: list[str] = []
     try:
@@ -203,7 +208,7 @@ def build_form(plan: dict, out_path: Path, form: Path | None = None) -> tuple[tu
     header = entries.get("Contents/header.xml", b"").decode("utf-8")
     source_section = entries[SECTION].decode("utf-8")
     try:
-        section, counts = fill_section(source_section, plan, warnings, header)
+        section, counts = fill_section(source_section, plan, warnings, header, own_form)
     except (StopIteration, KeyError, IndexError) as error:
         raise FormError(f"양식 짜임이 기본 양식과 달라 채우지 못함 ({type(error).__name__}): "
                         "references/form-fill.md 순서로 채워 주세요") from None
