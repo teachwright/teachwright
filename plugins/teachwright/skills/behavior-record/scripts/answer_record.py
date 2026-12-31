@@ -149,9 +149,13 @@ def _excuse(issue: dict, text: str, judged: dict[str, str], memo: str = "") -> s
     return ""
 
 
+CONTEST = ' 행사 이름에서 이 말만 빼면 됨 ("노래 대회를 준비할 때" → "노래를 준비할 때"). 시상이 있었는지는 "확인 필요"에서 물음.'
+
+
 def _lint_problem(entry: Entry, issue: dict, memo: str = "") -> str:
     key = "lint_judged" if _may_excuse(issue, unicodedata.normalize("NFC", memo or "")) else "lint"
-    return say(key, label=entry.label, sentence=issue["sentence"], word=issue["word"].strip(), kind=issue["label"], message=issue["message"])
+    word = issue["word"].strip()
+    return say(key, label=entry.label, sentence=issue["sentence"], word=word, kind=issue["label"], message=f"{issue['message']}{CONTEST if word == '대회' else ''}")
 
 
 def sentence_problems(entry: Entry, result: dict, judged: dict[str, str], memo: str = "") -> tuple[list[str], set[str]]:

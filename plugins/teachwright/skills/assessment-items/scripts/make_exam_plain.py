@@ -248,6 +248,8 @@ def _total(items: list[dict]) -> float:
 
 
 def _summary(choice: list[dict], written: list[dict]) -> str:
+    if choice and written:
+        return f"선택형 {len(choice)}문항({fmt(_total(choice))}점) · 서답형 {len(written)}문항({fmt(_total(written))}점) · 총점 {fmt(_total(choice + written))}점"
     parts = [f"선택형 {len(choice)}문항"] * bool(choice) + [f"서답형 {len(written)}문항"] * bool(written)
     return f"{' · '.join(parts)} (총 {fmt(_total(choice + written))}점)"
 
