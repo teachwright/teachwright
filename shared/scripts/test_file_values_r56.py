@@ -39,7 +39,7 @@ def hwpx(*parts: str | list[list[str]]) -> bytes:
 ORDER = ["1번: 짧은 것부터 (AI가 정함) (인쇄 폭 6 → 7.5 → 9)", "2번: 값 순서 (작은 수부터)", "3번: 대상 순서 (A → B → C). 앞머리 대상이 하나인 선지 → …"]
 
 
-def exam_files(count_line="◈ 문항배점: 선택형 3문항, 서답형 1문항(20점) - 총 ○면", total="20점", order=()) -> dict[str, bytes]:
+def exam_files(count_line="◈ 문항배점: 선택형 3문항(12점), 서답형 1문항(8점), 총점 20점 - 총 ○면", total="20점", order=()) -> dict[str, bytes]:
     key = hwpx("정답 및 채점 기준", [["선택형 만점", "서답형 만점", "과목 만점"], ["12점", "8점", total]], "선택형 정답",
                [["문항", "배점", "정답", "문항", "배점", "정답"], ["1", "4", "②", "3", "4", "②"], ["2", "4", "①", "", "", ""]],
                *(["선지 순서 기준", *order, "서답형 채점 기준"] if order else []))
@@ -63,6 +63,11 @@ def test_exam_values_and_preview_are_read_from_the_files(tmp_path):
     assert [row.split(" | ")[0] for row in rows] == ["| 1", "| 2", "| 3", "| 서답형 1"]
     assert [row.rsplit(" | ", 1)[1] for row in rows] == ["② |", "① |", "② |", "정답및채점기준 참고 |"]
     assert "[4점]" not in preview
+
+
+def test_the_older_count_lines_are_still_read(tmp_path):
+    for line in ("◈ 문항배점: 선택형 3문항, 서답형 1문항(20점) - 총 ○면", "선택형 3문항 · 서답형 1문항 (총 20점)", "선택형 3문항(12점) · 서답형 1문항(8점) · 총점 20점"):
+        assert file_facts("assessment-items", _write(tmp_path, exam_files(count_line=line)))[1], line
 
 
 def test_exam_values_are_left_out_when_the_files_disagree(tmp_path):

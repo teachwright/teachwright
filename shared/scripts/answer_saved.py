@@ -45,9 +45,12 @@ def saved_entries(text: str) -> list[tuple[str, str, int | None]]:
     return found
 
 
+KEPT_LINE = re.compile(r'초안의 ("[^\n]+")은\(는\) 그대로 두었습니다')
+
+
 def _memo_problems(label: str, sentence: str, memo: str, text: str, skill: str) -> list[str]:
     told = saved_words(text, label, sentence, memo)
-    result = allowed({"lint": [], "unsupported": unsupported_words(sentence, memo)}, Entry(label, False, sentence), told)
+    result = allowed({"lint": [], "unsupported": unsupported_words(sentence, memo)}, Entry(label, False, sentence), told, skill)
     words = (allow_outlook(result, sentence) if is_behavior(label, skill) else result)["unsupported"]
     copied = copied_student_text(sentence, memo)
     return ([say("unsupported", label=label, words=", ".join(f"'{word}'" for word in words))] if words else []) + \
@@ -57,13 +60,14 @@ def _memo_problems(label: str, sentence: str, memo: str, text: str, skill: str) 
 def saved_problems(text: str, memo: str | None = None, skill: str = "") -> list[str]:
     """저장한 답변의 문장에서 찾은 문제. memo가 있으면 메모 대조도 한다."""
     problems, is_revised = [], bool(importlib.import_module("answer_rules").REVISED.search(text))
+    kept = {word for line in KEPT_LINE.findall(text) for word in re.findall(r'"([^"]+)"', line)}          # 까닭을 받고 두었다고 알린 말
     for label, sentence, limit in saved_entries(text):
         sentence = re.sub(r"`\s*(\[[^\[\]\n]{0,20}확인 필요\])\s*`", r"\1", sentence)          # 답변에 실린 `[확인 필요]`는 문장의 부호가 아니다
         joint = {number for block in joint_numbers(sentence) for number in block} if is_revised else set()          # 고치지 않고 알리기만 한 문장
         result = {"lint": without_changes(sentence, lint(sentence), sure=True), "unsupported": []}
         issues = (allow_outlook(result, sentence) if is_behavior(label, skill) else result)["lint"]          # 행발은 전망으로 맺을 수 있다
         problems += [say("saved_lint", label=label, sentence=issue["sentence"], word=issue["word"].strip(), kind=issue["label"], message=issue["message"])
-                     for issue in issues if not is_revised or issue["code"] in SURE and issue["sentence"] not in joint]
+                     for issue in issues if not is_revised or issue["code"] in SURE and issue["sentence"] not in joint and issue["word"].strip() not in kept]
         problems += _memo_problems(label, sentence, memo, text, skill) if memo is not None else []
         size = check(sentence, None, limit)
         problems += [say("over_limit", label=label, bytes=-size["remaining_bytes"])] if size["ok"] is False else []

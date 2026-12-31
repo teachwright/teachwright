@@ -17,7 +17,7 @@ from answer_notes import NOTES
 from answer_rules import CHECKS, DEFAULTS, STOP_AGAIN, STOP_FIRST
 from answer_sources import load_source
 from test_answer_reading_word import WORD_CASES, WORD_CONTENT
-from test_answer_flow import FLOW_CASES, FLOW_CONTENT
+from test_answer_flow import FLOW_CASES, FLOW_CONTENT, READ_WORDS, SCENES
 from test_answer_revise import REVISE_CASES, REVISE_CONTENT
 from test_file_values_r56 import EXAM_BODY, ORDER, OWN_ORDER_BODY, OWN_PREVIEW_BODY, exam_answer, exam_files
 from test_make_answer import MEMO, SENTENCE, TABLE, answer, record, with_said, with_use
@@ -120,6 +120,13 @@ NEAR = "작은 실천이 모여 마을 전체를 바꿀 수 있다고 발표함.
 
 def behavior(**sections):
     return rec(f"학생A: {WORK}.", "behavior-record", 문장=f"[학생A, 행특]\n{WORK}.", 근거_표=rows(("1", f"교사 메모({WORK})")), **sections)
+
+
+def closed(ahead):
+    """새로 쓴 행발. 전망에 적은 자리만 다르다."""
+    text = f"{SCENES} 사소한 것도 귀하게 여기는 마음씨가 고와 앞으로 {ahead} 자랄 것임."
+    cells = [(str(number), f"교사 메모({scene.strip(' .')})") for number, scene in enumerate(SCENES.split(". "), 1)]
+    return rec(f"학생A: {SCENES}", "behavior-record", 문장=f"[학생A, 행특]\n{text}", 근거_표=rows(*cells, ("4", "1, 2, 3번 문장을 묶은 특성")), 교사의_말=READ_WORDS, 판단="- 씀.: 연필을 쓴 일이라 다른 말로 바꾸면 뜻이 달라짐")
 
 
 WORKSHEET, RUBRIC, SUBJECT, BEHAVIOR = map(load_source, ("worksheet", "rubric", "subject-record", "behavior-record"))
@@ -393,6 +400,7 @@ CASES = {
     "record_checks": (saved("subject-record", RECORD_TEXT.replace(f"**{CHECKS}**\n1. 날짜", "")), saved("subject-record", RECORD_TEXT)),
     "student_text": (saved("subject-record", RECORD_TEXT.replace("1. 날짜", "1. 독후감 날짜")),
                      saved("subject-record", RECORD_TEXT.replace("1. 날짜", "1. 독후감 날짜\n\n" + SUBJECT.student_work))),
+    "closing_future": (closed("이름난 건축가로"), closed("이웃이 반기는 어른으로")),
     "award_item": (saved("behavior-record", BEHAVIOR.notice + "\n\n**뺀 내용**\n- 교내 대회 수상: 쓸 수 없음"),
                    saved("behavior-record", BEHAVIOR.notice + "\n\n**뺀 내용**\n- 수상 실적: 쓸 수 없음")),
     "stop_notice": (saved("subject-record", f"{STOP}\n\n{SUBJECT.notice}"), saved("subject-record", STOP)),

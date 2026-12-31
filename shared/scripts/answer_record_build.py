@@ -15,12 +15,12 @@ from answer_notes import say
 from answer_pages import GUIDE as PAGE_GUIDE, page_check, student_level
 from answer_record import entry_text, has_new_sentences, has_plain_sentences, parse_entries, sentence_problems
 from answer_askback import ANSWERS, ask_problems, sentence_questions
-from answer_reading_word import REWORDED, SECTION as WORDS, allowed, doubt_notes, ending_notes, link_questions, read_words, reworded_problems, untold_problems, word_notes, word_problems
+from answer_reading_word import REWORDED, SECTION as WORDS, allowed, closing_doubts, closing_problems, doubt_notes, ending_notes, link_questions, read_words, reworded_problems, untold_problems, without_closing, word_notes, word_problems
 from answer_revise import read_old, revised
 from answer_scene import KINDS, LINE_KINDS, LINES_NAME, SECTION_NAME, health_reason, read_cells, read_lines, scene_problems, shown_lines
 from answer_rules import ASK, BYTES, CHECKS, DEFAULTS, MAX_RECORD_CHECKS, NO_SENTENCE, RESULT, REVISE, STUDENT_WORK
 from answer_sources import RECORDS, Source, SourceError
-from record_closing import BEHAVIOR, allow_outlook, without_outlook
+from record_closing import BEHAVIOR, allow_outlook, made_up_future, without_outlook
 from record_context import peer_traits, without_changes
 from record_check import _ESSAY_LABEL, ITEMS, check_entry
 from record_lint import lint, sentence_spans
@@ -201,12 +201,13 @@ def _record_result(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
     limit = None if draft.no_limit or draft.limit_bytes or (level == "초" and not draft.limit) else (draft.limit or ITEMS[RECORDS[source.skill]])
     results = [check_entry(entry.text, draft.memo, limit, draft.limit_bytes, entry.label) for entry in entries]
     readings, unread = read_words(draft.get(WORDS), entries, draft.memo)
-    results = [allowed(result, entry, readings.of(entry.label)) for entry, result in zip(entries, results)]
+    results = [allowed(result, entry, readings.of(entry.label), source.skill) for entry, result in zip(entries, results)]
     own = {entry.label: _own_memo(draft.memo, entry.label, parts.names) for entry in entries}
-    problems += unread + word_problems(readings, entries, own, own, draft.get(REWORDED)) + reworded_problems(draft.get(REWORDED), readings, own) + untold_problems(entries, readings, own)
+    problems += unread + word_problems(readings, entries, own, own, draft.get(REWORDED)) + reworded_problems(draft.get(REWORDED), without_closing(readings, entries, source.skill), own) + closing_problems(readings, entries, own, draft.get(REWORDED), source.skill) + untold_problems(entries, readings, own)
     results = [{**result, "lint": without_changes(entry.text, result["lint"])} for entry, result in zip(entries, results)]
     behavior = source.skill == BEHAVIOR          # 행발은 어떤 학생인지 맺는 전망을 쓸 수 있다
     results = [allow_outlook(result, entry.text) for entry, result in zip(entries, results)] if behavior else results
+    problems += [say("closing_future", label=entry.label, words=", ".join(future)) for entry in entries if behavior and (future := made_up_future(entry.text, own[entry.label]))]
     asked = [replace(entry, text=without_outlook(entry.text)) for entry in entries] if behavior else entries
     asks = [question for entry in asked for question in sentence_questions(entry, sentence_spans(entry.text))] + link_questions(draft.get(REWORDED), readings, own)
     problems += ask_problems(draft.get(ANSWERS), asks)
@@ -232,7 +233,7 @@ def _record_result(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
     problems += page_problems
     sentences = "\n\n---\n\n".join(entry_text(entry, result) for entry, result in zip(entries, results))
     work = [source.student_work] if parts.worked and source.student_work and source.student_work not in extra else []
-    blocks = [sentences, *_elementary_notes(source.skill, draft, level, bool(limit or draft.limit_bytes)), *bulleted(DEFAULTS, parts.lists["기본값"]), f"**근거 표**\n\n{table}", *word_notes(readings), *doubt_notes(entries, readings, own, draft.get(REWORDED)), *work,
+    blocks = [sentences, *_elementary_notes(source.skill, draft, level, bool(limit or draft.limit_bytes)), *bulleted(DEFAULTS, parts.lists["기본값"]), f"**근거 표**\n\n{table}", *word_notes(readings), *doubt_notes(entries, without_closing(readings, entries, source.skill), own, draft.get(REWORDED)), *closing_doubts(readings, entries, own, draft.get(REWORDED), source.skill), *work,
               *bulleted("뺀 내용", left_out), *bulleted("문장을 쓰지 못한 학생", parts.lists["못 쓴 학생"]), extra, *pages,
               *_numbered(parts.lists["확인 필요"]), "그 외 통과", *parts.absence, source.end_notice]
     return blocks, problems + _names_left("\n".join([draft_text(draft), *dropped]), parts.names)
