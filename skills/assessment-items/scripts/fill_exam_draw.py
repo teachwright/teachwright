@@ -23,6 +23,7 @@ from __future__ import annotations
 import ast
 import math
 import re
+from functools import lru_cache
 from html import escape
 
 from fill_hwpx import FillError
@@ -32,6 +33,12 @@ TEXT_DOWN = 0.36                       # 글자 가운데에서 기준선까지 
 PLANE = (230, 190)                     # 좌표평면이 차지할 가장 큰 너비와 높이
 SHAPE = (210, 170)
 STEPS = 240                            # 곡선을 재는 칸 수
+HALVES = 40                             # 끊긴 자리를 찾을 때 반으로 좁히는 횟수
+SETTLED = 64                            # 차이가 이만큼 나눈 값보다 줄면 이어진 것으로 본다
+FLAT_TOP, TINY = 0.01, 1e-9             # 좁힌 구간의 높이 차이가 솟은 높이의 이만큼보다 작으면 꼭대기다. TINY는 셈의 어림
+BENT = 3                                # 옆 칸들보다 이만큼 곱절 넘게 꺾이면 그 안에서 솟는지 본다
+SUDDEN = 4                              # 옆 칸보다 이만큼 곱절 넘게 뛰면 끊겼는지 본다
+JUMP = 0.02                             # 이웃한 두 점의 높이가 그림 높이의 이만큼 넘게 다르면 끊겼는지 본다
 FLAT = 0.12                            # 이만큼 안 벗어나면 곧은 선으로 본다
 NEAR = 0.02                            # 적은 길이와 그린 길이의 비가 이만큼 다르면 막는다
 NEAR_ANGLE = 1.0
@@ -46,6 +53,12 @@ KEYS = {
 
 
 # ---------------------------------------------------------------- 식과 SVG 조각
+
+@lru_cache(maxsize=64)
+def _parsed(expression: str) -> ast.Expression:
+    """식을 읽은 것. 곡선 하나를 재는 동안 같은 식을 수백 번 셈한다."""
+    return ast.parse(expression, mode="eval")
+
 
 def value_of(expression: object, x: float = 0.0) -> float:
     """x의 식을 셈한다. 정해진 셈만 받는다."""
@@ -67,7 +80,7 @@ def value_of(expression: object, x: float = 0.0) -> float:
             return CALLS[node.func.id](go(node.args[0]))
         raise FillError(f"그림의 식에 쓸 수 없는 것이 있음: {expression}")
     try:
-        found = go(ast.parse(str(expression), mode="eval"))
+        found = go(_parsed(str(expression)))
     except SyntaxError:
         raise FillError(f"그림의 식을 읽지 못함: {expression}") from None
     if isinstance(found, complex):
@@ -156,29 +169,136 @@ def _thin(points: list) -> list:
     return _thin(points[:at + 1])[:-1] + _thin(points[at:])
 
 
-def curve_runs(curve: dict, low: float, high: float) -> list[list[tuple[float, float]]]:
-    """곡선을 이어진 조각으로 잰다. 그림 밖과 셈할 수 없는 곳에서 끊는다."""
+def _value(curve: dict, x: float) -> float | None:
+    try:
+        return value_of(curve["f"], x)
+    except (ZeroDivisionError, ValueError, OverflowError):
+        return None
+
+
+def _break_at(curve: dict, a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float] | None:
+    """a와 b 사이에서 곡선이 끊긴 자리의 (왼쪽 x, 오른쪽 x). 반씩 좁혀도 높이 차이가 줄지 않으면 끊긴 것이다. 가파르기만 한 곳은 좁힐수록 차이가 준다."""
+    most = gap = abs(b[1] - a[1])
+    for _ in range(HALVES):
+        x = (a[0] + b[0]) / 2
+        if x in (a[0], b[0]):
+            break
+        y = _value(curve, x)
+        if y is None:
+            return x, x
+        a, b = max((a, (x, y)), ((x, y), b), key=lambda pair: abs(pair[1][1] - pair[0][1]))
+        gap = abs(b[1] - a[1])
+        most = max(most, gap)
+        if gap <= most / SETTLED:
+            return None
+    return (a[0], b[0]) if gap > most / 2 else None
+
+
+def _soars_at(curve: dict, a: tuple[float, float], b: tuple[float, float], ways: list[int]) -> tuple[float, float] | None:
+    """a와 b 사이에서 양쪽이 같은 쪽으로 끝없이 솟는 자리(1/x² 꼴)의 (왼쪽 x, 오른쪽 x). ways(위 1, 아래 -1)마다 가장 높은 점을 놓지 않고 둘레를 반씩 좁힌다.
+    꼭대기가 있으면 둘레의 높이가 거의 같아지고, 끝없이 솟으면 아무리 좁혀도 높이가 벌어져 있다."""
+    for way in ways:
+        foot, tiny = min(way * a[1], way * b[1]), TINY * max(1, abs(a[1]), abs(b[1]))
+        spots, half = [(a[0], way * a[1]), (b[0], way * b[1])], 0.0
+        for look in range(HALVES):
+            xs = [(one[0] + other[0]) / 2 for one, other in zip(spots, spots[1:])] if look else [a[0] + (b[0] - a[0]) * part / 8 for part in range(1, 8)]
+            tall = [_value(curve, x) for x in xs]
+            if None in tall:
+                found = xs[tall.index(None)]
+                return found, found
+            spots = sorted({*spots, *((x, way * y) for x, y in zip(xs, tall))})
+            top = max(range(len(spots)), key=lambda at: spots[at][1])
+            spots = spots[max(top - 1, 0):top + 2]
+            highs = [height for _, height in spots]
+            if max(highs) - min(highs) <= max(tiny, FLAT_TOP * (max(highs) - foot)):
+                break
+            half = max(highs) - foot if look == HALVES // 2 else half
+        else:
+            if max(highs) - foot > 1.5 * half:          # 끝없이 솟으면 뒤의 절반에도 앞의 절반만큼 자란다. 뾰족한 끝은 멎는다
+                return spots[0][0], spots[-1][0]
+    return None
+
+
+def _suspect(values: list[float | None], at: int, tall: float) -> tuple[bool, list[int]]:
+    """at과 그다음 점 사이를 더 볼 것인가: (끊겼는지 볼 것인가, 솟는지 볼 방향들). 많이 뛰거나, 옆과 견주어 갑자기 뛰거나, 오르내림이 바뀌는 곳만 본다."""
+    before, one, other, after = (values[spot] if 0 <= spot < len(values) else None for spot in range(at - 1, at + 3))
+    if one is None or other is None:
+        return False, []
+    rise = other - one
+    left, right = one - before if before is not None else None, after - other if after is not None else None
+    sides = [step for step in (left, right) if step is not None]
+    jumps = abs(rise) > tall * JUMP or any(rise * step < 0 for step in sides) or bool(rise) and abs(rise) > SUDDEN * max(map(abs, sides), default=0)
+    # 양쪽에서 이 칸으로 올라오는(내려오는) 방향
+    ways = [way for way in (1, -1) if left is not None and right is not None and way * left >= 0 >= way * right and (left or right)]
+    if left is None or right is None:          # 맨 끝 칸은 견줄 옆이 하나뿐이라 두 쪽을 다 본다
+        return jumps, [1, -1]
+    if not ways:          # 비탈에 얹힌 솟음은 오르내림이 아니라 꺾임으로 보인다
+        steps = [None if None in pair else pair[1] - pair[0] for pair in zip(values[max(at - 4, 0):at + 5], values[max(at - 4, 0) + 1:at + 6])]
+        middle, bend = at - max(at - 4, 0), left - right
+        far = [steps[spot] - steps[spot + 2] for spot in (middle - 4, middle + 2) if 0 <= spot < len(steps) - 2 and None not in (steps[spot], steps[spot + 2])]
+        ways = [1 if bend > 0 else -1] if abs(bend) > max(BENT * max(map(abs, far), default=0), TINY * tall) else []
+    return jumps, ways
+
+
+def _samples(curve: dict, low: float, high: float) -> list[tuple[float, float | None]]:
+    """곡선을 잰 점들. 셈할 수 없거나 끊긴 자리는 높이가 None이고, 그 양쪽은 그림 밖으로 나갈 때까지 다가가며 더 잰다."""
     start, end = value_of(curve["from"]), value_of(curve["to"])
+    xs = [start + (end - start) * step / STEPS for step in range(STEPS + 1)]
+    values = [_value(curve, x) for x in xs]
+    made = [(xs[0], values[0])]
+    for at, (x, after) in enumerate(zip(xs, xs[1:])):
+        one, other = values[at], values[at + 1]
+        gap = (x, x) if one is None else (after, after) if other is None else None
+        jumps, ways = _suspect(values, at, high - low)
+        gap = _break_at(curve, (x, one), (after, other)) if jumps else gap
+        gap = _soars_at(curve, (x, one), (after, other), ways) if ways and gap is None else gap
+        if gap is not None:
+            made += _toward(curve, x, gap[0], low, high) if one is not None else []
+            made.append((gap[0], None))
+            made += reversed(_toward(curve, after, gap[1], low, high)) if other is not None else []
+        made.append((after, other))
+    return made
+
+
+def _toward(curve: dict, x: float, gap: float, low: float, high: float) -> list[tuple[float, float]]:
+    """x에서 끊긴 자리로 반씩 다가가며 잰 점들. 그림 밖으로 나가면 멈춘다."""
+    made = []
+    for _ in range(HALVES):
+        x = (x + gap) / 2
+        y = _value(curve, x)
+        if y is None or x == gap:
+            break
+        made.append((x, y))
+        if not low <= y <= high:
+            break
+    return made
+
+
+def _clipped(a: tuple[float, float], b: tuple[float, float], low: float, high: float) -> list[tuple[float, float]]:
+    """두 점을 이은 선에서 그림 안에 드는 부분의 두 끝. 없으면 빈 목록."""
+    if max(a[1], b[1]) < low or min(a[1], b[1]) > high:
+        return []
+
+    def kept(one: tuple[float, float], other: tuple[float, float]) -> tuple[float, float]:
+        edge = min(max(one[1], low), high)
+        return one if edge == one[1] else (one[0] + (other[0] - one[0]) * (edge - one[1]) / (other[1] - one[1]), edge)
+    return [kept(a, b), kept(b, a)]
+
+
+def curve_runs(curve: dict, low: float, high: float) -> list[list[tuple[float, float]]]:
+    """곡선을 이어진 조각으로 잰다. 그림 가장자리와 셈할 수 없는 곳에서 끊는다."""
     runs, last = [[]], None
-    for step in range(STEPS + 1):
-        x = start + (end - start) * step / STEPS
-        try:
-            y = value_of(curve["f"], x)
-        except (ZeroDivisionError, ValueError, OverflowError):
-            y = None
-        inside = y is not None and low <= y <= high
-        if y is not None and last is not None and abs(y - last[1]) < (high - low) and inside != (low <= last[1] <= high):
-            edge = high if max(y, last[1]) > high else low          # 그림 가장자리에서 끊는다
-            cut = (last[0] + (x - last[0]) * (edge - last[1]) / (y - last[1]), edge)
-            runs[-1].append(cut)
-            if not inside:
-                runs.append([])
-        elif not inside or (last is not None and abs(y - last[1]) >= (high - low)):
+    for x, y in _samples(curve, low, high):
+        now = (x, y) if y is not None else None
+        piece = _clipped(last, now, low, high) if last and now else []
+        if piece and runs[-1] and runs[-1][-1] == piece[0]:
+            runs[-1].append(piece[1])
+        elif piece:
+            runs.append(piece)
+        if now is None:
             runs.append([])
-        if inside:
-            runs[-1].append((x, y))
-        last = (x, y) if y is not None else None
-    return [run for run in runs if len(run) > 1]
+        last = now
+    return [run for run in runs if len(run) > 1 and run[0] != run[-1] or len(run) > 2]
 
 
 def _plane(draw: dict, where: str) -> str:
@@ -241,6 +361,8 @@ def _plane(draw: dict, where: str) -> str:
 
 # ---------------------------------------------------------------- 도형
 
+IN_MM = {"mm": 1, "cm": 10, "m": 1000, "km": 1_000_000}
+
 def _names(joined: str, points: dict) -> list[str]:
     """"AB"나 "A'B"를 점 이름으로 나눈다."""
     found = re.findall(r"[A-Za-z가-힣]['′]?\d?", joined)
@@ -249,10 +371,21 @@ def _names(joined: str, points: dict) -> list[str]:
     return found
 
 
-def _written(words: str) -> float | None:
-    """길이로 적은 글의 값. "4", "2√3", "3 cm", "√5". 문자이면 None."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)?(?:√(\d+))?\s*(?:cm|m|km|mm)?", words.strip())
-    return float(match[1] or 1) * math.sqrt(float(match[2] or 1)) if match and (match[1] or match[2]) else None
+def _written(words: str) -> tuple[float, str] | None:
+    """길이로 적은 글의 (값, 단위). "4", "2√3", "3 cm", "√5". 문자이면 None."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)?(?:√(\d+))?\s*(cm|m|km|mm)?", words.strip())
+    return (float(match[1] or 1) * math.sqrt(float(match[2] or 1)), match[3] or "") if match and (match[1] or match[2]) else None
+
+
+def _written_lengths(lengths: dict) -> dict[str, float]:
+    """적은 길이들을 한 단위로. 단위가 한 가지면 안 적은 것도 그 단위로 본다. 여럿이면 안 적은 것은 무엇인지 알 수 없어 막는다."""
+    read = {joined: found for joined, words in lengths.items() if (found := _written(str(words)))}
+    units = {unit for _, unit in read.values() if unit}
+    if len(units) < 2:
+        return {joined: value for joined, (value, _) in read.items()}
+    if bare := [joined for joined, (_, unit) in read.items() if not unit]:
+        raise FillError(f"그림의 길이에 단위가 섞여 있음. 선분 {', '.join(bare)}에도 단위를 적어 주세요")
+    return {joined: value * IN_MM[unit] for joined, (value, unit) in read.items()}
 
 
 def angle_at(points: dict, joined: str) -> float:
@@ -267,11 +400,13 @@ def shape_problems(draw: dict) -> list[str]:
     """적은 길이와 각이 그린 좌표와 다른 곳."""
     points, wrong = {name: [value_of(one) for one in spot] for name, spot in draw["points"].items()}, []
     ratios = {}
-    for joined, words in draw.get("lengths", {}).items():
+    for joined, value in _written_lengths(draw.get("lengths", {})).items():
         a, b = _names(joined, points)
-        value, long = _written(str(words)), math.dist(points[a], points[b])
+        long = math.dist(points[a], points[b])
         if value and long:
             ratios[joined] = value / long
+        elif value or long:          # 길이가 있는 선분에 0을 적었거나, 겹친 두 점에 길이를 적음
+            wrong.append(f"선분 {joined}")
     base = next(iter(ratios.values()), 1)
     wrong += [f"선분 {joined}" for joined, ratio in ratios.items() if abs(ratio / base - 1) > NEAR]
     for joined, words in draw.get("angles", {}).items():

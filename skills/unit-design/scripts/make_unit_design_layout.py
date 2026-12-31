@@ -502,7 +502,7 @@ def flow_table(stage3: list) -> dict:
         goal = [run(text_of(row.get("goal")) or CHECK, 9)] + ([run("\n" + codes, 9, TEAL)] if codes else [])
         rows.append([grid_cell(text_of(row.get("periods")), font=SERIF, size=15, bold=True, color=DEEP),
                      grid_cell(goal), grid_cell(_activity_runs(row.get("activities")), align="left"),
-                     kind_cell(row.get("assessment"), fill=WHITE, edges=GRID)])
+                     kind_cell(row.get("assessment") or "–", fill=WHITE, edges=GRID)])
     return grid_table(["차시", "학습 목표 · 성취기준", "주요 활동", "평가"], rows, [9, 33, 44, 14], above=SMALL_GAP)
 
 

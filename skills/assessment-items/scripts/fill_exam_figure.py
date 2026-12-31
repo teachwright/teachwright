@@ -10,7 +10,7 @@ SVG로 적은 그림을 읽어 한글 도형(선, 다각형, 원, 글상자)의 
 - 쓸 수 있는 것: g, line, polyline, polygon, path, rect, circle, ellipse, text. transform은 translate, scale, rotate, matrix.
 - 칠과 선: fill, stroke, stroke-width, stroke-dasharray, marker-start와 marker-end(화살표). 색은 같은 밝기의 회색이 된다.
 - 글: text 하나가 한 줄이다. font-size, font-weight, text-anchor를 읽는다. 기울인 글은 넣지 못한다.
-- 모르는 것이 있으면 빼고 그리지 않고 까닭을 알린다.
+- 모르는 것이나 숨긴 것(display, visibility, opacity, 흰 글)이 있으면 빼고 그리지 않고 까닭을 알린다.
 """
 
 from __future__ import annotations
@@ -36,6 +36,11 @@ TOKEN = re.compile(rf"([MmLlHhVvCcSsQqTtAaZz])|({NUMBER})")
 ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 TRANSFORM = re.compile(r"(\w+)\s*\(([^)]*)\)")
 SKIPPED = {"defs", "title", "desc", "metadata", "marker"}
+UNSEEN = {"display": ("none",), "visibility": ("hidden", "collapse")}          # 숨기는 칸과 값. 한글 도형에는 숨김이 없다
+CUT_AWAY = ("clip-path", "mask", "filter")                                    # 일부를 가리거나 흐리게 한다
+SEE_THROUGH = ("opacity", "fill-opacity", "stroke-opacity")
+PALE_TEXT = 0xE0                        # 이보다 밝은 글은 안 보이게 적은 글로 본다. 글은 늘 검게 찍힌다
+TINY_TEXT, TINY_SHARE = 1, 0.4          # 이보다 작은 글은 보이지 않는다. 첨자는 둘레 글의 절반쯤이다
 INHERITED = ("fill", "stroke", "stroke-width", "stroke-dasharray", "font-size", "font-weight", "text-anchor")
 NAMED = {"black": "#000000", "white": "#FFFFFF", "gray": "#808080", "grey": "#808080", "lightgray": "#D3D3D3", "lightgrey": "#D3D3D3"}
 CURVE_STEPS = 14                       # 곡선 하나를 나누는 선분 수
@@ -84,6 +89,51 @@ def _gray(value: str, where: str) -> str:
         raise FillError(f"{where}: 그림의 색은 #RRGGBB, black, white, gray, none으로 적음: {value}")
     red, green, blue = (int(value[at:at + 2], 16) for at in (1, 3, 5))
     return "#" + f"{round(0.299 * red + 0.587 * green + 0.114 * blue):02X}" * 3
+
+
+def _refuse_unseen(own: dict, where: str) -> None:
+    """숨긴 것과 비치는 것. 그대로 그리면 숨긴 글이 학생용에 찍히므로 막는다."""
+    if hidden := next((name for name, values in UNSEEN.items() if own.get(name, "").lower() in values), None):
+        raise FillError(f"{where}: 그림에 숨긴 것({hidden})이 있음. 한글에서는 숨기지 못하고 그대로 찍히니 그림에서 지워 주세요")
+    if cut := next((name for name in CUT_AWAY if own.get(name, "none").lower() != "none"), None):
+        raise FillError(f"{where}: 그림에 가려서 안 보이는 것({cut})이 있음. 한글에서는 가려지지 않고 그대로 찍히니 {cut}을 빼고 보일 것만 그려 주세요")
+    for name in SEE_THROUGH:
+        if name in own and not re.fullmatch(r"\+?(?:1(?:\.0*)?|100(?:\.0*)?%)", own[name]):
+            raise FillError(f"{where}: 그림에 비치는 것이나 안 보이는 것({name})이 있음. 한글에서는 비치지 않고 그대로 찍히니 지우거나 색을 회색으로 적어 주세요")
+
+
+def _refuse_pale(words: str, fill: str, where: str) -> None:
+    if not fill or int(fill[1:3], 16) >= PALE_TEXT:
+        raise FillError(f"{where}: 그림에 안 보이는 글이 있음: {words}. 글은 늘 검게 찍히니, 보일 글이면 바탕을 밝게 하고 fill을 검은색으로 적고, 아니면 지워 주세요")
+
+
+def _own(node) -> dict:
+    """요소에 적은 칸. style에 적은 것이 앞선다."""
+    own = {**node.attrib, **dict(one.split(":", 1) for one in node.get("style", "").split(";") if ":" in one)}
+    return {key.strip(): value.strip() for key, value in own.items()}
+
+
+def _refuse_tiny(size: str, words: str, where: str, base: float = 0) -> None:
+    """읽을 수 없게 작은 글은 숨긴 글이다. 조각은 한 글로 합치며 크게 찍히므로 둘레 글과도 견준다."""
+    found = re.match(rf"\s*({NUMBER})\s*(em|%)?", size)
+    if not found or not words.strip():
+        return
+    value = float(found[1]) * ({"em": base, "%": base / 100}.get(found[2], 1) if base else 1)
+    if value < max(TINY_TEXT, base * TINY_SHARE):
+        raise FillError(f"{where}: 그림에 안 보이게 작은 글이 있음: {words.strip()}. 글 크기를 살려 찍지 못하니 보일 글이면 키우고, 아니면 지워 주세요")
+
+
+def _check_pieces(text, where: str, size: float) -> None:
+    """글 안의 조각(tspan). 한 글로 합치므로 숨긴 조각이 섞이지 않게 하나씩 본다."""
+    for piece in list(text.iter())[1:]:
+        tag = piece.tag.rsplit("}", 1)[-1] if isinstance(piece.tag, str) else "주석"
+        if tag != "tspan":
+            raise FillError(f"{where}: 그림의 글 안에 쓸 수 없는 것임: <{tag}>")
+        own = _own(piece)
+        _refuse_unseen(own, where)
+        _refuse_tiny(own.get("font-size", ""), "".join(piece.itertext()), where, size)
+        if "fill" in own:
+            _refuse_pale("".join(piece.itertext()), _gray(own["fill"], where), where)
 
 
 def _joined(outer: tuple, inner: tuple) -> tuple:
@@ -232,8 +282,8 @@ def _walk(node, matrix: tuple, style: dict, where: str, out: list[Part]) -> None
     tag = node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else "title"
     if tag in SKIPPED:
         return
-    own = {**node.attrib, **dict(one.split(":", 1) for one in node.get("style", "").split(";") if ":" in one)}
-    own = {key.strip(): value.strip() for key, value in own.items()}
+    own = _own(node)
+    _refuse_unseen(own, where)
     style = {**style, **{key: own[key] for key in INHERITED if key in own}}
     matrix = _joined(matrix, _matrix(own.get("transform", ""), where))
     if tag in ("svg", "g"):
@@ -247,11 +297,14 @@ def _walk(node, matrix: tuple, style: dict, where: str, out: list[Part]) -> None
                   float(re.match(NUMBER, style.get("stroke-width", "1"))[0]) * scale, style.get("stroke-dasharray", "none") != "none")
     if tag == "text":
         words = " ".join("".join(node.itertext()).split())
+        _refuse_tiny(style.get("font-size", "10"), words, where)
+        _check_pieces(node, where, float(re.match(NUMBER, style.get("font-size", "10"))[0]))
         if abs(matrix[1]) > 1e-6 or abs(matrix[2]) > 1e-6:
             raise FillError(f"{where}: 기울인 글은 그림에 넣지 못함: {words}")
         size = float(re.match(NUMBER, style.get("font-size", "10"))[0]) * scale
         spot = _at(matrix, float(own.get("x", 0)), float(own.get("y", 0)))
         if words:
+            _refuse_pale(words, look.fill, where)
             out.append(Part("text", (spot,), text=words, size=size, bold=style.get("font-weight", "") in ("bold", "600", "700", "800", "900"),
                             anchor=style.get("text-anchor", "start")))
         return
@@ -498,6 +551,22 @@ def figure_parts(media, value: object, stem, where: str) -> list[str]:
     each = media._width() // len(figures)
     row = [("".join(cell(one, each - 2 * CELL_MARGIN)), "BOTTOM") for one in figures]
     return [media._table([row], [each] * len(figures), [MIN_ROW], template, char)]
+
+
+def drawn_words(item: object, folder: Path) -> list[str]:
+    """문항 어디에든 파일로 넣은 그림 속의 글. 읽지 못하는 그림은 만들 때 까닭을 알리므로 여기서는 넘어간다."""
+    if isinstance(item, list):
+        return [word for one in item for word in drawn_words(one, folder)]
+    if not isinstance(item, dict):
+        return []
+    words = [word for one in item.values() for word in drawn_words(one, folder)]
+    name = item.get("svg")
+    if isinstance(name, str) and name.strip() and not name.lstrip().startswith("<"):
+        try:
+            words += [part.text for part in read_svg((folder / name).read_text(encoding="utf-8-sig"), "figure")[2] if part.kind == "text"]
+        except (OSError, ValueError):
+            pass
+    return words
 
 
 def figure_words(value: object) -> list[str]:

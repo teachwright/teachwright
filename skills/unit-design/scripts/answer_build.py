@@ -13,7 +13,7 @@ from answer_draft import ITEM, Draft, shape_problems
 from answer_notes import say
 from answer_private import private_lines
 from answer_questions import asked_items, checked, claimed_files, question_block, shown_tail, told_hints, unsure_first, unsure_range, use_of, year_problem
-from answer_rules import ASK, GUIDE, check_answer
+from answer_rules import ASK, GUIDE, REVISE, check_answer
 from answer_said import SAID, said_problems
 from answer_sources import Source
 
@@ -21,8 +21,8 @@ RECORD_MODULE = "answer_record_build"           # 학생부 세 스킬에만 들
 
 
 # 답변에 글자 그대로 싣지 않는 칸. 정해 둔 말만 받거나(종류, 장기결석 안내 등) 도구에게만 알리는 까닭이다
-NOT_SHOWN = ("종류", "책임 안내", "학년도", "용도", "덧붙임", "자료 요청", "자리 아님", "받은 파일", "받은 자료", "바꾼 이름", "판단", "장기결석 안내",
-             "성취기준 후보", "있으면", "요청", "요청 풀이")        # 뒤의 칸은 answer_questions.py가 줄마다 읽고, 읽지 못한 줄을 알린다
+NOT_SHOWN = ("종류", "책임 안내", "학년도", "용도", "덧붙임", "자료 요청", "자리 아님", "받은 파일", "받은 자료", "바꾼 이름", "판단", "뼈대", "교사의 말", "바꿔 쓴 말", "되묻기 답", "쓰지 않은 메모", "장기결석 안내",
+             "성취기준 후보", "있으면", "요청", "요청 풀이")        # "교사의 말"의 읽지 못한 줄은 answer_reading_word.py가 알린다. 뒤의 칸은 answer_questions.py가 줄마다 읽고, 읽지 못한 줄을 알린다
 KEYS = {"질문": re.compile(r"^(?:더|범위)\.?\s*[:：]?\s*")}
 
 
@@ -68,7 +68,9 @@ def _against_request(source: Source, draft: Draft) -> list[str]:
 
 def soft_notes(source: Source, draft: Draft) -> list[str]:
     """완성본과 함께 내는, 막지 않는 알림."""
-    if source.is_record or not draft.sections.get(SAID, "").strip() or draft.get("종류").strip() not in ("", "질문"):
+    if source.is_record:
+        return importlib.import_module(RECORD_MODULE).record_soft(draft, source.skill) if draft.get("문장").strip() else []
+    if not draft.sections.get(SAID, "").strip() or draft.get("종류").strip() not in ("", "질문"):
         return []
     use = use_of(source, draft.sections)[0]
     asked = asked_items(source, draft.sections, use)
@@ -79,7 +81,7 @@ def build_answer(source: Source, draft: Draft) -> tuple[str, list[str], bool]:
     """(완성본, 고칠 곳, 파일의 자리 목록을 함께 보일까). 고칠 곳이 있으면 완성본을 내지 않는다."""
     problems, shown = shape_problems(source, draft.sections), False
     note = "private_record" if source.is_record else "private_document"
-    parts = [*((f'"{name}" 칸', text) for name, text in draft.sections.items() if name != SAID), ("메모", draft.memo or "")]
+    parts = [*((f'"{name}" 칸', text) for name, text in draft.sections.items() if name != SAID), ("메모", draft.memo or ""), ("초안 파일", draft.old or "")]
     found: dict[str, list[str]] = {}
     for where, text in parts:          # 값은 보이지 않고 어느 칸 몇째 줄인지만 알린다
         for kind, line in private_lines(text, source.is_record):
@@ -88,6 +90,8 @@ def build_answer(source: Source, draft: Draft) -> tuple[str, list[str], bool]:
     if problems:
         return "", problems, shown
     kind = draft.get("종류").strip()
+    if draft.old and kind != REVISE:
+        return "", [say("old_only_revise", kind=kind)], shown
     if source.is_record:
         blocks, problems = importlib.import_module(RECORD_MODULE).record_answer(source, draft, kind)
     elif kind == ASK:
@@ -107,6 +111,6 @@ def build_answer(source: Source, draft: Draft) -> tuple[str, list[str], bool]:
     if not problems:         # 조립한 글도 저장된 답변과 같은 규칙으로 본다. 뜻을 읽는 [판단]은 위에서 칸으로 받았다
         problems = [problem for problem in check_answer(answer, source, None, draft.later, kind) if not problem.startswith("[판단]")]
         # 학생부의 뺀 내용은 answer_left_out이 종류마다 정한 줄로 바꿔 적는다 (바152). 알아보지 못한 항목은 그대로 싣는다
-        shown_sections = {name: body for name, body in draft.sections.items() if not (source.is_record and name == "뺀 내용")}
+        shown_sections = {name: body for name, body in draft.sections.items() if not (source.is_record and name == "뺀 내용") and not (kind == REVISE and (name == "바꾼 곳" or body.strip(" -") == "없음"))}
         problems += lost_lines(source, shown_sections, answer)
     return ("" if problems else answer), checked(source, draft.sections, list(dict.fromkeys(problems))), shown

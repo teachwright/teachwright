@@ -123,7 +123,7 @@ def _joined(memo: str) -> str:
 
 def other_lines(memo: str, student: str, names: dict[str, str]) -> tuple[str, str]:
     """메모를 (다른 학생 한 명의 것이 분명한 줄, 나머지)로 나눈다. 같은 학생이면 한 번만 나눈다."""
-    return _other_lines(memo, student, tuple(names.items()))
+    return _other_lines("\n".join(memo.splitlines()), student, tuple(names.items()))          # 줄바꿈 꼴만 다른 같은 메모를 두 번 나누지 않는다
 
 
 @lru_cache(maxsize=256)
@@ -167,9 +167,9 @@ def _mixed(part: str, student: str, memo: str, names: dict[str, str]) -> str:
     listed = re.compile(rf"(?:학생\s?[A-Z]+\d*|{alias}|(?<![A-Z])[A-Z])\s*(?:(?:,|·|/|와|과|이랑|랑|하고|및|그리고)\s*)+$")
     owner = ""
     for line in _joined(memo).splitlines():
-        found = list(mark.finditer(line))
         if not _in_memo(part, line):
             continue
+        found = list(mark.finditer(line))
         if not found or SHARED.search(line) or any(listed.search(line[:match.start()]) for match in found):
             return ""
         if any(match["end"] == "도" and ("학생" + match["mark"] if match["mark"] else names[match["alias"]]) == student for match in found):
@@ -210,6 +210,21 @@ def _cut_part(parts: list[str], memo: str) -> str:
     return ""
 
 
+SHIFTED = 2                                     # 자기 구절과는 하나도 안 겹치고 다른 줄의 구절과 이만큼 겹치면 줄이 밀린 것이다
+
+
+def _shifted_rows(quoted_rows: list[tuple[str, str, list[str]]]) -> list[str]:
+    """(첫 칸, 문장, 구절들) 가운데 구절이 다른 줄로 밀린 줄. 메모의 같은 줄에 있는 말끼리는 _is_apart가 가르지 못한다."""
+    problems = []
+    for index, (first, told, parts) in enumerate(quoted_rows):
+        words = _stems(told)
+        others = [(row, len(words & _stems(" ".join(quotes)))) for place, (row, _, quotes) in enumerate(quoted_rows) if place != index]
+        nearest = max(others, key=lambda pair: pair[1], default=("", 0))
+        if words and not words & _stems(" ".join(parts)) and nearest[1] >= SHIFTED:
+            problems.append(say("row_shifted", row=first, other=nearest[0]))
+    return problems
+
+
 BORROWED = 3                                    # 다른 학생 줄에만 있는 문장 낱말이 이만큼이고 문장 낱말의 반을 넘으면 그 학생의 일이다
 
 
@@ -227,11 +242,16 @@ def _plain_forms(memo: str) -> frozenset[str]:
     return frozenset({letters(memo), letters(LIST_NUMBER.sub("", memo))})
 
 
+@lru_cache(maxsize=1024)
+def _wanted(part: str) -> tuple[str, tuple[str, ...]]:
+    """구절의 글자와, 쉼표로 나눈 조각마다의 글자. 같은 구절을 메모의 줄마다 다시 나누지 않는다."""
+    return letters(part), tuple(letters(piece) for piece in re.split(r",| / ", part) if letters(piece))
+
+
 def _in_memo(part: str, memo: str) -> bool:
     """구절 전체나, 쉼표로 나눈 조각마다 메모에 있는가. 메모의 "1)" 같은 번호는 있어도 없어도 된다."""
-    plain = _plain_forms(memo)
-    pieces = [letters(piece) for piece in re.split(r",| / ", part) if letters(piece)]
-    return any(letters(part) in text or len(pieces) > 1 and all(piece in text for piece in pieces) for text in plain)
+    whole, pieces = _wanted(part)
+    return any(whole in text or len(pieces) > 1 and all(piece in text for piece in pieces) for text in _plain_forms(memo))
 
 
 def _too_short(part: str, memo: str) -> bool:
@@ -333,7 +353,7 @@ def _sentence_rows(rows: list[list[str]], entries: list[Entry], memo: str, names
     """한두 명: 문장마다 한 줄."""
     heads = [_heads(entry, entries) for entry in entries]
     example = "첫 칸은 {}처럼 씀".format('"1"' if len(entries) < 2 else ", ".join(f'"{entry.label} 1"' for entry in entries))
-    problems, covered, quoted, references = [], {}, {}, []
+    problems, covered, quoted, references, quoted_rows = [], {}, {}, [], {}
     for row in rows:
         entry, numbers = _row_target(row[0], entries, heads)
         if entry is None:
@@ -352,8 +372,11 @@ def _sentence_rows(rows: list[list[str]], entries: list[Entry], memo: str, names
             told = entry.sentences(numbers)
             apart = told and (_is_apart(told, _parts(row[-2]) or [], memo) or _borrowed(told, _parts(row[-2]) or [], memo, entry.student, names))
             problems.append(problem or (say("row_apart", row=row[0]) if apart else ""))
+            if told and not problem and not apart:
+                quoted_rows.setdefault(entry.label, []).append((row[0], told, _parts(row[-2]) or []))
             quoted.setdefault(entry.label, set()).update(numbers)
     problems += _reference_problems(references, quoted)
+    problems += [problem for rows_of_one in quoted_rows.values() for problem in _shifted_rows(rows_of_one)]
     for entry in entries:
         lacking = [str(number) for number in range(1, entry.count + 1) if number not in covered.get(entry.label, set())]
         how = example if len(entries) < 2 else f'첫 칸은 "{entry.label} 1"처럼 씀'

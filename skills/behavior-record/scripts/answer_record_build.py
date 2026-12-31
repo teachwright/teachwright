@@ -3,19 +3,27 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from answer_draft import REASON_MIN, Draft, body_problems, bulleted, list_items
 from answer_evidence import NO_SOURCE, evidence_problems, table_rows
+from answer_flow import flow_notes
 from answer_left_out import fixed_left_out, told_again
+from answer_memo_lines import _own_memo, missed
 from answer_named import TABLE as COMPETENCY_TABLE, code_check, competency_check
 from answer_notes import say
 from answer_pages import GUIDE as PAGE_GUIDE, page_check, student_level
 from answer_record import entry_text, has_new_sentences, has_plain_sentences, parse_entries, sentence_problems
-from answer_rules import ASK, BYTES, CHECKS, DEFAULTS, MAX_RECORD_CHECKS, NO_SENTENCE, RESULT, STUDENT_WORK
+from answer_askback import ANSWERS, ask_problems, sentence_questions
+from answer_reading_word import REWORDED, SECTION as WORDS, allowed, doubt_notes, ending_notes, link_questions, read_words, reworded_problems, untold_problems, word_notes, word_problems
+from answer_revise import read_old, revised
+from answer_scene import KINDS, LINE_KINDS, LINES_NAME, SECTION_NAME, health_reason, read_cells, read_lines, scene_problems, shown_lines
+from answer_rules import ASK, BYTES, CHECKS, DEFAULTS, MAX_RECORD_CHECKS, NO_SENTENCE, RESULT, REVISE, STUDENT_WORK
 from answer_sources import RECORDS, Source, SourceError
+from record_closing import BEHAVIOR, allow_outlook, without_outlook
+from record_context import peer_traits, without_changes
 from record_check import _ESSAY_LABEL, ITEMS, check_entry
-from record_lint import lint
+from record_lint import lint, sentence_spans
 from record_overlap import overlap
 
 MATERIALS = ("교사 메모", "채점 기록", "학생 결과물", "학생부용 글", "없음")
@@ -33,6 +41,8 @@ PLACED = re.compile(r"(?<!\d)\d{1,2}\s?[위등](?![가-힣]*급)|[일이삼]등|
 
 def _numbered(items: list[str]) -> list[str]:
     """번호를 매긴 확인 필요 목록."""
+    if items == ["없음"]:
+        return [f"**{CHECKS}**\n없음"]
     return [f"**{CHECKS}**\n" + "\n".join(f"{number}. {item}" for number, item in enumerate(items, 1))] if items else []
 
 
@@ -151,6 +161,35 @@ def _writing_note(draft: Draft, body: str) -> list[str]:
     return [" ".join(notes)] if notes else []
 
 
+def _memo_line_problems(draft: Draft, entries: list, checks: list[str], names: dict[str, str]) -> tuple[list[str], list[str]]:
+    """(답변에 덧붙일 뺀 내용 줄, 문제). 소리 없이 빠진 메모 구절을 알린다 (2026-12-30 셋째 바퀴)."""
+    items, problems = list_items(draft.get(LINES_NAME), LINES_NAME)
+    memo = "\n".join(line for line in (draft.memo or "").splitlines() if not _is_essay(line))
+    rows, wrong = read_lines(items, memo, [(_own_memo(memo, entry.label, names), entry.text) for entry in entries])
+    problems += [say("memo_missed_shape", phrases="; ".join(wrong), kinds=", ".join(LINE_KINDS))] if wrong else []
+    left_out = bool(draft.get("뺀 내용").strip())
+    problems += [say("memo_missed_kind")] if not left_out and any(kind in KINDS for _, kind in rows) else []
+    problems += scene_problems(draft.get(SECTION_NAME), entries, memo, checks, [phrase for phrase, _ in rows], names)
+    cells, _ = read_cells(draft.get(SECTION_NAME), entries)
+    told = "\n".join([*(cell.phrase for own in cells for cell in own), *(phrase for phrase, _ in rows)])
+    found = missed(memo, [(entry.label, entry.text) for entry in entries], told, left_out, names, "\n".join(checks))
+    if found:
+        problems.append(say("memo_missed", phrases="; ".join(f'{"[까닭일 수 있음] " if one.is_why else ""}"{one.phrase}"' for one in found), kinds=", ".join(LINE_KINDS)))
+    return health_reason(rows, cells) + shown_lines(rows), problems
+
+
+def _question_problems(checks: list[str]) -> list[str]:
+    """한 번호에 물음이 둘 이상이면 교사가 한마디로 답할 수 없다."""
+    numbers = [str(number) for number, item in enumerate(checks, 1) if len(re.findall(r"[?？](?=\s|$)", item)) > 1]
+    return [say("two_questions", numbers=", ".join(numbers))] if numbers else []
+
+
+def peer_problems(told: str) -> list[str]:
+    """문장 밖에 실린 다른 학생의 단서. 문장에서 지워도 근거 표로 다시 나온다."""
+    found = dict.fromkeys(told[start:end] for start, end in peer_traits(told))
+    return [say("peer_told", words=", ".join(f'"{word}"' for word in found))] if found else []
+
+
 def _record_result(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
     """문장을 낸 학생부 답변."""
     if not (draft.memo or "").strip():
@@ -161,28 +200,42 @@ def _record_result(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
     level = _entry_level(" ".join(entry.label for entry in entries), draft.memo or "")
     limit = None if draft.no_limit or draft.limit_bytes or (level == "초" and not draft.limit) else (draft.limit or ITEMS[RECORDS[source.skill]])
     results = [check_entry(entry.text, draft.memo, limit, draft.limit_bytes, entry.label) for entry in entries]
+    readings, unread = read_words(draft.get(WORDS), entries, draft.memo)
+    results = [allowed(result, entry, readings.of(entry.label)) for entry, result in zip(entries, results)]
+    own = {entry.label: _own_memo(draft.memo, entry.label, parts.names) for entry in entries}
+    problems += unread + word_problems(readings, entries, own, own, draft.get(REWORDED)) + reworded_problems(draft.get(REWORDED), readings, own) + untold_problems(entries, readings, own)
+    results = [{**result, "lint": without_changes(entry.text, result["lint"])} for entry, result in zip(entries, results)]
+    behavior = source.skill == BEHAVIOR          # 행발은 어떤 학생인지 맺는 전망을 쓸 수 있다
+    results = [allow_outlook(result, entry.text) for entry, result in zip(entries, results)] if behavior else results
+    asked = [replace(entry, text=without_outlook(entry.text)) for entry in entries] if behavior else entries
+    asks = [question for entry in asked for question in sentence_questions(entry, sentence_spans(entry.text))] + link_questions(draft.get(REWORDED), readings, own)
+    problems += ask_problems(draft.get(ANSWERS), asks)
     extra, table = draft.get("더 알릴 것"), draft.get("근거 표").strip()
+    problems += peer_problems("\n".join([table, extra, *parts.lists["확인 필요"], *parts.lists["뺀 내용"], *parts.lists["기본값"]]))
     problems += misshapen + unsaid + body_problems(extra, draft)
     checked = [sentence_problems(entry, result, judged, draft.memo or "") for entry, result in zip(entries, results)]
     problems += _label_problems(entries) + _same_problems(entries, parts.lists["확인 필요"])
     problems += _prize_problems(source.skill, [entry.text for entry in entries], parts.lists["확인 필요"], draft.memo or "")
-    problems += _told_problems(draft)
+    problems += _told_problems(draft) + _question_problems(parts.lists["확인 필요"])
+    dropped, unseen = ([], []) if misshapen else _memo_line_problems(draft, entries, parts.lists["확인 필요"], parts.names)
+    problems += unseen
+    left_out = parts.lists["뺀 내용"] + dropped
     used = set().union(*(words for _, words in checked))
     problems += [problem for found, _ in checked for problem in found]
     problems += [say("judged_unused", word=word) for word in judged if word not in used]
     # 이름표를 읽지 못했으면 표의 첫 칸도 맞춰 볼 수 없다. 이름표만 알린다
-    problems += ([] if misshapen else evidence_problems(table, entries, draft.memo, parts.names)) + _award_problems(source, draft, parts.lists["뺀 내용"])
+    problems += ([] if misshapen else evidence_problems(table, entries, draft.memo, parts.names)) + _award_problems(source, draft, left_out)
     unsourced = [row[0] for row in table_rows(table) if any(NO_SOURCE in cell for cell in row)]
     if unsourced and not any(re.search(r"근거|자료|문장|사실", item) for item in parts.lists["확인 필요"]):          # 자료 없는 문장은 교사에게 묻는다
         problems.append(say("row_no_source_ask", rows=", ".join(unsourced)))
-    pages, page_problems = _pages(source, draft, parts.lists["뺀 내용"])
+    pages, page_problems = _pages(source, draft, left_out)
     problems += page_problems
     sentences = "\n\n---\n\n".join(entry_text(entry, result) for entry, result in zip(entries, results))
     work = [source.student_work] if parts.worked and source.student_work and source.student_work not in extra else []
-    blocks = [sentences, *_elementary_notes(source.skill, draft, level, bool(limit or draft.limit_bytes)), *bulleted(DEFAULTS, parts.lists["기본값"]), f"**근거 표**\n\n{table}", *work,
-              *bulleted("뺀 내용", parts.lists["뺀 내용"]), *bulleted("문장을 쓰지 못한 학생", parts.lists["못 쓴 학생"]), extra, *pages,
+    blocks = [sentences, *_elementary_notes(source.skill, draft, level, bool(limit or draft.limit_bytes)), *bulleted(DEFAULTS, parts.lists["기본값"]), f"**근거 표**\n\n{table}", *word_notes(readings), *doubt_notes(entries, readings, own, draft.get(REWORDED)), *work,
+              *bulleted("뺀 내용", left_out), *bulleted("문장을 쓰지 못한 학생", parts.lists["못 쓴 학생"]), extra, *pages,
               *_numbered(parts.lists["확인 필요"]), "그 외 통과", *parts.absence, source.end_notice]
-    return blocks, problems + _names_left(draft_text(draft), parts.names)
+    return blocks, problems + _names_left("\n".join([draft_text(draft), *dropped]), parts.names)
 
 
 PAGE_FILES = re.compile(r"(?<![\w-])(record-[a-z-]+\.md|[a-z-]+-details\.md)")
@@ -251,6 +304,18 @@ def _prize_problems(skill: str, texts: list[str], checks: list[str], memo: str) 
 SAME_ASKED = re.compile(r"같은\s?문장|문장이\s?같|겹치|겹침|다른\s?장면|구별")
 
 
+def record_soft(draft: Draft, skill: str = "") -> list[str]:
+    """막지 않는 알림: 여러 학생의 맺음이 겹침, 읽기 어려운 문장, 행발의 마무리, 빠진 칭찬."""
+    entries, misshapen = parse_entries(draft.get("문장"))
+    if misshapen:
+        return []
+    old = read_old(draft.old, entries)[0] if (draft.old or "").strip() else None
+    notes = flow_notes(entries, skill, old, draft.get("요청"))
+    if any(getattr(note, "key", "") == "flow_endings" for note in notes):          # 같은 까닭으로 두 번 알리지 않는다
+        return notes
+    return notes + ending_notes(entries, read_words(draft.get(WORDS), entries, f"{draft.old or ''}\n{draft.memo or ''}")[0])
+
+
 def _same_problems(entries: list, checks: list[str]) -> list[str]:
     """학생 사이에 같은 문장 (R8 '수정'). 닮은 표현과 같은 끝맺음은 R8 '주의'라 막지 않는다 (넷째 검토 M5).
     근거가 같으면 문장만 바꾸지 않고 교사에게 묻는다 (record-audit.md R8). "확인 필요"에서 물었으면 둔다."""
@@ -265,7 +330,7 @@ SUGGESTION_HEAD = re.compile(r"수정안|고친\s?(?:글|문장)|바꾼\s?(?:글
 SURE_CODES = ("prohibited", "negative", "inner", "wish", "superlative", "foreign")          # 안내의 수정안에서도 고쳐야 하는 것. 형식과 어색한 말은 교사가 볼 글이라 두지 않는다
 
 
-def _guide_problems(body: str) -> list[str]:
+def _guide_problems(body: str, skill: str = "") -> list[str]:
     """안내에 표(원문, 문제, 수정안)로 보인 수정안 문장도 학생부 문장 점검을 받는다 (넷째 검토 H2)."""
     problems, head = [], []
     for row in table_rows(body):
@@ -275,8 +340,11 @@ def _guide_problems(body: str) -> list[str]:
         for title, cell in zip(head, row):
             if not SUGGESTION_HEAD.search(title):
                 continue
+            text = cell.strip("*` ")
+            result = {"lint": lint(text), "unsupported": []}
+            issues = (allow_outlook(result, text) if skill == BEHAVIOR else result)["lint"]
             problems += [say("guide_lint", sentence=cell, word=issue["word"].strip(), kind=issue.get("kind") or issue["label"], message=issue["message"])
-                         for issue in lint(cell.strip("*` ")) if issue["code"] in SURE_CODES]
+                         for issue in issues if issue["code"] in SURE_CODES]
     return list(dict.fromkeys(problems))
 
 
@@ -302,7 +370,7 @@ def _told_problems(draft: Draft) -> list[str]:
 
 def draft_text(draft: Draft, skipped: tuple[str, ...] = ()) -> str:
     """답변에 실리는 칸의 글 (가명이 남았는지 볼 때)."""
-    return "\n".join(text for name, text in draft.sections.items() if name not in ("바꾼 이름", "판단", *skipped))
+    return "\n".join(text for name, text in draft.sections.items() if name not in ("바꾼 이름", "판단", SECTION_NAME, LINES_NAME, *skipped))
 
 
 def _record_no_sentence(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
@@ -317,9 +385,45 @@ def _record_no_sentence(source: Source, draft: Draft) -> tuple[list[str], list[s
     return blocks, problems + page_problems + _names_left(draft_text(draft), parts.names)
 
 
+SIZE_ASKED = re.compile(r"글자|바이트|\d\s?자(?!리)|분량|길이")          # 고침에서는 글자 수를 말했을 때만 학교 기준을 묻는다
+PRIZE_NOTE = "축제나 발표회처럼 시상이 있을 수 있는 행사가 나옵니다. 시상이 있었다면 그 대목은 빼 주세요."
+
+
+def _record_revised(source: Source, draft: Draft) -> tuple[list[str], list[str]]:
+    """교사가 쓴 초안을 고친 답변. 고친 글을 먼저 내고 바꾼 곳, 뺀 내용, 물음을 붙인다."""
+    names, problems = _renamed(draft)
+    lists = {}
+    for title in ("뺀 내용", "확인 필요"):
+        lists[title], wrong = list_items(draft.get(title), title)
+        problems += wrong
+    given = "\n".join([draft.old or "", draft.memo or ""])
+    lists["뺀 내용"] = fixed_left_out(lists["뺀 내용"], source.skill, given) + _renamed_note(names)
+    checks = lists["확인 필요"]
+    entries, misshapen = parse_entries(draft.get("문장"))
+    if misshapen:
+        return [], problems + misshapen
+    judged, unsaid = _judged(draft.get("판단"))
+    level = _entry_level(" ".join(entry.label for entry in entries), given)
+    limit = None if draft.no_limit or draft.limit_bytes or (level == "초" and not draft.limit) else (draft.limit or ITEMS[RECORDS[source.skill]])
+    blocks, found, owner_asks = revised(draft, entries, lists, judged, (limit, draft.limit_bytes), names, source.skill)
+    problems += unsaid + found + _label_problems(entries) + _same_problems(entries, checks) + _question_problems(checks)
+    prize = [PRIZE_NOTE] if _prize_problems(source.skill, [entry.text for entry in entries], checks, given) else []          # 교사가 부탁하지 않은 물음이 자리를 차지하지 않게 알리기만 한다
+    problems += _award_problems(source, draft, lists["뺀 내용"])
+    problems += [say("too_many_checks", count=len(checks))] if len(checks) > MAX_RECORD_CHECKS else []
+    checks = [item for item in checks if item != "없음"]
+    room = max(MAX_RECORD_CHECKS - len(checks), 0)          # 도구가 더하는 물음은 한도를 넘기지 않는다. 남는 것은 알림으로 낸다
+    checks, left = [*checks, *owner_asks[:room]], owner_asks[room:]
+    prize += ["무엇의 수인지 가릴 수 없는 곳이 더 있습니다. " + " ".join(ask.replace("는 각각 무엇의 수인가요? 메모와 초안만으로는 짝을 가릴 수 없습니다.", ".") for ask in left)] if left else []
+    asks = [*_numbered(checks), "그 외 통과"] if checks else []
+    blocks = [*blocks, *_elementary_notes(source.skill, draft, level, bool(limit or draft.limit_bytes) or not SIZE_ASKED.search(draft.get("요청"))), *bulleted("뺀 내용", lists["뺀 내용"]), *prize, *asks, source.end_notice]
+    return blocks, problems + _names_left(draft_text(draft, ("요청",)), names)
+
+
 def record_answer(source: Source, draft: Draft, kind: str) -> tuple[list[str], list[str]]:
     if kind == RESULT:
         return _record_result(source, draft)
+    if kind == REVISE:
+        return _record_revised(source, draft)
     if kind == NO_SENTENCE:
         return _record_no_sentence(source, draft)
     if kind == ASK:
@@ -331,7 +435,7 @@ def record_answer(source: Source, draft: Draft, kind: str) -> tuple[list[str], l
         return [source.record_request(names), source.behavior_list, listed], problems
     body = draft.get("본문")
     checks, problems = list_items(draft.get("확인 필요"), "확인 필요")
-    problems += body_problems(body, draft) + ([say("new_sentences")] if has_new_sentences(body) or has_plain_sentences(body) else []) + _guide_problems(body)
+    problems += body_problems(body, draft) + ([say("new_sentences")] if has_new_sentences(body) or has_plain_sentences(body) else []) + _guide_problems(body, source.skill)
     problems += [say("end_extra")] if source.end_notice in body else []
     problems += [say("too_many_checks", count=len(checks))] if len(checks) > MAX_RECORD_CHECKS else []
     pages, page_problems = _pages(source, draft)

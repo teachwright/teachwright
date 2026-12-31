@@ -53,6 +53,11 @@ def _says_answer(option: str, explain: str) -> bool:
     return option in explain or bool(number and re.search(rf"(?<![\d.]){re.escape(number[0])}(?![\d]|\.\d)", explain))
 
 
+def _shown(option: str) -> list[str]:
+    """학생에게 보이는 대로의 보기. 집합 기호와 띄어쓰기를 묻는 문항이 있어 꾸밈 표시만 벗기고 빈칸은 수만 같게 본다."""
+    return re.sub(r"\{\{(.*?)\}\}(?!\})", r"\1", str(option)).replace("**", "").split()
+
+
 def _only_other(options: list[str], answer: int, explain: str) -> int | None:
     """정답 보기의 말은 없고 다른 보기 하나의 말만 있으면 그 번호(1부터)."""
     if LABELS.fullmatch(options[answer - 1]) or _says_answer(options[answer - 1], explain):
@@ -76,6 +81,9 @@ def _choice_problem(item: dict) -> str | None:
     if not whole or not 1 <= answer <= len(options):
         return (f"정답이 보기의 번호가 아님: answer {answer!r}. 보기가 {len(options)}개이니 1~{len(options)} 가운데 하나를 숫자로 적는다. {RULE}. "
                 "답이 둘이면 하나만 맞게 보기를 고치거나 단답형으로 바꾼다")
+    twins = [number for number, option in enumerate(options, 1) if _shown(option) == _shown(options[int(answer) - 1])]
+    if len(twins) > 1:
+        return f"정답과 같은 보기가 둘 이상임: {', '.join(_named(options, number) for number in twins)}. 하나만 맞게 다른 보기를 고친다"
     answer, explain, given = int(answer), _join(item.get("explain")), DOUBT.sub("", str(item.get("answer_text") or "")).strip()
     same, head = find_choice(options, given) if given else ([answer], 0)
     if answer not in same or (head and head != answer):

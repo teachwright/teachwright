@@ -69,7 +69,7 @@ function goals(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   let y = a.y;
   if (s.standard && (s.standard.code || s.standard.text)) {
-    sl.text(a.x, y, a.w, 80, "[" + str(s.standard.code) + "] " + str(s.standard.text), { fs: TYPE.label, c: pal.muted, fill: pal.soft, geom: "roundRect", adj: 12000, valign: "ctr" });
+    sl.text(a.x, y, a.w, 80, "[" + str(s.standard.code).replace(/^\s*\[|\]\s*$/g, "") + "] " + str(s.standard.text), { fs: TYPE.label, c: pal.muted, fill: pal.soft, geom: "roundRect", adj: 12000, valign: "ctr" });
     y += 96;
   }
   const flow = objs(s.flow, "h").slice(0, 5);
@@ -231,25 +231,28 @@ function chart(sl) {
   const s = sl.s, pal = sl.pal, a = sl.frame();
   const data = arr(s.data).filter((d) => d && isFinite(+d.value)).slice(0, 8);
   if (!data.length) return;
-  const max = Math.max(...data.map((d) => Math.max(+d.value, +d.target || 0)), 1);
-  const base = a.y + a.h - 60, top = a.y + 60, hMax = base - top;
+  /* 음수가 있으면 0을 가운데 두고 한 축으로 그린다 (영하 8도와 영하 2도가 같은 높이로 찍혔다) */
+  const low = Math.min(0, ...data.map((d) => Math.min(+d.value, +d.target || 0)));
+  const high = Math.max(...data.map((d) => Math.max(+d.value, +d.target || 0)), low < 0 ? 0 : 1);
+  const foot = a.y + a.h - 60, base = foot - (low < 0 ? 24 : 0), top = a.y + 60, hMax = base - top;
+  const zero = base - hMax * (0 - low) / (high - low), at = (v) => base - hMax * (v - low) / (high - low);
   const unit = str(s.unit);
-  sl.line(a.x, base, a.x + a.w, base, { c: pal.ink, w: 3 });
+  sl.line(a.x, zero, a.x + a.w, zero, { c: pal.ink, w: 3 });
   const cols = columns({ x: a.x + 40, y: a.y, w: a.w - 80, h: a.h }, data.length, 40);
   const pts = [];
   data.forEach((d, i) => {
-    const c = cols[i], h = Math.max(4, hMax * (+d.value) / max);
+    const c = cols[i], y = at(+d.value), h = Math.max(4, Math.abs(zero - y)), head = Math.min(y, zero - (+d.value < 0 ? 0 : 4));
     const bw = Math.min(160, c.w), bx = c.x + (c.w - bw) / 2;
     const val = String(d.value) + unit;
     if (s.chartType === "line") {
-      pts.push({ x: c.x + c.w / 2, y: base - h });
-      sl.shape(c.x + c.w / 2 - 14, base - h - 14, 28, 28, { geom: "ellipse", fill: pal.accent });
+      pts.push({ x: c.x + c.w / 2, y });
+      sl.shape(c.x + c.w / 2 - 14, y - 14, 28, 28, { geom: "ellipse", fill: pal.accent });
     } else {
-      sl.shape(bx, base - h, bw, h, { fill: d.target ? pal.accent2 : pal.accent, an: { s: 0, auto: true, fx: "grow", delay: i * 200, dur: 700 } });
+      sl.shape(bx, +d.value < 0 ? zero : zero - h, bw, h, { fill: d.target ? pal.accent2 : pal.accent, an: { s: 0, auto: true, fx: "grow", delay: i * 200, dur: 700 } });
     }
-    sl.text(c.x - 20, base - h - 56, c.w + 40, 48, val, { fs: TYPE.label + 4, b: true, align: "ctr", c: pal.ink });
-    sl.text(c.x - 20, base + 8, c.w + 40, 48, d.label, { fs: TYPE.label, align: "ctr", c: pal.muted });
-    if (+d.target) sl.line(bx - 10, base - hMax * (+d.target) / max, bx + bw + 10, base - hMax * (+d.target) / max, { c: pal.ink, w: 3, dash: "dash" });
+    sl.text(c.x - 20, (s.chartType === "line" ? y : head) - 56, c.w + 40, 48, val, { fs: TYPE.label + 4, b: true, align: "ctr", c: pal.ink });
+    sl.text(c.x - 20, foot + 8, c.w + 40, 48, d.label, { fs: TYPE.label, align: "ctr", c: pal.muted });
+    if (+d.target) sl.line(bx - 10, at(+d.target), bx + bw + 10, at(+d.target), { c: pal.ink, w: 3, dash: "dash" });
   });
   for (let i = 1; i < pts.length; i++) sl.line(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, { c: pal.accent, w: 6 });
 }

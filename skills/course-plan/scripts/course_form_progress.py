@@ -3,6 +3,7 @@
 - 7열(1학기 양식): 주 | 기간(공제일수) | 단원명 | 교육과정 성취기준 | 수업 방법 및 수업·평가 연계의 주안점 |
   예정시간/실시누계(대각선 칸) | 행사
 - 5열(2학기 양식): 시기 | 시수/누계 | 단원명 | 교육과정 성취기준 | 비고
+  기본 양식으로 만들 때 수업 방법이나 주안점을 주면 비고 앞에 그 칸을 더해 6열로 만든다. 주지 않으면 5열 그대로다.
 
 학사일정 한 줄(1주 또는 2주)이 표 한 행이다. 같은 줄에 진도가 여럿이면 한 칸에 이어 쓴다.
 공휴일·휴업일 행사는 양식에서 빨간 글자로 쓴 모양을, 그 밖의 행사는 검은 글자 모양을 따른다.
@@ -16,18 +17,26 @@ from school_calendar import period_text
 
 from course_form_marks import check, edu, pen
 from course_form_xml import (ADDR_RE, build_table, cell_height, cell_map, cell_paragraphs, cell_width, char_with,
-                             fill_cell, first_char, para, plain, split_ranges, text_height)
+                             fill_cell, first_char, para, plain, split_ranges, table_width, text_height)
 
 BLACK_WORDS = ("고사", "시험", "평가")          # 공제일이어도 검은 글자로 쓰는 행사 (학교 양식에서 정기시험은 검은 글자)
 MIN_ROW = 2800
 SIZE = 900                                        # 진도표 글자 크기 어림 (9pt)
 PERIOD_ONE_LINE = 11                              # 이보다 긴 기간 글은 두 줄로 (한글에서 '10.5.~10.16.'이 넘침)
+TEACHING_WORDS = re.compile(r"(?:수업|학습|지도)\s*방법|주안점")
+TEACHING_HEAD = "수업 방법 및 수업·평가 연계의 주안점"
+WIDTHS6 = (5673, 3975, 7600, 10400, 12500, 6625)      # 시기, 시수/누계, 단원명, 성취기준, 수업 방법, 비고 (합은 5열 양식의 표 너비)
 NOTE_DATE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.")
 
 
 def has_teaching_column(base: str) -> bool:
-    """수업 방법·주안점 칸이 있는 양식(1학기 7열)인지."""
-    return "수업 방법" in plain(base[:base.find("</hp:tr>")])
+    """수업 방법·주안점 칸이 있는 양식(1학기 7열)인지. 학교마다 "교수·학습 방법"처럼 이름이 다르다."""
+    return bool(TEACHING_WORDS.search(plain(base[:base.find("</hp:tr>")])))
+
+
+def has_teaching(plan: dict) -> bool:
+    """수업 방법이나 주안점을 하나라도 주었는지."""
+    return any(row["methods"].strip() or row["focus"].strip() for row in plan["progress"])
 
 
 def _entries(plan: dict, week: dict) -> list[dict]:
@@ -171,6 +180,35 @@ def _row5(cells: dict, week: dict, entries: list[dict], ctx: dict, row_no: int) 
                       **where)], height
 
 
+def _widths6(total: int) -> list[int]:
+    widths = [width * total // sum(WIDTHS6) for width in WIDTHS6]
+    return [*widths[:-1], total - sum(widths[:-1])]
+
+
+def _row6(cells: dict, week: dict, entries: list[dict], ctx: dict, row_no: int) -> tuple[list[str], int]:
+    """5열 양식의 칸 모양 그대로 비고 앞에 수업 방법·주안점 칸(단원명 칸 모양)을 더한 행. 이미 6열인 양식은 그 칸을 쓴다."""
+    places = (0, 1, 2, 3, 4, 5) if ctx["six"] else (0, 1, 2, 3, 2, 4)
+    get = lambda col: cells[(places[col], 1 if row_no == 1 else 2)]          # noqa: E731
+    notes = _extra_notes(entries, ctx, row_no)
+    hours = [estimated_mark(f"{week['hours']}/{week['cumulative']}", ctx)]
+    units, codes = _lines(entries, "unit"), split_ranges(_lines(entries, "standards"), alone=True)
+    teaching = _teaching_lines(entries)
+    height, _ = _height([(lines, width) for lines, width in zip(
+        (["0.00.~00.00.", "(0)"], hours, units, codes, teaching, week["notes"] + notes), ctx["widths"])])
+    left, letters = cell_paragraphs(get(5))[0], first_char(cell_paragraphs(get(2))[0])      # 비고 칸처럼 왼쪽 맞춤, 글자는 단원명 칸
+    written = [para(left, line, letters) for line in teaching or [""]]
+    filled = ((get(0), _period_paras(get(0), week, ctx, row_no == 1)), (get(1), _plain_paras(get(1), hours)),
+              (get(2), _plain_paras(get(2), units)), (get(3), _plain_paras(get(3), codes)),
+              (get(4), written), (get(5), _note_paras(get(5), week["notes"], ctx, notes)))
+    return [fill_cell(tc, paragraphs, col=col, row=row_no, width=ctx["widths"][col], height=height)
+            for col, (tc, paragraphs) in enumerate(filled)], height
+
+
+def _head6(header: list[str], widths: list[int]) -> list[str]:
+    cells = [*header[:4], fill_cell(header[3], _plain_paras(header[3], [TEACHING_HEAD])), header[4]]
+    return [fill_cell(tc, cell_paragraphs(tc), col=col, width=widths[col]) for col, tc in enumerate(cells)]
+
+
 # ---------------------------------------------------------------- 1학기 양식 (7열)
 
 def _diagonal(tc: str, hours: str, total: str, blank_lines: int) -> list[str]:
@@ -202,16 +240,26 @@ def _row7(cells: dict, week: dict, entries: list[dict], ctx: dict, row_no: int) 
 
 # ---------------------------------------------------------------- 표
 
-def progress_table(base: str, plan: dict) -> str:
-    """양식 진도표 base를 학사일정 줄 수만큼 행을 늘리거나 줄여 채운 표."""
+def progress_table(base: str, plan: dict, add_teaching: bool = False) -> str:
+    """양식 진도표 base를 학사일정 줄 수만큼 행을 늘리거나 줄여 채운 표. add_teaching이면 5열 양식에 수업 방법 칸을 더한다."""
     cells = cell_map(base)
     ctx = _context(base, plan)
     header = sorted((tc for (col, row), tc in cells.items() if row == 0),
                     key=lambda tc: int(ADDR_RE.search(tc).group(1)))
+    teaching = has_teaching_column(base)
+    if (len(header), teaching) not in ((5, False), (6, True), (7, True)):          # 다른 칸에 잘못 넣느니 멈춘다
+        raise ValueError(f"진도표의 칸 {len(header)}개를 어느 값으로 채울지 알 수 없음: 양식의 칸 이름을 보고 "
+                         "references/form-fill.md 순서로 채워 주세요")
+    six = len(header) == 6
+    if six:
+        ctx = {**ctx, "six": True, "widths": [cell_width(tc) for tc in header]}
+    elif add_teaching:
+        ctx = {**ctx, "six": False, "widths": _widths6(table_width(base))}
+        header = _head6(header, ctx["widths"])
     rows, heights = [header], [max(cell_height(tc) for tc in header)]
-    make = _row7 if has_teaching_column(base) else _row5
+    make = _row6 if six or add_teaching else _row7 if teaching else _row5
     for number, week in enumerate(plan["weeks"], 1):
         row, height = make(cells, week, _entries(plan, week), ctx, number)
         rows.append(row)
         heights.append(height)
-    return build_table(base, rows, heights)
+    return build_table(base, rows, heights, cols=len(header))
