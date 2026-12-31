@@ -24,7 +24,7 @@ def test_regular_head_is_one_column_and_items_two_columns():
     head, identity, notes = spec["blocks"][:3]
     assert [cell["text"] for cell in head["rows"][0]] == ["제3교시", "1학기 중간고사", "2학년"]
     assert head["rows"][1][0] == {"text": "수학", "align": "center", "colspan": 3, "bold": True}
-    assert head["rows"][2][0]["text"] == "선택형 1문항 · 서답형 1문항 (총 10점)"
+    assert head["rows"][2][0]["text"] == "선택형 1문항(4점) · 서답형 1문항(6점) · 총점 10점"
     assert [cell["text"] for cell in identity["rows"][0][::2]] == ["학년", "반", "번호", "성명", "감독 확인"]
     assert "서답형은" in notes["rows"][0][0]
     assert spec["doc_title"] == "수학 1학기 중간고사"

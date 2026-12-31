@@ -50,6 +50,9 @@ class AgentOutputsTest(unittest.TestCase):
             self.assertIn("한글(hwpx) 파일을 만들 수 없다", skill)
             self.assertIn("스크립트가 들어 있지 않다", skill)
             self.assertIn("메모에 없는 성품·태도 낱말", skill)   # 2026-12-12 Gemini 웹 학생부 3개가 모두 이 말을 붙였다
+            # 2026-12-31 웹 시험: 초안의 칭찬을 모두 빼고, 체육대회를 다른 행사 이름으로 바꾸었다
+            self.assertIn("초안의 칭찬은", skill)
+            self.assertIn("행사 이름은 초안 그대로", skill)
             self.assertIn("그대로 맨 위에 쓴다", skill)          # 진도표가 책임 안내를 빠뜨렸다
             original = (root / "skills/sample-skill/SKILL.md").read_text(encoding="utf-8")
             self.assertNotIn("한글(hwpx)", original)   # 원본 SKILL.md 는 그대로

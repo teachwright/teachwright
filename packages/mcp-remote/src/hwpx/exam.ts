@@ -196,6 +196,9 @@ function split(exam: Exam): [ExamItem[], ExamItem[]] {
 }
 
 function summary(choice: ExamItem[], written: ExamItem[]): string {
+  if (choice.length && written.length) {
+    return `선택형 ${choice.length}문항(${fmt(total(choice))}점) · 서답형 ${written.length}문항(${fmt(total(written))}점) · 총점 ${fmt(total([...choice, ...written]))}점`;
+  }
   const parts = [...(choice.length ? [`선택형 ${choice.length}문항`] : []), ...(written.length ? [`서답형 ${written.length}문항`] : [])];
   return `${parts.join(' · ')} (총 ${fmt(total([...choice, ...written]))}점)`;
 }

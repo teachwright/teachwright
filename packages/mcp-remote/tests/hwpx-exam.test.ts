@@ -22,6 +22,18 @@ describe('평가 문항: 파이썬 make_exam_plain.py 와 같은 본문', () => 
   }
 });
 
+describe('시험지 도구 설명', () => {
+  it('사례 글은 bogi가 아니라 box에 넣게 알린다 (2026-12-31 Gemini 웹이 box_label과 bogi만 채워 막혔다)', () => {
+    const schema = JSON.stringify(EXAM_DOCUMENT.inputSchema);
+    expect(schema).toContain('box를 채운 문항에서만');
+    expect(schema).toContain('사례·자료·실험 글은 box에');
+  });
+
+  it('정기시험은 만들기 전에 난이도를 먼저 묻게 한다 (스킬 없이 도구만 붙인 앱)', () => {
+    expect(EXAM_DOCUMENT.description.join(' ')).toMatch(/정기시험.*만들기 전에 난이도.*먼저 물/);
+  });
+});
+
 describe('선지 칸', () => {
   it('마지막 줄 아래 줄 간격을 칸 여백으로 둔다 (한글이 칸을 늘려도 다음 선지와 겹치지 않게)', () => {
     const choices = ['엽록체에서 빛에너지를 이용해 양분을 만든다.', '나'];

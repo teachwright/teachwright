@@ -78,6 +78,15 @@ class ClaudeAiDescriptionTest(unittest.TestCase):
                 others = [phrase for other, phrase in own.items() if other != name]
                 self.assertEqual([p for p in others if p in self.real[name]], [])
 
+    def test_record_skills_are_called_for_a_draft_to_fix(self):
+        """2026-12-31 웹 시험: 설명에 고치기가 없어 "초안 문장을 고쳐 줘"에 스킬이 불리지 않았다."""
+        for name in RECORD_SKILLS:
+            long = parse_frontmatter((REPO_ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8"))["description"]
+            for text in (self.real[name], long):
+                with self.subTest(skill=name, length=len(text)):
+                    self.assertIn("초안을 고치", text)
+                    self.assertIn("고쳐 줘", text)
+
     def test_rewritten_skill_md_is_valid_yaml_with_short_description_and_same_body(self):
         for name in ALL_SKILLS:
             with self.subTest(skill=name):

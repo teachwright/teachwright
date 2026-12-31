@@ -139,7 +139,7 @@ def test_named_head_fills_every_place_and_leaves_circles(tmp_path, capsys):
     assert fill_exam.main([str(FORM), save(tmp_path, "지시.json", {"head": HEAD, "items": [ASKED, WRITTEN]}), str(out)]) == 0
     text, said = words(out), capsys.readouterr().out
     assert text.count("2026학년도 ○학기 광합성 형성평가") == 2 and "2026년 ○월 ○일 (○) ○교시" in text and "○매" in text
-    assert text.count("제1학년") == 2 and "과학" in text and text.count("○○중학교") == 2 and "선택형 1문항, 서답형 1문항(100점) - 총 ○면" in text
+    assert text.count("제1학년") == 2 and "과학" in text and text.count("○○중학교") == 2 and "총점 100점 - 총 ○면" in text
     assert not re.search(r"고등학교|제0|00월|35\*11|26문항", text)
     assert "- [확인 필요] 학기, 시험 날짜, 교시, 코드번호: " in said and "2곳에 있음" not in said and "배점 합계" not in said
 

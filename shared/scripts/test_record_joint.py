@@ -1,7 +1,7 @@
 """공동교육과정 내용은 고치지 않고 알리기만 한다. 과목 이름과 문장은 모두 새로 지은 것이다."""
 import pytest
 
-from record_joint import joint_blocks, joint_numbers, kept_numbers
+from record_joint import joint_blocks, joint_numbers, kept_numbers, unsure_numbers
 from test_answer_revise import revise
 from test_make_answer_notes import play  # noqa: F401
 
@@ -25,6 +25,14 @@ WHO = {"skill": "activity-record", "label": "학생A, 진로활동"}
     ("교육과정 박람회에서 과목 안내문을 읽음.", []),
     ("학교 밖 교육(대학)에서 지도 읽기를 이수함. 두 지도의 축척을 비교함. 별도의 진로 독서에서 책을 고름.", [[1, 2]]),
     ("학교 밖 교육(대학)에서 기록학을 이수함. 한편 같은 수업에서 봉투, 엽서를 분류함.", [[1, 2]]),
+    # 2026-12-31 웹 시험: 뒤따르는 특강 문장까지 묶어 고치지 못하게 막았다
+    (f"{COURSE} 물레를 돌림. 직업인 특강에서 도예가에게 가마의 온도를 질문함.", [[1, 2]]),
+    (f"{COURSE} 물레를 돌림. 진로 시간에 흙의 종류를 견줌.", [[1, 2]]),
+    # 그 과정 안의 일일 수도 있으면 그대로 두고 묻는다
+    (f"{COURSE} 물레를 돌림. 진로 조사 발표에서 흙의 종류를 견줌.", [[1, 2, 3]]),
+    (f"{COURSE} 물레를 돌림. 졸업생 초청 강연에서 전시 순서를 물음.", [[1, 2, 3]]),
+    (f"{COURSE} 이 수업을 진로 탐색의 계기로 삼아 선배와의 대화 내용을 적음.", [[1, 2]]),
+    (f"{COURSE} 특강에서 배운 유약을 발라 봄. 마지막 발표에서 찻잔을 소개함.", [[1, 2, 3]]),
     ("학교 밖 교육의 이수 요건을 진로 시간에 조사함. 여러 안내서를 읽음.", []),
 ])
 def test_the_block_runs_to_the_next_activity(text, expected):
@@ -89,3 +97,31 @@ def test_draft_without_it_says_nothing(play):
     code, out, lines = play(revise(SHORT_CAMP, CAMP, ROW, **WHO))
     assert code == 0, lines
     assert "공동교육과정" not in out
+
+
+@pytest.mark.parametrize("text, expected", [
+    (f"{COURSE} 물레를 돌림. 졸업생 초청 강연에서 전시 순서를 물음.", [3]),
+    (f"{COURSE} 물레를 돌림. 마을 전시회에서 찻잔을 소개함. 관람객의 물음을 적음.", [3]),
+    (f"{COURSE} 이 수업에서 물레를 돌림. 모형 제작 실습에서 흙을 빚음.", []),
+    (BLOCK, []),
+    (f"{BLOCK} 직업인 특강에서 가마의 온도를 질문함.", []),
+    ("졸업생 초청 강연에서 전시 순서를 물음.", []),
+])
+def test_an_unclear_sentence_is_named(text, expected):
+    assert unsure_numbers(text) == expected
+
+
+def test_an_unclear_sentence_is_kept_and_asked(play):
+    talk = "졸업생 초청 강연에서 전시 순서를 정리하는 활동을 진행함."
+    code, out, lines = play(revise(f"{COURSE} {talk}", f"{COURSE} {talk}", None, **WHO))
+    assert code == 0, lines
+    assert "문장 2" in out and "공동교육과정에서 한 일인가요, 다른 활동인가요?" in out
+    code, _, lines = play(revise(f"{COURSE} {talk.replace('정리하는 활동을 진행함', '정리함')}", f"{COURSE} {talk}", ROW, **WHO))
+    assert code != 0 and any("공동교육과정" in line for line in lines)
+
+
+def test_the_next_activity_may_be_mended_right_after_the_course(play):
+    talk = "직업인 특강에서 전시 순서를 정리하는 활동을 진행함."
+    code, out, lines = play(revise(f"{COURSE} {talk.replace('정리하는 활동을 진행함', '정리함')}", f"{COURSE} {talk}", ROW, **WHO))
+    assert code == 0, lines
+    assert COURSE in out and "다른 활동인가요?" not in out
