@@ -88,7 +88,7 @@ _RECORD_ONLY = ("references/record-guide.md", "references/record-check-scripts.m
                 "scripts/record_lint.py", "scripts/record_memo.py", "scripts/record_overlap.py", "scripts/privacy_map.py",
                 "scripts/record_check.py", "scripts/answer_record.py", "scripts/answer_record_build.py", "scripts/answer_saved.py",
                 "scripts/answer_left_out.py", "scripts/answer_memo_lines.py", "scripts/answer_scene.py", "scripts/answer_revise.py",
-                "scripts/answer_revise_facts.py", "scripts/answer_reading_word.py", "scripts/answer_new_words.py", "scripts/answer_askback.py",
+                "scripts/answer_revise_facts.py", "scripts/answer_revise_diff.py", "scripts/answer_reading_word.py", "scripts/answer_new_words.py", "scripts/answer_askback.py",
                 "scripts/record_context.py", "scripts/record_about.py", "scripts/record_joint.py",
                 "scripts/record_closing.py", "scripts/answer_flow.py")  # 학생부 세 스킬만 쓴다
 _EXAM_FORM_ONLY = ("scripts/fill_exam.py", "scripts/fill_exam_parse.py", "scripts/fill_exam_spec.py")  # 시험지 양식 채우기: 문항 스킬만

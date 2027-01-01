@@ -26,7 +26,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/%EC%BD%94%EB%93%9C-MIT-2f5bd3" alt="코드 라이선스 MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/%EB%8D%B0%EC%9D%B4%ED%84%B0-CC%20BY%204.0-2f5bd3" alt="데이터 라이선스 CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="시험(CI) 상태"></a>
-  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v1.2.0-e07a2f" alt="릴리스 v1.2.0">
+  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v1.2.1-e07a2f" alt="릴리스 v1.2.1">
 </p>
 
 <br>
@@ -43,7 +43,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- 상태: v1.2.0 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.2.0))
+- 상태: v1.2.1 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.2.1))
 - teacher-kit을 쓰셨다면: [teacher-kit에서 옮겨 오기](docs/guide/teacher-kit.md) · [사이트에서 보기](https://teachwright.dev/install#teacher-kit)
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
@@ -110,7 +110,7 @@
 
 - **초안 고치기.** 써 둔 글을 붙이고 "다듬어 줘"라고 하면 사실은 그대로 두고 문장만 고칩니다.
 - **행발 마무리.** 여러 장면을 묶어 어떤 학생인지로 글을 맺습니다. 앞에서 한 말을 되풀이하지 않습니다.
-- **근거 구절과 바꾼 곳 표.** 평가하는 말마다 근거가 된 구절을 보여 주고, 바꾼 곳과 까닭을 표로 알려 줍니다.
+- **근거 구절과 바꾼 곳 표.** 평가하는 말마다 근거가 된 구절을 보여 주고, 말만 다듬은 곳까지 바꾼 곳과 까닭을 표로 알려 줍니다.
 - **공동교육과정은 초안 그대로.** 공동교육과정과 학교 밖 교육 내용은 고치지 않고, 고칠 점이 보이면 알려만 줍니다.
 
 **고치기 전**
@@ -129,8 +129,14 @@
 | 조건을 하나씩 바꾸어 다시 해 보고 | 조건을 하나씩 바꾸어 다시 실험하고 | 반복한 행동을 분명히 함 |
 | 아침으로 옮기자고 하고 | 아침으로 옮기자고 제안하고 | 학생의 제안을 분명히 함 |
 | (다른 학생을 설명한 말)에게 | 친구에게 | 친구의 이력을 드러내는 표현을 덜어 냄 |
+| 차분하고 생각이 깊은 학생으로 | (다른 자리로 옮김) | 말만 다듬음 |
+| 두며, | 둠 | 말만 다듬음 |
+| 이동하는 등 | 이동하며 | 말만 다듬음 |
+| 지님 | 보여 줌 | 도구가 찾은 곳임. 뜻이 같은지 보아 주세요 |
+| 만들었으며, | 만듦 | 말만 다듬음 |
+| (없음) | 주변을 세심하게 살피고 필요한 일을 찾아 실천하는 생각 깊은 학생임 | 도구가 찾은 곳임. 더한 글이 맞는지 보아 주세요 |
 
-지어낸 학생의 초안을 Codex에서 행특 스킬로 고친 답입니다(2027-01-01). 264자(638바이트)에서 282자(684바이트)가 됐습니다. 고친 글도 초안입니다. 선생님이 본 사실과 맞는지 확인하고 고쳐서 입력해 주세요.
+지어낸 학생의 초안을 Codex에서 행특 스킬로 고친 답입니다(2027-01-01). 264자(638바이트)에서 282자(684바이트)가 됐습니다. 표는 같은 글을 1.2.1 도구로 다시 점검한 것입니다. 고친 글도 초안입니다. 선생님이 본 사실과 맞는지 확인하고 고쳐서 입력해 주세요.
 
 ## 설치
 
@@ -171,7 +177,7 @@ O 됨
 | [Codex](docs/guide/install.md#3-codex-openai) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 |
 | [Antigravity](docs/guide/install.md#7-antigravity-agy-cli) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 |
 
-내려받는 파일은 [v1.2.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.0)에 있습니다.
+내려받는 파일은 [v1.2.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.1)에 있습니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>

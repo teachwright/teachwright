@@ -48,6 +48,8 @@ REVISE_CASES = {
                        revise(S2 := "붉은 상자에 씨앗 두 개를, 푸른 상자에 씨앗 다섯 개를 담음.", S, "| 씨앗 다섯 개를, 푸른 상자에 씨앗 두 개를 | 씨앗 두 개를, 푸른 상자에 씨앗 다섯 개를 | 메모와 수가 뒤바뀜 |", SEED)),
     "revise_lost_word": (revise("학급 회의에서 순서를 칠판에 적음.", V := "학급 회의에서 투표로 순서를 칠판에 적는 활동을 진행함.", "| 적는 활동을 진행함 | 적음 | 말만 다듬음 |"),
                          revise("학급 회의에서 투표로 순서를 칠판에 적음.", V, "| 적는 활동을 진행함 | 적음 | 말만 다듬음 |")),
+    "revise_lost_cause": (revise("모둠 발표에서 그래프의 이해를 돕고자 가로축의 뜻을 예를 들어 설명함.", CAUSE := "모둠 발표에서 친구들이 그래프를 어려워하자 가로축의 뜻을 예를 들어 설명해 줌.", "| 친구들이 그래프를 어려워하자 | 그래프의 이해를 돕고자 | 말만 다듬음 |"),
+                          revise(CAUSE_KEPT := "모둠 발표에서 친구들이 그래프를 어려워하자 가로축의 뜻을 예를 들어 설명함.", CAUSE, "| 설명해 줌 | 설명함 | 말만 다듬음 |")),
     "revise_stiff": (revise("상대의 위치를 고려하는 모습을 보임.", K := "상대의 위치를 고려하는 모습을 보여 줌.", "| 모습을 보여 줌 | 모습을 보임 | 말만 다듬음 |"),
                      revise("상대의 위치를 고려함.", K, "| 고려하는 모습을 보여 줌 | 고려함 | 말만 다듬음 |")),
     "revise_ask_needless": (revise(NEW, G := OLD + " 전시 기획에 관심을 보임.", G_ROW := ROW + "\n| 전시 기획에 관심을 보임 | 뺌 | 본 장면이 없음 |", 확인_필요="- 문장 1: 전시 기획에 관심을 보인 행동을 보셨나요?"), revise(NEW, G, G_ROW)),
@@ -72,7 +74,7 @@ REVISE_CASES = {
 _KEPT = ((NEW, "| 정리하는 활동을 진행함을 가짐 | 정리함 |"), ())
 REVISE_CONTENT = {
     **{key: _KEPT for key in REVISE_CASES}, "revise_joint": ((JOLD, "초안 그대로 두었습니다"), ()),
-    "revise_left_out": (("| 기재할 수 없는 대목 | 영어 기사를 |",), ("900점",)), "revise_shared": (("학생B는 다른 과목",), ()), "revise_added": ((A, "메모의 장면을 더함"), ()), "revise_teacher_deed": ((C2,), ()), "revise_swapped": ((S2, "메모와 수가 뒤바뀜"), ()), "revise_lost_word": (("투표로 순서를",), ()), "revise_stiff": (("위치를 고려함.",), ()),
+    "revise_left_out": (("| 기재할 수 없는 대목 | 영어 기사를 |",), ("900점",)), "revise_shared": (("학생B는 다른 과목",), ()), "revise_added": ((A, "메모의 장면을 더함"), ()), "revise_teacher_deed": ((C2,), ()), "revise_swapped": ((S2, "메모와 수가 뒤바뀜"), ()), "revise_lost_word": (("투표로 순서를",), ()), "revise_lost_cause": ((CAUSE_KEPT, "| 설명해 줌 | 설명함 | 말만 다듬음 |"), ()), "revise_stiff": (("위치를 고려함.",), ()),
     "revise_ask_needless": ((NEW, "본 장면이 없음"), ("보셨나요",)), "revise_negation": ((N, "고칠 곳이 없습니다"), ()), "revise_against_memo": ((B2, "메모에는 교사가"), ()),
     "revise_lost": (("**바꾼 곳**", "다른 과목에서 한 일임"), ()), "revise_not_in_memo": (("메모에 횟수가 없음",), ()),
     "revise_teacher": ((TAUGHT, "고칠 곳이 없습니다"), ("**바꾼 곳**",)), "revise_reason": ((NEW, "그대로 두었습니다"), ("놓칠 것",)), "revise_hearsay": (("직접 보셨나요",), ()), "revise_long": ((SHORT, "고치기 전 "), ()),
@@ -236,13 +238,14 @@ def test_quotation_marks_of_the_draft_may_stay_in_a_changed_sentence(play):
     assert code == 0, out
 
 
-def test_rows_that_only_smooth_words_are_counted_not_listed(play):
+def test_rows_that_only_smooth_words_are_listed_too(play):
     old = "표로 정리하는 활동을 진행함을 가짐. 매우 훌륭한 학생임. 빠진 조건을 찾는 것을 함."
     new = "표로 정리함. 빠진 조건을 찾음."
     rows = "| 정리하는 활동을 진행함을 가짐 | 정리함 | 말만 다듬음 |\n| 매우 훌륭한 학생임 | 뺌 | 받치는 장면이 없음 |\n| 찾는 것을 함 | 찾음 | 말만 다듬음 |"
     code, out = play(revise(new, old, rows))
     assert code == 0, out
-    assert "말만 다듬은 곳이 2곳" in out and "받치는 장면이 없음" in out and "| 찾는 것을 함 |" not in out
+    assert "곳 있습니다" not in out and "받치는 장면이 없음" in out
+    assert "| 정리하는 활동을 진행함을 가짐 | 정리함 | 말만 다듬음 |" in out and "| 찾는 것을 함 | 찾음 | 말만 다듬음 |" in out
 
 
 def test_calling_a_new_fact_only_words_still_shows_it(play):

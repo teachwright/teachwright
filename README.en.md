@@ -27,7 +27,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-2f5bd3" alt="Code license MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-2f5bd3" alt="Data license CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="Test (CI) status"></a>
-  <img src="https://img.shields.io/badge/release-v1.2.0-e07a2f" alt="Release v1.2.0">
+  <img src="https://img.shields.io/badge/release-v1.2.1-e07a2f" alt="Release v1.2.1">
 </p>
 
 <br>
@@ -44,7 +44,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- Status: v1.2.0 ([release notes, in Korean](https://github.com/teachwright/teachwright/releases/tag/v1.2.0))
+- Status: v1.2.1 ([release notes, in Korean](https://github.com/teachwright/teachwright/releases/tag/v1.2.1))
 - If you used teacher-kit: [moving over from teacher-kit](docs/guide/teacher-kit.en.md) · [see it on the site](https://teachwright.dev/en/install#teacher-kit)
 - License: code MIT, curriculum data CC BY 4.0 (`NOTICE.md`)
 
@@ -125,7 +125,7 @@ It writes new subject, activity and behavior records, and also revises drafts yo
 
 - **Revising a draft.** Paste your text and ask for it to be polished. The facts stay the same and only the sentences are revised.
 - **Closing the behavior record.** It brings several scenes together and ends by saying what kind of student this is, without repeating what was already said.
-- **Evidence and a table of changes.** It shows the phrases that support each evaluative remark, and lists what it changed and why in a table.
+- **Evidence and a table of changes.** It shows the phrases that support each evaluative remark, and lists every change, even wording-only ones, and why in a table.
 - **Joint courses stay as written.** It does not edit what you wrote about joint courses between schools (공동교육과정) or learning outside school. If something may need fixing, it only tells you.
 
 **Before**
@@ -144,8 +144,14 @@ It writes new subject, activity and behavior records, and also revises drafts yo
 | tries again changing one condition at a time | repeats the experiment changing one condition at a time | Makes the repeated action clear |
 | suggested moving it to the morning | proposed moving it to the morning | Makes the student's proposal clear |
 | for (words describing another student) | for a friend | Removes words that reveal the friend's background |
+| A calm and thoughtful student who | (moved to another place) | Wording only |
+| and writes … , and | and writes … . | Wording only |
+| walking with them, among other things | walking with them | Wording only |
+| has (a warm heart) | showed (a warm heart) | Found by the tool. Please check that the meaning is the same |
+| made …, and | made … . | Wording only |
+| (none) | A thoughtful student who looks carefully at the surroundings, finds what needs to be done and does it | Found by the tool. Please check that the added text is right |
 
-A made-up student's draft, revised in Codex with the behavior record skill (2027-01-01). It went from 264 to 282 characters (638 to 684 bytes). The skill writes in Korean. This is an English translation. The revised text is still a draft. Check that it matches what you saw, and edit it before you enter it.
+A made-up student's draft, revised in Codex with the behavior record skill (2027-01-01). It went from 264 to 282 characters (638 to 684 bytes). The table comes from checking the same text again with the 1.2.1 tool. The skill writes in Korean. This is an English translation. The revised text is still a draft. Check that it matches what you saw, and edit it before you enter it.
 
 ## Installation
 
@@ -186,7 +192,7 @@ O Yes
 | [Codex](https://teachwright.dev/en/install#codex) · Terminal (Codex CLI) | Install the plugin with two commands |
 | [Antigravity](https://teachwright.dev/en/install#antigravity) · Terminal (agy CLI) | Unzip and install the folder as a plugin |
 
-Downloads are on the [v1.2.0 release](https://github.com/teachwright/teachwright/releases/tag/v1.2.0) page.
+Downloads are on the [v1.2.1 release](https://github.com/teachwright/teachwright/releases/tag/v1.2.1) page.
 
 <details>
 <summary><b>Update and remove</b></summary>
