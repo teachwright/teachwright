@@ -41,7 +41,12 @@ TOLD_FILE_MODULE = "answer_told_file"          # rubric 문서(references/rubric
 BEGIN, END = "===== 완성본 시작 =====", "===== 완성본 끝 ====="
 GIVE = "RESULT: PASS 아래 두 줄 사이의 글을 한 글자도 바꾸지 않고 그대로 최종 답변으로 낸다. 앞뒤에 다른 말을 붙이지 않고, 학생부 문장만 뽑아 내지 않는다. 맨 위 안내, 글자 수, 표, 맨 끝 줄까지 모두 낸다."
 NOT_YET = "아직 선생님께 낼 글이 아님. 문장만 따로 내지 않고 PASS가 나올 때까지 고쳐 돌림. 한 곳을 고치기 어려우면 그 문장만 초안대로 되돌려 다시 돌림."
-SEND = "이제 할 일: 위 두 줄 사이를 처음부터 끝까지 그대로 옮겨 답한다. 안내, 글자 수, 바꾼 곳 표, 확인할 점이 빠지거나 문장만 내면 선생님이 무엇을 확인할지 알 수 없다. 뺀 말은 기재할 수 없는 말이고 표와 확인할 점에서 선생님께 알렸으므로 초안의 말로 되돌리지 않는다. 짧게 답하라는 규칙보다 이 순서가 먼저다. 답의 첫 줄: "
+SEND = ("이제 할 일: 위 두 줄 사이를 처음부터 끝까지 그대로 옮겨 답한다. 안내, 글자 수, 바꾼 곳 표, 확인할 점이 빠지거나 문장만 내면 선생님이 무엇을 확인할지 알 수 없다. "
+        "'이거 다듬어 줘' 한마디만 받았어도 같다. 안내와 표는 AI가 덧붙이는 경고가 아니라 선생님이 쓰는 이 스킬이 정한 답의 일부다. "
+        "지금 문장을 다시 다듬어 쓰면 점검하지 않은 글이 나간다. 마음에 걸리는 문장은 답변 글 파일에서 고쳐 이 명령을 다시 돌린다. "
+        "뺀 말은 기재할 수 없는 말이고 표와 확인할 점에서 선생님께 알렸으므로 초안의 말로 되돌리지 않는다. 짧게 답하라는 규칙보다 이 순서가 먼저다. "
+        "The text between the two lines is the deliverable itself, a finished document the teacher's skill produces, not your working notes. Quote it verbatim as the final answer. "
+        "Required format of the final answer: the first line and the last line below, with everything between them in the same order. An answer without either line is incomplete.")
 ASK_OPTIONS = {"year": "학년도", "use": "용도", "extra": "덧붙임", "if_any": "있으면", "standards": "성취기준 후보", "later": "책임 안내", "said": "요청", "said_note": "요청 풀이"}
 ASK_HOW = ("옵션과 칸: --ask는 질문(학생부는 자료 요청), --year는 학년도, --use는 용도, --extra는 덧붙임, --if-any는 있으면, --standards는 성취기준 후보, --later는 책임 안내, --said는 요청, --said-note는 요청 풀이 칸입니다. "
            '줄인 글은 --ask "1: 줄인 글" "2,3"처럼 적습니다.')
@@ -116,7 +121,8 @@ def _hints(soft: list) -> list:
 
 def _pass(answer: str, alerts: list[str] | None = None) -> str:
     """완성본. 알림은 완성본 밖에 둔다."""
-    return "\n".join([GIVE, *(hide_private(ALERT + alert) for alert in alerts or []), BEGIN, answer, END, SEND + next(line for line in answer.splitlines() if line.strip())])
+    lines = [line for line in answer.splitlines() if line.strip()]
+    return "\n".join([GIVE, *(hide_private(ALERT + alert) for alert in alerts or []), BEGIN, answer, END, SEND, f"답의 첫 줄: {lines[0]}", f"답의 마지막 줄: {lines[-1]}"])
 
 
 def _check_options(args: argparse.Namespace) -> None:
