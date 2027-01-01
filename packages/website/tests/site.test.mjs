@@ -172,11 +172,13 @@ describe('내용', () => {
     const used = [...html.matchAll(/(?:src|srcset)="(img\/[^"]+)"/g)].map((match) => match[1]);
     assert.ok(used.length >= 14);
     let total = Buffer.byteLength(html);
+    const DARK = 'img/showcase-dark.webp'; // 어두운 화면에서 밝은 그림 대신 받는다. 둘을 함께 받는 사람은 없어 한 번만 센다
+    assert.ok(used.includes(DARK));
     for (const path of new Set(used)) {
       assert.ok(existsSync(join(outDir, path)), path);
-      total += statSync(join(outDir, path)).size;
+      if (path !== DARK) total += statSync(join(outDir, path)).size;
     }
-    assert.ok(total < 400 * 1024, `첫 화면 전체 ${Math.round(total / 1024)} KiB`);
+    assert.ok(total < 340 * 1024, `첫 화면 전체 ${Math.round(total / 1024)} KiB`);
   });
 
   it('외부 스크립트·글꼴·스타일·추적 코드를 불러오지 않는다', () => {

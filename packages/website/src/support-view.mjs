@@ -1,4 +1,5 @@
 /** 앱마다 되는 것 표(HTML). 첫 화면과 설치 페이지가 함께 쓴다. 자료는 support-matrix.mjs 하나뿐이다. */
+import { CALL_DOC_URL } from './content.mjs';
 import { GET_KINDS, GET_LEVELS } from './install-guide.mjs';
 import { escapeHtml as esc } from './layout.mjs';
 import { SUPPORT_LEGEND, SUPPORT_NOTES, SUPPORT_ROWS } from './support-matrix.mjs';
@@ -16,7 +17,8 @@ export function supportTable({ guideBase = '' } = {}) {
   const head = GET_KINDS.map((kind) => `<th scope="col">${esc(kind.short)}</th>`).join('');
   return `<table class="support"><thead><tr><th scope="col">앱</th>${head}</tr></thead><tbody>${SUPPORT_ROWS.map((row) => rowHtml(row, guideBase)).join('')}</tbody></table>
 <p class="support-legend">${SUPPORT_LEGEND}</p>
-<ul class="support-notes">${SUPPORT_NOTES.map((note) => `<li>${note}</li>`).join('')}</ul>`;
+<ul class="support-notes">${SUPPORT_NOTES.map((note) => `<li>${note}</li>`).join('')}</ul>
+<p class="support-legend"><a href="${CALL_DOC_URL}">앱마다 스킬 부르는 법 보기</a></p>`;
 }
 
 export const SUPPORT_CSS = `.support{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}

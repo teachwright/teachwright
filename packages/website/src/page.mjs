@@ -3,13 +3,14 @@
  * 외부 스크립트·글꼴·추적 코드는 쓰지 않는다. 그림은 같은 사이트의 img/ 아래 파일과 이 파일 안의 SVG 뿐이다.
  */
 import {
-  AUDIENCE, EXAM_SAMPLE, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
+  AUDIENCE, EXAM_SAMPLE, GALLERY_SHEETS, GALLERY_SLIDES, GALLERY_URL, RECORD_SAMPLE, RELEASES_URL, REMOTE_MCP_URL, REPO_URL, SKILLS, TOOL_EXAMPLES,
 } from './content.mjs';
 import { callWordsHtml } from './call-view.mjs';
 import { termsSection } from './en/notes.mjs';
 import { APPS_CSS, connectList, worksWith } from './apps-view.mjs';
 import { RELEASE_TAG } from './install-guide.mjs';
 import { ARROW, GITHUB_ICON, INSTALL_PATH, escapeHtml, langLink, pageBottom, pageTop } from './layout.mjs';
+import { CALL_CSS, callSkillsSection } from './skill-call.mjs';
 import { percent } from './stats.mjs';
 
 const LEVEL_LABELS = [['elementary', '초등학교'], ['middle', '중학교'], ['high', '고등학교']];
@@ -55,7 +56,7 @@ function skillsSection() {
   return `<section id="skills" class="wrap">
 <p class="kicker">Skills</p>
 <h2>교사용 스킬 ${SKILLS.length}개</h2>
-<p class="sub">한글(hwpx) 파일로 만듭니다. 수업 PPT는 .pptx·HTML로 만듭니다. 성취기준은 교육과정 원문에서 가져와 확인합니다.</p>
+<p class="sub">한글(hwpx) 파일로 만듭니다. 수업 PPT는 .pptx·HTML로, 세특·창체·행특은 대화 글로 냅니다. 성취기준은 교육과정 원문에서 가져와 확인합니다.</p>
 <ul class="skills">${cards}</ul>
 </section>`;
 }
@@ -72,6 +73,25 @@ function examSection() {
 <p class="muted">${EXAM_SAMPLE.where}</p>
 </section>`;
 }
+
+function recordSection() {
+  const facts = RECORD_SAMPLE.facts.map((fact) => `<li><b class="exam-fact">${escapeHtml(fact.title)}</b><span>${escapeHtml(fact.desc)}</span></li>`).join('');
+  const rows = RECORD_SAMPLE.changes.map((cells) => `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+  return `<section id="record" class="wrap">
+<p class="kicker">School record</p>
+<h2>생기부 예시</h2>
+<p class="sub">${RECORD_SAMPLE.lead}</p>
+<ul class="exam-facts">${facts}</ul>
+<div class="record-pair"><div class="card"><h3>고치기 전</h3><p>${escapeHtml(RECORD_SAMPLE.before)}</p></div><div class="card record-after"><h3>고친 뒤</h3><p>${escapeHtml(RECORD_SAMPLE.after)}</p></div></div>
+<div class="card record-changes"><h3>바꾼 곳</h3><table><thead><tr><th scope="col">초안</th><th scope="col">고친 글</th><th scope="col">까닭</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="muted">${RECORD_SAMPLE.caption}</p>
+<p class="muted">${RECORD_SAMPLE.note}</p>
+</section>`;
+}
+
+const RECORD_CSS = `#record{padding-top:0}#record .exam-facts{margin-top:0;margin-bottom:28px}#record .exam-facts li:last-child{grid-column:auto}.record-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.record-pair p{margin:0;font-size:15px}.record-after{border-top:4px solid var(--blue)}
+.record-changes{margin:16px 0}.record-changes table{width:100%;border-collapse:collapse;font-size:14.5px}.record-changes :is(th,td){text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid var(--line);width:33%}.record-changes thead th{border-top:0;color:var(--sub);font-size:13px}
+@media (max-width:640px){.record-pair{grid-template-columns:minmax(0,1fr)}.record-changes table{font-size:13.5px}}`;
 
 function mcpSection(tools) {
   const toolItems = tools.map((tool) => `<li><div><b>${escapeHtml(tool.title)}</b><code>${escapeHtml(tool.name)}</code></div>`
@@ -131,7 +151,7 @@ function howSection() {
 <div class="down">↓ 도구 호출 · 스킬 실행</div>
 <div class="grid g2">
 <div class="card node accent-p"><b>교육과정 MCP</b><span>원격 mcp.teachwright.dev (Cloudflare Worker) · 로컬 node (stdio)</span></div>
-<div class="card node accent-o"><b>스킬 ${SKILLS.length}개</b><span>지도안 · 학습지 · 수업 PPT · 평가 · 학생부 초안</span></div>
+<div class="card node accent-o"><b>스킬 ${SKILLS.length}개</b><span>지도안 · 학습지 · 수업 PPT · 평가 · 학생부</span></div>
 <div class="card node accent-p"><b>교육과정 데이터</b><span>성취기준 · 성취수준 · 핵심 아이디어 · 교수·학습</span></div>
 <div class="card node accent-o"><b>결과 파일</b><span>한글 hwpx · PowerPoint pptx · HTML 발표 자료</span></div>
 </div>
@@ -164,11 +184,13 @@ function finale() {
 /** 첫 화면 HTML. tools 는 teachwright-mcp 의 TOOLS 에서 name·title 만 쓴다. */
 export function renderPage({ stats, templates, tools, version, lang = 'ko' }) {
   const description = `${AUDIENCE}. 교육과정 MCP와 교사용 스킬 ${SKILLS.length}개를 여러 AI 에이전트에서 똑같이 쓰게 하는 오픈소스 도구 모음. 2022 개정 성취기준 ${num(stats.standards)}개.`;
-  return `${pageTop({ title: 'Teachwright · 교사를 위한 교육과정 AI 도구', description, path: '/', css: APPS_CSS, lang })}
+  return `${pageTop({ title: 'Teachwright · 교사를 위한 교육과정 AI 도구', description, path: '/', css: `${APPS_CSS}\n${CALL_CSS}\n${RECORD_CSS}`, lang })}
 <main id="top">
 ${hero(stats, templates, tools.length)}${lang === 'en' ? `\n${termsSection()}` : ''}
 ${skillsSection()}
+${callSkillsSection()}
 ${examSection()}
+${recordSection()}
 ${mcpSection(tools)}
 ${dataSection(stats)}
 ${howSection()}

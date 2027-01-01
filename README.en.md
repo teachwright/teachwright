@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="#installation"><b>Installation</b></a> &nbsp;·&nbsp;
+  <a href="docs/guide/call-skills.en.md"><b>How to call a skill</b></a> &nbsp;·&nbsp;
   <a href="docs/gallery/README.md"><b>Template gallery (in Korean)</b></a> &nbsp;·&nbsp;
   <a href="#documentation"><b>Documentation</b></a> &nbsp;·&nbsp;
   <a href="#curriculum-mcp"><b>MCP</b></a>
@@ -70,7 +71,7 @@ We tested the web apps with a Korean interface. When a Korean menu name comes fi
   </tr>
 </table>
 
-**10 teacher skills.** They make Hangul (hwpx) files (lesson slides are .pptx and HTML; drafts for the subject, activity and behavior records are text in the chat). <sub>`skills/` · `shared/`</sub>
+**10 teacher skills.** They make Hangul (hwpx) files (lesson slides are .pptx and HTML; the subject, activity and behavior records are text in the chat). <sub>`skills/` · `shared/`</sub>
 
 <table>
   <tr>
@@ -87,13 +88,15 @@ We tested the web apps with a Korean interface. When a Korean menu name comes fi
   </tr>
   <tr>
     <td valign="top"><b>Course progress and assessment plan</b><br><sub>One subject's teaching schedule and assessment plan for one semester · <code>course-plan</code></sub></td>
-    <td valign="top"><b>Subject record (세특)</b><br><sub>Drafts of subject-specific abilities and notes for the student record · <code>subject-record</code></sub></td>
+    <td valign="top"><b>Subject record (세특)</b><br><sub>Writing and revising subject-specific abilities and notes for the student record · <code>subject-record</code></sub></td>
   </tr>
   <tr>
-    <td valign="top"><b>Activity record (창체)</b><br><sub>Drafts of notes on creative experiential activities for the student record · <code>activity-record</code></sub></td>
-    <td valign="top"><b>Behavior record (행특)</b><br><sub>Drafts of behavioral characteristics and overall comments for the student record · <code>behavior-record</code></sub></td>
+    <td valign="top"><b>Activity record (창체)</b><br><sub>Writing and revising notes on creative experiential activities for the student record · <code>activity-record</code></sub></td>
+    <td valign="top"><b>Behavior record (행특)</b><br><sub>Writing and revising behavioral characteristics and overall comments for the student record · <code>behavior-record</code></sub></td>
   </tr>
 </table>
+
+**Pick the skill first.** If you only ask briefly, the AI may skip the skill. See [How to call a skill](docs/guide/call-skills.en.md) for the steps in each app and requests to copy.
 
 ### Sample exam paper
 
@@ -116,6 +119,34 @@ School exam questions are written in the style of the CSAT (수능, Korea's coll
 
 The pictures and frames work in apps that can run scripts. We made an exam in Claude Code, then opened and edited it in Hangul 2014. Other apps and other versions of Hangul are not yet tested. The Gemini web app and exam papers made with the curriculum tools don't have them yet.
 
+### Sample student record
+
+It writes new subject, activity and behavior records, and also revises drafts you have already written. It uses only the facts the teacher provides.
+
+- **Revising a draft.** Paste your text and ask for it to be polished. The facts stay the same and only the sentences are revised.
+- **Closing the behavior record.** It brings several scenes together and ends by saying what kind of student this is, without repeating what was already said.
+- **Evidence and a table of changes.** It shows the phrases that support each evaluative remark, and lists what it changed and why in a table.
+- **Joint courses stay as written.** It does not edit what you wrote about joint courses between schools (공동교육과정) or learning outside school. If something may need fixing, it only tells you.
+
+**Before**
+
+> A calm and thoughtful student who, when opinions split in class discussions, listens to both sides to the end and writes what they have in common in a corner of the board, and who has a warm heart, drawing a room-change timetable for a friend who had transferred in and walking with them for the first week. When a science experiment turns out differently from what was expected, tries again changing one condition at a time, and records the changed conditions in a table in the lab notebook. When the lettuce in the class garden wilted, suggested moving the watering time to the morning and made a new duty roster, and came in once a week during the vacation to look after the garden.
+
+**After**
+
+> When opinions split in class discussions, calmly listens to both sides to the end and writes what they have in common in a corner of the board. Showed a warm heart by drawing a room-change timetable for a friend and walking with them for the first week. When a science experiment turns out differently from what was expected, repeats it changing one condition at a time and records the changed conditions in a table in the lab notebook. When the lettuce in the class garden wilted, proposed moving the watering time to the morning and made a new duty roster. Came in once a week during the vacation to look after the garden. A thoughtful student who looks carefully at the surroundings, finds what needs to be done and does it.
+
+**What changed**
+
+| Draft | Revised text | Reason |
+|---|---|---|
+| listens to both sides to the end | calmly listens to both sides to the end | Puts the calm attitude into the discussion scene |
+| tries again changing one condition at a time | repeats the experiment changing one condition at a time | Makes the repeated action clear |
+| suggested moving it to the morning | proposed moving it to the morning | Makes the student's proposal clear |
+| for (words describing another student) | for a friend | Removes words that reveal the friend's background |
+
+A made-up student's draft, revised in Codex with the behavior record skill (2027-01-01). It went from 264 to 282 characters (638 to 684 bytes). The skill writes in Korean. This is an English translation. The revised text is still a draft. Check that it matches what you saw, and edit it before you enter it.
+
 ## Installation
 
 <!-- install-guide:start -->
@@ -136,10 +167,12 @@ The pictures and frames work in apps that can run scripts. We made an exam in Cl
 O Yes
 
 - In Gemini, course plans and unit designs come out as text and tables instead of Hangul files.
-- **ChatGPT web skills**: these work only when you raise the thinking level to 높음 (High). We tested 2 of the 10 skills.
+- **ChatGPT web**: pick the skill first. Type `@` and a skill name (for example `@behavior`), pick it from the list, then make your request. If you do not pick it, ChatGPT may skip the skill. Skills do not run properly with “Instant”. We tested 3 of the 10 skills.
 - **Hangul files in Claude, ChatGPT and Gemini on the web**: connect the data tools and you get the file as a link.
 - **Gemini**: call the tools first, then ask. In a new chat, type `@` and a skill name (for example `@rubric`) and pick the skill from the list. Then type `@Teach`, pick **Teachwright**, and make your request. If you skip this, you may get an empty file or wrong achievement standards.
 - **Gemini desktop app**: checked with a lesson plan and a scoring rubric.
+
+**Pick the skill first.** See [How to call a skill](docs/guide/call-skills.en.md) for the steps in each app and requests to copy.
 
 **Which app do you use?** Select an app name to go to its install steps in the [teachwright.dev install guide](https://teachwright.dev/en/install). Every app follows the same layout: **What you need → Install steps (with copy buttons) → Check that it works → Common problems**.
 
@@ -163,9 +196,9 @@ Downloads are on the [v1.2.0 release](https://github.com/teachwright/teachwright
 | Claude | Download the new zip and upload the zip with the same name at **Settings (설정) → Skills → skill name → ⋯ → 교체 (Replace)**. | Turn off the switch in the **Skills** list to stop using a skill. We have not tested the menu that removes it completely. (Not yet tested) |
 | ChatGPT | The data tools are updated on the server. When new tools are added (for example, Hangul files for worksheets, scoring rubrics, lesson plans and test papers on 2026-12-13), select **Settings (설정) → Plugins (플러그인) → Teachwright → 도구 새로 고침 (Refresh tools)** once to see them. | Remove Teachwright from the plugin list. (Not yet tested) |
 | ChatGPT | The data tools are updated on the server. The help pages don't say whether you need to do anything in the desktop app. (Not yet tested) | The help pages don't describe how to remove the connection in the desktop app. (Not yet tested) |
-| Gemini | Skills: delete the old skill and upload the new zip. (Tested 2026-12-12)<br>Data tools: nothing to do. They are updated on the server. | Skills: delete them from the card menu at **맞춤설정 (Customize) → Skills (스킬)**. (Tested 2026-12-12)<br>Data tools: remove the custom app at **맞춤설정 (Customize) → 커넥터 (Connectors)**. (Not yet tested) |
-| Claude Code | Run `claude plugin marketplace update teachwright`, then `claude plugin update teachwright@teachwright`, and restart. (Tested 2026-12-26) | In a terminal, run `claude plugin uninstall teachwright@teachwright`. (Tested 2026-12-26) |
-| Codex | Run `codex plugin marketplace upgrade` and open a new session. (Tested 2026-12-26) | First run `codex plugin remove teachwright@teachwright`, then `codex plugin marketplace remove teachwright`. If you connected the data tools separately, also run `codex mcp remove teachwright`. If you run only the second command, the plugin files and settings remain. (Tested 2026-12-26) |
+| Gemini | Skills: upload the new zip with **기능 바꾸기 (replace)** in the skill card menu. You do not need to delete the old one. (Tested 2027-01-01)<br>Data tools: nothing to do. They are updated on the server. | Skills: delete them from the card menu at **맞춤설정 (Customize) → Skills (스킬)**. (Tested 2026-12-12)<br>Data tools: remove the custom app at **맞춤설정 (Customize) → 커넥터 (Connectors)**. (Not yet tested) |
+| Claude Code | Run `claude plugin marketplace update teachwright`, then `claude plugin update teachwright@teachwright`, and restart. (Tested 2027-01-01) | In a terminal, run `claude plugin uninstall teachwright@teachwright`. (Tested 2026-12-26) |
+| Codex | Run `codex plugin marketplace upgrade` and open a new session. (Tested 2027-01-01) | First run `codex plugin remove teachwright@teachwright`, then `codex plugin marketplace remove teachwright`. If you connected the data tools separately, also run `codex mcp remove teachwright`. If you run only the second command, the plugin files and settings remain. (Tested 2026-12-26) |
 | Antigravity | Unzip the new zip and run the same `agy plugin install` again. (Tested 2026-12-26) | `agy plugin uninstall teachwright` (Tested 2026-12-10) |
 
 </details>
@@ -296,6 +329,7 @@ You can choose by name from 990 slide designs (108 groups), 25 worksheet frames,
 | Topic | Documentation |
 |---|---|
 | First installation | [5-minute install guide](docs/guide/quick-start.md) · [Install and update](docs/guide/install.md) |
+| Calling a skill | [How to call a skill](docs/guide/call-skills.en.md) |
 | Guide for teachers | [Guide for teachers](docs/guide/README.md) · [How to use](docs/guide/usage.md) |
 | Student information | [One-page privacy guide](docs/guide/privacy.md) |
 | School forms | [Examples of filling in school forms](docs/examples/school-forms/README.md) |

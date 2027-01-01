@@ -1,4 +1,5 @@
 import { ACHIEVEMENT_LEVELS_FILE, readAchievementLevels } from './achievement-levels.js';
+import type { DeferredBundles } from './deferred.js';
 import { CurriculumDataError } from './errors.js';
 import { TEACHING_ASSESSMENT_FILE, readTeachingAssessment } from './teaching-assessment.js';
 import type { AchievementLevelsData, CoreIdea, Framework, Standard, Subject, TeachingAssessment } from './types.js';
@@ -18,6 +19,8 @@ export interface CurriculumPack {
   achievementLevels: AchievementLevelsData | null;
   /** 선택 묶음인 교수⋅학습 및 평가(과목별 고려 사항, 교수⋅학습·평가의 방향과 방법). 싣지 않았으면 null */
   teachingAssessment: TeachingAssessment[] | null;
+  /** 과목을 처음 쓸 때 읽는 선택 묶음. 같은 묶음을 위에서 통째로 주면 그쪽을 쓴다 */
+  deferred?: DeferredBundles;
 }
 
 /**
@@ -33,6 +36,8 @@ export interface PackData {
   achievementLevels?: unknown;
   /** (선택) teaching-assessment.json 의 값 (고시 원문). 안 주면 교수⋅학습 및 평가 없이 만든다 */
   teachingAssessment?: unknown;
+  /** (선택) 위 두 묶음을 통째로 주지 않고 과목마다 읽게 할 때 */
+  deferred?: DeferredBundles;
 }
 
 /** 오류 메시지에 쓸 위치 이름. 디스크에서 읽을 때는 파일 경로, 메모리에서는 파일 이름. */
@@ -78,5 +83,8 @@ export function packFromData(input: PackData, describe?: DescribeLocation): Curr
   const teachingAssessment = input.teachingAssessment === undefined || input.teachingAssessment === null
     ? null
     : readTeachingAssessment(input.teachingAssessment, framework.id, new Set(subjects.map((item) => item.id)), where(TEACHING_ASSESSMENT_FILE));
-  return { country: input.country, version: input.version, framework, subjects, standards, coreIdeas, achievementLevels, teachingAssessment };
+  return {
+    country: input.country, version: input.version, framework, subjects, standards, coreIdeas, achievementLevels, teachingAssessment,
+    ...(input.deferred ? { deferred: input.deferred } : {}),
+  };
 }

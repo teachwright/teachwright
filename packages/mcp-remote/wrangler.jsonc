@@ -17,6 +17,12 @@
   "kv_namespaces": [{ "binding": "HWPX_FILES", "id": "eed9480fdbdb43e896159d0fa7ce9f32" }],
   // 교육과정 JSON 은 글(Text) 모듈로 올린다. JS 로 묶으면 esbuild 가 한글을 모두 \uXXXX 로 바꿔 압축 크기가
   // 약 540 KiB 커진다 (2026-12-11 측정: gzip 2,956 KiB → 무료 한도 3MB 에 바짝 붙음). src/data.ts 가 시작할 때 JSON.parse 한다.
-  "rules": [{ "type": "Text", "globs": ["**/data/kr/**/*.json"], "fallthrough": false }],
+  // 가장 큰 두 묶음은 바이트(Data)로 올린다. 시작할 때 글로 바꾸지 않아 빠르고, 과목을 처음 쓸 때 그 과목 것만 읽는다 (src/deferred-data.ts).
+  "rules": [
+    { "type": "Data", "globs": ["**/achievement-levels/levels.json", "**/teaching-assessment.json"], "fallthrough": false },
+    { "type": "Text", "globs": ["**/data/kr/2022/*.json", "**/data/kr/2022/graph/*.json"], "fallthrough": false }
+  ],
+  // 묶기 전에 자리표(src/data-index.json)가 지금 데이터와 같은지 본다. 다르면 멈춘다.
+  "build": { "command": "node scripts/make-data-index.mjs --check" },
   "dev": { "port": 8787, "ip": "127.0.0.1" }
 }

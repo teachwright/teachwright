@@ -110,7 +110,7 @@ ${css}</style>
 </head>
 <body>
 <nav class="top" aria-label="주 메뉴"><div class="wrap"><a class="brand" href="${home ? '#top' : '/'}"><img src="/img/logo.svg" width="28" height="28" alt="">Teachwright</a>
-<div class="nav-links">${link(INSTALL_PATH, '설치')}<a href="${base}#skills">스킬</a><a href="${base}#mcp">MCP</a><a href="${base}#data">데이터</a><a href="${base}#gallery">갤러리</a></div>
+<div class="nav-links">${link(INSTALL_PATH, '설치')}<a href="${base}#skills">스킬</a><a href="${base}#call">부르는 법</a><a href="${base}#mcp">MCP</a><a href="${base}#data">데이터</a><a href="${base}#gallery">갤러리</a></div>
 ${langLink(lang, path)}<a class="nav-gh" href="${REPO_URL}">${GITHUB_ICON}GitHub</a></div></nav>`;
 }
 

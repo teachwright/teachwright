@@ -152,8 +152,8 @@ function byCodes(curriculum: Curriculum, codes: readonly string[], withAreas: bo
 type LevelSubjectChoice = { subject: Subject } | { answer: Record<string, unknown> };
 
 const hasLevels = (curriculum: Curriculum, subject: Subject): boolean => {
-  const { standardLevels, areaLevels } = curriculum.subjectAchievementLevels(subject.id);
-  return standardLevels.length + areaLevels.length > 0;
+  const { standardLevels, areaLevels } = curriculum.achievementLevelCounts(subject.id);
+  return standardLevels + areaLevels > 0;
 };
 
 /** 과목을 고른다. 이름이 여러 과목과 맞으면 성취수준이 있는 과목만 후보로 준다. */
@@ -192,7 +192,7 @@ function resolveLevelSubject(curriculum: Curriculum, args: ToolArguments): Level
       candidates: shown.map((subject) => ({
         ...subjectView(curriculum, subject),
         areas: subject.areas.map((area) => area.name),
-        achievementLevelCount: curriculum.subjectAchievementLevels(subject.id).standardLevels.length,
+        achievementLevelCount: curriculum.achievementLevelCounts(subject.id).standardLevels,
       })),
       achievementLevelsSource: levelsSource(curriculum, []),
     },

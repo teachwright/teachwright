@@ -10,6 +10,7 @@ export const REMOTE_MCP_URL = 'https://mcp.teachwright.dev/mcp';
 export const REPO_URL = 'https://github.com/teachwright/teachwright';
 export const GALLERY_URL = `${REPO_URL}/blob/main/docs/gallery/README.md`;
 export const INSTALL_URL = `${REPO_URL}/blob/main/docs/guide/install.md`;
+export const CALL_DOC_URL = `${REPO_URL}/blob/main/docs/guide/call-skills.md`;
 export const QUICK_START_URL = `${REPO_URL}/blob/main/docs/guide/quick-start.md`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 
@@ -22,9 +23,9 @@ export const SKILLS = [
   { id: 'rubric', title: '수행평가 채점기준표', desc: '과제의 채점 기준표(루브릭)' },
   { id: 'assessment-items', title: '시험 문항', desc: '문항, 정답·해설, 문항정보표' },
   { id: 'course-plan', title: '교과진도평가계획', desc: '한 과목 한 학기 진도·평가 계획' },
-  { id: 'subject-record', title: '세특', desc: '교과 세부능력 및 특기사항 초안' },
-  { id: 'activity-record', title: '창체', desc: '창의적 체험활동 특기사항 초안' },
-  { id: 'behavior-record', title: '행특', desc: '행동특성 및 종합의견 초안' },
+  { id: 'subject-record', title: '세특', desc: '교과 세부능력 및 특기사항 쓰기와 초안 고치기' },
+  { id: 'activity-record', title: '창체', desc: '창의적 체험활동 특기사항 쓰기와 초안 고치기' },
+  { id: 'behavior-record', title: '행특', desc: '행동특성 및 종합의견 쓰기와 초안 고치기' },
 ];
 
 // 앱·환경별 연결 방법과 상표 안내는 apps.mjs 에 있다.
@@ -78,6 +79,30 @@ export const EXAM_SAMPLE = {
     { title: '한 벌 안에서 겹치지 않기', desc: '같은 인물, 장면, 틀이 겹치면 시험지를 만들지 않고 문항 번호를 알려 줍니다. 겹친 문항을 바꿔 다시 만듭니다.' },
   ],
   where: '그림과 틀은 스크립트를 돌릴 수 있는 앱에서 됩니다. Claude Code에서 시험지를 만들어 한글 2014에서 열고 고쳐 보았습니다. 다른 앱과 다른 한글 버전은 시험 전입니다. Gemini 웹 앱과 교육과정 도구로 만드는 시험지에는 아직 없습니다.',
+};
+
+/**
+ * 생기부 예시: 지어낸 학생의 행발 초안과, 행특 스킬이 그 초안을 고쳐 낸 답(문장과 「바꾼 곳」 표)을 그대로 옮긴 것.
+ * README 「생기부 예시」와 같은 문구(시험이 확인). 글을 손으로 다듬지 않는다. 바꾸려면 스킬을 다시 돌려 옮긴다.
+ */
+export const RECORD_SAMPLE = {
+  lead: '세특, 창체, 행특을 새로 쓰고, 이미 써 둔 초안도 고칩니다. 선생님이 적은 사실만 씁니다.',
+  facts: [
+    { title: '초안 고치기', desc: '써 둔 글을 붙이고 "다듬어 줘"라고 하면 사실은 그대로 두고 문장만 고칩니다.' },
+    { title: '행발 마무리', desc: '여러 장면을 묶어 어떤 학생인지로 글을 맺습니다. 앞에서 한 말을 되풀이하지 않습니다.' },
+    { title: '근거 구절과 바꾼 곳 표', desc: '평가하는 말마다 근거가 된 구절을 보여 주고, 바꾼 곳과 까닭을 표로 알려 줍니다.' },
+    { title: '공동교육과정은 초안 그대로', desc: '공동교육과정과 학교 밖 교육 내용은 고치지 않고, 고칠 점이 보이면 알려만 줍니다.' },
+  ],
+  before: '차분하고 생각이 깊은 학생으로 학급 토의에서 의견이 갈리면 양쪽의 말을 끝까지 듣고 공통점을 칠판 한쪽에 적어 두며, 전학 온 친구에게 교실 이동 시간표를 그려 주고 첫 주 동안 함께 이동하는 등 따뜻한 마음을 지님. 과학 실험에서 결과가 예상과 다르게 나오면 조건을 하나씩 바꾸어 다시 해 보고, 바꾼 조건을 실험 공책에 표로 남김. 학급 텃밭의 상추가 시들자 물 주는 시간을 아침으로 옮기자고 하고 당번표를 새로 만들었으며, 방학에도 일주일에 한 번 나와 텃밭을 돌봄.',
+  after: '학급 토의에서 의견이 갈리면 양쪽의 말을 차분히 끝까지 듣고 공통점을 칠판 한쪽에 적어 둠. 친구에게 교실 이동 시간표를 그려 주고 첫 주 동안 함께 이동하며 따뜻한 마음을 보여 줌. 과학 실험에서 결과가 예상과 다르게 나오면 조건을 하나씩 바꾸어 다시 실험하고 바꾼 조건을 실험 공책에 표로 남김. 학급 텃밭의 상추가 시들자 물 주는 시간을 아침으로 옮기자고 제안하고 당번표를 새로 만듦. 방학에도 일주일에 한 번 나와 텃밭을 돌봄. 주변을 세심하게 살피고 필요한 일을 찾아 실천하는 생각 깊은 학생임.',
+  changes: [
+    ['양쪽의 말을 끝까지 듣고', '양쪽의 말을 차분히 끝까지 듣고', '차분한 태도를 토의 장면에 담음'],
+    ['조건을 하나씩 바꾸어 다시 해 보고', '조건을 하나씩 바꾸어 다시 실험하고', '반복한 행동을 분명히 함'],
+    ['아침으로 옮기자고 하고', '아침으로 옮기자고 제안하고', '학생의 제안을 분명히 함'],
+    ['(다른 학생을 설명한 말)에게', '친구에게', '친구의 이력을 드러내는 표현을 덜어 냄'],
+  ],
+  caption: '지어낸 학생의 초안을 Codex에서 행특 스킬로 고친 답입니다(2027-01-01). 264자(638바이트)에서 282자(684바이트)가 됐습니다.',
+  note: '고친 글도 초안입니다. 선생님이 본 사실과 맞는지 확인하고 고쳐서 입력해 주세요.',
 };
 
 /** 저장소 docs/assets/readme 에서 사이트로 옮기는 그림. */

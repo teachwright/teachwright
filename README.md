@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="#설치"><b>설치</b></a> &nbsp;·&nbsp;
+  <a href="docs/guide/call-skills.md"><b>스킬 부르는 법</b></a> &nbsp;·&nbsp;
   <a href="docs/gallery/README.md"><b>양식 갤러리</b></a> &nbsp;·&nbsp;
   <a href="#문서"><b>문서</b></a> &nbsp;·&nbsp;
   <a href="#교육과정-mcp"><b>MCP</b></a>
@@ -55,7 +56,7 @@
   </tr>
 </table>
 
-**교사용 스킬 10개.** 한글(hwpx) 파일로 만듭니다(수업 PPT는 .pptx·HTML, 세특·창체·행특 초안은 대화 글). <sub>`skills/` · `shared/`</sub>
+**교사용 스킬 10개.** 한글(hwpx) 파일로 만듭니다(수업 PPT는 .pptx·HTML, 세특·창체·행특은 대화 글). <sub>`skills/` · `shared/`</sub>
 
 <table>
   <tr>
@@ -72,13 +73,15 @@
   </tr>
   <tr>
     <td valign="top"><b>교과진도평가계획</b><br><sub>한 과목 한 학기 진도·평가 계획 · <code>course-plan</code></sub></td>
-    <td valign="top"><b>세특</b><br><sub>교과 세부능력 및 특기사항 초안 · <code>subject-record</code></sub></td>
+    <td valign="top"><b>세특</b><br><sub>교과 세부능력 및 특기사항 쓰기와 초안 고치기 · <code>subject-record</code></sub></td>
   </tr>
   <tr>
-    <td valign="top"><b>창체</b><br><sub>창의적 체험활동 특기사항 초안 · <code>activity-record</code></sub></td>
-    <td valign="top"><b>행특</b><br><sub>행동특성 및 종합의견 초안 · <code>behavior-record</code></sub></td>
+    <td valign="top"><b>창체</b><br><sub>창의적 체험활동 특기사항 쓰기와 초안 고치기 · <code>activity-record</code></sub></td>
+    <td valign="top"><b>행특</b><br><sub>행동특성 및 종합의견 쓰기와 초안 고치기 · <code>behavior-record</code></sub></td>
   </tr>
 </table>
+
+**스킬은 먼저 골라 부르세요.** 짧게만 부탁하면 스킬을 건너뛰고 답하기도 합니다. 앱마다 고르는 순서와 복사해 쓸 문장은 [스킬 부르는 법](docs/guide/call-skills.md)에 있습니다.
 
 ### 시험지 예시
 
@@ -101,6 +104,34 @@
 
 그림과 틀은 스크립트를 돌릴 수 있는 앱에서 됩니다. Claude Code에서 시험지를 만들어 한글 2014에서 열고 고쳐 보았습니다. 다른 앱과 다른 한글 버전은 시험 전입니다. Gemini 웹 앱과 교육과정 도구로 만드는 시험지에는 아직 없습니다.
 
+### 생기부 예시
+
+세특, 창체, 행특을 새로 쓰고, 이미 써 둔 초안도 고칩니다. 선생님이 적은 사실만 씁니다.
+
+- **초안 고치기.** 써 둔 글을 붙이고 "다듬어 줘"라고 하면 사실은 그대로 두고 문장만 고칩니다.
+- **행발 마무리.** 여러 장면을 묶어 어떤 학생인지로 글을 맺습니다. 앞에서 한 말을 되풀이하지 않습니다.
+- **근거 구절과 바꾼 곳 표.** 평가하는 말마다 근거가 된 구절을 보여 주고, 바꾼 곳과 까닭을 표로 알려 줍니다.
+- **공동교육과정은 초안 그대로.** 공동교육과정과 학교 밖 교육 내용은 고치지 않고, 고칠 점이 보이면 알려만 줍니다.
+
+**고치기 전**
+
+> 차분하고 생각이 깊은 학생으로 학급 토의에서 의견이 갈리면 양쪽의 말을 끝까지 듣고 공통점을 칠판 한쪽에 적어 두며, 전학 온 친구에게 교실 이동 시간표를 그려 주고 첫 주 동안 함께 이동하는 등 따뜻한 마음을 지님. 과학 실험에서 결과가 예상과 다르게 나오면 조건을 하나씩 바꾸어 다시 해 보고, 바꾼 조건을 실험 공책에 표로 남김. 학급 텃밭의 상추가 시들자 물 주는 시간을 아침으로 옮기자고 하고 당번표를 새로 만들었으며, 방학에도 일주일에 한 번 나와 텃밭을 돌봄.
+
+**고친 뒤**
+
+> 학급 토의에서 의견이 갈리면 양쪽의 말을 차분히 끝까지 듣고 공통점을 칠판 한쪽에 적어 둠. 친구에게 교실 이동 시간표를 그려 주고 첫 주 동안 함께 이동하며 따뜻한 마음을 보여 줌. 과학 실험에서 결과가 예상과 다르게 나오면 조건을 하나씩 바꾸어 다시 실험하고 바꾼 조건을 실험 공책에 표로 남김. 학급 텃밭의 상추가 시들자 물 주는 시간을 아침으로 옮기자고 제안하고 당번표를 새로 만듦. 방학에도 일주일에 한 번 나와 텃밭을 돌봄. 주변을 세심하게 살피고 필요한 일을 찾아 실천하는 생각 깊은 학생임.
+
+**바꾼 곳**
+
+| 초안 | 고친 글 | 까닭 |
+|---|---|---|
+| 양쪽의 말을 끝까지 듣고 | 양쪽의 말을 차분히 끝까지 듣고 | 차분한 태도를 토의 장면에 담음 |
+| 조건을 하나씩 바꾸어 다시 해 보고 | 조건을 하나씩 바꾸어 다시 실험하고 | 반복한 행동을 분명히 함 |
+| 아침으로 옮기자고 하고 | 아침으로 옮기자고 제안하고 | 학생의 제안을 분명히 함 |
+| (다른 학생을 설명한 말)에게 | 친구에게 | 친구의 이력을 드러내는 표현을 덜어 냄 |
+
+지어낸 학생의 초안을 Codex에서 행특 스킬로 고친 답입니다(2027-01-01). 264자(638바이트)에서 282자(684바이트)가 됐습니다. 고친 글도 초안입니다. 선생님이 본 사실과 맞는지 확인하고 고쳐서 입력해 주세요.
+
 ## 설치
 
 <!-- install-guide:start · packages/website/src/install-guide.mjs 에서 만듭니다. 고칠 때는 그 파일을 고치고 npm run guide:sync -w packages/website -->
@@ -121,10 +152,12 @@
 O 됨
 
 - Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.
-- **ChatGPT 웹 스킬**: 생각 단계를 「높음」으로 올려야 됩니다. 10개 중 2개로 시험했습니다.
+- **ChatGPT 웹**: 스킬을 먼저 골라 부르세요. 입력칸에 `@`와 스킬 이름(예: `@behavior`)을 쳐서 목록에서 고른 뒤 부탁합니다. 고르지 않으면 스킬을 건너뛰고 답할 수 있습니다. 「Instant」에서는 스킬이 제대로 돌지 않습니다. 10개 중 3개로 시험했습니다.
 - **Claude·ChatGPT·Gemini 웹의 한글 파일**: 데이터 도구를 붙이면 링크로 받습니다.
 - **Gemini**: 먼저 호출하고 일을 시키세요. 새 대화의 입력칸에 `@`와 스킬 이름(예: `@rubric`)을 쳐서 목록에서 스킬을 고르고, 이어서 `@Teach`를 쳐서 **Teachwright**를 고른 뒤 부탁합니다. 부르지 않으면 빈 파일이 나오거나 성취기준이 틀릴 수 있습니다.
 - **Gemini 데스크톱 앱**: 지도안과 채점 기준표로 확인했습니다.
+
+**스킬은 먼저 골라 부르세요.** 앱마다 고르는 순서와 복사해 쓸 문장은 [스킬 부르는 법](docs/guide/call-skills.md)에 있습니다.
 
 **어떤 앱을 쓰세요?** 앱 이름을 누르면 저장소의 [설치와 업데이트](docs/guide/install.md) 문서에서 그 앱 설치 순서로 갑니다. 복사 단추가 있는 화면은 [teachwright.dev 설치 안내](https://teachwright.dev/install)에도 있습니다.
 
@@ -148,9 +181,9 @@ O 됨
 | Claude | 새 zip을 받아 **설정 → Skills → 스킬 이름 → ⋯ → 교체**로 같은 이름의 zip을 올립니다. | **Skills** 목록에서 스위치를 끄면 쓰지 않습니다. 완전히 지우는 메뉴는 시험하지 않았습니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 새 도구가 생기면(예: 2026-12-13 학습지·채점 기준표·수업지도안·시험지 한글 파일) **설정 → 플러그인 → Teachwright → 도구 새로 고침**을 한 번 눌러야 보입니다. | 플러그인 목록에서 Teachwright를 지웁니다. (시험 전) |
 | ChatGPT | 데이터 도구는 서버 쪽에서 새 판으로 바뀝니다. 데스크톱 앱에서 따로 할 일이 있는지는 도움말에 없습니다. (시험 전) | 데스크톱 앱에서 연결을 지우는 방법은 도움말에 따로 없습니다. (시험 전) |
-| Gemini | 스킬: 옛 스킬을 삭제하고 새 zip을 올립니다. (시험함 2026-12-12)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
-| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2026-12-26) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
-| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2026-12-26) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
+| Gemini | 스킬: 스킬 카드 메뉴의 **기능 바꾸기**로 새 zip을 올립니다. 지우지 않아도 됩니다. (시험함 2027-01-01)<br>데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다. | 스킬: **맞춤설정 → 스킬**의 카드 메뉴에서 삭제합니다. (시험함 2026-12-12)<br>데이터 도구: **맞춤설정 → 커넥터**에서 맞춤 앱을 지웁니다. (시험 전) |
+| Claude Code | `claude plugin marketplace update teachwright` 뒤 `claude plugin update teachwright@teachwright`를 하고 다시 시작합니다. (시험함 2027-01-01) | 터미널에서 `claude plugin uninstall teachwright@teachwright`를 입력합니다. (시험함 2026-12-26) |
+| Codex | `codex plugin marketplace upgrade`를 하고 새 세션을 엽니다. (시험함 2027-01-01) | `codex plugin remove teachwright@teachwright`를 먼저 하고 `codex plugin marketplace remove teachwright`를 합니다. 데이터 도구를 따로 연결했다면 `codex mcp remove teachwright`도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다. (시험함 2026-12-26) |
 | Antigravity | 새 zip을 풀어 같은 `agy plugin install`을 다시 합니다. (시험함 2026-12-26) | `agy plugin uninstall teachwright` (시험함 2026-12-10) |
 
 </details>
@@ -281,6 +314,7 @@ Claude Code와 Codex에서 시험했습니다. ChatGPT는 시험 전입니다.
 | 읽을 것 | 문서 |
 |---|---|
 | 처음 설치 | [5분 설치 안내](docs/guide/quick-start.md) · [설치와 업데이트](docs/guide/install.md) |
+| 스킬 부르기 | [스킬 부르는 법](docs/guide/call-skills.md) |
 | 교사용 안내 | [교사용 안내](docs/guide/README.md) · [사용법](docs/guide/usage.md) |
 | 학생 정보 | [개인정보 1쪽 설명서](docs/guide/privacy.md) |
 | 학교 양식 | [학교 양식 채우기 예시](docs/examples/school-forms/README.md) |

@@ -2,14 +2,14 @@
 name: subject-record
 description: Read SKILL.md and references/ as UTF-8 (Get-Content -Encoding UTF8). 학교생활기록부 교과 세부능력 및 특기사항(교과세특)과 초등 교과학습발달상황(성취수준 및 특기사항) 문장을 쓰고, 써 둔 초안을 고치고, 기재요령 위반과 NEIS 바이트를 점검한다. 교사가 확인한 수업 자료를 근거로 쓰며, 실명이나 연락처가 든 자료가 오면 작업을 멈추고 지운 뒤 새 대화에서 다시 올리도록 안내한다. "세특 써 줘", "초안 고쳐 줘", "문장 다듬어 줘", "교과세특", "과목 세특", "세부능력 및 특기사항"이라고 할 때 사용. 글자 수와 바이트 확인은 세 학생부 스킬이 모두 받으며 세특·창체·행특 중 항목이 분명하지 않으면 먼저 항목을 묻는다. 개인정보 지우기, 가명 처리, "외부로 보내도 돼?", "개인정보 남아 있는지 봐 줘"도 문서 없이도 여기서 맡는다. 창체는 activity-record, 행특은 behavior-record 스킬이 맡는다. 대화가 "세특:", "교과세특:", "과세특:", "과목세특:", "세부능력:", "교과발달:"로 시작하거나 "세특 스킬"이라고 부르면 이 스킬을 쓴다. "학생부:"나 "생기부:"로 시작하면 교과 세특 요청일 때 이 스킬을 쓰고, 세특·창체·행특 중 어느 항목인지 드러나지 않으면 이 스킬이 받아 먼저 어느 항목인지 묻는다.
 ---
-Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way before anything else. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the answer fields as .txt files, run `python scripts/make_answer.py --skill subject-record --memo memo.txt answer.txt`, fix what it reports and run it again; never count bytes yourself; send the finished answer it prints unchanged; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
+Read this file and every file under references/ as UTF-8 (Get-Content -Encoding UTF8); if the Korean text looks broken, re-read it that way first. Rules that hold even if it stays broken: never add facts, traits, praise or numbers the teacher's memo does not contain; save the memo and the answer fields as .txt files, run `python scripts/make_answer.py --skill subject-record --memo memo.txt answer.txt`, wait for it, fix what it reports and run it again; never count bytes yourself; send the finished answer it prints unchanged, first line to last, notice, tables, even for "polish this"; give the sentences as answer text and never build document files (hwpx, zip) by hand; answer in Korean.
 
 # 교과 세특 작성·점검
 
 **먼저 지킬 세 가지.** 이 파일과 참고 문서의 어떤 규칙보다 먼저 지킨다.
 1. **관찰 메모에 없는 내용은 절대 지어내지 않는다.** 관찰 메모와 근거 자료에 없는 행동, 결과, 성과는 한 단어도 보태지 않는다. 역량과 태도를 읽어 낸 교사의 말은 한 일에서 바로 읽히는 것만 근거와 함께 쓴다(공통 규칙 6-2장). 문장을 달라 보이게 하거나 분량을 채우려고 사실을 늘리지 않는다.
 2. **첫 응답 맨 위에 아래 책임 안내 문구를 줄이지 않고 그대로 쓴다.** 대화에서 한 번, 질문 없이 진행할 때도 쓴다. 개인정보로 작업을 멈춘 답변과 학생부와 무관한 개인정보 요청에는 쓰지 않고, 다시 올린 자료에 답할 때 쓴다.
-3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 스크립트를 실행할 수 없으면 직접 세지 않는다. 세지 못했다고 알리고, 실행 방법(4절의 명령, 에이전트 설정에서 Python 실행 허용)을 안내한다. 점검과 답변은 4절의 `scripts/make_answer.py`로 한 번에 하고, 나온 완성본을 그대로 낸다.
+3. **글자 수와 바이트는 반드시 `scripts/neis_bytes.py`로 센다.** 명령이 느려도 끝까지 기다린다. 돌리지 못하면 직접 세지 않는다. "점검하지 못한 글"이라고 맨 앞에 알리고 실행 방법(4절 명령, 설정에서 Python 실행 허용)을 안내한다. 점검과 답변은 4절의 `scripts/make_answer.py`로 하고, 완성본을 그대로 낸다.
 
 > AI가 만드는 것은 초안입니다. 검토와 최종 제출은 선생님의 몫입니다.
 > 학교생활기록부의 오류는 학생에게 바로 영향을 줍니다. 관찰한 사실과 맞는지, 허위나 과장이 없는지 직접 확인한 뒤 학교 절차에 따라 입력해 주세요.
@@ -21,7 +21,7 @@ Read this file and every file under references/ as UTF-8 (Get-Content -Encoding 
 **학생부와 무관한 개인정보 요청이면 학생부 자료 요청 양식을 내지 않는다.** "개인정보 지워 줘", "가명 처리", "이 문서 내보내도 돼?"처럼 학생부 문장과 상관없는 요청은 `references/privacy-tasks.md` 절차로 바로 처리하고, 책임 안내도 쓰지 않는다.
 
 **교사에게 하는 안내·질문·설명은 작업 중간 말까지 모두 한국어로 쓴다.** (도구 출력이 영어여도)
-**답변 순서는 `references/answer-order.md`를 따른다.** 답변은 `scripts/make_answer.py`가 낸 완성본 그대로다. (진행 알림은 점검을 돌릴 때 한 줄, 답변 맨 위는 책임 안내 ">")
+**답변 순서는 `references/answer-order.md`를 따른다.** 답변은 `scripts/make_answer.py`가 낸 완성본 그대로다. 진행 알림은 점검 전 한 줄: "점검한 글을 안내, 표와 함께 드리겠습니다." 맨 위는 책임 안내.
 
 ## 참고 자료
 
