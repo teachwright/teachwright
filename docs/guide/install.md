@@ -37,7 +37,7 @@ O 됨
 | [Codex](#3-codex-openai) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 |
 | [Antigravity](#7-antigravity-agy-cli) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 |
 
-내려받는 파일은 [v1.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.1.0)에 있습니다.
+내려받는 파일은 [v1.2.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.0)에 있습니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>
@@ -413,7 +413,7 @@ Teachwright의 스킬은 Agent Skills 공개 표준(`SKILL.md` + `references/`, 
 
 **설치 순서**
 
-1. 아래 묶음을 내려받아 **압축을 풉니다**. `teachwright` 폴더가 나옵니다. `agy`는 zip째로는 설치하지 못합니다. [teachwright-antigravity.zip](https://github.com/teachwright/teachwright/releases/download/v1.1.0/teachwright-antigravity.zip)
+1. 아래 묶음을 내려받아 **압축을 풉니다**. `teachwright` 폴더가 나옵니다. `agy`는 zip째로는 설치하지 못합니다. [teachwright-antigravity.zip](https://github.com/teachwright/teachwright/releases/download/v1.2.0/teachwright-antigravity.zip)
 2. 그 폴더가 있는 곳에서 터미널을 열고 설치합니다.
 
    ```
@@ -498,7 +498,7 @@ agy plugin list
    https://mcp.teachwright.dev/mcp
    ```
 2. 「Google이 검토하지 않은 앱에 정보를 보내도록 허용」 안내에 동의합니다. **맞춤 앱**에 「Teachwright」가 보이면 연결된 것입니다.
-3. **스킬**: 아래 묶음을 내려받아 **압축을 풉니다**. 안에 스킬 zip 10개가 있습니다. [teachwright-gemini-web.zip](https://github.com/teachwright/teachwright/releases/download/v1.1.0/teachwright-gemini-web.zip)
+3. **스킬**: 아래 묶음을 내려받아 **압축을 풉니다**. 안에 스킬 zip 10개가 있습니다. [teachwright-gemini-web.zip](https://github.com/teachwright/teachwright/releases/download/v1.2.0/teachwright-gemini-web.zip)
 4. **맞춤설정 → 스킬 → 만들기 → 업로드하기**에서 스킬 zip 하나를 고릅니다(이 zip은 풀지 않습니다). 내용이 채워지면 **만들기**를 누르고 「기능 생성됨」을 확인합니다. 10개를 하나씩 올립니다.
 5. **먼저 호출하고 일을 시킵니다.** 새 대화의 입력칸에 `@`와 스킬 이름(예: `@rubric`)을 쳐서 목록에서 스킬을 고르고, 이어서 `@Teach`를 쳐서 **Teachwright**를 고른 뒤 부탁합니다. 부르지 않으면 Gemini가 한글 파일을 직접 만들어 **빈 파일**이 나올 수 있습니다. 파일 도구를 써도 되는지 물으면 **한 번 허용**을 누릅니다.
 
@@ -560,7 +560,7 @@ agy plugin list
 
 **스킬도 쓰려면 (선택)**
 
-**플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드**에서 스킬 zip(예: `lesson-plan.zip`)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 **높음**으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), `@lesson`처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 v1.1.0 릴리스에서 받습니다.
+**플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드**에서 스킬 zip(예: `lesson-plan.zip`)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 **높음**으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), `@lesson`처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 v1.2.0 릴리스에서 받습니다.
 
 **설치 확인**
 

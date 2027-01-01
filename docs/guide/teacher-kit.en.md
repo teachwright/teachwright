@@ -2,7 +2,7 @@
 
 [한국어](teacher-kit.md) · **English**
 
-This guide takes you from teacher-kit to Teachwright 1.1.0, from start to finish. The menu names, call words and pictures are in Korean, because that is what you see on screen.
+This guide takes you from teacher-kit to Teachwright 1.2.0, from start to finish. The menu names, call words and pictures are in Korean, because that is what you see on screen.
 
 ## Contents
 
@@ -37,7 +37,7 @@ teacher-kit is an earlier set of teacher skills for Claude by the same author. I
 
 ### 2-1. Download the skill files
 
-1. Open the [Teachwright 1.1.0 release](https://github.com/teachwright/teachwright/releases/tag/v1.1.0). You don't need to sign in to GitHub.
+1. Open the [Teachwright 1.2.0 release](https://github.com/teachwright/teachwright/releases/tag/v1.2.0). You don't need to sign in to GitHub.
 2. Scroll down to the **Assets** list. If it is folded, select it to open it.
 3. Download the zips for **the skills you were using** from the table below. **Don't unzip them.**
 
@@ -109,7 +109,7 @@ claude plugin details teachwright@teachwright
 claude mcp list
 ```
 
-- First line: you should see `teachwright@teachwright` with `Version: 1.1.0`, and no `teacher-kit@claude-teacher`.
+- First line: you should see `teachwright@teachwright` with `Version: 1.2.0`, and no `teacher-kit@claude-teacher`.
 - Second line: the 10 skill names appear next to `Skills (10)`.
 - Third line: the `https://mcp.teachwright.dev/mcp` line says `Connected`.
 
@@ -117,7 +117,7 @@ claude mcp list
 
 In Settings (설정) → **Skills**, select a skill name to see its description (설명). The skill names are the same, but the descriptions start differently. The text below compares the descriptions inside the zip files of the two versions. The screen after the move is not yet tested.
 
-| Skill | teacher-kit 0.6.1 | Teachwright 1.1.0 |
+| Skill | teacher-kit 0.6.1 | Teachwright 1.2.0 |
 |---|---|---|
 | `unit-design` | 초·중·고 모든 교과의 단원 설계서를… | 백워드 설계(UbD)와 개념기반 탐구를… |
 | `lesson-plan` | 초·중·고 모든 교과의 수업지도안… | 초·중·고 수업지도안(약안·세안, 공개수업용)을… |

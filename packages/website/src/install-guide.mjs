@@ -10,7 +10,7 @@
  */
 import { REMOTE_MCP_URL, REPO_URL, SITE_ORIGIN, SKILLS } from './content.mjs';
 
-export const RELEASE_TAG = 'v1.1.0';
+export const RELEASE_TAG = 'v1.2.0';
 export const RELEASE_PAGE_URL = `${REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const INSTALL_PAGE_URL = `${SITE_ORIGIN}/install`;
 export const releaseFile = (name) => `${REPO_URL}/releases/download/${RELEASE_TAG}/${name}`;

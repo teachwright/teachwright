@@ -25,7 +25,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/%EC%BD%94%EB%93%9C-MIT-2f5bd3" alt="코드 라이선스 MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/%EB%8D%B0%EC%9D%B4%ED%84%B0-CC%20BY%204.0-2f5bd3" alt="데이터 라이선스 CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="시험(CI) 상태"></a>
-  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v1.1.0-e07a2f" alt="릴리스 v1.1.0">
+  <img src="https://img.shields.io/badge/%EB%A6%B4%EB%A6%AC%EC%8A%A4-v1.2.0-e07a2f" alt="릴리스 v1.2.0">
 </p>
 
 <br>
@@ -42,7 +42,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- 상태: v1.1.0 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.1.0))
+- 상태: v1.2.0 ([릴리스 노트](https://github.com/teachwright/teachwright/releases/tag/v1.2.0))
 - teacher-kit을 쓰셨다면: [teacher-kit에서 옮겨 오기](docs/guide/teacher-kit.md) · [사이트에서 보기](https://teachwright.dev/install#teacher-kit)
 - 라이선스: 코드 MIT, 교육과정 데이터 CC BY 4.0 (`NOTICE.md`)
 
@@ -138,7 +138,7 @@ O 됨
 | [Codex](docs/guide/install.md#3-codex-openai) · 터미널 (Codex CLI) | 명령 두 줄로 플러그인 설치 |
 | [Antigravity](docs/guide/install.md#7-antigravity-agy-cli) · 터미널 (agy CLI) | zip을 풀어 폴더째 플러그인 설치 |
 
-내려받는 파일은 [v1.1.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.1.0)에 있습니다.
+내려받는 파일은 [v1.2.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.0)에 있습니다.
 
 <details>
 <summary><b>업데이트·지우기</b></summary>

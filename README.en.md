@@ -26,7 +26,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-2f5bd3" alt="Code license MIT"></a>
   <a href="NOTICE.md"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-2f5bd3" alt="Data license CC BY 4.0"></a>
   <a href="https://github.com/teachwright/teachwright/actions/workflows/test.yml"><img src="https://github.com/teachwright/teachwright/actions/workflows/test.yml/badge.svg?branch=main" alt="Test (CI) status"></a>
-  <img src="https://img.shields.io/badge/release-v1.1.0-e07a2f" alt="Release v1.1.0">
+  <img src="https://img.shields.io/badge/release-v1.2.0-e07a2f" alt="Release v1.2.0">
 </p>
 
 <br>
@@ -43,7 +43,7 @@
 
 > Open-source curriculum MCP server and teacher skills that work across AI agents (Claude, Codex, and any agent supporting MCP or Agent Skills). Korea is the first country pack.
 
-- Status: v1.1.0 ([release notes, in Korean](https://github.com/teachwright/teachwright/releases/tag/v1.1.0))
+- Status: v1.2.0 ([release notes, in Korean](https://github.com/teachwright/teachwright/releases/tag/v1.2.0))
 - If you used teacher-kit: [moving over from teacher-kit](docs/guide/teacher-kit.en.md) · [see it on the site](https://teachwright.dev/en/install#teacher-kit)
 - License: code MIT, curriculum data CC BY 4.0 (`NOTICE.md`)
 
@@ -153,7 +153,7 @@ O Yes
 | [Codex](https://teachwright.dev/en/install#codex) · Terminal (Codex CLI) | Install the plugin with two commands |
 | [Antigravity](https://teachwright.dev/en/install#antigravity) · Terminal (agy CLI) | Unzip and install the folder as a plugin |
 
-Downloads are on the [v1.1.0 release](https://github.com/teachwright/teachwright/releases/tag/v1.1.0) page.
+Downloads are on the [v1.2.0 release](https://github.com/teachwright/teachwright/releases/tag/v1.2.0) page.
 
 <details>
 <summary><b>Update and remove</b></summary>
