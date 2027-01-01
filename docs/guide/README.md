@@ -32,11 +32,11 @@
 
 <br>
 
-<p align="center"><b>지도안, 학습지, 수업 PPT, 시험지, 생기부 초안을 학교 양식에 바로 쓰도록 만듭니다.</b></p>
+<p align="center"><b>지도안, 학습지, 수업 PPT, 시험지, 생기부 문장을 학교에서 바로 쓰도록 만듭니다.</b></p>
 
 <p align="center">초·중·고 교사의 수업·평가·학교생활기록부 업무를 돕는 AI 에이전트 스킬 10개입니다.<br>
 결과물은 학교에서 바로 쓰도록 <b>한글(hwpx)</b>과 파워포인트 파일로 만들고, 학교 엑셀 양식을 주시면 그 파일에 채웁니다.<br>
-<b>claude.ai(웹, 데스크톱 앱), Claude Code, Codex 등 Agent Skills를 지원하는 에이전트에서 쓸 수 있습니다.</b></p>
+<b>Claude(웹, 데스크톱 앱), Claude Code, ChatGPT, Codex, Gemini, Antigravity에서 쓸 수 있습니다.</b></p>
 
 <table align="center">
 <thead><tr><th>처음이세요?</th><th>쓰고 계세요?</th><th>쓰는 법</th><th>막히셨나요?</th></tr></thead>
@@ -111,9 +111,9 @@
 <tr><td rowspan="3" nowrap align="center"><b>평가</b></td><td nowrap align="center"><kbd>수행평가:</kbd></td><td nowrap><kbd>rubric</kbd></td><td>채점기준표, 학업성적관리규정 점검</td><td nowrap align="center">한글</td></tr>
 <tr><td nowrap align="center"><kbd>문항:</kbd></td><td nowrap><kbd>assessment-items</kbd></td><td>문항 출제·정답 검증, 원안지, 문항정보표</td><td nowrap align="center">한글</td></tr>
 <tr><td nowrap align="center"><kbd>교과진도:</kbd></td><td nowrap><kbd>course-plan</kbd></td><td>교과진도평가계획(학사일정으로 주별 진도표, 평가 계획, 수행평가 세부기준)</td><td nowrap align="center">한글</td></tr>
-<tr><td rowspan="3" nowrap align="center"><b>생기부</b></td><td nowrap align="center"><kbd>세특:</kbd></td><td nowrap><kbd>subject-record</kbd></td><td>교과세특 초안, 기재요령·글자 수 점검</td><td nowrap align="center">대화</td></tr>
-<tr><td nowrap align="center"><kbd>창체:</kbd></td><td nowrap><kbd>activity-record</kbd></td><td>창체 특기사항 초안 (자율·자치·진로·동아리)</td><td nowrap align="center">대화</td></tr>
-<tr><td nowrap align="center"><kbd>행특:</kbd></td><td nowrap><kbd>behavior-record</kbd></td><td>행동특성 및 종합의견 초안</td><td nowrap align="center">대화</td></tr>
+<tr><td rowspan="3" nowrap align="center"><b>생기부</b></td><td nowrap align="center"><kbd>세특:</kbd></td><td nowrap><kbd>subject-record</kbd></td><td>교과세특 새로 쓰기와 초안 고치기, 기재요령·글자 수 점검</td><td nowrap align="center">대화</td></tr>
+<tr><td nowrap align="center"><kbd>창체:</kbd></td><td nowrap><kbd>activity-record</kbd></td><td>창체 특기사항 새로 쓰기와 초안 고치기 (자율·자치·진로·동아리)</td><td nowrap align="center">대화</td></tr>
+<tr><td nowrap align="center"><kbd>행특:</kbd></td><td nowrap><kbd>behavior-record</kbd></td><td>행동특성 및 종합의견 새로 쓰기와 초안 고치기</td><td nowrap align="center">대화</td></tr>
 </tbody>
 </table>
 
@@ -259,6 +259,8 @@ claude plugin list
 
 대화의 첫 마디를 아래처럼 시작합니다. 말로 부탁하셔도 됩니다. 예: "중간고사 한국사 20문항 내 줘".
 
+**스킬은 먼저 골라 부르세요.** 짧게만 부탁하면 스킬을 건너뛰기도 합니다. 앱마다 고르는 순서는 [스킬 부르는 법](call-skills.md)에 있습니다.
+
 | 하고 싶은 일 | 이렇게 시작하세요 |
 |---|---|
 | 단원 설계 (백워드·수행과제) | `단원: 고1 통합사회 인권 단원` |
@@ -269,6 +271,7 @@ claude plugin list
 | 시험·평가 문항 (정답 및 채점기준, 문항정보표까지) | `문항: 중2 수학 일차함수 형성평가` |
 | 교과진도평가계획 (학사일정 파일을 함께 넣어 주세요) | `교과진도: 고1 통합사회1 1학기` |
 | 교과세특 | `세특: 고1 통합과학` |
+| 이미 쓴 생기부 초안 고치기 | `행특: 아래 초안을 다듬어 줘` (세특, 창체도 같습니다) |
 | 창체(자율·동아리·진로) | `창체: 고2 자율활동` |
 | 행동특성 및 종합의견 | `행특: 중3` |
 | 생기부(세특·창체·행특 중 무엇인지 모를 때) | `생기부: ...` 또는 `학생부: ...` (세특·창체·행특 중 무엇인지 먼저 여쭤봅니다) |
@@ -282,6 +285,7 @@ claude plugin list
 | 문서 | 담긴 내용 |
 |---|---|
 | [설치와 업데이트](install.md) | claude.ai, Claude Code, Codex 등 설치, 새 판 올리기, 교사 프로필 만들기 |
+| [스킬 부르는 법](call-skills.md) | 앱마다 스킬 고르는 순서, 복사해 쓸 부탁 문장 |
 | [사용법](usage.md) | 어떤 스킬을 쓸지, 스킬 10개 사용법, 학교 양식 쓰는 법 |
 | [자주 묻는 질문](faq.md) | 파일이 안 만들어질 때, 스킬이 안 불릴 때, 개인정보로 멈췄을 때 등 |
 | [5분 설치 안내](quick-start.md) | claude.ai·ChatGPT에서 쓰는 가장 짧은 길 |

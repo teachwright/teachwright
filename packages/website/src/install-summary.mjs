@@ -12,6 +12,7 @@ export const SUMMARY_START = '<!-- install-guide:start · packages/website/src/i
 export const SUMMARY_END = '<!-- install-guide:end -->';
 
 export const INSTALL_DOC = 'docs/guide/install.md';
+export const CALL_DOC = 'docs/guide/call-skills.md';
 
 /** 앱마다 install.md 에서 설치 순서가 있는 절의 제목 위치. 제목을 고치면 여기도 고친다(시험이 본다). */
 export const DOC_SECTIONS = {
@@ -61,6 +62,8 @@ export function installSummaryMarkdown(path = 'README.md') {
   return [
     SUMMARY_START,
     ...supportMarkdown(),
+    '',
+    `**스킬은 먼저 골라 부르세요.** 앱마다 고르는 순서와 복사해 쓸 문장은 [스킬 부르는 법](${inDoc ? 'call-skills.md' : CALL_DOC})에 있습니다.`,
     '',
     `**어떤 앱을 쓰세요?** 앱 이름을 누르면 ${inDoc ? '이 문서' : `저장소의 [설치와 업데이트](${INSTALL_DOC}) 문서`}에서 그 앱 설치 순서로 갑니다. `
       + `복사 단추가 있는 화면은 [teachwright.dev 설치 안내](${INSTALL_PAGE_URL})에도 있습니다.`,

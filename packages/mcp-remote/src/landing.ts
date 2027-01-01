@@ -5,6 +5,7 @@
  * - JSON 상태 응답(/health, Accept 가 HTML 이 아닌 /)과 /mcp 는 handler.ts 가 그대로 처리한다.
  */
 import type { PackData } from '@teachwright/curriculum/core';
+import type { DataIndex } from './deferred-data.js';
 import { MARK_SVG } from 'teachwright-mcp';
 
 /** 원격 MCP 주소 (복사 단추와 앱별 안내에 쓴다). */
@@ -63,8 +64,11 @@ function itemsOf(file: unknown): Item[] {
 
 const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
-/** 묶은 데이터에서 소개 페이지 숫자를 센다. graphData 는 graph/prerequisites.json 의 값. */
-export function landingStats(pack: PackData, graphData: unknown): LandingStats {
+/**
+ * 묶은 데이터에서 소개 페이지 숫자를 센다. graphData 는 graph/prerequisites.json 의 값.
+ * large 를 주면 큰 묶음(성취수준, 교수⋅학습 및 평가)을 읽지 않고 미리 센 값을 쓴다.
+ */
+export function landingStats(pack: PackData, graphData: unknown, large?: DataIndex['landing']): LandingStats {
   const standards = itemsOf(pack.files['standards.json']);
   const subjects = itemsOf(pack.files['subjects.json']);
   const leveled = new Set(itemsOf(pack.achievementLevels)
@@ -83,7 +87,7 @@ export function landingStats(pack: PackData, graphData: unknown): LandingStats {
     levels[key] = {
       subjects: subjects.filter((subject) => subject.schoolLevel === key).length,
       standards: inLevel.length,
-      withLevels: inLevel.filter((standard) => leveled.has(String(standard.code))).length,
+      withLevels: large?.withLevels[key] ?? inLevel.filter((standard) => leveled.has(String(standard.code))).length,
     };
   }
   return {
@@ -91,9 +95,9 @@ export function landingStats(pack: PackData, graphData: unknown): LandingStats {
     standards: standards.length,
     subjects: subjects.length,
     coreIdeas: itemsOf(pack.files['core-ideas.json']).length,
-    withLevels: standards.filter((standard) => leveled.has(String(standard.code))).length,
-    levelStatements: typeof counts?.statements === 'number' ? counts.statements : 0,
-    teachingAssessmentSubjects: taSubjects.size,
+    withLevels: LEVELS.reduce((total, { key }) => total + levels[key].withLevels, 0),
+    levelStatements: large?.levelStatements ?? (typeof counts?.statements === 'number' ? counts.statements : 0),
+    teachingAssessmentSubjects: large?.teachingAssessmentSubjects ?? taSubjects.size,
     graphLinks: listOf(graph.edges).length + listOf(graph.crossSubjectEdges).length,
     graphSubjectGroups: listOf(graph.subjectGroups).length,
   };

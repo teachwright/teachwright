@@ -9,6 +9,7 @@ import { installNote } from './en/notes.mjs';
 import {
   GET_KINDS, GUIDES, RELEASE_PAGE_URL, RELEASE_TAG, getText, releaseFile,
 } from './install-guide.mjs';
+import { CALL_CSS, callSkillsNote } from './skill-call.mjs';
 import { SUPPORT_CSS, supportTable } from './support-view.mjs';
 import { TEACHER_KIT } from './teacher-kit-guide.mjs';
 
@@ -107,7 +108,7 @@ function guideSection(guide, index) {
 <div class="guide-grid">
 <div class="part part-needs"><h3><span class="pno">1</span>필요한 것</h3><ul class="needs">${guide.needs.map((need) => `<li>${need}</li>`).join('')}</ul></div>
 <div class="part part-steps"><h3><span class="pno">2</span>설치 순서</h3>${steps(guide)}${optional(guide)}</div>
-<div class="part part-verify"><h3><span class="pno">3</span>설치 확인</h3>${verify(guide)}</div>
+<div class="part part-verify"><h3><span class="pno">3</span>설치 확인</h3>${verify(guide)}${callSkillsNote(guide.id)}</div>
 <div class="part part-faq"><h3><span class="pno">4</span>자주 막히는 곳</h3>${troubles(guide)}</div>
 </div>
 ${upkeep(guide)}
@@ -139,6 +140,7 @@ ${lang === 'en' ? `${installNote()}\n` : ''}<p class="lead">개발을 몰라도 
 }
 
 export const INSTALL_CSS = `${SUPPORT_CSS}
+${CALL_CSS}
 .install-hero{padding:56px 0 8px}.install-hero h1{font-size:44px;line-height:1.15;letter-spacing:-.03em;margin:14px 0 12px}.install-hero .lead{margin:0 0 10px;max-width:760px}.install-hero .muted{max-width:760px;margin:0;font-size:15px}
 .choose{padding-top:40px}.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .pick{display:flex;flex-direction:column;gap:8px;height:100%;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--kind);border-radius:16px;padding:18px;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}

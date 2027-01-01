@@ -63,18 +63,40 @@ export function readAchievementLevels(
   };
 }
 
+/** 과목 하나의 성취수준 개수. */
+export interface AchievementLevelCounts { standardLevels: number; areaLevels: number }
+
+/** 성취수준을 찾는 방법. 한꺼번에 읽은 색인과 과목마다 읽는 색인(deferred.ts)이 함께 따른다. */
+export interface AchievementLevelLookup {
+  readonly info: Pick<AchievementLevelsData, 'license' | 'sources'>;
+  countsForSubject(subjectId: string): AchievementLevelCounts;
+  forStandard(standard: Standard): StandardAchievementLevels | undefined;
+  areasForStandard(standard: Standard): AreaAchievementLevels[];
+  standardsForSubject(subjectId: string): StandardAchievementLevels[];
+  areasForSubject(subjectId: string): AreaAchievementLevels[];
+}
+
 /** 성취수준을 성취기준·과목으로 찾는 색인. */
-export class AchievementLevelIndex {
+export class AchievementLevelIndex implements AchievementLevelLookup {
+  readonly info: AchievementLevelLookup['info'];
   private readonly byStandardId = new Map<string, StandardAchievementLevels>();
   private readonly standardBySubject = new Map<string, StandardAchievementLevels[]>();
   private readonly areaBySubject = new Map<string, AreaAchievementLevels[]>();
 
-  constructor(readonly data: AchievementLevelsData) {
+  constructor(data: AchievementLevelsData) {
+    this.info = { license: data.license, sources: data.sources };
     for (const item of data.standardLevels) {
       this.byStandardId.set(item.id.replace(/^al:/, ''), item);
       push(this.standardBySubject, item.subjectId, item);
     }
     for (const item of data.areaLevels) push(this.areaBySubject, item.subjectId, item);
+  }
+
+  countsForSubject(subjectId: string): AchievementLevelCounts {
+    return {
+      standardLevels: this.standardBySubject.get(subjectId)?.length ?? 0,
+      areaLevels: this.areaBySubject.get(subjectId)?.length ?? 0,
+    };
   }
 
   forStandard(standard: Standard): StandardAchievementLevels | undefined {

@@ -21,6 +21,7 @@ export { extractKeywords } from './alignment-keywords.js';
 export { findVerbs, statementVerbs, verbTableView } from './alignment-verbs.js';
 export type { FoundVerb, StatementVerbs, VerbLevel } from './alignment-verbs.js';
 export { FORMER_GRADE_GROUPS, GRADE_GROUPS, currentGradeGroup } from './former-names.js';
+export type { AchievementLevelItem, DeferredAchievementLevels, DeferredBundles, DeferredTeachingAssessment } from './deferred.js';
 export { CurriculumDataError, CurriculumInputError } from './errors.js';
 export { SUPPORTED_SCHEMA_VERSION, packFromData } from './pack-data.js';
 export type { CurriculumPack, DescribeLocation, PackData } from './pack-data.js';

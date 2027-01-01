@@ -49,9 +49,9 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 | 항목 | 값 | 상한 (Cloudflare 문서) |
 |---|---|---|
-| 번들 (압축 전, `Total Upload`) | **20,969 KiB** (2026-12-11, 성취수준·외국어·국제 계열 포함, JSON 은 글 모듈) | 64 MiB (무료·유료 같음) |
-| 번들 (gzip) | **2,415 KiB** (2026-12-11. 글 모듈로 바꾸기 전에는 2,956 KiB) | 무료 요금제 3 MB 를 기준으로 삼고, 시험이 여유 100 KiB 이상을 요구한다(`tests/remote.e2e.test.ts`) |
-| 시작 시간 (`wrangler check startup`, 이 PC) | 약 230~260 ms (2026-12-11, 글 모듈. 운영 배포 기록 320 ms) | 1초 (시험 예산 800 ms) |
+| 번들 (압축 전, `Total Upload`) | **22,573 KiB** (2027-01-01, JSON 은 글·바이트 모듈) | 64 MiB (무료·유료 같음) |
+| 번들 (gzip) | **2,578 KiB** (2027-01-01. 글 모듈로 바꾸기 전에는 2026-12-11에 2,956 KiB) | 무료 요금제 3 MB 를 기준으로 삼고, 시험이 여유 100 KiB 이상을 요구한다(`tests/remote.e2e.test.ts`) |
+| 시작 시간 (`wrangler check startup`, 이 PC) | 중앙값 202 ms, 가장 느린 값 274 ms (2027-01-01, 번갈아 10번. 같은 때 잰 고치기 전 코드는 280 ms, 458 ms. 고치기 전의 운영 배포 기록은 816 ms) | 1초 (시험 예산 800 ms) |
 | 요청 하나 (이 PC, 아래 표) | 보통 0.4~1.6 ms, 최악 약 3.3 ms | CPU 10 ms (무료) |
 
 출처: <https://developers.cloudflare.com/workers/platform/limits/> ("Worker size (uncompressed) 64 MiB", "There is no compressed size limit", "A Worker must parse and execute its global scope ... within 1 second", 무료 요청 하루 100,000건).
@@ -60,7 +60,7 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 - 색인을 미리 만들어 번들에 넣지 않은 까닭: 만드는 데 40 ms 안팎이고, 시작 시간의 나머지 대부분은 7 MB 스크립트를 읽는 시간이다. 색인을 번들에 넣으면 번들이 수 MB 커져 읽는 시간이 그만큼 는다.
 - 검색 낱말(중복 뺀 것)은 **10개까지**다. 검색 시간이 낱말 수에 비례해서, 흔한 한 글자 낱말 100개짜리 질의는 8~12 ms가 걸렸다(무료 요금제 상한 위험). 넘으면 한국어 오류로 답한다.
 - 교수⋅학습 및 평가 JSON(4.4 MB, 고시 원문)을 2026-12-10에 더했다. 번들이 압축 전 8 MiB, gzip 1 MiB 늘고 시작 시간은 이 PC에서 10~50 ms 늘었다. gzip 3 MiB를 기준으로 삼아도 1.2 MiB가 남아 원격에 넣었다. 성취수준(7.4 MB)도 2026-12-10에 사용자 결정으로 넣었다. 번들 gzip 크기는 `npm run build -w packages/mcp-remote` 뒤 약 2.5 MiB로 무료 한도(3 MB) 안이다.
-- **교육과정 JSON 은 글(Text) 모듈로 묶는다** (2026-12-11). JS 로 묶으면 번들러가 한글을 모두 `\uXXXX` 로 바꿔(약 440만 곳) 압축 전 34 MB, gzip 2,956 KiB 가 되어, 외국어·국제 계열 성취기준과 성취수준을 더하자 3 MB 에 44 KiB 만 남았다. `wrangler.jsonc` 의 `rules`(`**/data/kr/**/*.json` → `Text`)로 JSON 6개를 UTF-8 그대로 따로 올리고, `src/data.ts` 가 시작할 때 `JSON.parse` 한다(이 PC에서 약 40 ms, 엔진 만들기 60~90 ms). vitest(Node)에서는 같은 import 가 객체로 들어오므로 둘 다 받는다(`jsonModule`). 성취수준 진술문을 떼어 따로 불러오는 방법은 쓰지 않았다(도구 동작이 바뀌지 않게).
+- **교육과정 JSON 은 글(Text) 모듈로 묶는다** (2026-12-11). JS 로 묶으면 번들러가 한글을 모두 `\uXXXX` 로 바꿔(약 440만 곳) 압축 전 34 MB, gzip 2,956 KiB 가 되어, 외국어·국제 계열 성취기준과 성취수준을 더하자 3 MB 에 44 KiB 만 남았다. `wrangler.jsonc` 의 `rules`(`**/data/kr/**/*.json` → `Text`)로 JSON 6개를 UTF-8 그대로 따로 올리고, `src/data.ts` 가 시작할 때 `JSON.parse` 한다(가장 큰 두 묶음은 2027-01-01부터 바이트 모듈, 아래)(이 PC에서 약 40 ms, 엔진 만들기 60~90 ms). vitest(Node)에서는 같은 import 가 객체로 들어오므로 둘 다 받는다(`jsonModule`). 성취수준 진술문을 떼어 따로 불러오는 방법은 쓰지 않았다(도구 동작이 바뀌지 않게).
 - `nodejs_compat`을 쓰지 않는다. 엔진을 파일 시스템 없는 진입점 `@teachwright/curriculum/core`(`curriculumFromData`)로 불러오며, 번들에 `node:` 모듈이 없다.
 
 ### 시작 시간이 늘어난 원인 (2026-12-11, PR별 측정)
@@ -81,7 +81,9 @@ Teachwright 교육과정 MCP를 **원격 주소**로 내놓는 Cloudflare Worker
 
 - 늘어난 원인은 성취수준 데이터(#3)가 거의 전부다. 검색 사전(#5)·그래프(#6) 등은 흔들림 안이다. 운영에서 652 ms 까지 간 것은 JSON 을 JS 문자열로 묶은 상태에서 데이터가 늘었기 때문이고, #12 의 글 모듈이 이를 되돌렸다(운영 320 ms).
 - 지금(5325152) 시작 약 230~260 ms 의 구성: 번들·글 모듈을 올리고 읽는 시간 약 95 ms(데이터 크기에 비례), `JSON.parse` 약 23 ms, 엔진 만들기 약 70 ms(검색 색인 40 ms, 글 정리 `squash` 17 ms), 그 밖에 SDK·검증 라이브러리 초기화와 GC.
-- **데이터를 처음 쓸 때 읽는 지연 로드는 쓰지 않는다.** 무료 요금제는 요청당 CPU 가 10 ms 인데, 성취수준 `JSON.parse` 만 25 ms(데운 Node 기준, workerd 첫 호출은 더 느림), 검색 색인 만들기는 약 40 ms 라서 첫 요청이 한도를 넘는다. 시작 시간은 1초 한도에서 4배 가까이 남지만 요청 한도는 남지 않으므로, 비용을 시작 쪽에 두는 지금 구조가 맞다. `squash` 의 정규식 한 번 줄이기 같은 작은 고침도 재 보았지만 PC 흔들림(±10%)보다 작아 넣지 않았다.
+- **큰 묶음 둘은 과목을 처음 쓸 때 그 과목 것만 읽는다 (2027-01-01).** 성취수준(`levels.json`)과 교수⋅학습 및 평가(`teaching-assessment.json`)는 바이트(Data) 모듈로 올리고, `src/deferred-data.ts` 가 자리표(`src/data-index.json`)를 보고 묻는 과목의 항목만 잘라 읽는다. 과목 하나는 1 ms 안이다. 정렬 점검처럼 여러 과목의 성취기준을 한 번에 묻는 도구는 과목 전체가 아니라 그 성취기준 한 줄만 읽는다(과목 10개를 모두 읽으면 첫 요청이 약 5 ms 늘었다). 답은 한꺼번에 읽은 것과 같고, `tests/deferred-data.test.ts` 가 모든 과목과 성취기준에서 견준다.
+- 통째로 읽는 것을 요청 때로 미루지는 않는다. 성취수준 전체 `JSON.parse` 만 25 ms, 검색 색인 만들기는 약 40 ms 라서 첫 요청이 한도를 넘는다. 그래서 검색 색인과 나머지 데이터는 지금처럼 시작할 때 만든다.
+- 데이터를 바꾸면 `node scripts/make-data-index.mjs` 로 자리표를 다시 만든다. 묶을 때 `--check` 가 돌아 자리표가 데이터와 다르면 멈춘다.
 - 다시 늘지 않게 `tests/startup.test.ts` 가 엔진 만들기(중앙값 500 ms 안)와 `wrangler check startup`(중앙값 800 ms 안)을 지킨다.
 
 요청 하나의 시간 (Node 24에서 묶은 Worker 번들을 직접 불러 200번씩 잼, ms, 중앙값/95%/최대. "HTTP 전체"는 Request → Response, SDK 처리와 JSON 만들기 포함. 최대값의 튀는 값은 GC):

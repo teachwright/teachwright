@@ -44,6 +44,7 @@ def test_no_limit_is_told_in_other_records_and_not_when_there_is_one(run):  # no
 ])
 def test_the_writing_rule_is_told_whole(run, body, added):  # noqa: F811
     told = run("subject-record", {"종류": "문장 못 씀", "받은 자료": "없음", "본문": body}, today=MAY, memo=HIGH)[1]
+    told = told.split("===== 완성본 끝")[0]  # 뒤에는 답의 첫 줄과 마지막 줄을 한 번 더 알린다
     assert told.count("학부모에게도 요구하거나") == (1 if added or NO_ASKING in body else 0)
 
 

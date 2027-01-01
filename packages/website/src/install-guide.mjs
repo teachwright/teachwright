@@ -102,10 +102,10 @@ export const GUIDES = [
     sources: [{ label: 'Anthropic 도움말: 스킬', url: OFFICIAL.claudeSkills }, { label: 'Anthropic 도움말: 사용자 지정 커넥터', url: OFFICIAL.claudeConnectors }, { label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'chatgpt', name: 'ChatGPT', where: '웹 (chatgpt.com)', kind: 'web', tested: '2026-12-26',
+    id: 'chatgpt', name: 'ChatGPT', where: '웹 (chatgpt.com)', kind: 'web', tested: '2027-01-01',
     method: '설정에 데이터 도구 주소 붙여넣기 · (선택) 스킬 zip 올리기',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
-    getsNote: '교육과정 데이터 도구를 붙입니다. 성취기준을 원문과 출처로 답하고, 학습지·수행평가 채점 기준표·수업지도안·시험지(정답·해설)는 한글 파일 받기 링크(1시간)로도 줍니다. 무료 서버라 한글 파일은 하루 한도가 있습니다. 스킬은 zip을 하나씩 올려 쓰며, 생각 단계를 「높음」으로 올려 <b>Work</b>로 바뀐 대화에서 됐습니다. 「Instant」에서는 스킬의 스크립트를 쓰지 못했습니다(2026-12-26).',
+    getsNote: '교육과정 데이터 도구를 붙입니다. 성취기준을 원문과 출처로 답하고, 학습지·수행평가 채점 기준표·수업지도안·시험지(정답·해설)는 한글 파일 받기 링크(1시간)로도 줍니다. 무료 서버라 한글 파일은 하루 한도가 있습니다. 스킬은 zip을 하나씩 올려 쓰며, <code>@</code>로 먼저 골라 부릅니다. 2026-12-26에는 생각 단계를 「높음」으로 올려 <b>Work</b>로 바뀐 대화에서, 2027-01-01에는 「Medium」에서 됐습니다. 「Instant」에서는 스킬의 스크립트를 쓰지 못했습니다(2026-12-26).',
     needs: [
       'ChatGPT 계정과 컴퓨터의 웹 브라우저. OpenAI 도움말은 Business·Enterprise/Edu 요금제 기준으로 설명하지만, 2026-12-10 개인 Plus 요금제 웹에서도 메뉴가 보였고 연결됐습니다.',
     ],
@@ -117,7 +117,7 @@ export const GUIDES = [
     ],
     optional: {
       title: '스킬도 쓰려면 (선택)',
-      html: '<b>플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드</b>에서 스킬 zip(예: <code>lesson-plan.zip</code>)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 <b>높음</b>으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), <code>@lesson</code>처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 나머지 8개 스킬은 v0.1.1로는 시험 전입니다. zip은 ' + RELEASE_TAG + ' 릴리스에서 받습니다.',
+      html: '<b>플러그인 → 스킬 → 추가 → 컴퓨터에서 업로드</b>에서 스킬 zip(예: <code>lesson-plan.zip</code>)을 풀지 않고 하나씩 올립니다. 새 대화에서 입력칸 오른쪽의 모델 선택을 <b>높음</b>으로 올리고(입력칸에 「ChatGPT로 Work 시작」이 보임), <code>@lesson</code>처럼 쳐서 스킬을 고른 뒤 부탁합니다. 학교 한글 양식(hwpx)을 함께 올리면 그 양식에 채웁니다. 2026-12-26 Plus 요금제 웹에서 v0.1.1 학습지와 수업지도안 두 스킬로 시험했습니다. 직접 만든 예시 양식의 표와 글자 모양이 그대로였고, 파일이 모두 한글 2024에서 열렸습니다. 학습지 zip은 시험 도구의 크기 제한 때문에 장면 그림 묶음을 뺀 판으로 시험했습니다. 2027-01-01에는 Pro 요금제 웹에서 v1.2.0 행특 스킬로 초안을 고쳤고, 생각 단계가 「Medium」이어도 됐습니다. 나머지 7개 스킬은 시험 전입니다. zip은 ' + RELEASE_TAG + ' 릴리스에서 받습니다.',
       tested: '2026-12-26',
     },
     verify: { ask: SAMPLE_STANDARD, expect: '[9과12-01]~[9과12-03] 세 성취기준 문장이 원문 그대로 나오고, 끝에 고시 번호와 데이터 출처가 붙습니다(2026-12-10 확인).' },
@@ -170,7 +170,7 @@ export const GUIDES = [
     ],
   },
   {
-    id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2026-12-26',
+    id: 'gemini', name: 'Gemini', where: '웹 (gemini.google.com)', kind: 'web', tested: '2027-01-01',
     method: '커넥터에 주소 + 가벼운 판 스킬 zip 올리기',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '한글 파일은 데이터 도구(커넥터)가 만들어 받기 링크로 줍니다. 2026-12-26 웹에서 학습지·지도안·채점 기준표·시험지, 데스크톱 앱에서 지도안·채점 기준표로 확인했습니다. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다.',
@@ -192,10 +192,10 @@ export const GUIDES = [
       { q: '<code>/</code>로 스킬이 안 불려요', a: '2026년 12월 화면에서 <code>/</code>가 <code>@</code>로 바뀌었습니다. <code>@</code> 뒤에 이름을 치고 목록에서 그 스킬을 눌러 고릅니다. 바로 Enter를 누르면 목록 맨 위의 다른 스킬이 골라질 수 있습니다.' },
       { q: '한글 파일이 비어 있거나 안 나와요', a: '새 대화에서 스킬과 <b>Teachwright</b>를 먼저 고르고, 끝에 「파일은 직접 만들지 말고 Teachwright 도구로 만들어서 받기 링크를 줘」를 붙여 보내세요. 「오류가 발생한 것 같습니다」가 나오면 <b>다시 시도</b>를 누릅니다. 표로만 답하면 <code>@Teach</code>로 <b>Teachwright</b>를 골랐는지 보고 다시 부탁하세요. Gemini에서 교과진도평가계획과 단원 설계는 한글 파일 대신 글과 표로 나옵니다. 도구를 못 부른 답은 성취기준도 틀릴 수 있습니다. 수업 PPT는 캔버스의 <b>내보내기</b>로 가져갈 수 있었습니다.' },
       { q: '학생부 글자 수·바이트가 맞나요', a: 'Gemini에서는 세는 스크립트가 없어 어림값입니다. NEIS 입력 칸에서 꼭 확인하세요.' },
-      { q: '같은 이름이라 저장이 안 돼요', a: '스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다(2026-12-26 확인). 오류가 나면 옛 스킬을 <b>삭제</b>한 뒤 다시 올립니다.' },
+      { q: '같은 이름이라 저장이 안 돼요', a: '스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다(2027-01-01 확인). 올리지 못했다고 나와도 바뀌어 있을 수 있으니, 화면을 새로 고쳐 스킬 내용을 먼저 보세요.' },
     ],
     update: [
-      { html: '스킬: 옛 스킬을 삭제하고 새 zip을 올립니다.', tested: '2026-12-12' },
+      { html: '스킬: 스킬 카드 메뉴의 <b>기능 바꾸기</b>로 새 zip을 올립니다. 지우지 않아도 됩니다.', tested: '2027-01-01' },
       { html: '데이터 도구: 할 일이 없습니다. 서버 쪽에서 새 판으로 바뀝니다.' },
     ],
     remove: [
@@ -205,7 +205,7 @@ export const GUIDES = [
     sources: [{ label: 'Google 도움말: 스킬 올리기', url: OFFICIAL.geminiSkills }, { label: 'Google 도움말: 맞춤 앱', url: OFFICIAL.geminiApps }, { label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2026-12-26',
+    id: 'claude-code', name: 'Claude Code', where: '터미널', kind: 'cli', tested: '2027-01-01',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 모두 받습니다.',
@@ -218,17 +218,17 @@ export const GUIDES = [
       { html: '플러그인을 설치합니다. 스킬 10개와 데이터 도구가 함께 들어갑니다.', copy: copy('명령', 'claude plugin install teachwright@teachwright') },
       { html: 'Claude Code를 다시 시작합니다. Claude Code 안에서 하려면 두 명령의 <code>claude plugin</code> 대신 <code>/plugin</code>을 씁니다(이 길은 시험 전).' },
     ],
-    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2026-12-26 확인).' },
+    verify: { ask: SAMPLE_PLAN, expect: '스킬이 빠진 정보를 묻거나 지도안을 만들기 시작합니다. 데이터 도구는 터미널의 <code>claude mcp list</code>에서 teachwright가 Connected로 보이면 연결된 것입니다(2027-01-01 확인).' },
     troubles: [
       { q: '한글 파일이 안 만들어져요', a: '<code>python --version</code>으로 3.11 이상인지 보세요. 없으면 Python을 설치한 뒤 다시 부탁합니다.' },
       { q: '같은 스킬이 여러 개 보여요', a: 'claude.ai에 올린 스킬이 같은 이름으로 동기화되어 겹칠 수 있습니다(2026-12-10 시험에서 관찰). 한쪽만 켜 두세요.' },
     ],
-    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다.', tested: '2026-12-26' }],
+    update: [{ html: '<code>claude plugin marketplace update teachwright</code> 뒤 <code>claude plugin update teachwright@teachwright</code>를 하고 다시 시작합니다.', tested: '2027-01-01' }],
     remove: [{ html: '터미널에서 <code>claude plugin uninstall teachwright@teachwright</code>를 입력합니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: INSTALL_DOC_URL }],
   },
   {
-    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2026-12-26',
+    id: 'codex', name: 'Codex', where: '터미널 (Codex CLI)', kind: 'cli', tested: '2027-01-01',
     method: '명령 두 줄로 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다. 데이터 도구는 저절로 연결됩니다. Windows에서는 Python 권한 설정이 한 번 필요합니다.',
@@ -247,12 +247,12 @@ export const GUIDES = [
       { q: 'Windows에서 「Unable to create process」가 나요', a: 'Codex 샌드박스가 사용자 폴더의 Python을 못 엽니다. PowerShell에서 아래 명령을 한 번 실행하세요(Python 폴더 이름은 설치에 맞게). 2026-12-10 이 설정 뒤 hwpx가 만들어졌습니다.', copy: copy('PowerShell', 'icacls "$env:LOCALAPPDATA\\Programs\\Python\\Python314" /grant "CodexSandboxUsers:(OI)(CI)(RX)"') },
       { q: '<code>/plugins</code> 화면에서 설치해도 되나요', a: 'Codex 안의 <code>/plugins</code> 화면으로도 고를 수 있다고 안내되지만, 우리는 터미널 명령으로만 시험했습니다.' },
     ],
-    update: [{ html: '<code>codex plugin marketplace upgrade</code>를 하고 새 세션을 엽니다.', tested: '2026-12-26' }],
+    update: [{ html: '<code>codex plugin marketplace upgrade</code>를 하고 새 세션을 엽니다.', tested: '2027-01-01' }],
     remove: [{ html: '<code>codex plugin remove teachwright@teachwright</code>를 먼저 하고 <code>codex plugin marketplace remove teachwright</code>를 합니다. 데이터 도구를 따로 연결했다면 <code>codex mcp remove teachwright</code>도 합니다. 둘째 명령만 하면 플러그인 파일과 설정이 남습니다.', tested: '2026-12-26' }],
     sources: [{ label: '시험 기록', url: COMPAT_URL }],
   },
   {
-    id: 'antigravity', name: 'Antigravity', where: '터미널 (agy CLI)', kind: 'cli', tested: '2026-12-10',
+    id: 'antigravity', name: 'Antigravity', where: '터미널 (agy CLI)', kind: 'cli', tested: '2027-01-01',
     method: 'zip을 풀어 폴더째 플러그인 설치',
     gets: { data: 'yes', skills: 'yes', hwpx: 'yes' },
     getsNote: '플러그인 폴더 하나로 스킬 10개, 데이터 도구, 한글 파일 만들기를 받습니다.',
@@ -265,7 +265,7 @@ export const GUIDES = [
       { html: '그 폴더가 있는 곳에서 터미널을 열고 설치합니다.', copy: copy('명령', 'agy plugin install ./teachwright') },
       { html: '설치됐는지 봅니다. 목록에 teachwright가 보이면 됩니다.', copy: copy('명령', 'agy plugin list') },
     ],
-    verify: { ask: SAMPLE_STANDARD, expect: '처음 도구를 쓸 때 허락을 묻습니다. 허락하면 [9과12-01]~[9과12-03] 원문과 출처로 답합니다. 2026-12-10 agy 1.5.27에서 확인했습니다.' },
+    verify: { ask: SAMPLE_STANDARD, expect: '처음 도구를 쓸 때 허락을 묻습니다. 허락하면 [9과12-01]~[9과12-03] 원문과 출처로 답합니다. 2026-12-10 agy 1.5.27에서 확인했습니다. 2027-01-01에는 agy 1.6.4에서 행특 초안 고치기와 시험 문제 내기도 됐습니다.' },
     troubles: [
       { q: '「Individual quota reached」가 나와요', a: 'Teachwright가 아니라 Antigravity 계정의 사용 한도입니다(2026-12-11 시험에서 만남). 한도가 풀릴 때까지 기다립니다.' },
       { q: '<code>agy -p</code>로 돌리면 답이 비어요', a: '묻지 못하는 모드라 도구가 거부됩니다. 이번 실행에만 허용 규칙을 붙입니다.', copy: copy('옵션', '--settings \'{"permissions":{"allow":["mcp(teachwright_teachwright/*)"]}}\'') },

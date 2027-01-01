@@ -404,3 +404,11 @@ def test_questions_added_by_the_tool_never_exceed_the_limit(play):
     code, out = play(revise(text, "[학생A, 국어 세특]\n" + text, None, memo))
     assert code == 0, out
     assert "가릴 수 없는 곳이 더 있습니다. 학생D" in out
+
+
+def test_pass_output_ends_with_first_and_last_line_of_the_answer():
+    """Codex가 안내와 표를 버리고 문장만 새로 써 내던 일(2027-01-01): 완성본 뒤에 답의 첫 줄과 끝 줄을 짚는다."""
+    answer = "> 책임 안내\n\n문장임.\n\n| 초안 | 고친 글 |\n\n이 문장은 초안입니다.\n"
+    tail = make_answer._pass(answer).split(make_answer.END, 1)[1]
+    assert tail.rstrip().endswith("답의 첫 줄: > 책임 안내\n답의 마지막 줄: 이 문장은 초안입니다.")
+    assert "Quote it verbatim as the final answer" in tail and "점검하지 않은 글이 나간다" in tail

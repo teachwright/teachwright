@@ -1,4 +1,5 @@
-import { AchievementLevelIndex } from './achievement-levels.js';
+import { AchievementLevelIndex, type AchievementLevelCounts, type AchievementLevelLookup } from './achievement-levels.js';
+import { DeferredAchievementLevelIndex, oncePerSubject } from './deferred.js';
 import { CurriculumInputError } from './errors.js';
 import { currentGradeGroup, idsForFormerId, idsForFormerName, inSubjectGroup, subjectGroupKeys, subjectSearchText, withoutSplitNames } from './former-names.js';
 import type { CurriculumPack } from './pack-data.js';
@@ -96,6 +97,27 @@ function subjectNameVariants(name: string): string[] {
   return [...new Set([name, ...parts, ...parts.map((part) => part.replace(/\(.*\)$/, ''))].map(squash))];
 }
 
+function levelLookup(pack: CurriculumPack): AchievementLevelLookup | null {
+  if (pack.achievementLevels) return new AchievementLevelIndex(pack.achievementLevels);
+  return pack.deferred?.achievementLevels ? new DeferredAchievementLevelIndex(pack.deferred.achievementLevels) : null;
+}
+
+function teachingLookup(pack: CurriculumPack): ((subjectId: string) => readonly TeachingAssessment[]) | null {
+  if (!pack.teachingAssessment) {
+    const deferred = pack.deferred?.teachingAssessment;
+    return deferred ? oncePerSubject((subjectId) => deferred.load(subjectId)) : null;
+  }
+  const bySubject = new Map<string, TeachingAssessment[]>();
+  for (const item of pack.teachingAssessment) {
+    for (const subjectId of item.subjectIds) {
+      const list = bySubject.get(subjectId);
+      if (list) list.push(item);
+      else bySubject.set(subjectId, [item]);
+    }
+  }
+  return (subjectId) => bySubject.get(subjectId) ?? [];
+}
+
 /** 한 나라 팩 한 판을 조회·검색하는 엔진. 데이터는 바꾸지 않는다. */
 export class Curriculum {
   readonly country: string;
@@ -121,9 +143,9 @@ export class Curriculum {
   private readonly subjectById = new Map<string, Subject>();
   private readonly coreIdeaById = new Map<string, CoreIdea>();
   /** 선택 묶음인 성취수준 색인. 싣지 않았으면 null */
-  private readonly levels: AchievementLevelIndex | null;
-  /** 선택 묶음인 교수⋅학습 및 평가를 과목 id 로 찾는 색인. 싣지 않았으면 null */
-  private readonly teachingBySubject: Map<string, TeachingAssessment[]> | null;
+  private readonly levels: AchievementLevelLookup | null;
+  /** 선택 묶음인 교수⋅학습 및 평가를 과목 id 로 찾는 함수. 싣지 않았으면 null */
+  private readonly teachingFor: ((subjectId: string) => readonly TeachingAssessment[]) | null;
 
   constructor(pack: CurriculumPack) {
     this.country = pack.country;
@@ -165,20 +187,13 @@ export class Curriculum {
     }
     this.textIndex = new TextIndex(FIELDS.flatMap((field) => this.standards.map(({ text }) => text[field])));
     for (const idea of pack.coreIdeas) this.coreIdeaById.set(idea.id, idea);
-    this.levels = pack.achievementLevels ? new AchievementLevelIndex(pack.achievementLevels) : null;
-    this.teachingBySubject = pack.teachingAssessment ? new Map() : null;
-    for (const item of pack.teachingAssessment ?? []) {
-      for (const subjectId of item.subjectIds) {
-        const list = this.teachingBySubject!.get(subjectId);
-        if (list) list.push(item);
-        else this.teachingBySubject!.set(subjectId, [item]);
-      }
-    }
+    this.levels = levelLookup(pack);
+    this.teachingFor = teachingLookup(pack);
   }
 
   /** 교수⋅학습 및 평가 선택 묶음이 실려 있는지. 없으면 teachingAssessmentFor 는 늘 빈 배열을 준다. */
   hasTeachingAssessment(): boolean {
-    return this.teachingBySubject !== null;
+    return this.teachingFor !== null;
   }
 
   /**
@@ -186,7 +201,7 @@ export class Curriculum {
    * 초·중학교 공통 교육과정처럼 원문 과목 하나가 여러 과목에 걸치면 다른 학교급의 영역도 함께 들어 있다.
    */
   teachingAssessmentFor(subjectId: string): TeachingAssessment[] {
-    return [...(this.teachingBySubject?.get(subjectId) ?? [])];
+    return [...(this.teachingFor?.(subjectId) ?? [])];
   }
 
   /** 성취수준 선택 묶음이 실려 있는지. 없으면 아래 성취수준 메서드는 모두 빈 값을 준다. */
@@ -196,7 +211,7 @@ export class Curriculum {
 
   /** 성취수준 묶음의 이용 조건과 원 자료 목록. 싣지 않았으면 null. */
   achievementLevelsInfo(): Pick<AchievementLevelsData, 'license' | 'sources'> | null {
-    return this.levels ? { license: this.levels.data.license, sources: this.levels.data.sources } : null;
+    return this.levels ? { ...this.levels.info } : null;
   }
 
   /** 성취기준 하나의 성취기준별 성취수준. 없으면 undefined. */
@@ -207,6 +222,11 @@ export class Curriculum {
   /** 성취기준이 든 영역의 영역별 성취수준. */
   areaLevelsFor(standard: Standard): AreaAchievementLevels[] {
     return this.levels?.areasForStandard(standard) ?? [];
+  }
+
+  /** 과목 하나의 성취수준 개수. 진술문은 읽지 않는다. */
+  achievementLevelCounts(subjectId: string): AchievementLevelCounts {
+    return this.levels?.countsForSubject(subjectId) ?? { standardLevels: 0, areaLevels: 0 };
   }
 
   /** 과목 하나의 성취수준 (성취기준별, 영역별). */
