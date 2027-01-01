@@ -149,10 +149,14 @@ def points_back(sentence: str) -> bool:
     return bool(_THAT_PEER.search(sentence))
 
 
+def peer_spots(text: str) -> list[tuple[int, int]]:
+    """표에서 가려야 할, 다른 학생을 설명한 말의 자리."""
+    return sorted({*peer_traits(text), *((found.start(), found.end()) for found in _PLACE.finditer(text))})
+
+
 def peer_hidden(text: str, instead: str) -> str:
     """다른 학생을 설명한 말을 가린 글. 문장에서 뺀 단서가 표로 다시 나오지 않게 한다."""
-    spots = sorted({*peer_traits(text), *((found.start(), found.end()) for found in _PLACE.finditer(text))}, reverse=True)
-    for start, end in spots:
+    for start, end in reversed(peer_spots(text)):
         text = f"{text[:start]}{instead}{text[end:]}"
     return text
 

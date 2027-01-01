@@ -20,12 +20,13 @@ from answer_notes import say
 from answer_askback import ANSWERS, Question, ask_problems, sentence_questions
 from answer_reading_word import ALLOWED_IN_WORD, REPEATED, REWORDED, SECTION as WORDS, Readings, allowed, closing_doubts, closing_problems, doubt_notes, link_questions, read_words, reworded_problems, untold_problems, without, whole_closing, without_closing, word_notes, word_problems
 from answer_record import entry_text, parse_entries, sentence_problems
+from answer_revise_diff import Row, in_group_scene, lost_causes, untold_edits
 from answer_revise_facts import count_owners, counts, lost_key_words, needless_asks, sound, stiff_words, teacher_deeds
 from answer_scene import TOLD_TEACHER, _meaning, _teacher_problems
 from neis_bytes import check
 from record_check import _JUDGEMENT, _was_done, check_entry
 from record_closing import allow_outlook, closing_sentence, has_conclusion, is_behavior, is_settled, made_up_future, restated, without_outlook
-from record_context import peer_hidden, without_changes
+from record_context import peer_hidden, peer_spots, without_changes
 from record_joint import joint_blocks, joint_title, kept_numbers, unsure_numbers, without_joint
 from record_lint import AWKWARD_WORDS, PRIOR_KIND, lint, sentence_spans
 
@@ -38,7 +39,12 @@ JOINT_SAYS = {"prohibited": "기재할 수 없는 내용일 수 있습니다", "
 REMOVED = re.compile(r"^뺌\.?$")
 REASON_LEAST = 4
 ONLY_WORDS = "말만"
-MAX_PLAIN = 3                  # 말만 다듬은 답변이면 이만큼은 보인다
+FOUND_WHY = "말만 다듬음"          # 도구가 찾아 더한 줄의 까닭. 낱말이 달라진 줄은 아래 말로 적는다
+WHY_HIDDEN = "기재할 수 없는 내용을 뺌"
+MOVED, GONE = "(다른 자리로 옮김)", "(빠짐)"
+FOUND_ADDED = "도구가 찾은 곳임. 더한 글이 맞는지 보아 주세요"
+FOUND_GONE = "도구가 찾은 곳임. 빼도 되는지 보아 주세요"
+FOUND_CHECK = "도구가 찾은 곳임. 뜻이 같은지 보아 주세요"
 MAX_NEW = 3                    # 한 문장에 초안에 없던 낱말이 이보다 많으면 다듬은 것이 아니라 새로 쓴 것이다
 LOST_WORDS = 2
 ADDED_WORDS = 2                # 메모에서 가져온 문장이라도 새 낱말이 이만큼이면 표에 보인다
@@ -277,11 +283,14 @@ def _fact_problems(pair: Pair, changes: list[Change], left_out: bool, request: s
     swapped, unsure = count_owners(_plain(pair.old.text), _plain(pair.new.text), pair.memo)
     changed = [sentence for sentence in _sentences(pair.old.text) if sentence not in kept and not _cannot_write(sentence, left_out)]
     lost = lost_key_words(changed, _plain(pair.new.text), " ".join(change.old for change in changes if not change.why.startswith(ONLY_WORDS)))
+    causes = lost_causes(changed, _plain(pair.new.text), [piece for change in changes if not change.why.startswith(ONLY_WORDS) for piece in _pieces(change.old)])
+    causes = [cause for cause in causes if not any(issue["code"] in SURE and not in_group_scene(f"{cause} ", issue["start"], f"{cause} ") for issue in lint(cause))]          # 쓸 수 없는 장면은 되살리라고 하지 않는다
     stiff = stiff_words(_plain(pair.old.text), without(_plain(pair.new.text), phrases), request)
     deeds = teacher_deeds(_plain(pair.new.text), pair.memo)
     problems = [say("revise_teacher_deed", label=label, words="; ".join(f'"{deed}"' for deed in deeds))] if deeds else []
     problems += [say("revise_swapped", label=label, words="; ".join(swapped))] if swapped else []
     problems += [say("revise_lost_word", label=label, words=", ".join(lost))] if lost else []
+    problems += [say("revise_lost_cause", label=label, phrases="; ".join(f'"{cause}"' for cause in causes))] if causes else []
     return problems + ([say("revise_stiff", label=label, words=", ".join(f'"{word}"' for word in stiff))] if stiff else []), unsure
 
 
@@ -334,6 +343,7 @@ def _lint_problems(pair: Pair, result: dict, judged: dict[str, str]) -> tuple[li
               and not (issue["code"] == "time" and same_time(pair.old.text, new[issue["sentence"] - 1], issue["word"].strip()))
               and not (issue["code"] == "style" and HEARSAY.search(issue["word"]) and HEARSAY.search(pair.old.text))          # 전해 들은 말이라는 표시는 남겨야 한다
               and not (issue["code"] == "format" and issue["word"] in pair.old.text)]
+    issues = [issue for issue in issues if not (issue["code"] == "negative" and in_group_scene(pair.new.text, issue["start"], _plain(pair.old.text)))]
     own = [issue for issue in issues if _is_own_prior(pair, issue)]
     words = {issue["word"].strip() for issue in own}
     problems, used = sentence_problems(pair.new, {**result, "lint": [issue for issue in issues if issue not in own]}, judged, pair.evidence)
@@ -414,19 +424,42 @@ def _size_line(pair: Pair) -> str:
     return f"{sizes}." + (f" 초안 {len(_sentences(pair.old.text))}문장 가운데 {kept}문장은 그대로 두었습니다." if kept else "")
 
 
-def _loses(change: Change) -> bool:
-    """말만 다듬었다고 적었지만 뜻 있는 낱말이 줄어든 줄."""
-    return any(not FILLER.fullmatch(word) for word in new_words(change.old, change.new))
+def _told_spots(text: str, cells: list[str]) -> list[tuple[int, int]]:
+    """표에 옮겨 적은 구절이 글에서 차지한 자리."""
+    return [(match.start(), match.end()) for cell in cells for piece in _pieces(cell) for match in re.finditer(re.escape(piece), text)]
 
 
-def _table(changes: list[Change], evidence: str) -> str:
-    """말만 다듬은 줄은 수로만 알린다. 뺀 것, 뜻을 맞춘 것, 새 낱말이 든 것은 까닭과 함께 모두 보인다."""
-    plain = [change for change in changes if change.new and change.why.startswith(ONLY_WORDS) and not new_words(change.new, evidence) and not _loses(change)]
-    shown = [change for change in changes if change not in plain] or plain[:MAX_PLAIN]
-    rest = len(changes) - len(shown)
-    rows = [f"| {CANNOT if _values(change.old) else peer_hidden(change.old, PEER_HIDDEN)} | {change.new or '뺌'} | {peer_hidden(change.why, PEER_HIDDEN)} |" for change in shown]
-    table = "\n".join(["**바꾼 곳**\n", "| 초안 | 고친 글 | 까닭 |", "|---|---|---|", *rows]) if rows else ""
-    return table + (f"\n\n그 밖에 뜻은 두고 말만 다듬은 곳이 {rest}곳 있습니다." if rest else "")
+def _whole_trait(old: str, at: tuple[int, int]) -> str:
+    """다른 학생의 단서에 걸친 자리는 단서 전체를 넣는다. 잘린 단서는 가리지 못한다."""
+    spots = [(start, end) for start, end in peer_spots(old) if start < at[1] and at[0] < end]
+    return old[min([at[0], *(start for start, _ in spots)]):max([at[1], *(end for _, end in spots)])]
+
+
+def _found_changes(pair: Pair, changes: list[Change]) -> list[Change]:
+    """표에 적지 않은 고침을 도구가 찾은 줄. 기재할 수 없는 값이 든 문장은 초안 쪽을 가린다. 잘린 구절만으로는 값인지 알아보지 못한다."""
+    old, new = _plain(pair.old.text), _plain(pair.new.text)
+    own = [change for change in changes if _is_in(change.old, old) and (not change.new or _is_in(change.new, new))]
+    banned, hidden = ([(start, end) for start, end in sentence_spans(text) if _values(text[start:end])] for text in (old, new))
+    rows = [Row(_told_spots(old, [change.old]), _told_spots(new, [change.new]) if change.new else []) for change in own]
+    found = []
+    for edit in untold_edits(old, new, rows):
+        if any(start < edit.new_at[1] and edit.new_at[0] < end for start, end in hidden):          # 고친 글 쪽으로도 값이 새지 않게 한다
+            continue
+        if any(start < edit.old_at[1] and edit.old_at[0] < end for start, end in banned):
+            found += [Change(CANNOT, edit.new, FOUND_WHY)] if edit.new else []
+            continue
+        before = _whole_trait(old, edit.old_at) if edit.old else ""
+        is_same = not new_words(before, new) and not new_words(edit.new, pair.evidence)
+        came = edit.new.strip(" .") or (MOVED if is_same else GONE)
+        why = FOUND_ADDED if not before else FOUND_GONE if came == GONE else FOUND_WHY if is_same else FOUND_CHECK
+        found.append(Change(before.strip(" .") or "(없음)", came, why))
+    return found
+
+
+def _table(changes: list[Change]) -> str:
+    """고친 곳은 말만 다듬은 것까지 모두 보인다. 수만 알리면 교사가 초안과 하나씩 견주어야 한다 (2027-01-01)."""
+    rows = [f"| {CANNOT if _values(change.old) else peer_hidden(change.old, PEER_HIDDEN)} | {CANNOT if _values(change.new) else change.new or '뺌'} | {WHY_HIDDEN if _values(change.why) else peer_hidden(change.why, PEER_HIDDEN)} |" for change in changes]
+    return "\n".join(["**바꾼 곳**\n", "| 초안 | 고친 글 | 까닭 |", "|---|---|---|", *rows]) if rows else ""
 
 
 def _dropped_problems(pair: Pair, judged: dict[str, str], request: str, phrases: list[str], skill: str) -> tuple[list[str], set[str]]:
@@ -551,5 +584,5 @@ def revised(draft: Draft, entries: list[Entry], lists: dict[str, list[str]], jud
     own = sorted({issue["word"].strip() for pair in pairs for issue in lint(pair.new.text) if _is_own_prior(pair, issue)})
     note += [KEPT_PRIOR.format(words=", ".join(f'"{word}"' for word in own))] if own else []
     more = [CONCRETE_NOTE] if CONCRETE.search(draft.get("요청")) and checks not in ([], ["없음"]) and len(_plain(" ".join(pair.new.text for pair in pairs))) <= len(_plain(draft.old)) else []
-    return ["\n\n---\n\n".join(blocks), *more, _table(changes, "\n".join(pair.evidence for pair in pairs)), *word_notes(readings), *doubt_notes([pair.new for pair in pairs], without_closing(readings, [pair.new for pair in pairs], skill), {pair.new.label: pair.evidence for pair in pairs}, draft.get(REWORDED)), *closing_doubts(readings, entries, {pair.new.label: pair.evidence for pair in pairs}, draft.get(REWORDED), skill), *note, *_joint_note(pairs, told)], problems, asks
+    return ["\n\n---\n\n".join(blocks), *more, _table([*changes, *(found for pair in pairs for found in _found_changes(pair, changes))]), *word_notes(readings), *doubt_notes([pair.new for pair in pairs], without_closing(readings, [pair.new for pair in pairs], skill), {pair.new.label: pair.evidence for pair in pairs}, draft.get(REWORDED)), *closing_doubts(readings, entries, {pair.new.label: pair.evidence for pair in pairs}, draft.get(REWORDED), skill), *note, *_joint_note(pairs, told)], problems, asks
 
