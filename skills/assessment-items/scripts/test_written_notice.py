@@ -124,7 +124,7 @@ def finished_answer(tmp_path, capsys, paths, check=None):
     code = make_answer.main([str(draft), "--skill", "assessment-items", "--today", "2026-05-12", "--files", *map(str, paths)])
     said = capsys.readouterr().out
     assert code == 0, said
-    return said
+    return said.split(make_answer.END)[0]  # 뒤에는 답의 첫 줄과 마지막 줄을 한 번 더 알린다
 
 
 @pytest.mark.parametrize("names", [[make_exam.STUDENT, make_exam.KEY], [make_exam.STUDENT], [make_exam.TEACHER]])
