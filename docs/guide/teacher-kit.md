@@ -2,7 +2,7 @@
 
 **한국어** · [English](teacher-kit.en.md)
 
-teacher-kit을 쓰시던 선생님이 Teachwright 1.2.0으로 옮기는 방법을 처음부터 끝까지 적었습니다.
+teacher-kit을 쓰시던 선생님이 Teachwright 1.2.1으로 옮기는 방법을 처음부터 끝까지 적었습니다.
 
 ## 목차
 
@@ -37,7 +37,7 @@ teacher-kit은 같은 저작자가 먼저 낸 Claude용 교사 스킬이고, 마
 
 ### 2-1. 스킬 파일 내려받기
 
-1. [Teachwright 1.2.0 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.0)를 엽니다. GitHub 로그인은 필요 없습니다.
+1. [Teachwright 1.2.1 릴리스](https://github.com/teachwright/teachwright/releases/tag/v1.2.1)를 엽니다. GitHub 로그인은 필요 없습니다.
 2. 화면을 내려 **Assets** 목록을 찾습니다. 접혀 있으면 눌러 펼칩니다.
 3. 아래 표에서 **쓰시던 스킬**의 zip을 내려받습니다. **압축은 풀지 않습니다.**
 
@@ -109,7 +109,7 @@ claude plugin details teachwright@teachwright
 claude mcp list
 ```
 
-- 첫 줄: `teachwright@teachwright`와 `Version: 1.2.0`이 보이고, `teacher-kit@claude-teacher`는 보이지 않아야 합니다.
+- 첫 줄: `teachwright@teachwright`와 `Version: 1.2.1`이 보이고, `teacher-kit@claude-teacher`는 보이지 않아야 합니다.
 - 둘째 줄: `Skills (10)` 옆에 스킬 이름 10개가 나옵니다.
 - 셋째 줄: `https://mcp.teachwright.dev/mcp` 줄에 `Connected`가 나옵니다.
 
@@ -117,7 +117,7 @@ claude mcp list
 
 설정 → **Skills**에서 스킬 이름을 누르면 **설명**이 나옵니다. 스킬 이름은 같지만 설명의 첫머리가 다릅니다. 아래 글은 두 판의 zip 파일에 든 설명을 견준 것이고, 옮긴 뒤의 화면은 시험 전입니다.
 
-| 스킬 | teacher-kit 0.6.1 | Teachwright 1.2.0 |
+| 스킬 | teacher-kit 0.6.1 | Teachwright 1.2.1 |
 |---|---|---|
 | `unit-design` | 초·중·고 모든 교과의 단원 설계서를… | 백워드 설계(UbD)와 개념기반 탐구를… |
 | `lesson-plan` | 초·중·고 모든 교과의 수업지도안… | 초·중·고 수업지도안(약안·세안, 공개수업용)을… |
